@@ -946,9 +946,11 @@ function updateColony(dt){
       if(a.mv===0&&Math.abs(rel)>1.2)a.yaw=lerpA(a.yaw,Math.atan2(pdx,pdz),dt*(a.temper==='grumpy'?3:1.2));
       a.cd-=dt;if(a.cd<0){a.cd=14+rnd()*12;pEmote(a,a.temper);a.gl=1.4;}
       if(a.temper==='grumpy'&&a.gl>0)fzT=0.9+Math.abs(Math.sin(a.t*14))*0.5;}
+    const inParty=DISCO.k>0.4&&a.role!=='fisher'&&(a.x-DISCO.x)*(a.x-DISCO.x)+(a.z-DISCO.z)*(a.z-DISCO.z)<1600;if(inParty)fzT=1.1+Math.sin(time*7.7+i)*0.7;
     a.hy+=(hyT-a.hy)*Math.min(1,dt*5);a.fz+=(fzT-a.fz)*Math.min(1,dt*8);
     const mvng=a.mv>0;a.roll=mvng?Math.sin(a.t*(a.chick?13:9))*0.1:0;a.bob=mvng?Math.abs(Math.sin(a.t*(a.chick?13:9)))*0.06:0;
     if(a.role==='slider'&&a.st==='slide'){a.roll=0;a.bob=-0.35;}
+    if(inParty){a.bob+=Math.abs(Math.sin(time*Math.PI*2+i*0.7))*0.3*DISCO.k;a.roll=Math.sin(time*Math.PI+i)*0.18*DISCO.k;}
     // write the instance matrices (skip far penguins on alternate frames)
     if(!a.hide&&(colonyFrame&1)&&camera.position.distanceToSquared(_v.set(a.x,a.y,a.z))>180*180)continue;
     const sc=a.s;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
@@ -1118,6 +1120,59 @@ const SEALS=[];
   box(b,0.12,0.12,0.04,0x05060a,-0.2,0.6,1.86,false);box(b,0.12,0.12,0.04,0x05060a,0.2,0.6,1.86,false);for(const q of[-1,1])box(b,0.5,0.12,0.4,c,q*0.55,0.1,-1.2);
   for(let i=0;i<6;i++)box(b,0.18,0.04,0.18,0x8a95a6,(rnd()-.5)*0.8,0.71,(rnd()-.5)*2,false);outline(b,0.04);g.rotation.y=rnd()*6.28;SEALS.push({x,z,b,t:rnd()*6});n++;}}
 function updateSeals(dt){for(const s of SEALS){s.t+=dt;const k=1+Math.sin(s.t*0.9)*0.03;s.b.scale.set(k,1+Math.sin(s.t*0.9)*0.05,1);}}
+
+// ======================================================================
+// SECRET: pet a penguin chick 20 times in a row and it spins into a disco party
+// ======================================================================
+const DISCO={on:false,k:0,t:0,x:0,z:0,y:0,cool:0,beat:-1};
+const DGRP=new THREE.Group();DGRP.visible=false;scene.add(DGRP);
+const dball=new THREE.Mesh(new THREE.SphereGeometry(1.15,20,14),new THREE.MeshBasicMaterial({map:(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=64;const x=cv.getContext('2d');
+  for(let i=0;i<32;i++)for(let j=0;j<16;j++){const v=140+((i*7+j*13)%5)*25;x.fillStyle=`rgb(${v},${v},${v+12})`;x.fillRect(i*4,j*4,4,4);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(i*4,j*4,4,1);x.fillRect(i*4,j*4,1,4);}
+  for(let k=0;k<26;k++){x.fillStyle=['#ff4fd8','#4fd1ff','#ffffff','#ffe14d'][k%4];x.fillRect((k*37)%128,(k*23)%64,4,4);}const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;})()}));
+DGRP.add(dball);const dstring=box(DGRP,0.06,30,0.06,0x8a8f99,0,15,0,false);
+const DBEAMS=[0xff2fd0,0x2fd8ff,0xffe14d,0x6bff6b,0xff7a2f,0xa46bff].map((c,i)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(2.4,16,18,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.geometry.translate(0,-8,0);const p=new THREE.Group();p.add(m);DGRP.add(p);p.userData={a:i/6*Math.PI*2,tilt:0.55+(i%2)*0.25};return p;});
+const NT=8,TILE=1.7,dfloor=new THREE.InstancedMesh(new THREE.BoxGeometry(TILE-0.12,0.08,TILE-0.12),new THREE.MeshBasicMaterial({color:0xffffff}),NT*NT);dfloor.frustumCulled=false;scene.add(dfloor);dfloor.visible=false;
+const DCOLS=[0xff2fd0,0x2fd8ff,0xffe14d,0x6bff6b,0xff7a2f,0xa46bff,0xffffff].map(c=>new THREE.Color(c));
+const NCF=LITE?220:420,cfg=new THREE.BufferGeometry(),cfp=new Float32Array(NCF*3),cfc=new Float32Array(NCF*3);
+for(let i=0;i<NCF;i++){const c=DCOLS[i%DCOLS.length];cfc[i*3]=c.r;cfc[i*3+1]=c.g;cfc[i*3+2]=c.b;}
+cfg.setAttribute('position',new THREE.BufferAttribute(cfp,3));cfg.setAttribute('color',new THREE.BufferAttribute(cfc,3));
+const confetti=new THREE.Points(cfg,new THREE.PointsMaterial({size:0.32,vertexColors:true,transparent:true,depthWrite:false}));confetti.visible=false;confetti.frustumCulled=false;scene.add(confetti);
+const HEMI=scene.children.find(o=>o.isHemisphereLight),SKYTOP=sky.material.uniforms.top.value.clone(),DARKC=new THREE.Color(0x1b1030),DARKTOP=new THREE.Color(0x0d0620);
+// music: your own track from audio/disco.mp3 if you upload one, otherwise a built-in disco beat
+const DSONG=new Audio();let dsongOK=false;DSONG.preload='auto';DSONG.addEventListener('canplaythrough',()=>dsongOK=true);DSONG.addEventListener('error',()=>dsongOK=false);DSONG.src='audio/disco.mp3';
+let dsynth=null;
+function discoBeat(dur){if(!ac)return;const bpm=120,b=60/bpm,t0=ac.currentTime+0.08,mg=ac.createGain();mg.gain.value=0.17;mg.connect(ac.destination);
+  const nb=ac.createBuffer(1,ac.sampleRate*0.3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ROOT=[45,45,48,50,45,45,52,50],CH=[[57,60,64],[57,60,64],[60,64,67],[62,65,69]],f=n=>440*Math.pow(2,(n-69)/12);let next=0,stop=false;
+  const tone=(type,fr,t,len,vol,fe)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+len);o.connect(g).connect(mg);o.start(t);o.stop(t+len+0.02);};
+  const noise=(t,len,vol,hp)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;fl.type=hp?'highpass':'bandpass';fl.frequency.value=hp?7000:1800;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+len);s.connect(fl).connect(g).connect(mg);s.start(t);s.stop(t+len);};
+  const steps=Math.floor(dur/(b/2));
+  const sched=()=>{if(stop)return;while(next<steps&&t0+next*b/2<ac.currentTime+0.3){const t=t0+next*b/2,beat=next>>1,bar=beat>>2;
+      if(next%2===0){tone('sine',150,t,0.28,0.9,40);if(beat%2===1)noise(t,0.14,0.5,false);}else noise(t,0.05,0.25,true);
+      tone('square',f(ROOT[(next>>1)%8]-12+(next%2?12:0)),t,0.2,0.22);
+      if(next%4===2)for(const n of CH[bar%4])tone('sawtooth',f(n),t,0.16,0.06);next++;}};
+  sched();const iv=setInterval(sched,90);dsynth={stop(){stop=true;clearInterval(iv);try{mg.gain.setTargetAtTime(0,ac.currentTime,0.3);setTimeout(()=>mg.disconnect(),1200);}catch(e){}}};}
+function startDisco(c){if(DISCO.on||DISCO.cool>0)return;const g=c.g.position;Object.assign(DISCO,{on:true,t:0,x:g.x,z:g.z,y:groundY(g.x,g.z),beat:-1});
+  flash(1);setTimeout(()=>flash(0),160);shake=Math.max(shake,0.25);DGRP.visible=dfloor.visible=confetti.visible=true;
+  // the dance floor lights up around the chick
+  const m4=new THREE.Matrix4();let k=0;for(let i=0;i<NT;i++)for(let j=0;j<NT;j++){const x=DISCO.x+(i-NT/2+0.5)*TILE,z=DISCO.z+(j-NT/2+0.5)*TILE;m4.makeTranslation(x,groundY(x,z)+0.05,z);dfloor.setMatrixAt(k,m4);dfloor.setColorAt(k,DCOLS[(i+j)%DCOLS.length]);k++;}
+  dfloor.instanceMatrix.needsUpdate=true;dfloor.instanceColor.needsUpdate=true;
+  for(let i=0;i<NCF;i++){cfp[i*3]=DISCO.x+(rnd()-.5)*22;cfp[i*3+1]=DISCO.y+rnd()*14;cfp[i*3+2]=DISCO.z+(rnd()-.5)*22;}cfg.attributes.position.needsUpdate=true;
+  if(dsongOK){try{DSONG.currentTime=0;DSONG.volume=0.85;DSONG.play().catch(()=>discoBeat(24));}catch(e){discoBeat(24);}}else discoBeat(24);
+  $('discoBanner').classList.add('on');setTimeout(()=>$('discoBanner').classList.remove('on'),3600);toast('Secret found!','Penguin disco party! Keep petting the chicks to find more surprises.','feather');}
+function endDisco(){DISCO.on=false;DISCO.cool=6;if(dsynth){dsynth.stop();dsynth=null;}if(!DSONG.paused){const v0=DSONG.volume;let k=0;const iv=setInterval(()=>{k+=0.1;DSONG.volume=Math.max(0,v0*(1-k));if(k>=1){clearInterval(iv);DSONG.pause();}},80);}}
+function updateDisco(dt){DISCO.cool=Math.max(0,DISCO.cool-dt);DISCO.k+=((DISCO.on?1:0)-DISCO.k)*Math.min(1,dt*(DISCO.on?2.5:1.5));
+  if(DISCO.on){DISCO.t+=dt;if(DISCO.t>24||stage!=='play'||chapter!=='free')endDisco();}
+  const k=DISCO.k;if(k<0.01){if(DGRP.visible){DGRP.visible=dfloor.visible=confetti.visible=false;sky.material.uniforms.top.value.copy(SKYTOP);HEMI.intensity=0.55;}return;}
+  // the lights go down, the ball comes down, the beams sweep and the floor flashes on the beat
+  scene.fog.color.lerp(DARKC,k*0.92);scene.background.copy(scene.fog.color);sky.material.uniforms.bot.value.lerp(DARKC,k*0.92);sky.material.uniforms.top.value.copy(SKYTOP).lerp(DARKTOP,k*0.9);
+  sun.intensity*=1-0.72*k;HEMI.intensity=0.55*(1-0.55*k);
+  const by=DISCO.y+5.5+(1-k)*9;DGRP.position.set(DISCO.x,by,DISCO.z);dball.rotation.y+=dt*1.6;
+  DBEAMS.forEach((p,i)=>{p.userData.a+=dt*(i%2?0.9:-0.7);p.rotation.set(Math.cos(p.userData.a)*p.userData.tilt,0,Math.sin(p.userData.a)*p.userData.tilt);p.children[0].material.opacity=0.24*k;});
+  const beat=Math.floor(DISCO.t*2);if(beat!==DISCO.beat&&DISCO.on){DISCO.beat=beat;for(let i=0;i<NT*NT;i++)dfloor.setColorAt(i,DCOLS[(i*7+beat*3+(i>>3))%DCOLS.length]);dfloor.instanceColor.needsUpdate=true;}
+  dfloor.material.opacity=k;dfloor.material.transparent=k<1;
+  for(let i=0;i<NCF;i++){const j=i*3;cfp[j+1]-=dt*(1.4+(i%5)*0.3);cfp[j]+=Math.sin(time*2+i)*dt*0.6;if(cfp[j+1]<DISCO.y){cfp[j+1]=DISCO.y+12+rnd()*3;}}cfg.attributes.position.needsUpdate=true;confetti.material.opacity=k;}
 
 // ---------- collisions: boxes, the igloo, characters, the huddle ----------
 function resolve(p,r){
@@ -1761,7 +1816,9 @@ function makePetHand(){const cv=document.createElement('canvas');cv.width=cv.hei
 function pet(c){
   audioOn();handCub=c;patDip=1;c.sqv=-8.5;c.happy=1.3;combo=time-lastPet<0.9?combo+1:1;lastPet=time;comboT=1.4;pHappy=1.2;
   heart(c.g.position,combo);if(combo>8&&combo%2===0)heart(c.g.position,combo);chirp(combo);
-  if(combo%10===0)c.spin=1;
+  if(combo%10===0&&combo<20)c.spin=1;
+  if(combo>=14&&combo<20&&!DISCO.on)actionbar(combo>=17?'Something is happening...!':'The chick is getting excited...');
+  if(combo===20&&!DISCO.on&&DISCO.cool<=0&&chapter==='free'){c.dspin=0;c.dang=0;combo=0;}
   const e=$('combo');e.textContent=combo>1?`x${combo} pets!`:'';e.style.opacity=combo>1?1:0;}
 const v3=new THREE.Vector3(),ALLCUBS=[...cubs,pip];
 $('c').addEventListener('pointerdown',e=>{audioOn();if(stage!=='play'||dOpen||inputLock)return;
@@ -1869,6 +1926,8 @@ function frame(now){
     if(tumble>=0){const run=Math.min(1,tumble/0.25),k=ease(Math.max(0,(tumble-0.2)/0.4)),sb=Math.sin(tumble*26)*(1-k);
       pb.rotation.x=1.5*k;by=0.27*k+Math.sin(Math.min(1,Math.max(0,(tumble-0.2)/0.4))*Math.PI)*0.3;P.armL.rotation.set(-0.8*sb-2.9*k,0,-0.25*k);P.armR.rotation.set(0.8*sb-2.9*k,0,0.25*k);P.legL.rotation.x=sb*0.9*(1-k)+0.7*k;P.legR.rotation.x=-sb*0.9*(1-k)+0.25*k;
       if(tumble<0.25)p.x-=dt*3.2*run;if(tumble>0.6&&tumble<0.68)shake=Math.max(shake,0.18);}}
+  if(DISCO.k>0.4&&!walking&&!swimming&&!FISH.o&&stage==='play'){const b=Math.floor(time*2)%2,ph=time*Math.PI*2;by=Math.abs(Math.sin(ph))*0.18;pb.rotation.set(0,Math.sin(time*Math.PI)*0.35,Math.sin(ph)*0.08);
+    P.armL.rotation.set(b?-0.2:-2.9,0,b?-0.6:0.3);P.armR.rotation.set(b?-2.9:-0.2,0,b?-0.3:0.6);P.legL.rotation.x=b?0.35:0;P.legR.rotation.x=b?0:0.35;pHappy=Math.max(pHappy,0.5);}
   if(swimming&&!FISH.o){const sw=time*(moving?6:2.5);pb.rotation.set(moving?0.85:0.25,0,0);by=moving?0.35:0;P.armL.rotation.set(-2.3+Math.sin(sw)*0.7,0,-0.5-Math.cos(sw)*0.6);P.armR.rotation.set(-2.3+Math.sin(sw)*0.7,0,0.5+Math.cos(sw)*0.6);
     P.legL.rotation.x=Math.sin(sw*1.6)*0.5;P.legR.rotation.x=-Math.sin(sw*1.6)*0.5;P.head.rotation.x=moving?-0.6:0;if(coldness>0.6)pb.position.x=Math.sin(time*50)*0.03*coldness;}
   if(slideP){pb.rotation.set(1.42,0,Math.sin(time*7)*0.05);by=0.34;P.armL.rotation.set(-2.95,0,-0.2);P.armR.rotation.set(-2.95,0,0.2);P.legL.rotation.x=0.2+Math.sin(time*9)*0.1;P.legR.rotation.x=0.1-Math.sin(time*9)*0.1;P.head.rotation.x=-0.75;}
@@ -1990,7 +2049,9 @@ function frame(now){
       if(c.heartS)c.heartS.position.y=2.0+Math.sin(c.t*4)*0.08;
       if(dP<best&&stage==='play'&&(chapter==='free'||c.isPip)){best=dP;nearCub=c;}}
     if(!c.runIn)g.y+=(groundY(g.x,g.z)-g.y)*Math.min(1,dt*12);else g.y=GY;
-    if(c.spin>0){c.spin-=dt*1.4;c.b.rotation.y=(1-Math.max(0,c.spin))*Math.PI*2;hopY+=Math.sin(Math.max(0,c.spin)*Math.PI)*0.6;}else c.b.rotation.y=0;
+    if(c.dspin!=null){c.dspin+=dt;const k=Math.min(1,c.dspin/1.8);c.dang+=dt*(5+34*k*k);c.b.rotation.y=c.dang;hopY+=k*1.1;c.l.rotation.z=-1.5*k;c.r.rotation.z=1.5*k;if(c.dspin>1.8){c.dspin=null;c.b.rotation.y=0;puff(g.x,g.y+0.5,g.z,14,1.8);startDisco(c);}}
+    else if(DISCO.k>0.4&&(c.settled||c.isPip)){const ph=time*Math.PI*2+(c.idx||0);hopY+=Math.abs(Math.sin(ph))*0.25;c.l.rotation.z=-0.4-Math.abs(Math.sin(ph))*1.2;c.r.rotation.z=0.4+Math.abs(Math.cos(ph))*1.2;c.b.rotation.y=Math.sin(time*Math.PI)*0.6;}
+    else if(c.spin>0){c.spin-=dt*1.4;c.b.rotation.y=(1-Math.max(0,c.spin))*Math.PI*2;hopY+=Math.sin(Math.max(0,c.spin)*Math.PI)*0.6;}else c.b.rotation.y=0;
     if(!c.slide)c.b.rotation.x=0;c.b.position.y=hopY;if(!scared)c.b.position.x=0;
     c.b.scale.set(1-c.sq*0.7,1+c.sq,1-c.sq*0.7);
     const happy=c.happy>0;
@@ -2027,6 +2088,7 @@ function frame(now){
   atm+=(atT-atm)*Math.min(1,dt*(chapter==='dock'?6:1.2));
   scene.fog.near=70-64*atm;scene.fog.far=520-470*atm;scene.fog.color.copy(FOGC).lerp(WHITEC,Math.min(1,atm*1.2));scene.background.copy(scene.fog.color);
   sky.material.uniforms.bot.value.copy(skyBot).lerp(WHITEC,atm);sun.intensity=0.78-0.42*atm;
+  updateDisco(dt);
   // ----- effects -----
   for(const f of FP)if(f.life>0){f.life-=dt/11;f.m.material.opacity=Math.max(0,f.life)*0.65;f.m.visible=f.life>0;}
   for(const h of HP)if(h.life>0){h.life-=dt*1.1;h.s.position.y+=h.vy*dt;h.s.position.x+=h.vx*dt;h.s.material.opacity=Math.max(0,h.life);const z=h.size*(1+(1-h.life)*0.5);h.s.scale.set(z,z,1);if(h.life<=0)h.s.visible=false;}

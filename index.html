@@ -106,6 +106,7 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 <div id="white"></div><div id="flash"></div><div id="area"><b></b><span></span></div><div id="fade"></div>
 <button id="skip" class="mcb" type="button" aria-label="Skip cutscene (Esc)">Skip &#9654;&#9654;</button>
 <div id="combo"></div>
+<div id="discoBanner" aria-live="polite">PENGUIN DISCO PARTY!</div>
 <div id="tip"></div>
 <div id="frost" aria-hidden="true"></div>
 <div id="cold" role="status" aria-label="Body warmth"><b>Warmth</b><div class="cb"><i id="coldBar"></i></div><span id="coldMsg">Get out of the water!</span></div>
@@ -146,7 +147,7 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
-    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 10 · captain pop-ups, story fixes</span></div>
+    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 11 · a secret to find...</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -193,6 +194,8 @@ body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
 #fish{background:#3a6ea8!important}
+#discoBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.6);z-index:13;font-size:clamp(28px,6vw,64px);font-weight:700;color:#fff;text-shadow:4px 4px 0 #5a1a6e;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;animation:dbHue 1s steps(6) infinite}
+#discoBanner.on{opacity:1;transform:translateX(-50%) scale(1)}@keyframes dbHue{0%{color:#ff4fd8}20%{color:#4fd1ff}40%{color:#ffe14d}60%{color:#6bff6b}80%{color:#ff7a2f}100%{color:#ff4fd8}}
 #frost{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,230,255,.55) 72%,rgba(240,250,255,.95));box-shadow:inset 0 0 80px 30px rgba(220,240,255,.8)}
 #cold{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.65);color:#fff;padding:6px 12px;text-shadow:2px 2px 0 #3f3f3f;font-size:15px}
 #cold.on{display:flex}#cold .cb{width:min(220px,40vw);height:16px;background:#373737;border:3px solid #000;position:relative}
@@ -335,7 +338,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=10"></script>
+<script src="game.js?v=11"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
