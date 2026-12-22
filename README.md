@@ -2,7 +2,7 @@
 
 Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Prize (TEF) community by Syed Ibraheem. This first chapter is set in Antarctica.
 
-You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. There you help the penguins clean plastic out of their pond and off the shore, and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
+You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
 The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothing has to be installed.
 
@@ -13,6 +13,8 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 | Move | W A S D or arrow keys | Joystick, bottom left |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
+| Fish (reel in trash) | E or F near trash in the water, then tap Space or E fast | Fish button, then tap REEL fast |
+| Map (after the igloo) | M | Map button |
 | Inventory | I or Tab | Bag button |
 | Task list | J | Tasks button |
 | Pick hotbar slot | 1 to 9 | Tap the slot |
