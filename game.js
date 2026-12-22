@@ -655,8 +655,8 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 drawOpts();
 // the wardrobe changes clothes on the spot: the player stays where they are and the story carries on afterwards
 let returnToPlay=false,wardYaw=0;
-$('sail').addEventListener('click',()=>{audioOn();if(returnToPlay){returnToPlay=false;player.rotation.y=wardYaw;setStage('play');}else startIntro();});
-$('ward').addEventListener('click',()=>{if(stage!=='play'||inputLock||cut)return;returnToPlay=true;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');});
+$('sail').addEventListener('click',()=>{audioOn();if(returnToPlay){returnToPlay=false;player.rotation.y=wardYaw;setStage('play');}else{const j=$('startAt').value;if(j!=='start')jumpTo(j);else startIntro();}});
+$('ward').addEventListener('click',()=>{if(stage!=='play'||inputLock||cut)return;returnToPlay=true;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';$('startWrap').hidden=true;setStage('creator');});
 
 // ---------- captain intro: uniform, floating head with cap, pixel glove hands (stepped "on twos" like a comic) ----------
 const CAP=[
@@ -1421,6 +1421,19 @@ function startWake(){
     c.g.position.set(WAKE.x+(i?0.9:-0.9),groundY(WAKE.x,WAKE.z),WAKE.z-3.95);c.seq='curious';c.seqT=0;c.panic=0;c.tiltDir=i?-1:1;c.h.rotation.z=0;swapMark(c,'?','#3a86ff');});
   wakeT=-1;wakePhase='pov';povT=0;dizzyT=0;setEyes(0,0);fade(0,900);setObj('...');
 }
+// ---------- start at a later part (for testing, and for replaying a favourite bit) ----------
+function jumpTo(k){
+  setStage('play');bars(false);fade(1,0);setTimeout(()=>fade(0,600),60);$('white').classList.remove('on');tumble=-1;face=null;inputLock=false;hideSelf=false;shipV=0;camMode='chase';
+  BLZ.visible=false;blzOn=false;storm=0;VOY.forEach(v=>v.g.visible=false);ship.visible=false;cap3.visible=false;bubble.visible=false;
+  wakeT=1;wakePhase='up';povT=0;dizzyT=0;setEyes(1,1);
+  cubs.forEach((c,i)=>{c.g.visible=true;c.idx=i;c.seq=null;c.settled=false;c.flee=false;c.trail=false;c.lead=false;c.slide=false;c.runIn=null;c.wp=0;if(c.heartS){c.g.remove(c.heartS);c.heartS=null;}swapMark(c,null);});
+  const p=player.position;
+  if(k==='slide'){startSlide();return;}
+  if(k==='igloo'){chapter='valley';p.set(IG.x+IGR+9,GY,IG.z+1);player.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camPos.set(p.x+5,p.y+4,p.z);
+    cubs.forEach((c,i)=>{c.lead=true;c.wp=LEADP.length-1;c.g.position.set(IG.x+IGR+3.4,GY,IG.z+(i?1.6:-1.6));});return;}
+  if(k==='free'){p.set(IG.x+IGR+5,GY,IG.z+1.5);player.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camPos.set(p.x+5,p.y+4,p.z);
+    elder.visible=true;elder.position.set(IG.x+8.6,GY,IG.z-5.9);elderHome=elder.position.clone();startFree();if(!invCount('rod'))invAdd('rod');}}
+{const sel=$('startAt'),q=new URLSearchParams(location.search).get('start');if(q&&[...sel.options].some(o=>o.value===q))sel.value=q;}
 // ---------- chapter 2: through the ice arch, into the light ----------
 function archCine(){
   chapter='arch';inputLock=true;bars(true);camMode='cut';const W=-Math.PI/2;
