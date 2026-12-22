@@ -100,7 +100,7 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
 <div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Bag: I · Tasks: J</div>
-<div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button></div>
+<div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button><button id="fish" type="button">Fish</button></div>
 <div id="post"></div>
 <svg id="eyes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="em"><rect width="100" height="100" fill="white"/><ellipse id="eL" cx="31" cy="50" rx="26" ry="0" fill="black"/><ellipse id="eR" cx="69" cy="50" rx="26" ry="0" fill="black"/></mask></defs><rect width="100" height="100" fill="#05070c" mask="url(#em)"/></svg>
 <div id="white"></div><div id="flash"></div><div id="area"><b></b><span></span></div><div id="fade"></div>
@@ -110,9 +110,12 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 <div id="caption" aria-live="polite"></div>
 <div id="actionbar" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button></div>
+<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button><button id="mapBtn" class="mcb" type="button" aria-label="Open map (M)" hidden>Map</button></div>
 <div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b>Inventory</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
   <div id="invGrid" class="grid"></div><div class="gap"></div><div id="invHot" class="grid"></div><div id="invInfo" class="info"></div></div></div>
+<div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b>The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><p class="mapkey">Yellow rings show where your tasks are. M opens and closes the map.</p></div></div>
+<div id="reel" role="dialog" aria-label="Reel in the trash"><div class="panel"><div class="rh"><img id="reelIcon" alt=""><div><b>Reel in: <span id="reelName"></span></b><span id="reelMsg">Tap REEL as fast as you can!</span></div></div>
+  <div class="rbar"><i id="reelBar"></i></div><div class="rbtns"><button id="reelTap" class="big" type="button">REEL!</button><button id="reelQuit" class="mcb" type="button">Let go</button></div><p class="rk">Keyboard: tap Space or E again and again</p></div></div>
 <div id="tasks" class="sheet" role="dialog" aria-label="Tasks"><div class="panel"><div class="ph"><b>Tasks</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><div id="taskList"></div></div></div>
 <div id="dlg" role="dialog" aria-live="polite"><canvas id="portE" width="64" height="64" aria-hidden="true"></canvas><canvas id="portP" class="hide" width="64" height="64" aria-hidden="true"></canvas><div class="tag" id="dlgTag">Elder Emperor</div><div class="box"><p id="txt"></p><div class="ch" id="ch"></div></div></div>
 
@@ -184,6 +187,21 @@ body[data-stage=intro] #intro{display:block}
 body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
+#fish{background:#3a6ea8!important}
+#mapCv{display:block;width:min(88vw,620px,calc((92vh - 110px)*1.09));height:auto;image-rendering:pixelated;border:3px solid #000}
+.mapkey{margin:8px 0 0;font-size:14px}
+#reel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:28;display:none;width:min(520px,94vw)}
+#reel.open{display:block}
+#reel .rh{display:flex;gap:12px;align-items:center;margin-bottom:10px}#reel .rh img{width:48px;height:48px;image-rendering:pixelated;background:#8b8b8b;border:3px solid #373737}
+#reel .rh b{display:block;font-size:20px}#reel .rh span{font-size:16px}
+#reel .rbar{height:26px;background:#373737;border:3px solid #000;position:relative;overflow:hidden}
+#reel .rbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#7fe07f,#3d9c3d);transition:width .08s linear}
+#reel .rbar i.tug{background:linear-gradient(#ff8a7a,#c8342b)}
+#reel .rbtns{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+#reelTap{flex:1;min-height:76px;font-size:30px;touch-action:manipulation}#reelTap.hit{animation:rhit .12s steps(2)}
+@keyframes rhit{50%{transform:scale(.95)}}
+#reel .rk{margin:8px 0 0;font-size:13px}
+@media (pointer:coarse){#reel .rk{display:none}}
 </style>
 <div id="intro">
   <div id="cabin"><div id="port"><div id="sea"></div><div id="gull"></div></div><div id="lamp"><i></i><b></b></div><div id="burst"></div><div id="halftone"></div>
