@@ -99,7 +99,7 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
   <button class="pill" id="ward" type="button">Wardrobe</button>
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
-<div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Bag: I · Tasks: J</div>
+<div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Fish: E · Bag: I · Tasks: J · Map: M</div>
 <div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button><button id="fish" type="button">Fish</button></div>
 <div id="post"></div>
 <svg id="eyes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="em"><rect width="100" height="100" fill="white"/><ellipse id="eL" cx="31" cy="50" rx="26" ry="0" fill="black"/><ellipse id="eR" cx="69" cy="50" rx="26" ry="0" fill="black"/></mask></defs><rect width="100" height="100" fill="#05070c" mask="url(#em)"/></svg>
@@ -107,6 +107,13 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 <button id="skip" class="mcb" type="button" aria-label="Skip cutscene (Esc)">Skip &#9654;&#9654;</button>
 <div id="combo"></div>
 <div id="tip"></div>
+<div id="frost" aria-hidden="true"></div>
+<div id="cold" role="status" aria-label="Body warmth"><b>Warmth</b><div class="cb"><i id="coldBar"></i></div><span id="coldMsg">Get out of the water!</span></div>
+<div id="tefEnd" class="sheet" role="dialog" aria-label="About The Earth Prize"><div class="panel tefp"><div class="ph"><b>Thanks for playing!</b><button class="mcb x" type="button" id="tefClose" aria-label="Close">X</button></div>
+  <p><b>Earth Voyagers</b> was made by Syed Ibraheem for <b>The Earth Prize (TEF)</b> community.</p>
+  <p>The Earth Prize is the world's largest environmental competition for students aged 13 to 19. Teams of 1 to 5 students build real ideas to protect the planet, get mentors, and compete for over $100,000 in prizes. It is run by The Earth Foundation, a nonprofit in Geneva, Switzerland.</p>
+  <p>Have an idea to help the planet? Find out more at <a href="https://www.theearthprize.org" target="_blank" rel="noopener">theearthprize.org</a>.</p>
+  <p class="small">A community-made game, not an official Earth Foundation product. The main story is coming soon!</p></div></div>
 <div id="mini" role="button" tabindex="0" aria-label="Minimap. Tap to open the big map"><canvas id="miniCv" width="320" height="320"></canvas><div id="miniPin"></div></div>
 <div id="caption" aria-live="polite"></div>
 <div id="actionbar" aria-live="polite"></div>
@@ -143,7 +150,7 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
-    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 8 · minimap and map pins</span></div>
+    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 9 · swimming, hills, TEF Field Station · made for The Earth Prize (TEF) community</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -190,6 +197,14 @@ body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
 #fish{background:#3a6ea8!important}
+#frost{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,230,255,.55) 72%,rgba(240,250,255,.95));box-shadow:inset 0 0 80px 30px rgba(220,240,255,.8)}
+#cold{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.65);color:#fff;padding:6px 12px;text-shadow:2px 2px 0 #3f3f3f;font-size:15px}
+#cold.on{display:flex}#cold .cb{width:min(220px,40vw);height:16px;background:#373737;border:3px solid #000;position:relative}
+#cold .cb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffb36b,#e4572e);width:100%}#cold .cb i.low{background:linear-gradient(#9fe3ff,#3a86ff);animation:cblink .5s steps(2) infinite}
+@keyframes cblink{50%{opacity:.45}}body.pov #cold,body.cine #cold{display:none}
+.tefp{max-width:min(560px,94vw);font-size:16px;line-height:1.45}.tefp p{margin:8px 0}.tefp a{color:#1f5f2e;font-weight:700}.tefp .small{font-size:13px;opacity:.8}
+/* the joystick and the big action buttons are for touch screens; on a laptop or PC you use the keyboard */
+body.desk #joy{display:none!important}
 #mini{position:fixed;left:12px;top:62px;width:clamp(120px,24vmin,190px);z-index:6;display:none;cursor:pointer}
 #mini.on{display:block}body.pov #mini,body.cine #mini,body.talking #mini{display:none}
 #miniCv{display:block;width:100%;height:auto;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
@@ -314,7 +329,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

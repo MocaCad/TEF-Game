@@ -10,9 +10,10 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 | | Keyboard | Touch |
 |---|---|---|
-| Move | W A S D or arrow keys | Joystick, bottom left |
+| Move | W A S D or arrow keys | Joystick, bottom left (only shows on touch screens) |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
+| Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |
 | Fish (reel in trash) | E or F near trash in the water, then tap Space or E fast | Fish button, then tap REEL fast |
 | Map (after the igloo) | M | Map button |
 | Pin a place on the map | Click it on the big map | Tap it on the big map |
