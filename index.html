@@ -142,6 +142,7 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
+    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 7 · slide, fishing, map</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -188,6 +189,8 @@ body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
 #fish{background:#3a6ea8!important}
+#startWrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 20px 4px;border-top:3px solid #8b8b8b;font-size:15px}#startWrap[hidden]{display:none}
+#startAt{min-height:40px;font:inherit;font-size:15px;padding:2px 8px;flex:1;min-width:200px}#ver{width:100%;font-size:12px;opacity:.75}
 #mapCv{display:block;width:min(88vw,620px,calc((92vh - 110px)*1.09));height:auto;image-rendering:pixelated;border:3px solid #000}
 .mapkey{margin:8px 0 0;font-size:14px}
 #reel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:28;display:none;width:min(520px,94vw)}
@@ -302,7 +305,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=7"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
