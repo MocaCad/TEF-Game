@@ -13,4 +13,4 @@ GitHub Pages updates about a minute later. Reload the game to hear it.
 
 Only upload music you're allowed to share: this repository and the game site are public.
 
-How to find the secret: pet one of the chicks 20 times in a row, quickly.
+How to find the secret: pet one of the chicks 50 times in a row, quickly.

@@ -1816,9 +1816,9 @@ function makePetHand(){const cv=document.createElement('canvas');cv.width=cv.hei
 function pet(c){
   audioOn();handCub=c;patDip=1;c.sqv=-8.5;c.happy=1.3;combo=time-lastPet<0.9?combo+1:1;lastPet=time;comboT=1.4;pHappy=1.2;
   heart(c.g.position,combo);if(combo>8&&combo%2===0)heart(c.g.position,combo);chirp(combo);
-  if(combo%10===0&&combo<20)c.spin=1;
-  if(combo>=14&&combo<20&&!DISCO.on)actionbar(combo>=17?'Something is happening...!':'The chick is getting excited...');
-  if(combo===20&&!DISCO.on&&DISCO.cool<=0&&chapter==='free'){c.dspin=0;c.dang=0;combo=0;}
+  if(combo%10===0&&combo<50)c.spin=1;
+  if(combo>=35&&combo<50&&!DISCO.on)actionbar(combo>=43?'Something is happening...!':'The chick is getting excited...');
+  if(combo===50&&!DISCO.on&&DISCO.cool<=0&&chapter==='free'){c.dspin=0;c.dang=0;combo=0;}
   const e=$('combo');e.textContent=combo>1?`x${combo} pets!`:'';e.style.opacity=combo>1?1:0;}
 const v3=new THREE.Vector3(),ALLCUBS=[...cubs,pip];
 $('c').addEventListener('pointerdown',e=>{audioOn();if(stage!=='play'||dOpen||inputLock)return;
