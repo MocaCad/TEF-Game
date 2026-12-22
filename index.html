@@ -107,13 +107,14 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 <button id="skip" class="mcb" type="button" aria-label="Skip cutscene (Esc)">Skip &#9654;&#9654;</button>
 <div id="combo"></div>
 <div id="tip"></div>
+<div id="mini" role="button" tabindex="0" aria-label="Minimap. Tap to open the big map"><canvas id="miniCv" width="320" height="320"></canvas><div id="miniPin"></div></div>
 <div id="caption" aria-live="polite"></div>
 <div id="actionbar" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button><button id="mapBtn" class="mcb" type="button" aria-label="Open map (M)" hidden>Map</button></div>
 <div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b>Inventory</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
   <div id="invGrid" class="grid"></div><div class="gap"></div><div id="invHot" class="grid"></div><div id="invInfo" class="info"></div></div></div>
-<div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b>The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><p class="mapkey">Yellow rings show where your tasks are. M opens and closes the map.</p></div></div>
+<div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b>The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><div id="pinList"></div><p class="mapkey">Yellow rings: your tasks. Coloured dots: trash to fish out. Tap anywhere to drop a pin, tap a place to pin it. M opens and closes the map.</p></div></div>
 <div id="reel" role="dialog" aria-label="Reel in the trash"><div class="panel"><div class="rh"><img id="reelIcon" alt=""><div><b>Reel in: <span id="reelName"></span></b><span id="reelMsg">Tap REEL as fast as you can!</span></div></div>
   <div class="rbar"><i id="reelBar"></i></div><div class="rbtns"><button id="reelTap" class="big" type="button">REEL!</button><button id="reelQuit" class="mcb" type="button">Let go</button></div><p class="rk">Keyboard: tap Space or E again and again</p></div></div>
 <div id="tasks" class="sheet" role="dialog" aria-label="Tasks"><div class="panel"><div class="ph"><b>Tasks</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><div id="taskList"></div></div></div>
@@ -142,7 +143,7 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
-    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 7 · slide, fishing, map</span></div>
+    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 8 · minimap and map pins</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -189,9 +190,17 @@ body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
 #fish{background:#3a6ea8!important}
+#mini{position:fixed;left:12px;top:62px;width:clamp(120px,24vmin,190px);z-index:6;display:none;cursor:pointer}
+#mini.on{display:block}body.pov #mini,body.cine #mini,body.talking #mini{display:none}
+#miniCv{display:block;width:100%;height:auto;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+#miniPin{margin-top:4px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:3px 6px;text-align:center;text-shadow:1px 1px 0 #3f3f3f;display:none}
+#mapCv{cursor:crosshair}
+#map .panel{width:min-content}#map .mapkey{min-width:100%}
+#pinList{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px}#pinList .none{opacity:.8}
+.pinb{min-height:36px;font-size:14px;padding:2px 10px}
 #startWrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 20px 4px;border-top:3px solid #8b8b8b;font-size:15px}#startWrap[hidden]{display:none}
 #startAt{min-height:40px;font:inherit;font-size:15px;padding:2px 8px;flex:1;min-width:200px}#ver{width:100%;font-size:12px;opacity:.75}
-#mapCv{display:block;width:min(88vw,620px,calc((92vh - 110px)*1.09));height:auto;image-rendering:pixelated;border:3px solid #000}
+#mapCv{display:block;width:min(88vw,620px,calc((92vh - 190px)*1.09));height:auto;image-rendering:pixelated;border:3px solid #000}
 .mapkey{margin:8px 0 0;font-size:14px}
 #reel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:28;display:none;width:min(520px,94vw)}
 #reel.open{display:block}
@@ -305,7 +314,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

@@ -15,6 +15,7 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 | Pet a penguin | Space | Pet button |
 | Fish (reel in trash) | E or F near trash in the water, then tap Space or E fast | Fish button, then tap REEL fast |
 | Map (after the igloo) | M | Map button |
+| Pin a place on the map | Click it on the big map | Tap it on the big map |
 | Inventory | I or Tab | Bag button |
 | Task list | J | Tasks button |
 | Pick hotbar slot | 1 to 9 | Tap the slot |

@@ -1285,19 +1285,79 @@ function mapMarks(){const t=id=>T(id),A=id=>t(id).state==='active',L=id=>t(id).s
 function drawMap(){const cv=$('mapCv');if(!mapBase)mapBase=drawMapBase();if(cv.width!==mapBase.width){cv.width=mapBase.width;cv.height=mapBase.height;}
   const x=cv.getContext('2d'),now=performance.now()/1000;x.imageSmoothingEnabled=false;x.drawImage(mapBase,0,0);
   x.font='700 12px "Pixelify Sans",monospace';x.textBaseline='middle';
-  const marks=mapMarks();
+  const marks=mapMarks();mapHits.length=0;
+  // trash still waiting to be fished out
+  for(const o of liveTrash()){const [u,v]=mapXY(o.g.position.x,o.g.position.z);x.fillStyle='#000';x.fillRect(u-4,v-4,8,8);x.fillStyle=TRASHC[o.id]||'#fff';x.fillRect(u-2.5,v-2.5,5,5);}
   for(const m of marks){const [u,v]=mapXY(m.p[0],m.p[1]);
     if(m.hi){const r=12+Math.sin(now*5)*3;x.strokeStyle='#ffe14d';x.lineWidth=3;x.beginPath();x.arc(u,v,r,0,7);x.stroke();}
     x.fillStyle='#000';x.fillRect(u-8,v-8,16,16);x.fillStyle=m.c;x.fillRect(u-6,v-6,12,12);
     x.fillStyle=m.c==='#ffffff'||m.c==='#c9d2de'||m.c==='#f2c14e'||m.c==='#96cdee'||m.c==='#9fb7c9'?'#1d1d1d':'#ffffff';x.textAlign='center';x.fillText(m.g,u,v+1);
-    x.textAlign='left';const tw=x.measureText(m.n).width,lx=u+tw+24>cv.width?u-tw-18:u+10;x.fillStyle='rgba(16,16,16,.72)';x.fillRect(lx,v-8,tw+8,16);x.fillStyle=m.hi?'#ffe14d':'#ffffff';x.fillText(m.n,lx+4,v+1);}
+    x.textAlign='left';const tw=x.measureText(m.n).width,lx=u+tw+24>cv.width?u-tw-18:u+10;x.fillStyle='rgba(16,16,16,.72)';x.fillRect(lx,v-8,tw+8,16);x.fillStyle=m.hi?'#ffe14d':'#ffffff';x.fillText(m.n,lx+4,v+1);
+    mapHits.push({m,x0:Math.min(u-9,lx),x1:Math.max(u+9,lx+tw+8),y0:v-10,y1:v+10});
+    if(isPinned(m.n))drawPinIcon(x,u,v-10);}
+  for(const pn of PINS)if(pn.key==='custom'){const [u,v]=mapXY(pn.p[0],pn.p[1]);drawPinIcon(x,u,v);}
   // you are here
   const P0=player.position,[pu,pv]=mapXY(P0.x,P0.z),a=player.rotation.y;
   x.save();x.translate(pu,pv);x.rotate(-a);x.fillStyle='#000';x.beginPath();x.moveTo(0,12);x.lineTo(-9,-8);x.lineTo(0,-3);x.lineTo(9,-8);x.closePath();x.fill();
   x.fillStyle='#4fd1ff';x.beginPath();x.moveTo(0,9);x.lineTo(-6,-5);x.lineTo(0,-1);x.lineTo(6,-5);x.closePath();x.fill();x.restore();
   x.textAlign='left';x.fillStyle='rgba(16,16,16,.72)';x.fillRect(pu+12,pv+8,34,16);x.fillStyle='#4fd1ff';x.fillText('You',pu+16,pv+17);}
 function toggleMap(on){const el=$('map');on=on==null?!el.classList.contains('open'):on;if(on&&!mapUnlocked)return;el.classList.toggle('open',on);clearInterval(mapT);
-  if(on){toggleInv(false);toggleTasks(false);drawMap();mapT=setInterval(drawMap,250);}}
+  if(on){toggleInv(false);toggleTasks(false);drawMap();drawPinList();mapT=setInterval(drawMap,250);}}
+
+// ======================================================================
+// PINS AND THE MINIMAP (GTA style: follows you, turns with the camera)
+// ======================================================================
+const PINS=[],mapHits=[],MAXPINS=5;
+const TRASHC={bottle:'#8fd3ff',can:'#ff5a4a',bag:'#ffffff',rope:'#d9a86a',net:'#4fd17f',plank:'#a8744a'};
+function liveTrash(){return PICK.filter(o=>!o.taken&&o!==FISH.o&&T(o.task).state==='active'&&!(o.task==='bram'&&invCount('plank')>=3));}
+const isPinned=n=>PINS.some(p=>p.key==='mark'&&p.n===n);
+function pinPos(pn){if(pn.key==='custom')return pn.p;const m=mapMarks().find(m=>m.n===pn.n);return m?m.p:pn.p;}
+function drawPinIcon(x,u,v,sc=1){x.save();x.translate(u,v);x.scale(sc,sc);x.fillStyle='#000';x.beginPath();x.arc(0,-13,8,0,7);x.fill();x.beginPath();x.moveTo(-6,-9);x.lineTo(0,1);x.lineTo(6,-9);x.fill();
+  x.fillStyle='#ff3b5c';x.beginPath();x.arc(0,-13,6,0,7);x.fill();x.beginPath();x.moveTo(-4.5,-10);x.lineTo(0,-2);x.lineTo(4.5,-10);x.fill();x.fillStyle='#fff';x.fillRect(-2,-15,4,4);x.restore();}
+function setPin(pn){const i=PINS.findIndex(p=>p.key===pn.key&&(pn.key==='custom'||p.n===pn.n));
+  if(i>=0){PINS.splice(i,1);actionbar('Pin removed');}else{if(PINS.length>=MAXPINS)PINS.shift();PINS.push(pn);actionbar('Pinned: '+pn.n);popSnd();}drawMap();drawPinList();}
+function drawPinList(){const L=$('pinList');L.innerHTML='';if(!PINS.length){L.innerHTML='<span class="none">Tap a place or a marker to pin it. Pins show on your minimap.</span>';return;}
+  PINS.forEach((pn,i)=>{const b=document.createElement('button');b.type='button';b.className='mcb pinb';const P0=player.position,q=pinPos(pn);
+    b.textContent=`\u{1F4CD} ${pn.n} \u00b7 ${Math.round(Math.hypot(q[0]-P0.x,q[1]-P0.z))} m  \u2715`;b.setAttribute('aria-label','Remove pin '+pn.n);
+    b.addEventListener('click',e=>{e.stopPropagation();PINS.splice(i,1);drawMap();drawPinList();});L.appendChild(b);});}
+$('mapCv').addEventListener('click',e=>{const cv=$('mapCv'),r=cv.getBoundingClientRect(),u=(e.clientX-r.left)*cv.width/r.width,v=(e.clientY-r.top)*cv.height/r.height;
+  const h=mapHits.find(h=>u>=h.x0&&u<=h.x1&&v>=h.y0&&v<=h.y1);
+  if(h){setPin({key:'mark',n:h.m.n,p:h.m.p});return;}
+  const c=PINS.find(p=>p.key==='custom');if(c){const [cu,cv2]=mapXY(c.p[0],c.p[1]);if(Math.hypot(u-cu,v-cv2+8)<14){setPin(c);return;}PINS.splice(PINS.indexOf(c),1);}
+  setPin({key:'custom',n:'Your pin',p:[MAPB.x0+u/MAPB.s,MAPB.z0+v/MAPB.s]});});
+// tall light beams over pinned places, so you can find them in the world too
+const BEAMS=[...Array(MAXPINS)].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,70,10,1,true),new THREE.MeshBasicMaterial({color:0xff2d55,transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.visible=false;m.renderOrder=5;scene.add(m);return m;});
+function updatePins(){const P0=player.position;BEAMS.forEach((b,i)=>{const pn=PINS[i];b.visible=!!pn&&chapter==='free';if(!pn)return;const q=pinPos(pn);b.position.set(q[0],groundY(q[0],q[1])+35,q[1]);});
+  // walking up to your own pin clears it, like a waypoint
+  for(let i=PINS.length-1;i>=0;i--){const pn=PINS[i];if(pn.key!=='custom')continue;if(Math.hypot(pn.p[0]-P0.x,pn.p[1]-P0.z)<5){PINS.splice(i,1);actionbar('You reached your pin');chirp(3);}}}
+let miniT=0;
+function drawMini(){const cv=$('miniCv');if(!mapBase)mapBase=drawMapBase();const x=cv.getContext('2d'),S=cv.width,R=S/2,P0=player.position,VIEW=44,z=(R-6)/(VIEW*MAPB.s);
+  // the minimap turns with the camera, so "up" is always the way you are looking
+  const a=camMode==='chase'?camYaw:player.rotation.y,th=-Math.PI/2-Math.atan2(Math.cos(a),Math.sin(a)),c=Math.cos(th),sn=Math.sin(th);
+  const to=(wx,wz)=>{const dx=(wx-P0.x)*MAPB.s*z,dy=(wz-P0.z)*MAPB.s*z;return [dx*c-dy*sn,dx*sn+dy*c];};
+  const [pu,pv]=mapXY(P0.x,P0.z);
+  x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(R,R,R-5,0,7);x.clip();x.fillStyle='#d8e4ef';x.fillRect(0,0,S,S);
+  x.save();x.translate(R,R);x.rotate(th);x.scale(z,z);x.imageSmoothingEnabled=false;x.drawImage(mapBase,-pu,-pv);x.restore();
+  // trash nearby
+  for(const o of liveTrash()){const [u,v]=to(o.g.position.x,o.g.position.z);if(u*u+v*v>(R-12)*(R-12))continue;x.fillStyle='#000';x.fillRect(R+u-6,R+v-6,12,12);x.fillStyle=TRASHC[o.id]||'#fff';x.fillRect(R+u-4,R+v-4,8,8);}
+  // places with something to do: shown at the edge when they are far away
+  const marks=mapMarks(),edge=R-16;
+  for(const m of marks){const [u0,v0]=to(m.p[0],m.p[1]),d=Math.hypot(u0,v0),far=d>edge;if(far&&!m.hi)continue;const k=far?edge/d:1,u=R+u0*k,v=R+v0*k;
+    x.fillStyle='#000';x.fillRect(u-9,v-9,18,18);x.fillStyle=m.hi?'#ffe14d':m.c;x.fillRect(u-7,v-7,14,14);x.fillStyle=m.hi?'#1d1d1d':(['#ffffff','#c9d2de','#f2c14e','#96cdee','#9fb7c9'].includes(m.c)?'#1d1d1d':'#fff');
+    x.font='700 13px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(m.g,u,v+1);}
+  // pins: always shown, stuck to the edge when far
+  let near=null,nd=1e9;for(const pn of PINS){const q=pinPos(pn),[u0,v0]=to(q[0],q[1]),d=Math.hypot(u0,v0),k=d>edge?edge/d:1;drawPinIcon(x,R+u0*k,R+v0*k+9,1.3);
+    const wd=Math.hypot(q[0]-P0.x,q[1]-P0.z);if(wd<nd){nd=wd;near=pn;}}
+  x.restore();
+  // rim, north marker and the player arrow
+  x.lineWidth=8;x.strokeStyle='#000';x.beginPath();x.arc(R,R,R-5,0,7);x.stroke();x.lineWidth=4;x.strokeStyle='#c6c6c6';x.beginPath();x.arc(R,R,R-6,0,7);x.stroke();
+  const nx=-sn*(-1),ny=c*(-1),[nu,nv]=[(0*c-(-1)*sn)*(R-12),(0*sn+(-1)*c)*(R-12)];x.fillStyle='#000';x.fillRect(R+nu-12,R+nv-12,24,24);x.fillStyle='#ffe14d';x.font='700 17px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('N',R+nu,R+nv+1);
+  const fy=player.rotation.y,fu=Math.sin(fy),fv=Math.cos(fy),au=fu*c-fv*sn,av=fu*sn+fv*c,ang=Math.atan2(av,au)-Math.PI/2;
+  x.save();x.translate(R,R);x.rotate(ang);x.scale(1.4,1.4);x.fillStyle='#000';x.beginPath();x.moveTo(0,12);x.lineTo(-9,-8);x.lineTo(0,-3);x.lineTo(9,-8);x.closePath();x.fill();
+  x.fillStyle='#4fd1ff';x.beginPath();x.moveTo(0,9);x.lineTo(-6,-5);x.lineTo(0,-1);x.lineTo(6,-5);x.closePath();x.fill();x.restore();
+  $('miniPin').textContent=near?`\u{1F4CD} ${near.n} \u00b7 ${Math.round(nd)} m`:'';$('miniPin').style.display=near?'block':'none';}
+function tickMini(dt){const on=mapUnlocked&&stage==='play'&&chapter==='free';$('mini').classList.toggle('on',on);if(!on)return;updatePins();miniT-=dt;if(miniT<=0){miniT=0.07;drawMini();}}
+$('mini').addEventListener('click',e=>{e.stopPropagation();toggleMap(true);});
 
 // ======================================================================
 // STORY
@@ -1832,6 +1892,7 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
+  tickMini(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock){let bd=3.4;
