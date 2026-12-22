@@ -33,9 +33,9 @@ The game loads its 3D models with web requests, so opening `index.html` straight
 
 If the game is slow or shows a graphics error, add `?gfx=low` to the end of the address, or use the "Graphics" button in the character creator.
 
-## Add your own captain's face
+## Add your own captain art
 
-Put a square picture named `captain_face.png` next to `index.html`, and the captain will wear it in the cabin and on the ship.
+Put a square picture named `captain.png` next to `index.html` (on GitHub: Add file › Upload files). It shows in the captain's pop-up dialogue and as the 3D captain's face. Without it, a pixel-art captain is shown.
 
 ## Files
 

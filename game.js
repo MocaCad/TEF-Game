@@ -692,7 +692,7 @@ $('ward').addEventListener('click',()=>{if(stage!=='play'||inputLock||cut)return
 // ---------- captain intro: uniform, floating head with cap, pixel glove hands (stepped "on twos" like a comic) ----------
 const CAP=[
   ['tip','wave','thumb',"Ahoy, voyagers! Welcome aboard the Earth Voyager. I'm your captain: best sailor on the seven seas, and the only one who remembered snacks."],
-  ['happy','come','come',"Everyone on this ship is from The Earth Prize community: students from all over the world with ideas to protect the planet. On this trip you'll see what we're all fighting for."],
+  ['happy','come','come',"This voyage is backed by The Earth Prize: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed!"],
   ['talk','open','point',"First stop: Antarctica, the coldest place on Earth. A research station there once measured -89.2 °C. Bring a jacket. Actually, bring three."],
   ['wink','thumb','peace',"And yet it's packed with life! Emperor penguins raise their chicks right through the dark winter, out on the sea ice. Tough little birds."],
   ['happy','come','come',"Aaand here's the dock! Everybody off. I'll swing back to pick you up later... probably."],
@@ -729,7 +729,25 @@ function drawFace(kind,mo,bl){const cv=$('face'),x=cv.getContext('2d');x.clearRe
   else if(kind==='shock'){eye(12,'big');eye(20,'big');r('#22293d',8,10,5,1);r('#22293d',19,10,5,1);r('#22293d',14,21,4,1);r('#7a2e2e',14,22,4,mo?5:4);r('#22293d',13,22,1,4);r('#22293d',18,22,1,4);}
   else{eye(12,E('open'));eye(20,E('open'));if(mo){r('#22293d',13,21,6,1);r('#7a2e2e',13,22,6,3);r('#e8737a',15,24,2,1);}else{r('#22293d',13,22,6,1);r('#7a2e2e',14,23,4,1);}}}
 let customFace=false;
-{const im=$('faceImg');im.onload=()=>{customFace=true;im.hidden=false;$('face').hidden=true;};im.onerror=()=>{};im.src='captain_face.png';}
+// your own captain art: put captain.png (or captain_face.png) next to index.html and it shows in the pop-ups and on the 3D captain's face
+{const im=$('faceImg');im.onload=()=>{customFace=true;im.hidden=false;$('face').hidden=true;};im.onerror=()=>{if(!im.dataset.tried){im.dataset.tried=1;im.src='captain_face.png';}};im.src='captain.png';
+  const art=new Image();art.onload=()=>{document.querySelectorAll('.capArt').forEach(e=>{e.src=art.src;e.hidden=false;});document.querySelectorAll('.capPx').forEach(c=>c.hidden=true);};
+  art.onerror=()=>{if(!art.dataset.tried){art.dataset.tried=1;art.src='captain_face.png';}};art.src='captain.png';}
+// otherwise: a pixel-art captain portrait, talking and blinking along with the 3D one
+let capPortKey='';
+function drawCapPortrait(kind,mo,bl){const key=kind+!!mo+!!bl;if(key===capPortKey)return;capPortKey=key;drawFace(kind,mo,bl);
+  document.querySelectorAll('.capPx').forEach(cv=>{const x=cv.getContext('2d');x.imageSmoothingEnabled=false;const r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+    r('#5d3b22',0,0,64,64);r('#6d4429',0,0,64,8);r('#7b4e2e',0,24,64,3);r('#7b4e2e',0,44,64,3);                 // cabin wall
+    r('#141c33',4,50,56,14);r('#1f2d4f',6,51,52,13);r('#ffffff',26,50,12,14);r('#c8342b',30,52,4,10);r('#f2c14e',8,51,12,3);r('#f2c14e',44,51,12,3); // uniform
+    x.drawImage($('face'),8,6,48,48);
+    r('#141821',9,6,46,5);r('#ffffff',10,2,44,6);r('#e6ebf2',10,6,44,1);r('#1f2d4f',8,9,48,5);r('#141821',12,14,40,2);r('#f2c14e',28,3,8,6);r('#a37a17',30,5,4,2);}); // cap
+}
+let capSayT=null,capSayTimer=null;
+function capSay(text,ms=3200,who='Captain'){const el=$('capSay'),pt=$('capPortS');$('capSayTag').textContent=who;el.classList.add('on');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  clearInterval(capSayT);clearTimeout(capSayTimer);const p=$('capSayTxt');let i=0;p.textContent='';pt.classList.add('talk');capTalk=true;
+  capSayT=setInterval(()=>{i+=2;p.textContent=text.slice(0,i);if(i>=text.length){clearInterval(capSayT);pt.classList.remove('talk');capTalk=false;}},24);
+  capSayTimer=setTimeout(()=>el.classList.remove('on'),ms+text.length*24);}
+let capTalk=false;
 let capI=0,typing=null,capPose=['wave','thumb'],capMood='happy';
 function typeText(el,text,done){clearInterval(typing);let i=0;el.textContent='';
   const fin=()=>{clearInterval(typing);typing=null;el.textContent=text;done&&done();};
@@ -1416,19 +1434,19 @@ const WATERY=-30.6,SWIMY=WATERY-0.95;
 const isWater=(x,z)=>x<-40.5&&gH(x,z)<WATERY-0.05;
 const standY=(x,z)=>isWater(x,z)?SWIMY:groundY(x,z);
 let swimming=false,coldness=0,lastLand=new THREE.Vector3(),freezing=false,splT=0,warnedCold=false;
-function canStep(p,x,z){const wa=isWater(p.x,p.z),wb=isWater(x,z);
+function canStep(p,x,z){if(x<GX0+3||x>GX0+NX-3||z<GZ0+3||z>GZ0+NZ-3)return false;const wa=isWater(p.x,p.z),wb=isWater(x,z);
   if(wa!==wb){const land=wa?groundY(x,z):groundY(p.x,p.z);return land<=WATERY+1.3;}   // in and out over a low edge
   return Math.abs(standY(x,z)-standY(p.x,p.z))<=0.6;}
 function tickCold(dt,p,moving){const inW=stage==='play'&&isWater(p.x,p.z);
   if(inW&&!swimming){swimming=true;puff(p.x,WATERY+0.1,p.z,8,1.2);popSnd();if(!warnedCold){warnedCold=true;toast('Brrr!','Antarctic water is about -1.8 °C. Get out before you freeze!','fish');}}
   if(!inW&&swimming){swimming=false;puff(p.x,WATERY+0.2,p.z,5,0.8);}
   if(!inW&&!freezing&&stage==='play'&&!cut)lastLand.copy(p);
-  if(inW&&!freezing){coldness=Math.min(1,coldness+dt/12);splT-=dt;if(moving&&splT<0){splT=0.25;puff(p.x,WATERY+0.05,p.z,2,0.5);}}
+  if(inW&&!freezing&&!dOpen){coldness=Math.min(1,coldness+dt/12);splT-=dt;if(moving&&splT<0){splT=0.25;puff(p.x,WATERY+0.05,p.z,2,0.5);}}
   else coldness=Math.max(0,coldness-dt/5);
   const el=$('cold');el.classList.toggle('on',coldness>0.01);if(swimming!==el._sw){el._sw=swimming;$('coldMsg').textContent=swimming?'Get out of the water!':'Warming up...';}$('coldBar').style.width=(100-coldness*100).toFixed(1)+'%';$('coldBar').classList.toggle('low',coldness>0.65);
   $('frost').style.opacity=Math.max(0,(coldness-0.35)/0.65).toFixed(3);
   if(coldness>=1&&!freezing)freezeOut();}
-function freezeOut(){freezing=true;inputLock=true;if(FISH.o)endFish(false);$('white').classList.add('on');shake=0.2;
+function freezeOut(){freezing=true;if(dOpen)closeTalk();inputLock=true;if(FISH.o)endFish(false);$('white').classList.add('on');shake=0.2;
   setTimeout(()=>{player.position.copy(lastLand);swimming=false;coldness=0.55;$('white').classList.remove('on');inputLock=false;freezing=false;face='frightened';setTimeout(()=>{if(face==='frightened')face=null;},2200);
     toast('Too cold!','You crawled back onto the ice just in time. Icy water steals body heat about 25 times faster than cold air.','feather');},1200);}
 
@@ -1459,7 +1477,7 @@ function windSnd(len=8){if(!ac)return;try{const t=ac.currentTime,n=ac.createBuff
 let tipT=null;function tip(t){const e=$('tip');e.textContent=t;e.style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>e.style.opacity=0,2600);}
 let cut=null;
 function runCut(steps,done){cut={steps,i:0,t:0,done};steps[0].start&&steps[0].start.call(steps[0]);}
-function skipCut(){if(!cut||dOpen)return;const a=ac;ac=null;try{let n=0;while(cut&&n++<200){const st=cut.steps[cut.i];if(st.until)break;tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
+function skipCut(){if(!cut||dOpen)return;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until)break;tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
 $('skip').addEventListener('click',e=>{e.stopPropagation();skipCut();$('c').focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cut&&!dOpen)skipCut();});
 function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen);if(!cut)return;const st=cut.steps[cut.i];cut.t+=dt;st.update&&st.update.call(st,cut.t,dt);
@@ -1479,7 +1497,7 @@ function startIntro(){capI=0;setStage('intro');Object.assign(INT,{ph:'ext',t:0,e
 function introInside(){INT.ph='in';INT.t=0;ship.visible=false;CABIN.visible=true;shipV=0;document.body.classList.remove('introExt');bars(false);caption('');fade(0,500);capLine();$('capNext').focus();}
 function capLine(){const[mood,,,text]=CAP[capI];const[g,f]=GEST[capI];capMood=mood;capFace=f;capAnim=g;capNextAnim=g==='tip'?['wave',1.5]:null;introShot(capI);INT.lineT=0;
   VOY.forEach(v=>v.st=capI===1?'cheer':capI===4?'point':capI===5?'cheer':'idle');face=capI===2?'shocked':capI===3?'awe':null;
-  $('capNext').textContent=capI===CAP.length-1?'Hold on!':'Next';capFin=typeText($('capTxt'),text);}
+  $('capNext').textContent=capI===CAP.length-1?'Hold on!':'Next';capFin=typeText($('capTxt'),text);const d=$('capDlg');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');}
 function tickIntro(dt){INT.t+=dt;INT.lineT+=dt;
   if(INT.ph==='ext'){const t=INT.t,k=ease(Math.min(1,t/4.4)),sp=ship.position;
     camCut.pos.set(sp.x+40-26*k,2.2+9*k,sp.z+34-14*k);camCut.look.set(sp.x+2-6*k,4+3*k,sp.z);
@@ -1494,6 +1512,7 @@ function tickIntro(dt){INT.t+=dt;INT.lineT+=dt;
   if((capI===2||capI===3)&&INT.lineT>1.8)face=null;
   if(capI===1&&INT.lineT>2.2)VOY.forEach(v=>v.st='idle');
   if(INT.exit>=0){INT.exit+=dt;shake=Math.max(shake,0.12*(1-Math.min(1,INT.exit)));}}
+$('capSkip').addEventListener('click',e=>{e.stopPropagation();if(INT.ph!=='in'||INT.exit>=0)return;clearInterval(typing);typing=null;INT.exit=0;fade(1,400);setTimeout(()=>{INT.exit=-1;INT.ph='';leaveCabin();dockScene();},450);});
 $('capNext').addEventListener('click',e=>{e.stopPropagation();if(INT.ph!=='in'||INT.exit>=0)return;if(typing){capFin();return;}capI++;if(capI<CAP.length){capLine();return;}
   INT.exit=0;capAnim='wave';capFace='happy';rumbleSnd(0.7,0.1);VOY.forEach(v=>v.st='cheer');fade(1,650);
   setTimeout(()=>{INT.exit=-1;INT.ph='';leaveCabin();dockScene();},reduce?50:1000);});
@@ -1518,9 +1537,9 @@ function dockScene(){
     // 1. through the player's eyes: the captain tips his hat at the stern rail, waves "Have fun!", and the cruise ship pulls away
     {dur:5.6,start(){fade(0,700);camCut.fov=42;capAnim='tip';capNextAnim=['wave',1.6];hideSelf=true;},
       update(t){const hp=headPos();camCut.pos.set(hp.x,hp.y+0.1,hp.z);const cp=cap3.position;camCut.look.set(cp.x+0.4*Math.min(1,t/3),cp.y+2.7,cp.z);
-        if(t>1.6&&!this.b){this.b=1;sayBubble('Have fun!');capFace='wink';}if(t>2.0)shipV=Math.min(3.6,shipV+1.4/60);}},
+        if(t>1.6&&!this.b){this.b=1;capSay("Have fun out there! I'll toot the horn when I'm back. Probably!",2600);capFace='wink';}if(t>2.0)shipV=Math.min(3.6,shipV+1.4/60);}},
     // 2. the annoyed face, right in front of the camera
-    {dur:2.8,start(){face='annoyed';hideSelf=false;},update(t){camFront(3.3-t*0.25,0.5,0);if(t>1.6)bubble.visible=false;}},
+    {dur:2.8,start(){face='annoyed';hideSelf=false;$('capSay').classList.remove('on');},update(t){camFront(3.3-t*0.25,0.5,0);if(t>1.6)bubble.visible=false;}},
     // 3. a massive blizzard rolls in from the west, over the ice ridge
     {dur:4.6,start(){face=null;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
       update(t){player.rotation.y=lerpA(player.rotation.y,toHut,0.05);camCut.pos.set(99.5,3.0,DOCK.z+8.5);camCut.look.set(40,14,-4);
@@ -1555,13 +1574,18 @@ function startWake(){
     c.g.position.set(WAKE.x+(i?0.9:-0.9),groundY(WAKE.x,WAKE.z),WAKE.z-3.95);c.seq='curious';c.seqT=0;c.panic=0;c.tiltDir=i?-1:1;c.h.rotation.z=0;swapMark(c,'?','#3a86ff');});
   wakeT=-1;wakePhase='pov';povT=0;dizzyT=0;setEyes(0,0);fade(0,900);setObj('...');
 }
+// ---------- the end of this chapter: the ship comes back, and the voyage goes on ----------
+function hornSnd(){if(!ac)return;try{const t=ac.currentTime;for(const [f,d] of [[110,0],[138,0]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.05,t+0.3);g.gain.setValueAtTime(0.05,t+1.6);g.gain.linearRampToValueAtTime(0,t+2.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2.5);}}catch(e){}}
+function shipCalls(){setTimeout(()=>{hornSnd();caption('Far away, a ship\u2019s horn sounds across the ice...',3800);},900);
+  setTimeout(()=>capSay("Captain here, on the radio! Word travels fast: the whole ship heard what you did for the penguins. Rest up, voyager. When I'm back, we sail on. The world is big, and plenty of places need a hand!",5200,'Captain (radio)'),4300);
+  setTimeout(()=>setObj('To be continued: the Earth Voyager is coming back for you'),9000);}
 // ---------- start at a later part (for testing, and for replaying a favourite bit) ----------
 function jumpTo(k){
   setStage('play');bars(false);fade(1,0);setTimeout(()=>fade(0,600),60);$('white').classList.remove('on');tumble=-1;face=null;inputLock=false;hideSelf=false;shipV=0;camMode='chase';
   BLZ.visible=false;blzOn=false;storm=0;VOY.forEach(v=>v.g.visible=false);ship.visible=false;cap3.visible=false;bubble.visible=false;
   wakeT=1;wakePhase='up';povT=0;dizzyT=0;setEyes(1,1);
   cubs.forEach((c,i)=>{c.g.visible=true;c.idx=i;c.seq=null;c.settled=false;c.flee=false;c.trail=false;c.lead=false;c.slide=false;c.runIn=null;c.wp=0;if(c.heartS){c.g.remove(c.heartS);c.heartS=null;}swapMark(c,null);});
-  const p=player.position;
+  const p=player.position;clearTrail();
   if(k==='slide'){startSlide();return;}
   if(k==='igloo'){chapter='valley';p.set(IG.x+IGR+9,GY,IG.z+1);player.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camPos.set(p.x+5,p.y+4,p.z);
     cubs.forEach((c,i)=>{c.lead=true;c.wp=LEADP.length-1;c.g.position.set(IG.x+IGR+3.4,GY,IG.z+(i?1.6:-1.6));});return;}
@@ -1600,10 +1624,11 @@ function archCine(){
 }
 // ---------- chapter 3: the chicks belly-slide down the icy path into the valley, and so do you ----------
 const SL={s:4.6,v:0,cam:new THREE.Vector3(),look:new THREE.Vector3(),pf:0};let slideP=false;
+function clearTrail(){PG.forEach(a=>{if(a.role==='trail'){a.role='wander';a.x=-76+rnd()*8;a.z=-8+rnd()*8;Object.assign(a,{zx:-72,zz:-4,zr:6});}});}
 function startSlide(){
   chapter='slide';inputLock=true;bars(true);camMode='cut';glanceOn=true;face=null;
   // the penguins who were walking the path wait at the bottom instead, so the ice is clear
-  PG.forEach(a=>{if(a.role==='trail'){a.role='wander';a.x=-76+rnd()*8;a.z=-8+rnd()*8;Object.assign(a,{zx:-72,zz:-4,zr:6});}});
+  clearTrail();
   const q0=trailPt(4.6);player.position.set(q0.x,groundY(q0.x,q0.z),q0.z);player.rotation.y=q0.a;SL.s=4.6;SL.v=0;SL.pf=0;
   cubs.forEach((c,i)=>{c.flee=false;c.trail=false;c.lead=false;c.slide=true;c.ss=9+i*2.4;c.flop=0;const q=trailPt(c.ss);c.g.position.set(q.x,groundY(q.x,q.z),q.z);c.g.rotation.y=q.a;swapMark(c,null);});
   const ride=(dt)=>{const g=Math.max(0,(groundY(trailPt(SL.s).x,trailPt(SL.s).z)-groundY(trailPt(SL.s+2).x,trailPt(SL.s+2).z))/2);
@@ -1676,11 +1701,11 @@ const D={
   after:{who:'elder',e:'happy',t:"Keep at it, young voyager. The Great Emperor is watching. Bag: I. Tasks: J. Map: M.",hop:1,c:[["Okay, Elder.",null,'happy']]},
   final:{who:'elder',e:'laugh',t:"The whole colony is talking about you. The pond is clean, the shore is clear, Pip is fed, and Bram is actually smiling. Even the Great Emperor smiled. You have earned your place among the emperors.",hop:1,
     c:[["Thank you, Elder!",'end','happy']]},
-  end:{who:'elder',e:'proud',t:"Rest now. Tomorrow, the sea calls... (To be continued)",c:[["See you tomorrow",null,'happy',()=>{storyDone=true;setObj('To be continued: the main story is coming soon');eMark.visible=false;setTimeout(()=>$('tefEnd').classList.add('open'),1200);}]]},
-  tef1:{who:'board',t:"TEF FIELD STATION. This hut belongs to young researchers from The Earth Prize, run by The Earth Foundation, a nonprofit in Geneva, Switzerland.",c:[["What is The Earth Prize?",'tef2','surprised'],["Who works here?",'tef_who','neutral'],["See you later",null,'happy']]},
-  tef2:{who:'board',t:"The world's largest environmental competition for students aged 13 to 19. Teams of 1 to 5 students come up with real ideas to protect the planet, get help from mentors, and compete for over $100,000 in prizes.",c:[["How do I join?",'tef3','determined'],["Cool!",null,'happy']]},
-  tef3:{who:'board',t:"Ask an adult to help you look up theearthprize.org. Student ambassadors spread the word in their schools, and this game was made by a student from the TEF community.",c:[["I'll check it out!",null,'happy']]},
-  tef_who:{who:'board',t:"Nobody right now: the researchers are out on the ice counting penguins. Real scientists count emperor colonies from space, by spotting their brown droppings on the white snow in satellite photos!",c:[["Seriously?!",'tef1','surprised'],["See you later",null,'happy']]},
+  end:{who:'elder',e:'proud',t:"Rest now, young voyager. You can stay with us as long as you like. Hm? Listen... is that a ship?",c:[["The captain!",null,'surprised',()=>{storyDone=true;eMark.visible=false;shipCalls();}]]},
+  rest:{who:'elder',e:'happy',t:"The Earth Voyager will come for you soon. Until then, the valley is yours: swim, slide, fish... and mind the little ones.",hop:1,c:[["Thanks, Elder!",null,'happy']]},
+  tef1:{who:'board',t:"A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Prize backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.'",c:[["Read the next page",'tef2','surprised'],["Close the logbook",null,'happy']]},
+  tef2:{who:'board',t:"'Next stops: the Arctic, coral reefs, rainforests, rivers, big cities... anywhere people and animals need a hand. Whoever reads this: welcome to the crew!'",c:[["Read the last page",'tef_who','determined'],["Close the logbook",null,'happy']]},
+  tef_who:{who:'board',t:"A scribbled note: 'Did you know? Scientists find emperor colonies from space, by spotting the brown penguin droppings on the white snow in satellite photos!'",c:[["Seriously?!",null,'surprised'],["Back to the first page",'tef1','neutral']]},
   fin_intro:{who:'fin',e:'worried',t:"Oh! A two-legs. You're not here to scare my fish, are you? A ghost net is caught at the edge right next to me. If I dive in, I'll get tangled.",
     c:[["Leave it to me",null,'determined',()=>taskStart('fin')],["A ghost net?",'fin_what','surprised']]},
   fin_what:{who:'fin',e:'neutral',t:"Fishing nets that got lost at sea. They drift for years and keep catching things. Fish. Seals. Penguins.",c:[["I'll pull it out",null,'determined',()=>taskStart('fin')]]},
@@ -1700,13 +1725,13 @@ const D={
   nora_done:{who:'nora',e:'happy',t:"Pip has been following your footprints around all day.",c:[["Hi, Pip!",null,'happy']]}
 };
 function npcNode(k){
-  if(k==='elder')return TASKS.every(t=>t.state==='done')&&!storyDone?'final':'after';
+  if(k==='elder')return storyDone?'rest':TASKS.every(t=>t.state==='done')?'final':'after';
   const t=T(k);if(t.state==='locked')return k+'_intro';if(t.state==='done')return k+'_done';
   if(k==='fin')return invCount('net')?'fin_give':'fin_wait';
   if(k==='bram')return invCount('plank')>=3?'bram_give':'bram_wait';
   if(k==='nora')return invCount('fish')?'nora_give':'nora_wait';}
 function fixWindbreak(){for(let i=0;i<5;i++){const m=box(scene,0.3,2.6,0.16,0x8a5a36,-121+i*1.1,GY+1.3,-76.2);m.rotation.z=(rnd()-.5)*0.1;}}
-const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board:'TEF Field Station'};
+const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board:'Field station logbook'};
 let dFin=null,pMood=null,pMoodT=0,talkWith=null;
 function setPMood(m){pMood=m;pMoodT=1.8;if(m==='happy')pHappy=1.8;}
 function drawBoardPortrait(){const r=pctx('portE');r('#14301f',4,4,56,56);r('#2f8f53',6,6,52,52);r('#3a86ff',14,14,36,36);r('#5a8f3a',18,20,12,10);r('#5a8f3a',32,30,14,12);r('#5a8f3a',22,36,8,6);r('#ffffff',14,14,36,3);r('#ffffff',30,8,4,8);r('#8ce08c',34,6,10,6);r('#ffffff',10,50,44,6);r('#1f2d4f',12,51,6,4);r('#1f2d4f',20,51,6,4);r('#1f2d4f',28,51,6,4);}
@@ -1774,7 +1799,6 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 // touch screens get the joystick; a laptop or PC (mouse and keyboard) does not, until the screen is touched
 {const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('desk',!touch);
   addEventListener('touchstart',()=>document.body.classList.remove('desk'),{once:true,passive:true});}
-$('tefClose').addEventListener('click',e=>{e.stopPropagation();$('tefEnd').classList.remove('open');});
 const joy=$('joy'),knob=$('knob');let jv={x:0,y:0},jid=null;
 function moveJ(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-22,l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;}jv={x:dx/R,y:dy/R};knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;}
 joy.addEventListener('pointerdown',e=>{audioOn();jid=e.pointerId;joy.setPointerCapture(jid);moveJ(e);});
@@ -1866,8 +1890,9 @@ function frame(now){
     if(capLaugh>0){capLaugh-=dt;const b=Math.abs(Math.sin(capLaugh*16));cb3.position.y=b*0.12;C3.head.rotation.x=-0.22;C3.armL.rotation.set(-0.5,0,0.7);C3.armR.rotation.set(-0.5,0,-0.7);}
     capBlink-=dt;if(capBlink<-0.13)capBlink=2+rnd()*2.6;
     const kind=capLaugh>0||capAnim==='tip'?'happy':capFace,mo=(talk||capLaugh>0)&&Math.sin(time*(capLaugh>0?20:13))>-0.1;
-    paintCapFace(kind,mo,capBlink<0&&kind!=='happy');
+    paintCapFace(kind,mo,capBlink<0&&kind!=='happy');drawCapPortrait(kind,mo||(capTalk&&Math.sin(time*13)>-0.1),capBlink<0&&kind!=='happy');$('capPortI').classList.toggle('talk',talk);
     if(stage==='play')bubble.position.set(cap3.position.x,cap3.position.y+4.4,cap3.position.z);}
+  else drawCapPortrait('happy',capTalk&&Math.sin(time*13)>-0.1,false);
   for(const v of VOY)if(v.g.visible)animVoyager(v,dt);
   if(BLZ.visible){BLZ.position.copy(blzFront());BLZ.children.forEach((c,i)=>{c.material.rotation+=dt*0.08*(i%2?1:-1);});}
   // ----- wake-up: each eye opens on its own -----
