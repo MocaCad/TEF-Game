@@ -633,9 +633,10 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(k==='body'){if(v==='girl')Object.assign(CFG,{hair:'long',walk:'graceful',hat:'muffs',jacket:'sweater',jacketC:5,badge:'heart',cape:'none',boots:'fur'});if(v==='boy')Object.assign(CFG,{hair:'short',walk:'playful',hat:'chullo',jacket:'parka',jacketC:0,badge:'tree',cape:'tef',boots:'snow'});if(v==='hidden')CFG.walk='steady';}
   buildPlayer();drawOpts();});
 drawOpts();
-let returnToPlay=false;
-$('sail').addEventListener('click',()=>{audioOn();if(returnToPlay){returnToPlay=false;setStage('play');}else startIntro();});
-$('ward').addEventListener('click',()=>{returnToPlay=true;$('sail').textContent='Done';setStage('creator');});
+// the wardrobe changes clothes on the spot: the player stays where they are and the story carries on afterwards
+let returnToPlay=false,wardYaw=0;
+$('sail').addEventListener('click',()=>{audioOn();if(returnToPlay){returnToPlay=false;player.rotation.y=wardYaw;setStage('play');}else startIntro();});
+$('ward').addEventListener('click',()=>{if(stage!=='play'||inputLock||cut)return;returnToPlay=true;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');});
 
 // ---------- captain intro: uniform, floating head with cap, pixel glove hands (stepped "on twos" like a comic) ----------
 const CAP=[
@@ -1444,7 +1445,7 @@ $('pet').addEventListener('click',()=>{if(nearCub)pet(nearCub);});
 $('talk').addEventListener('click',()=>openTalk());
 $('invBtn').addEventListener('click',e=>{e.stopPropagation();toggleInv();});
 {const g=$('gfx');const lab=()=>g.textContent='Graphics: '+(LITE?'Low':'High');lab();
-  g.addEventListener('click',()=>{window.__gfx.set(LITE?'high':'low');const u=new URL(location.href);u.searchParams.set('gfx',LITE?'high':'low');location.href=u.toString();});}
+  g.addEventListener('click',()=>{if(returnToPlay&&!confirm('Changing the graphics reloads the game and starts it from the beginning. Change it anyway?'))return;window.__gfx.set(LITE?'high':'low');const u=new URL(location.href);u.searchParams.set('gfx',LITE?'high':'low');location.href=u.toString();});}
 $('taskBtn').addEventListener('click',e=>{e.stopPropagation();toggleTasks();});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleInv(false);toggleTasks(false);}));
 
@@ -1485,7 +1486,7 @@ function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2
 // ======================================================================
 // LOOP
 // ======================================================================
-const camPos=player.position.clone().add(new THREE.Vector3(0,6,6));const qUp=new THREE.Quaternion();let walkT=0,amp=0,last=performance.now(),time=0,prevS=0,atm=0,lastCap='',storyDone=false;
+const camPos=player.position.clone().add(new THREE.Vector3(0,6,6));const qUp=new THREE.Quaternion();let wardCam=null;let walkT=0,amp=0,last=performance.now(),time=0,prevS=0,atm=0,lastCap='',storyDone=false;
 const lastP=new THREE.Vector3(),FOGC=new THREE.Color(0xc6d8e8),WHITEC=new THREE.Color(0xeef2f6),skyBot=new THREE.Color(0xdce8f2);
 function frame(now){
   const dt=Math.min((now-last)/1000,0.05);last=now;time+=dt;
@@ -1507,7 +1508,7 @@ function frame(now){
   if(stage==='play'){if(chapter==='dock')p.y=0.2;else{const gy=groundY(p.x,p.z);p.y+=(gy-p.y)*Math.min(1,dt*14);if(Math.abs(gy-p.y)>3)p.y=gy;}}
   const pvx=(p.x-lastP.x)/Math.max(dt,1e-4),pvz=(p.z-lastP.z)/Math.max(dt,1e-4);
   if(camMode==='chase'&&moving)camYaw=lerpA(camYaw,player.rotation.y,dt*(fwdIn>0.2?1.6:0.35));
-  if(stage==='creator'){player.rotation.y+=dt*0.7;p.set(70,groundY(70,6),6);}
+  if(stage==='creator'){player.rotation.y+=dt*0.7;if(!returnToPlay)p.set(70,groundY(70,6),6);}
   const walking=moving||!!autoWalk,want=stage==='creator'?1:walking?1:0;
   amp+=(want-amp)*Math.min(1,dt*10);walkT+=dt*W.f*amp;
   const s=Math.sin(walkT);
@@ -1692,7 +1693,12 @@ function frame(now){
   let fov=34;camera.up.set(0,1,0);
   if(stage==='intro')tickIntro(dt);
   if(pov){camera.position.set(p.x,p.y+0.6,p.z-1.85);povFill.position.set(p.x,p.y+1.0,p.z-2.2);camera.lookAt(p.x+Math.sin(time*0.7)*0.12,p.y+1.95,p.z-3.35);fov=78;}
-  else if(stage==='creator'){const wide=innerWidth>760;camera.position.set(p.x+(wide?1.6:0),p.y+(wide?3.2:4.2),p.z+(wide?8.2:10));camera.lookAt(p.x+(wide?1.6:0),p.y+(wide?1.1:-0.6),p.z);camPos.copy(camera.position);}
+  else if(stage==='creator'&&returnToPlay){const wide=innerWidth>760;
+    // wardrobe in the middle of the game: look at the player from in front, on whichever side has open ground
+    if(!wardCam){for(let k=0;k<8;k++){const a=wardYaw+k*Math.PI/4,f=fwdOf(a),ok=[0.35,0.7,1].every(u=>groundY(p.x+f.x*8.2*u,p.z+f.z*8.2*u)<p.y+2.2);if(ok||k===7){wardCam=a;break;}}}
+    const f=fwdOf(wardCam),rx=f.z,rz=-f.x,sx=wide?1.6:0,cx=p.x+f.x*(wide?8.2:10)+rx*sx,cz=p.z+f.z*(wide?8.2:10)+rz*sx;
+    camera.position.set(cx,Math.max(p.y+(wide?3.2:4.2),groundY(cx,cz)+1.5),cz);camera.lookAt(p.x+rx*sx,p.y+(wide?1.1:-0.6),p.z+rz*sx);camPos.copy(camera.position);}
+  else if(stage==='creator'){wardCam=null;const wide=innerWidth>760;camera.position.set(p.x+(wide?1.6:0),p.y+(wide?3.2:4.2),p.z+(wide?8.2:10));camera.lookAt(p.x+(wide?1.6:0),p.y+(wide?1.1:-0.6),p.z);camPos.copy(camera.position);}
   else if(stage==='intro'){if(INT.ph!=='in'){camera.position.copy(camCut.pos);camera.lookAt(camCut.look);fov=camCut.fov;}
     else{const k=Math.min(1,dt*2.2);cabCam.p.lerp(cabCam.tp,k);cabCam.l.lerp(cabCam.tl,k);CABIN.updateMatrixWorld(true);camera.position.copy(CABIN.localToWorld(cabCam.p.clone()));
       camera.up.set(0,1,0).applyQuaternion(qUp.identity().slerp(CABIN.quaternion,0.75));camera.lookAt(CABIN.localToWorld(cabCam.l.clone()));fov=innerWidth<innerHeight?62:46;}}
