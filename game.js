@@ -1325,6 +1325,7 @@ function mapMarks(){const t=id=>T(id),A=id=>t(id).state==='active',L=id=>t(id).s
     {n:'Crèche',p:[CRE.x,CRE.z],c:'#c9d2de',g:'\u25cf'},
     {n:'Chick slide',p:[CSL.top.x,CSL.top.z],c:'#f28c28',g:'\u2198'},
     {n:'Snowball game',p:[BALL.x,BALL.z],c:'#ffffff',g:'o'},
+    {n:'TEF Field Station',p:[TEFBOARD.x,TEFBOARD.z],c:'#2f8f53',g:'T'},
     {n:'Ice slide from the cliff',p:[-40,20],c:'#96cdee',g:'\u2198'},
     {n:'Fin',p:[N('fin').x,N('fin').z],c:'#3a86ff',g:'!',hi:L('fin')||(A('fin')&&invCount('net'))},
     {n:'Bram',p:[N('bram').x,N('bram').z],c:'#f2b134',g:'!',hi:L('bram')||(A('bram')&&invCount('plank')>=3)},
