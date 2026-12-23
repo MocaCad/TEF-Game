@@ -175,7 +175,7 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `girl_act_first_trash.mp3` | Reel in your first piece of trash | Got it! One less piece of junk in the water. |
 | `girl_act_net.mp3` | Reel in Fin's ghost net | The ghost net! Fin's going to be so happy. |
 | `girl_look_canyon.mp3` | Tap the icicle walls on the path where you chase the chicks | Look at all these icicles... I hope none of them fall on me! |
-| `girl_look_cave.mp3` | Tap the ice cave | An ice cave! The icicles look like crystal teeth. |
+| `girl_look_cave.mp3` | Tap the mountain cave | A cave in the mountain! The icicles look like crystal teeth. |
 | `girl_look_crystal.mp3` | Tap the glowing crystals inside the ice cave | These ice crystals are glowing. So pretty! |
 | `girl_act_slipped.mp3` | A piece of trash slips off the hook | Oh no, it slipped back in! |
 | `girl_act_plank1.mp3` | Pick up the first plank | One plank. Two more to go. |
@@ -204,7 +204,7 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `final.mp3` | The Elder | The whole colony is talking about you. The pond is clean, the shore is clear, Pip is fed, and Bram is actually smiling. Even the Great Emperor smiled. You have earned your place among the emperors. |
 | `end.mp3` | The Elder | Rest now, young voyager. You can stay with us as long as you like. |
 | `rest.mp3` | The Elder | Go rest in that cabin. (pointing at the cabin) |
-| `elder_morning.mp3` | The Elder | Good morning, young voyager! Did you sleep well? The little ones are playing by the frozen lake. |
+| `elder_morning.mp3` | The Elder | Good morning, young voyager! Did you sleep well? The little ones are playing on the ice at the end of the bay. |
 | `elder_day.mp3` | The Elder | You saved the little ones! The whole colony saw it. The TEF Station up the hill may need your help next. |
 | `mother_plea.mp3` | Penguin mother | Please save our chicks! My children! (crying) |
 | `parents_thanks.mp3` | Penguin mother | Thank you so much! |
