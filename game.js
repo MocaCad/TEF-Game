@@ -580,17 +580,17 @@ const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
   // solar panel, radio mast and the green TEF flag, and the sign over the door
   const sp=B(2.4,0.08,1.4,0x1f3b6f,-1.2,y+3.95,-0.6,false);sp.rotation.x=0.5;
   {const [mx,mz]=toWorld(R,-2.6,-1.8);sb(0.12,4.5,0.12,0x8a8f99,mx,y+5.9,mz,true);sb(1.4,0.8,0.05,0xffffff,mx-0.75,y+7.7,mz,false);
-   const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),logoMat('img/tef-prize-turquoise.png',256,146,'#ffffff',0.07));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
+   const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),logoMat('img/globe-turquoise.png',256,146,'#ffffff',0.07));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
   {const [px,pz]=toWorld(R,-1.0,2.53);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.75),nameMat('TEF FIELD STATION','#ffffff','#1f2d4f'));sg.position.set(px,y+2.95,pz);sg.rotation.y=R.rot;scene.add(sg);}
   // the noticeboard by the stairs (its logbook can be read)
   {const Bd=TEFBOARD,by=gH(Bd.x,Bd.z);sb(0.14,1.6,0.14,0x6d4429,Bd.x-0.9,by+0.8,Bd.z,true);sb(0.14,1.6,0.14,0x6d4429,Bd.x+0.9,by+0.8,Bd.z,true);sb(2.2,1.3,0.12,0x8a5a36,Bd.x,by+1.7,Bd.z,true);
-   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/tef-prize-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
+   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/globe-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
    const bd2=bd.clone();bd2.rotation.y=0;bd2.position.z=Bd.z+0.07;scene.add(bd2);}
   // inside: a bunk bed, a desk with a laptop and the radio, a heater, a shelf of sample jars, a map on the wall
   furn(R,-1.45,-1.5,1.57,BUNK(0x2f8f53),[1.5,2.5]);furn(R,1.6,-1.75,0,DESK(),[1.7,0.9]);furn(R,1.6,-0.75,0,STOOL());
   furn(R,2.45,0.95,-1.57,STOVE(),[1.3,1.1]);furn(R,-2.7,1.2,1.57,SHELF(),[0.5,1.6]);furn(R,0,0.6,0,RUG(0x1f3b6f,0x7fc8f8));
-  // posters: The Earth Prize inside on the back wall, The Earth Foundation on the outside of the right wall
-  {B(0.92,1.7,0.06,0x2b2f3a,0.2,y+1.9,-2.2,false);const [px,pz]=toWorld(R,0.2,-2.16);const pm=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.6),logoMat('img/tef-prize-turquoise-tall.png',200,390,'#ffffff',0.08));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot;scene.add(pm);LOOKF.push({k:'poster',x:px,y:y+1.9,z:pz,R,s:0.85});}
+  // posters: the TEF globe inside on the back wall, The Earth Foundation on the outside of the right wall
+  {B(0.92,1.7,0.06,0x2b2f3a,0.2,y+1.9,-2.2,false);const [px,pz]=toWorld(R,0.2,-2.16);const pm=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.6),logoMat('img/globe-turquoise.png',200,390,'#ffffff',0.1));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot;scene.add(pm);LOOKF.push({k:'poster',x:px,y:y+1.9,z:pz,R,s:0.85});}
   {B(0.06,1.34,1.74,0x2b2f3a,3.23,y+1.9,1.2,false);const [px,pz]=toWorld(R,3.27,1.2);const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.64,1.24),logoMat('img/earth-foundation-teal.png',400,302,'#ffffff',0.07));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot+Math.PI/2;scene.add(pm);LOOKF.push({k:'poster',x:px,y:y+1.9,z:pz,R,s:0.85});}
   R.walls.push({x0:-3.4,x1:3.4,z0:-2.9,z1:-2.25},{x0:-3.4,x1:-2.95,z0:-2.9,z1:2.9},{x0:2.95,x1:3.4,z0:-2.9,z1:2.9},{x0:-3.4,x1:0.68,z0:2.25,z1:2.6},{x0:2.12,x1:3.4,z0:2.25,z1:2.6});
   R.floorAt=(lx,lz)=>{if(Math.abs(lx)<3.55&&Math.abs(lz)<2.95)return y;if(lx>0.45&&lx<2.35&&lz>=2.9&&lz<3.95)return y;const S=R.stairs;if(lx>S.x0&&lx<S.x1&&lz>=3.9&&lz<3.9+S.len)return y-(lz-3.9)*0.76;return -1e9;};
@@ -673,14 +673,17 @@ const SIL=0x23262f;
 const CFG={body:'boy',skin:2,hair:'short',hairC:0,hat:'chullo',hatC:4,jacket:'parka',jacketC:0,boots:'snow',bootsC:0,walk:'playful',badge:'tree',cape:'tef',acc:[]};
 // chest prints and cape lettering drawn on canvas
 const decalCache={};
-function decal(kind){if(decalCache[kind])return decalCache[kind];const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');
+function decal(kind){if(decalCache[kind])return decalCache[kind];const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d');let T=null;
+  // the TEF globe, drawn as soon as its picture has loaded
+  const globe=(cx,cy,sz)=>{const im=logoImg('img/globe-turquoise.png');const dr=()=>{x.drawImage(im,cx-sz/2,cy-sz/2,sz,sz);if(T)T.needsUpdate=true;};if(im.complete&&im.naturalWidth)dr();else im.addEventListener('load',dr);};
   const txt=(t,c,px,py,sz)=>{x.font=`900 ${sz}px system-ui,sans-serif`;x.textBaseline='middle';x.lineWidth=sz*0.16;x.strokeStyle='rgba(0,0,0,.25)';x.strokeText(t,px,py);x.fillStyle=c;x.fillText(t,px,py);};
-  if(kind==='heart'){txt('TEF','#1e7a2a',14,64,62);x.fillStyle='#7a0f18';x.beginPath();x.moveTo(196,100);x.bezierCurveTo(150,70,160,28,196,46);x.bezierCurveTo(232,28,242,70,196,100);x.fill();}
-  if(kind==='tree'){txt('TEF','#1e7a2a',8,60,54);x.fillStyle='#1e7a2a';[[128,22,22],[128,40,30],[128,60,38]].forEach(([cx,y,w])=>{x.beginPath();x.moveTo(cx,y-14);x.lineTo(cx-w/2,y+12);x.lineTo(cx+w/2,y+12);x.fill();});x.fillStyle='#6b3d1e';x.fillRect(122,72,12,16);
+  if(kind==='heart'){globe(64,64,112);x.fillStyle='#7a0f18';x.beginPath();x.moveTo(196,100);x.bezierCurveTo(150,70,160,28,196,46);x.bezierCurveTo(232,28,242,70,196,100);x.fill();}
+  if(kind==='tree'){globe(54,64,100);x.fillStyle='#1e7a2a';[[128,22,22],[128,40,30],[128,60,38]].forEach(([cx,y,w])=>{x.beginPath();x.moveTo(cx,y-14);x.lineTo(cx-w/2,y+12);x.lineTo(cx+w/2,y+12);x.fill();});x.fillStyle='#6b3d1e';x.fillRect(122,72,12,16);
     x.fillStyle='#ffd21f';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.arc(206+Math.cos(a)*15,62+Math.sin(a)*15,9,0,7);x.fill();}x.fillStyle='#7a4a16';x.beginPath();x.arc(206,62,10,0,7);x.fill();}
-  // the cape and the logo chest print use the official logo artwork from the img folder
-  if(kind==='cape'||kind==='logo_d'||kind==='logo_l')return decalCache[kind]=new THREE.MeshLambertMaterial({map:logoTex(kind==='logo_l'?'img/tef-prize-black.png':'img/tef-prize-cream.png',256,128,null,0.05),transparent:true,depthWrite:false});
-  const t=new THREE.CanvasTexture(cv);return decalCache[kind]=new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});}
+  // the cape and the logo chest print show the TEF globe from the img folder (cream on dark cloth, dark on light cloth)
+  if(kind==='cape')return decalCache[kind]=new THREE.MeshLambertMaterial({map:logoTex('img/globe-cream.png',256,256,null,0.04),transparent:true,depthWrite:false});
+  if(kind==='logo_d'||kind==='logo_l')return decalCache[kind]=new THREE.MeshLambertMaterial({map:logoTex(kind==='logo_l'?'img/globe-black.png':'img/globe-cream.png',256,128,null,0.05),transparent:true,depthWrite:false});
+  const t=new THREE.CanvasTexture(cv);T=t;return decalCache[kind]=new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});}
 const PLANE=new THREE.PlaneGeometry(1,1);
 function plane(p,mt,w,h,x,y,z,ry=0){const m=new THREE.Mesh(PLANE,mt);m.scale.set(w,h,1);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;p.add(m);return m;}
 const WALK={playful:{f:15,leg:0.85,arm:1.05,out:0.25,bob:0.22,tilt:0.1,sway:0,head:0.1},graceful:{f:10,leg:0.45,arm:0.35,out:0.05,bob:0.07,tilt:0.02,sway:0.16,head:0.07},steady:{f:12,leg:0.6,arm:0.6,out:0,bob:0.1,tilt:0.03,sway:0,head:0.02}};
@@ -710,7 +713,7 @@ function buildPlayer(){
   const lum=c=>{const k=new THREE.Color(c);return 0.3*k.r+0.59*k.g+0.11*k.b;};
   if(!sil&&CFG.badge!=='none')plane(bd,decal(CFG.badge==='logo'?(lum(CLOTH[CFG.jacketC])>0.55?'logo_l':'logo_d'):CFG.badge),0.78,0.39,0,1.12,front+0.004);
   const hasA=k=>Array.isArray(CFG.acc)&&CFG.acc.includes(k);
-  if(CFG.cape==='tef'){P.cape=grp(bd,0,1.42,hasA('bag')?-0.66:-0.33);box(P.cape,0.98,1.36,0.05,C(0x1f7a2e),0,-0.68,0);box(P.cape,1.02,0.1,0.1,C(0x17611f),0,0,0.02);if(!sil)plane(P.cape,decal('cape'),0.8,0.4,0,-0.5,-0.03,Math.PI);}else P.cape=null;
+  if(CFG.cape==='tef'){P.cape=grp(bd,0,1.42,hasA('bag')?-0.66:-0.33);box(P.cape,0.98,1.36,0.05,C(0x1f7a2e),0,-0.68,0);box(P.cape,1.02,0.1,0.1,C(0x17611f),0,0,0.02);if(!sil)plane(P.cape,decal('cape'),0.7,0.7,0,-0.62,-0.03,Math.PI);}else P.cape=null;
   const SNO=C(0xf3f7fb);[[-0.44,1.43,0.04,0.24,0.07,0.2],[0.47,1.42,-0.02,0.2,0.06,0.18],[0.12,1.2,0.33,0.08,0.09,0.02],[-0.3,0.95,0.33,0.07,0.1,0.02]].forEach(([x,y,z,w,hh,d])=>box(bd,w,hh,d,SNO,x,y,z,false));
   [P.legL,P.legR].forEach((l,i)=>box(l,0.26,0.06,0.2,SNO,i?0.03:-0.03,-0.3,0.12,false));
   // chibi proportions: a small body and a big head that floats just above it
@@ -822,8 +825,8 @@ const OPTS=[
   {k:'hat',l:'Hat',v:[['chullo','Tassel hat'],['beanie','Bobble hat'],['flap','Ear-flap hat'],['muffs','Earmuffs'],['hood','Hood'],['none','No hat']]},
   {k:'hatC',l:'Hat colour',sw:CLOTH},
   {k:'jacket',l:'Jacket',v:[['parka','Parka'],['sweater','Sweater'],['puffer','Puffer'],['duffle','Duffle coat']]},
-  {k:'badge',l:'Chest print',v:[['logo','TEF logo'],['tree','TEF + tree'],['heart','TEF + heart'],['none','Plain']]},
-  {k:'cape',l:'Cape',v:[['tef','TEF cape'],['none','No cape']]},
+  {k:'badge',l:'Chest print',v:[['logo','TEF globe'],['tree','Globe + tree'],['heart','Globe + heart'],['none','Plain']]},
+  {k:'cape',l:'Cape',v:[['tef','Globe cape'],['none','No cape']]},
   {k:'jacketC',l:'Jacket colour',sw:CLOTH},
   {k:'boots',l:'Boots',v:[['snow','Snow boots'],['wellies','Wellies'],['fur','Fur boots']]},
   {k:'bootsC',l:'Boot colour',sw:BOOTC},
@@ -1240,7 +1243,9 @@ const CABL={};
     x.fillStyle='#dfe9f3';x.beginPath();x.ellipse(64,48,40,26,0,0,7);x.fill();x.strokeStyle='#7b4e2e';x.lineWidth=2;x.stroke();x.setLineDash([4,3]);x.beginPath();x.moveTo(120,10);x.quadraticCurveTo(110,40,96,44);x.stroke();
     x.fillStyle='#c8342b';x.fillRect(94,42,5,5);x.fillStyle='#3e2715';x.font='700 11px monospace';x.fillText('ANTARCTICA',30,52);return new THREE.CanvasTexture(cv);})()}));
   chart.rotation.x=-Math.PI/2;chart.position.set(2.4,0.97,-2.85);CABIN.add(chart);
-  const pen=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.7),nameMat('THE EARTH PRIZE','#1f7a2e','#ffffff'));pen.position.set(-5.88,3.2,-0.5);pen.rotation.y=Math.PI/2;CABIN.add(pen);
+  const pen=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.7),(()=>{const cv=document.createElement('canvas');cv.width=440;cv.height=140;const x=cv.getContext('2d'),t=new THREE.CanvasTexture(cv);   // the TEF globe and name on a green banner
+    const draw=()=>{x.fillStyle='#1f7a2e';x.fillRect(0,0,440,140);const im=logoImg('img/globe-white.png');if(im.naturalWidth)x.drawImage(im,16,14,112,112);x.fillStyle='#fff';x.font='900 34px system-ui,sans-serif';x.textBaseline='middle';x.fillText('THE EARTH',146,48);x.fillText('FOUNDATION',146,94);t.needsUpdate=true;};
+    draw();logoImg('img/globe-white.png').addEventListener('load',draw);return new THREE.MeshLambertMaterial({map:t});})());pen.position.set(-5.88,3.2,-0.5);pen.rotation.y=Math.PI/2;CABIN.add(pen);
   // a lantern swinging from the ceiling
   CABL.lamp=grp(CABIN,-1.8,HT-0.05,0.9);box(CABL.lamp,0.05,0.8,0.05,0x3e2715,0,-0.4,0);const lb=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xffd36b}));lb.scale.set(0.36,0.46,0.36);lb.position.y=-1.0;CABL.lamp.add(lb);
   box(CABL.lamp,0.44,0.08,0.44,0x3e2715,0,-0.74,0);box(CABL.lamp,0.44,0.08,0.44,0x3e2715,0,-1.26,0);
@@ -2146,7 +2151,7 @@ function pVoice(key,done,minMs=0,onStart){const p=pvPrefix();if(!p){if(done)setT
 let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
   {heading:'Created by',names:['Syed Ibraheem']},
   {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon']},
-  {heading:'Made for',names:['The Earth Foundation (TEF) community'],logos:['img/tef-prize-turquoise.png','img/earth-foundation-teal.png']},
+  {heading:'Made for',names:['The Earth Foundation (TEF) community'],logos:['img/globe-turquoise.png','img/earth-foundation-teal.png']},
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
   {heading:'3D models',names:['KayKit by Kay Lousberg (CC0)','Quaternius (CC0)']},
   {heading:'Engine and font',names:['three.js (MIT licence)','Pixelify Sans (SIL Open Font Licence)']},
@@ -2158,15 +2163,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let creatorMode='first';
 const MI=()=>[...document.querySelectorAll('#mList button:not([hidden])')];
 function mSel(b){MI().forEach(x=>x.classList.toggle('on',x===b));}
-function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;saveGame();}hideYou();stopVoice();closePanel();setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
+function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;saveGame();}hideYou();stopVoice();closePanel();closeRegions();fitSig='';setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
   $('mDev').hidden=!DEV.on;mSel(MI()[0]);setTimeout(()=>MI()[0].focus(),30);}
 function closePanel(){$('mPanel').hidden=true;$('menu').classList.remove('panel');}
 function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$('mPanel').hidden=false;$('menu').classList.add('panel');$('mpB').scrollTop=0;setTimeout(()=>$('mpBack').focus(),30);}
 function startGame(){MENU.started=true;ss.set('ev_live','1');lastCP=null;startIntro();}
 function menuChoose(k){audioOn();clickSnd();
   if(k==='start'){if(MENU.paused){MENU.paused=false;setStage(MENU.back);$('c').focus();return;}
-    const sv=loadSave();if(sv){resumeSave(sv);return;}
-    if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
+    openRegions();}   // START / CONTINUE opens the region select screen (see p65b_regions)
   else if(k==='new'){if((MENU.started||loadSave())&&!confirm('Start the voyage again from the very beginning? Your saved progress will be lost.'))return;
     MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;
     if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
@@ -2174,6 +2178,9 @@ function menuChoose(k){audioOn();clickSnd();
   else if(k==='opts')drawOptions();
   else if(k==='credits')panel('Credits','<div class="crd">'+'<h3 class="ct">'+esc(CREDITS.title||'')+'</h3>'+CREDITS.sections.map(s=>`<h4>${esc(s.heading)}</h4>`+(s.names||[]).map(n=>`<p>${esc(n)}</p>`).join('')+(Array.isArray(s.logos)&&s.logos.length?'<div class="crl">'+s.logos.map(l=>`<img src="${esc(l)}" alt="">`).join('')+'</div>':'')).join('')+'</div>');
   else if(k==='dev')toggleDev(true);}
+// Region 1 (Antarctica): carry on from the save, or make your voyager the first time, then set sail
+function playRegion1(){const sv=loadSave();if(sv){resumeSave(sv);return;}
+  if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
 function clickSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.04);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
 const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']];
 function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+opts.map(([v,t])=>`<button type="button" class="chip" data-set="${k}" data-v="${v}" aria-pressed="${String(SET[k])===v}">${t}</button>`).join('')+'</div>';
@@ -2189,7 +2196,7 @@ $('mpBack').addEventListener('click',()=>{closePanel();clickSnd();(MI().find(b=>
 $('mList').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mSel(b);menuChoose(b.dataset.m);}});
 $('mList').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b)mSel(b);});
 $('mList').addEventListener('focusin',e=>{const b=e.target.closest('button');if(b)mSel(b);});
-addEventListener('keydown',e=>{if(stage!=='menu')return;if(!$('mPanel').hidden){if(e.key==='Escape'){e.preventDefault();$('mpBack').click();}return;}
+addEventListener('keydown',e=>{if(stage!=='menu')return;if(RG.open){rgKey(e);return;}if(!$('mPanel').hidden){if(e.key==='Escape'){e.preventDefault();$('mpBack').click();}return;}
   const L=MI(),i=L.findIndex(b=>b.classList.contains('on'));
   if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();const b=L[(i+1)%L.length];mSel(b);b.focus();}
   else if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();const b=L[(i-1+L.length)%L.length];mSel(b);b.focus();}
@@ -2237,6 +2244,119 @@ function applyFree(f){
 function resumeSave(sv){MENU.started=true;ss.set('ev_live','1');QUIET=true;lastCP=sv.cp;
   try{if(sv.cp==='wake')startWake();else if(sv.cp==='slide'||sv.cp==='igloo')jumpTo(sv.cp);else if(sv.cp==='free'){jumpTo('free');applyFree(sv.free||{});}else startIntro();}
   finally{setTimeout(()=>{QUIET=false;},2600);}}
+
+// ======================================================================
+// REGIONS: START opens a region select screen. Each region is a card; the next one peeks in from the side.
+// To add a region later: add an entry to REGIONS (ready:true once it can be played) and give it a play().
+// ======================================================================
+const REGIONS=[
+  {title:'The Snow Areas',place:'Antarctica \u00b7 Chapter 1',blurb:'Emperor penguins, sea ice, and a little town hidden in a frozen valley.',theme:'snow',ready:true,play:()=>playRegion1()},
+  {title:'The Frozen North',place:'The Arctic',theme:'arctic'},
+  {title:'The Coral Reefs',place:'Warm tropical seas',theme:'reef'},
+  {title:'The Rainforests',place:'Deep in the jungle',theme:'jungle'},
+  {title:'The Rivers',place:'From mountains to the sea',theme:'river'},
+  {title:'The Big Cities',place:'Where most people live',theme:'city'}
+];
+// colours, the shape along the top of the card, and what floats across it
+const RTHEME={
+  snow:{bg:'linear-gradient(180deg,#d9f0ff 0%,#8cc0ee 48%,#3f7cc6 100%)',cap:'#fbfdff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(150,210,255,.35)'},
+  arctic:{bg:'linear-gradient(180deg,#123a66 0%,#1d5c7a 55%,#2a9c96 100%)',cap:'#e6f5ff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(90,255,200,.25)'},
+  reef:{bg:'linear-gradient(180deg,#7fe3ef 0%,#1f93c2 55%,#0b4a7d 100%)',cap:'#c4f5ff',capT:'#0b3a5c',edge:'wave',fx:'bubbles',glow:'rgba(90,220,255,.3)'},
+  jungle:{bg:'linear-gradient(180deg,#a6dd7a 0%,#2f8f3e 55%,#14532a 100%)',cap:'#5cbf48',capT:'#0f2f12',edge:'leaf',fx:'leaves',glow:'rgba(120,255,120,.25)'},
+  river:{bg:'linear-gradient(180deg,#b6e2f5 0%,#3e94c4 55%,#2b6a5a 100%)',cap:'#e8f8ff',capT:'#123a5c',edge:'wave',fx:'rain',glow:'rgba(150,210,255,.3)'},
+  city:{bg:'linear-gradient(180deg,#2a2f6b 0%,#5a3f8f 55%,#c0587a 100%)',cap:'#171a3c',capT:'#ffe680',edge:'sky',fx:'lights',glow:'rgba(255,150,220,.28)'}
+};
+// the shape along the top of each card (an SVG path in a 600 x 100 box)
+function rgEdge(kind){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;let d='M0,0 H600 ';
+  if(kind==='drips'){d+='V46 ';for(let x=600;x>0;){const w=26+rnd()*40,deep=rnd()<0.42;const nx=Math.max(0,x-w);
+      if(deep){const m=(x+nx)/2,h=62+rnd()*30;d+=`C${x-4},${50+rnd()*6} ${m+9},${h} ${m},${h} C${m-9},${h} ${nx+4},${50+rnd()*6} ${nx},${46+rnd()*8} `;}
+      else d+=`Q${(x+nx)/2},${54+rnd()*10} ${nx},${44+rnd()*8} `;x=nx;}}
+  else if(kind==='wave'){d+='V52 ';for(let x=600;x>0;x-=50)d+=`Q${x-25},${70} ${x-50},52 `;}
+  else if(kind==='leaf'){d+='V48 ';for(let x=600;x>0;x-=38)d+=`A19,17 0 0 1 ${x-38},48 `;}
+  else{d+='V40 ';let x=600;while(x>0){const w=34+rnd()*40,h=40+rnd()*46;d+=`V${h} H${Math.max(0,x-w)} `;x-=w;}d+='V40 ';}
+  return d+'V0 Z';}
+const LOCK_SVG='<svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="10" width="16" height="13" rx="2" fill="#ffd94a" stroke="#0b0e24" stroke-width="2"/><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#0b0e24" stroke-width="3"/><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ffd94a" stroke-width="1.4"/></svg>';
+const CP_NAME={start:'Aboard the ship',wake:'Lost in the snow',slide:'The slide',igloo:"The Emperor's igloo",free:'The valley town'};
+const RG={open:false,i:0,raf:0,fx:[],last:0,sx:null};
+function rgSaveLine(){const sv=loadSave();if(!sv)return '';let s='Saved: '+(CP_NAME[sv.cp]||'your voyage');
+  if(sv.free&&sv.free.tasks){const d=sv.free.tasks.filter(t=>t.state==='done').length;s+=` \u00b7 ${d} of ${sv.free.tasks.length} tasks done`;}return s;}
+function rgBuild(){const tr=$('rgTrack');const sv=loadSave();
+  tr.innerHTML=REGIONS.map((r,i)=>{const T=RTHEME[r.theme]||RTHEME.snow;
+    return `<div class="rgCard${r.ready?'':' locked'}" data-i="${i}" style="--bg:${T.bg};--capT:${T.capT};--glow:${T.glow}" aria-label="Region ${i+1}: ${esc(r.title)}${r.ready?'':' (coming soon)'}">
+      <canvas class="rgFx"></canvas>
+      <svg class="rgCap" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path d="${rgEdge(T.edge)}" fill="${T.cap}" stroke="#0b0e24" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+      <div class="rgIn">
+        <div class="rgNum">REGION #${i+1}</div>
+        <div class="rgBody"><h2 class="rgT">${esc(r.title.toUpperCase())}</h2><div class="rgP">${esc(r.place)}</div>
+          <p class="rgB">${esc(r.blurb||'Under development: this region opens in a future update.')}</p>${r.ready&&i===0&&sv?`<div class="rgS">${esc(rgSaveLine())}</div>`:''}</div>
+        <div class="rgFoot">${r.ready?`<button type="button" class="big rgGo" data-go="${i}">${i===0&&sv?'CONTINUE':'PLAY'} &#9654;</button>`:`<div class="rgLock">${LOCK_SVG}COMING SOON</div>`}</div>
+      </div>
+      <img class="rgG" src="img/globe-white.png" alt="">
+    </div>`;}).join('');
+  $('rgDots').innerHTML=REGIONS.map((r,i)=>`<span class="rgDot${r.ready?'':' lk'}" data-i="${i}"></span>`).join('');
+  RG.fx=[...tr.querySelectorAll('.rgFx')].map((cv,i)=>({cv,kind:(RTHEME[REGIONS[i].theme]||RTHEME.snow).fx,p:null,w:0,h:0}));}
+function rgShow(i){RG.i=Math.max(0,Math.min(REGIONS.length-1,i));
+  document.querySelectorAll('.rgCard').forEach(c=>{const k=+c.dataset.i,d=k-RG.i;c.classList.toggle('cur',d===0);c.classList.toggle('next',d===1);c.classList.toggle('prev',d===-1);c.classList.toggle('farR',d>1);c.classList.toggle('farL',d<-1);c.setAttribute('aria-hidden',d!==0);c.inert=d!==0;c.querySelectorAll('button').forEach(x=>x.tabIndex=d===0?0:-1);});
+  document.querySelectorAll('.rgDot').forEach(d=>d.classList.toggle('on',+d.dataset.i===RG.i));
+  $('rgPrev').disabled=RG.i===0;$('rgNext').disabled=RG.i===REGIONS.length-1;
+  const go=document.querySelector('.rgCard.cur .rgGo');if(go)setTimeout(()=>go.focus({preventScroll:true}),40);else{const a=document.activeElement;if(a&&a.closest&&a.closest('.rgCard'))a.blur();$('regions').focus({preventScroll:true});}}
+function openRegions(){rgBuild();RG.open=true;$('regions').hidden=false;$('menu').classList.add('reg');rgFur();rgShow(0);RG.last=performance.now();cancelAnimationFrame(RG.raf);RG.raf=requestAnimationFrame(rgTick);}
+function closeRegions(){if(!RG.open)return;RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');const b=MI()[0];if(b){mSel(b);b.focus();}}
+function rgPlay(i){const r=REGIONS[i];if(!r)return;if(!r.ready){const c=document.querySelector(`.rgCard[data-i="${i}"] .rgLock`);if(c){c.animate([{transform:'none'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260});}return;}
+  clickSnd();RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');r.play();}
+function rgKey(e){const k=e.key;
+  if(k==='ArrowRight'||k==='d'){e.preventDefault();rgShow(RG.i+1);}
+  else if(k==='ArrowLeft'||k==='a'){e.preventDefault();rgShow(RG.i-1);}
+  else if(k==='Escape'||k==='Backspace'){e.preventDefault();closeRegions();}
+  else if((k==='Enter'||k===' ')&&!(e.target&&e.target.closest&&e.target.closest('button'))){e.preventDefault();rgPlay(RG.i);}}
+// the furry dark frame from the sketch: thousands of short dark strokes along the edges of the screen
+function rgFur(){const cv=$('rgFur'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const T=Math.max(22,Math.min(W,H)*0.07),c=T*0.5;
+  x.fillStyle='#03050c';x.fillRect(0,0,W,c);x.fillRect(0,H-c,W,c);x.fillRect(0,0,c,H);x.fillRect(W-c,0,c,H);
+  const per=2*(W+H),N=Math.round(per*3.4);x.lineCap='round';
+  for(let i=0;i<N;i++){const u=Math.random()*per;let px,py,nx,ny;
+    if(u<W){px=u;py=0;nx=0;ny=1;}else if(u<W+H){px=W;py=u-W;nx=-1;ny=0;}else if(u<2*W+H){px=u-W-H;py=H;nx=0;ny=-1;}else{px=0;py=u-2*W-H;nx=1;ny=0;}
+    const d=Math.pow(Math.random(),1.7)*T*1.55,sx=px+nx*d,sy=py+ny*d,a=Math.random()*Math.PI*2,l=4+Math.random()*13;
+    x.strokeStyle=`rgba(3,5,12,${(0.22+Math.random()*0.55).toFixed(2)})`;x.lineWidth=0.6+Math.random()*0.9;
+    x.beginPath();x.moveTo(sx-Math.cos(a)*l/2,sy-Math.sin(a)*l/2);x.lineTo(sx+Math.cos(a)*l/2,sy+Math.sin(a)*l/2);x.stroke();}}
+// snowflakes (and bubbles, leaves, rain, city lights) drifting across the card you are looking at
+function rgFxStep(f,dt,all){const cv=f.cv,r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  const W=Math.max(1,Math.round(cv.offsetWidth*dpr)),H=Math.max(1,Math.round(cv.offsetHeight*dpr));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;f.p=null;}
+  const x=cv.getContext('2d');if(!f.p){f.p=[];const n=f.kind==='lights'?46:f.kind==='rain'?60:f.kind==='leaves'?22:f.kind==='bubbles'?30:70;
+    for(let i=0;i<n;i++)f.p.push({x:Math.random()*W,y:Math.random()*H,s:(0.6+Math.random()*1.4)*dpr,v:0.5+Math.random(),ph:Math.random()*6.3});}
+  x.clearRect(0,0,W,H);const k=f.kind,t=performance.now()/1000;
+  for(const p of f.p){
+    if(k==='snow'){p.y+=dt*(26+p.v*34)*dpr;p.x+=Math.sin(t*1.3+p.ph)*dt*14*dpr;if(p.y>H+6){p.y=-6;p.x=Math.random()*W;}
+      const z=Math.round(2+p.s*1.6);x.fillStyle='rgba(255,255,255,.92)';x.fillRect(Math.round(p.x),Math.round(p.y),z,z);x.fillStyle='rgba(20,48,92,.35)';x.fillRect(Math.round(p.x)+1,Math.round(p.y)+z,z,1);}
+    else if(k==='bubbles'){p.y-=dt*(20+p.v*30)*dpr;p.x+=Math.sin(t*2+p.ph)*dt*10*dpr;if(p.y<-8){p.y=H+8;p.x=Math.random()*W;}
+      x.strokeStyle='rgba(235,252,255,.85)';x.lineWidth=1.4*dpr;x.beginPath();x.arc(p.x,p.y,2+p.s*3,0,7);x.stroke();}
+    else if(k==='leaves'){p.y+=dt*(18+p.v*22)*dpr;p.x+=Math.sin(t*1.1+p.ph)*dt*30*dpr;if(p.y>H+8){p.y=-8;p.x=Math.random()*W;}
+      x.save();x.translate(p.x,p.y);x.rotate(t*p.v+p.ph);x.fillStyle=p.v>1?'#9be05a':'#3f9e34';x.fillRect(-4*p.s,-2*p.s,8*p.s,4*p.s);x.restore();}
+    else if(k==='rain'){p.y+=dt*(220+p.v*120)*dpr;p.x-=dt*40*dpr;if(p.y>H+10){p.y=-10;p.x=Math.random()*W*1.2;}
+      x.strokeStyle='rgba(235,248,255,.6)';x.lineWidth=1.2*dpr;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+3*dpr,p.y-12*dpr);x.stroke();}
+    else{const a=0.35+0.65*Math.abs(Math.sin(t*p.v*1.6+p.ph));x.fillStyle=`rgba(255,${200+Math.round(p.ph*8)},120,${a.toFixed(2)})`;const z=Math.round(2+p.s*1.5);x.fillRect(Math.round(p.x),Math.round(p.y*0.6+H*0.38),z,z);}}}
+function rgTick(now){if(!RG.open)return;const dt=Math.min(0.05,(now-RG.last)/1000);RG.last=now;
+  RG.fx.forEach((f,i)=>{if(Math.abs(i-RG.i)<=1)rgFxStep(f,i===RG.i?dt:0);});RG.raf=requestAnimationFrame(rgTick);}
+// clicks, taps and swipes
+$('rgBack').addEventListener('click',()=>{clickSnd();closeRegions();});
+$('rgPrev').addEventListener('click',()=>{clickSnd();rgShow(RG.i-1);});
+$('rgNext').addEventListener('click',()=>{clickSnd();rgShow(RG.i+1);});
+$('rgStage').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){rgPlay(+g.dataset.go);return;}
+  const c=e.target.closest('.rgCard');if(c&&!c.classList.contains('cur')){clickSnd();rgShow(+c.dataset.i);}});
+$('rgStage').addEventListener('pointerdown',e=>{RG.sx=e.clientX;});
+$('rgStage').addEventListener('pointerup',e=>{if(RG.sx===null)return;const dx=e.clientX-RG.sx;RG.sx=null;if(Math.abs(dx)>55)rgShow(RG.i+(dx<0?1:-1));});
+// keep the main menu tidy at any screen size: the list fits between the title and the logo at the bottom
+let fitSig='';
+function fitMenu(){const L=$('mList');if(!L||stage!=='menu')return;const B=[...L.querySelectorAll('button')].filter(b=>!b.hidden);
+  const hb=$('mHead').getBoundingClientRect(),tf=parseFloat(getComputedStyle($('mTitle')).fontSize)||60,top=hb.bottom+tf*0.16+8;
+  const bb=$('mBrand').getBoundingClientRect(),bottom=Math.min(innerHeight-12,bb.top-8),avail=Math.max(120,bottom-top);
+  L.style.top=top+'px';L.style.height=avail+'px';let fs=Math.min(44,innerWidth*(innerHeight>innerWidth?0.068:0.04),avail/(B.length*1.55));fs=Math.max(15,fs);
+  L.style.fontSize=fs+'px';for(let n=0;n<16&&(L.scrollHeight>avail+1||L.scrollWidth>innerWidth*0.94)&&fs>15;n++){fs-=2;L.style.fontSize=fs+'px';}
+  L.style.overflowY=L.scrollHeight>avail+1?'auto':'';}
+function fitTick(){if(stage!=='menu'||RG.open)return;const sig=[innerWidth,innerHeight,MI().length,$('mTitle').offsetHeight,$('mBrand').offsetHeight].join();if(sig!==fitSig){fitSig=sig;fitMenu();}}
+{const mf=MENU.frame;MENU.frame=dt=>{mf(dt);fitTick();};}
+addEventListener('resize',()=>{fitSig='';if(RG.open){rgFur();}});
 // ======================================================================
 // DEV TOOLS (secret, only for the game's maker): fly, walk through walls, move things, teleport, jump to a chapter
 // To unlock: tap the word EARTH on the main menu 7 times quickly, press Ctrl+Shift+D, or add ?dev=1 to the address.
