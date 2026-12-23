@@ -675,7 +675,7 @@ function decal(kind){if(decalCache[kind])return decalCache[kind];const cv=docume
   if(kind==='heart'){txt('TEF','#1e7a2a',14,64,62);x.fillStyle='#7a0f18';x.beginPath();x.moveTo(196,100);x.bezierCurveTo(150,70,160,28,196,46);x.bezierCurveTo(232,28,242,70,196,100);x.fill();}
   if(kind==='tree'){txt('TEF','#1e7a2a',8,60,54);x.fillStyle='#1e7a2a';[[128,22,22],[128,40,30],[128,60,38]].forEach(([cx,y,w])=>{x.beginPath();x.moveTo(cx,y-14);x.lineTo(cx-w/2,y+12);x.lineTo(cx+w/2,y+12);x.fill();});x.fillStyle='#6b3d1e';x.fillRect(122,72,12,16);
     x.fillStyle='#ffd21f';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.arc(206+Math.cos(a)*15,62+Math.sin(a)*15,9,0,7);x.fill();}x.fillStyle='#7a4a16';x.beginPath();x.arc(206,62,10,0,7);x.fill();}
-  // the cape and the logo chest print use The Earth Prize's own logo
+  // the cape and the logo chest print use the official logo artwork from the img folder
   if(kind==='cape'||kind==='logo_d'||kind==='logo_l')return decalCache[kind]=new THREE.MeshLambertMaterial({map:logoTex(kind==='logo_l'?'img/tef-prize-black.png':'img/tef-prize-cream.png',256,128,null,0.05),transparent:true,depthWrite:false});
   const t=new THREE.CanvasTexture(cv);return decalCache[kind]=new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});}
 const PLANE=new THREE.PlaneGeometry(1,1);
@@ -819,8 +819,8 @@ const OPTS=[
   {k:'hat',l:'Hat',v:[['chullo','Tassel hat'],['beanie','Bobble hat'],['flap','Ear-flap hat'],['muffs','Earmuffs'],['hood','Hood'],['none','No hat']]},
   {k:'hatC',l:'Hat colour',sw:CLOTH},
   {k:'jacket',l:'Jacket',v:[['parka','Parka'],['sweater','Sweater'],['puffer','Puffer'],['duffle','Duffle coat']]},
-  {k:'badge',l:'Chest print',v:[['logo','The Earth Prize logo'],['tree','TEF + tree'],['heart','TEF + heart'],['none','Plain']]},
-  {k:'cape',l:'Cape',v:[['tef','Earth Prize cape'],['none','No cape']]},
+  {k:'badge',l:'Chest print',v:[['logo','TEF logo'],['tree','TEF + tree'],['heart','TEF + heart'],['none','Plain']]},
+  {k:'cape',l:'Cape',v:[['tef','TEF cape'],['none','No cape']]},
   {k:'jacketC',l:'Jacket colour',sw:CLOTH},
   {k:'boots',l:'Boots',v:[['snow','Snow boots'],['wellies','Wellies'],['fur','Fur boots']]},
   {k:'bootsC',l:'Boot colour',sw:BOOTC},
@@ -845,7 +845,7 @@ $('sail').addEventListener('click',()=>{audioOn();saveCfg();if(returnToPlay){ret
 // ---------- captain intro: uniform, floating head with cap, pixel glove hands (stepped "on twos" like a comic) ----------
 const CAP=[
   ['tip','wave','thumb',"Ahoy, voyagers! Welcome aboard the Earth Voyager. I'm your captain: best sailor on the seven seas, and the only one who remembered snacks."],
-  ['happy','come','come',"This voyage is backed by The Earth Prize: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed!"],
+  ['happy','come','come',"This voyage is backed by The Earth Foundation: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed!"],
   ['talk','open','point',"First stop: Antarctica, the coldest place on Earth. A research station there once measured -89.2 °C. Bring a jacket. Actually, bring three."],
   ['wink','thumb','peace',"And yet it's packed with life! Emperor penguins raise their chicks right through the dark winter, out on the sea ice. Tough little birds."],
   ['happy','come','come',"Aaand here's the dock! Everybody off. I'll swing back to pick you up later... probably."],
@@ -1415,7 +1415,8 @@ function drawInv(){const g=$('invGrid'),h=$('invHot');g.innerHTML='';h.innerHTML
 function showItem(s){const t=$('invInfo');if(!s){t.innerHTML='<i>Empty slot</i>';return;}const it=ITEMS[s.id];t.innerHTML=`<b>${it.name}</b><span class="k">${it.kind}</span><span>${it.tip}</span>`;}
 function toggleInv(on){const el=$('inv');on=on==null?!el.classList.contains('open'):on;el.classList.toggle('open',on);if(on){$('tasks').classList.remove('open');drawInv();showItem(null);}}
 let abT=null;function actionbar(t){const a=$('actionbar');a.textContent=t;a.style.opacity=1;clearTimeout(abT);abT=setTimeout(()=>a.style.opacity=0,1800);}
-function toast(title,body,icon){const t=document.createElement('div');t.className='toast';t.innerHTML=`<img src="${ICONS[icon]||ICONS.medal}" alt=""><div><b>${title}</b><span>${body}</span></div>`;
+let QUIET=false;   // no pop-ups while a saved game is being put back
+function toast(title,body,icon){if(QUIET)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<img src="${ICONS[icon]||ICONS.medal}" alt=""><div><b>${title}</b><span>${body}</span></div>`;
   $('toasts').appendChild(t);setTimeout(()=>t.classList.add('out'),5200);setTimeout(()=>t.remove(),5800);}
 
 const TASKS=[
@@ -1944,7 +1945,7 @@ const D={
     c:[["Thank you, Elder!",'end','happy']]},
   end:{who:'elder',e:'proud',t:"Rest now, young voyager. You can stay with us as long as you like. Hm? Listen... is that a ship?",c:[["The captain!",null,'surprised',()=>{storyDone=true;eMark.visible=false;shipCalls();}]]},
   rest:{who:'elder',e:'happy',t:"The Earth Voyager will come for you soon. Until then, the valley is yours: swim, slide, fish... and mind the little ones.",hop:1,c:[["Thanks, Elder!",null,'happy']]},
-  tef1:{who:'board',t:"A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Prize backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.'",c:[["Read the next page",'tef2','surprised'],["Close the logbook",null,'happy']]},
+  tef1:{who:'board',t:"A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Foundation backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.'",c:[["Read the next page",'tef2','surprised'],["Close the logbook",null,'happy']]},
   tef2:{who:'board',t:"'Next stops: the Arctic, coral reefs, rainforests, rivers, big cities... anywhere people and animals need a hand. Whoever reads this: welcome to the crew!'",c:[["Read the last page",'tef_who','determined'],["Close the logbook",null,'happy']]},
   tef_who:{who:'board',t:"A scribbled note: 'Did you know? Scientists find emperor colonies from space, by spotting the brown penguin droppings on the white snow in satellite photos!'",c:[["Seriously?!",null,'surprised'],["Back to the first page",'tef1','neutral']]},
   fin_intro:{who:'fin',e:'worried',t:"Oh! A two-legs. You're not here to scare my fish, are you? A ghost net is caught at the edge right next to me. If I dive in, I'll get tangled.",
@@ -2140,7 +2141,7 @@ function pVoice(key,done,minMs=0,onStart){const p=pvPrefix();if(!p){if(done)setT
 let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
   {heading:'Created by',names:['Syed Ibraheem']},
   {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon']},
-  {heading:'Made for',names:['The Earth Prize community'],logos:['img/tef-prize-turquoise.png','img/earth-foundation-teal.png']},
+  {heading:'Made for',names:['The Earth Foundation (TEF) community'],logos:['img/tef-prize-turquoise.png','img/earth-foundation-teal.png']},
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
   {heading:'3D models',names:['KayKit by Kay Lousberg (CC0)','Quaternius (CC0)']},
   {heading:'Engine and font',names:['three.js (MIT licence)','Pixelify Sans (SIL Open Font Licence)']},
@@ -2152,13 +2153,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let creatorMode='first';
 const MI=()=>[...document.querySelectorAll('#mList button:not([hidden])')];
 function mSel(b){MI().forEach(x=>x.classList.toggle('on',x===b));}
-function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;}stopVoice();closePanel();setStage('menu');$('mStartT').textContent=MENU.paused?'CONTINUE':'START';
+function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;saveGame();}stopVoice();closePanel();setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
   $('mDev').hidden=!DEV.on;mSel(MI()[0]);setTimeout(()=>MI()[0].focus(),30);}
 function closePanel(){$('mPanel').hidden=true;$('menu').classList.remove('panel');}
 function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$('mPanel').hidden=false;$('menu').classList.add('panel');$('mpB').scrollTop=0;setTimeout(()=>$('mpBack').focus(),30);}
-function startGame(){MENU.started=true;startIntro();}
+function startGame(){MENU.started=true;ss.set('ev_live','1');lastCP=null;startIntro();}
 function menuChoose(k){audioOn();clickSnd();
   if(k==='start'){if(MENU.paused){MENU.paused=false;setStage(MENU.back);$('c').focus();return;}
+    const sv=loadSave();if(sv){resumeSave(sv);return;}
+    if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
+  else if(k==='new'){if((MENU.started||loadSave())&&!confirm('Start the voyage again from the very beginning? Your saved progress will be lost.'))return;
+    MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;
     if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
   else if(k==='ward'){creatorMode='menu';returnToPlay=false;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');}
   else if(k==='opts')drawOptions();
@@ -2171,7 +2176,7 @@ function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+op
     row('sfx','Sound effects',LEVELS)+row('music','Music',LEVELS)+row('voice','Voices',LEVELS)+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;if(MENU.started&&!confirm('Changing the graphics reloads the game and starts it from the beginning. Change it anyway?'))return;window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();return;}
+  if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;if(MENU.started&&!confirm('Changing the graphics reloads the game. You will carry on from your last save. Change it anyway?'))return;saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();return;}
   if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;SET[k]=k==='film'?v==='true':+v;saveSet();applySet();clickSnd();drawOptions();}});
 function applySet(){if(acMaster)acMaster.gain.value=SET.sfx;if(typeof DSONG!=='undefined')DSONG.volume=Math.min(1,0.85*SET.music);if(VOICE.a)VOICE.a.volume=Math.min(1,SET.voice);document.body.classList.toggle('nofilm',!SET.film);}
 applySet();
@@ -2189,6 +2194,44 @@ $('menuBtn').addEventListener('click',e=>{e.stopPropagation();if(stage!=='play'|
 // keep your character between visits
 const saveCfg=()=>store.set('ev_cfg',JSON.stringify(CFG));
 {try{const c=JSON.parse(store.get('ev_cfg')||'null');if(c&&typeof c==='object'){Object.assign(CFG,c);if(!Array.isArray(CFG.acc))CFG.acc=[];buildPlayer();drawOpts();}}catch(e){}}
+
+// ======================================================================
+// SAVING: your voyage is saved on this device. The story saves at checkpoints
+// (the start, waking in the snow, the ice slide, the Emperor's igloo); in the valley
+// your tasks, bag, pins and where you stand are saved every few seconds.
+// Reloading the page carries on straight away; a new visit shows CONTINUE on the menu.
+// ======================================================================
+const CP_OF={dock:'start',wake:'wake',flee:'wake',arch:'wake',slide:'slide',trail:'slide',valley:'igloo',iglooCine:'igloo',free:'free'};
+const ss={get(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}},del(k){try{sessionStorage.removeItem(k);}catch(e){}}};
+function loadSave(){try{const s=JSON.parse(store.get('ev_save')||'null');return s&&s.v===1&&s.cp?s:null;}catch(e){return null;}}
+function clearSave(){store.set('ev_save','');}
+let saveT=3,lastCP=null;
+function saveGame(){if(!MENU.started||MENU.wiping)return;const cp=stage==='intro'?'start':CP_OF[chapter];if(!cp)return;const sv={v:1,cp,t:Date.now()};
+  if(cp==='free'){const q=swimming?lastLand:player.position;
+    sv.free={tasks:TASKS.map(t=>({id:t.id,state:t.state,got:t.got,stage:t.stage||''})),inv:INV.map(s=>s?{id:s.id,n:s.n}:null),sel:selSlot,
+      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)]};}
+  store.set('ev_save',JSON.stringify(sv));lastCP=cp;ss.set('ev_live','1');}
+function tickSave(dt){if(!MENU.started||(stage!=='play'&&stage!=='intro'))return;const cp=stage==='intro'?'start':CP_OF[chapter];
+  if(cp&&cp!==lastCP){saveGame();return;}if(cp==='free'){saveT-=dt;if(saveT<=0){saveT=3;saveGame();}}}
+addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
+// put a saved game back
+function applyFree(f){
+  for(const s of f.tasks||[]){const t=T(s.id);if(!t)continue;if(['locked','active','done'].includes(s.state))t.state=s.state;t.got=Math.max(0,Math.min(t.need,s.got|0));t.stage=s.stage||undefined;}
+  INV.fill(null);(f.inv||[]).forEach((s,i)=>{if(s&&ITEMS[s.id]&&i<INV.length)INV[i]={id:s.id,n:Math.max(1,Math.min(64,s.n|0))};});selSlot=Math.max(0,Math.min(8,f.sel|0));
+  for(const i of f.taken||[]){const o=PICK[i];if(o){o.taken=true;o.g.visible=false;}}
+  if(T('pond').got>=5&&!farPiece.taken)farPiece.g.visible=true;
+  if(T('bram').state==='done')fixWindbreak();
+  for(const k in NPC)if(T(k)&&T(k).state!=='locked')swapMark(NPC[k],null);
+  PINS.length=0;(f.pins||[]).slice(0,MAXPINS).forEach(p=>{if(p&&Array.isArray(p.p))PINS.push({key:p.key==='mark'?'mark':'custom',n:String(p.n||'Your pin'),p:[+p.p[0]||0,+p.p[1]||0]});});
+  storyDone=!!f.story;
+  if(storyDone){eMark.visible=false;setObj('To be continued: the Earth Voyager is coming back for you');}
+  else if(TASKS.every(t=>t.state==='done')){eMark.material=emote('!','#ffcf3a').material;eMark.visible=true;setObj('Go back and talk to the Elder');}
+  else refreshObj();
+  if(Array.isArray(f.pos)){const [x,z,ry]=f.pos;if(isFinite(x)&&isFinite(z)){player.position.set(x,standY(x,z),z);player.rotation.y=+ry||0;camYaw=player.rotation.y;lastLand.copy(player.position);camPos.set(x-Math.sin(camYaw)*5.4,player.position.y+4.3,z-Math.cos(camYaw)*5.4);}}
+  drawHotbar();drawTasks();}
+function resumeSave(sv){MENU.started=true;ss.set('ev_live','1');QUIET=true;lastCP=sv.cp;
+  try{if(sv.cp==='wake')startWake();else if(sv.cp==='slide'||sv.cp==='igloo')jumpTo(sv.cp);else if(sv.cp==='free'){jumpTo('free');applyFree(sv.free||{});}else startIntro();}
+  finally{setTimeout(()=>{QUIET=false;},2600);}}
 // ======================================================================
 // DEV TOOLS (secret, only for the game's maker): fly, walk through walls, move things, teleport, jump to a chapter
 // To unlock: tap the word EARTH on the main menu 7 times quickly, press Ctrl+Shift+D, or add ?dev=1 to the address.
@@ -2274,9 +2317,9 @@ const LIVE={room:null,user:null,admin:false,peers:[],names:{},me:null,tag:store.
 store.set('ev_tag',LIVE.tag);
 const PLACE={intro:'On the cruise ship',dock:'At the dock',wake:'Lost in the snow',flee:'Following the chicks',arch:'At the ice arch',slide:'On the ice slide',valley:'In the valley',iglooCine:'Meeting the Emperor',free:'In the valley'};
 function livePlace(){if(stage==='menu')return 'On the main menu';if(stage==='creator')return 'In the wardrobe';if(stage==='intro')return 'On the cruise ship';return PLACE[chapter]||'Playing';}
-function liveSend(){if(!LIVE.room)return;const st={tag:LIVE.tag,where:livePlace(),look:CFG.body,ver:17},k=JSON.stringify(st);if(k===LIVE.last)return;LIVE.last=k;LIVE.room.presence(st).catch(()=>{});}
-function reloadSoon(){const b=$('reloadNote');b.hidden=false;let n=3;b.textContent=`The game's creator is reloading your game in ${n}...`;
-  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);location.reload();}else b.textContent=`The game's creator is reloading your game in ${n}...`;},1000);}
+function liveSend(){if(!LIVE.room)return;const st={tag:LIVE.tag,where:livePlace(),look:CFG.body,ver:18},k=JSON.stringify(st);if(k===LIVE.last)return;LIVE.last=k;LIVE.room.presence(st).catch(()=>{});}
+function reloadSoon(){const b=$('reloadNote');b.hidden=false;let n=3;const msg=()=>b.textContent=`The game's creator is reloading your game in ${n}... You'll carry on where you were.`;msg();saveGame();
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);saveGame();location.reload();}else msg();},1000);}
 async function liveInit(){try{if(!window.claude||typeof window.claude.use!=='function')return;
   const room=await window.claude.use('room');if(!room)return;LIVE.room=room;
   room.on('reload',m=>{const d=m&&m.data;if(!d||typeof d!=='object')return;if((d.to==='all'&&!m.sameTab)||(LIVE.me&&d.to===LIVE.me))reloadSoon();});
@@ -2290,7 +2333,7 @@ function drawDevLive(){const el=$('devLive');if(!el||$('dev').hidden)return;
   if(!LIVE.admin){el.innerHTML='<h4>Players right now</h4><p class="sub">Only the game\u2019s creator can reload other players.</p>';return;}
   const others=LIVE.peers.filter(p=>p.kind==='viewer'&&!p.sameTab);
   el.innerHTML=`<h4>Players right now (${others.length})</h4>`+(others.length?'<div class="plist"></div><div class="row"><button type="button" class="chip" data-rl="all">Reload everyone</button></div>':'<p class="sub">Nobody else has the game open right now.</p>')+
-    '<p class="sub">Each player\u2019s game reloads after a 3-second warning. A new version of the game reloads everyone by itself.</p>';
+    '<p class="sub">Each player\u2019s game reloads after a 3-second warning and carries on from their save. A new version of the game reloads everyone by itself.</p>';
   const L=el.querySelector('.plist');if(L)for(const p of others){const pr=p.presence||{},row=document.createElement('div');row.className='prow';
     const nm=document.createElement('span'),who=(p.by&&LIVE.names[p.by])||('Player '+String(pr.tag||'?').slice(0,6));
     nm.textContent=`${who}${p.isMe?' (your other tab)':''} \u00b7 ${String(pr.where||'').slice(0,40)}${pr.look==='girl'?' \u00b7 girl':pr.look==='boy'?' \u00b7 boy':''}`;
@@ -2347,7 +2390,7 @@ function frame(now){
   if(stage==='play'&&chapter!=='dock'&&!cut&&!DEV.noclip&&!(DEV.fly&&p.y>groundY(p.x,p.z)+3))resolve(p,0.5);
   if(stage==='play'&&DEV.fly){const up=(keys[' ']||keys.r||DEV.vy>0?1:0)-(keys.shift||keys.c||DEV.vy<0?1:0);p.y+=up*(DEV.fast?16:8)*dt;p.y=Math.max(p.y,standY(p.x,p.z));}
   else if(stage==='play'){if(chapter==='dock')p.y=0.2;else{const gy=standY(p.x,p.z)+(isWater(p.x,p.z)?Math.sin(time*2.4)*0.06:0);p.y+=(gy-p.y)*Math.min(1,dt*(isWater(p.x,p.z)?6:14));if(Math.abs(gy-p.y)>3)p.y=gy;}}
-  if(!DEV.fly)tickCold(dt,p,moving);if(stage==='play')devTick(dt);
+  if(!DEV.fly)tickCold(dt,p,moving);if(stage==='play')devTick(dt);tickSave(dt);
   const pvx=(p.x-lastP.x)/Math.max(dt,1e-4),pvz=(p.z-lastP.z)/Math.max(dt,1e-4);
   // walking into or out of a house switches to an indoor camera by the door, looking into the room
   {let r=stage==='play'&&!cut&&camMode==='chase'&&!FISH.o?roomAt(p.x,p.z):null;if(r&&p.y>r.y+2.4)r=null;if(r!==curRoom){curRoom=r;roomSnap=true;camYaw=r?r.rot+Math.PI:player.rotation.y;}}
@@ -2598,7 +2641,12 @@ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.a
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));
 const boot=d=>{$('loading').style.display='none';$('c').style.filter=BASEF;if(d&&d.cfg){Object.assign(CFG,d.cfg);buildPlayer();drawOpts();}drawHotbar();
   // dev tools can open the game straight at a chapter (?start=slide), everyone else gets the main menu
-  const sq=DEVQ.get('start');if(DEV.on&&['start','slide','igloo','free'].includes(sq)){if(sq==='start')startIntro();else jumpTo(sq);}else openMenu();
+  // dev tools can open the game at a chapter; "Start again" opens the intro; a reload carries on from the save; otherwise the main menu
+  const sq=DEVQ.get('start'),sv=loadSave();
+  if(DEV.on&&['start','slide','igloo','free'].includes(sq)){if(sq==='start')startIntro();else jumpTo(sq);}
+  else if(ss.get('ev_new')){ss.del('ev_new');startGame();}
+  else if(ss.get('ev_live')==='1'&&sv)resumeSave(sv);
+  else openMenu();
   requestAnimationFrame(t=>{last=t;frame(t);});};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 })().catch(e=>showErr(e&&e.message||e));

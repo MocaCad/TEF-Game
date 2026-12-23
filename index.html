@@ -402,6 +402,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   <div id="mHead"><h1 id="mTitle"><span class="e">EARTH</span><span class="v">VOYAGERS</span></h1><div id="mChap">Chapter 1 · Antarctica</div></div>
   <nav id="mList" aria-label="Menu">
     <button type="button" data-m="start" class="on"><i aria-hidden="true">&gt;</i><b id="mStartT">START</b></button>
+    <button type="button" data-m="new" id="mNew" hidden><i aria-hidden="true">&gt;</i><b>START AGAIN</b></button>
     <button type="button" data-m="ward"><i aria-hidden="true">&gt;</i><b>WARDROBE</b></button>
     <button type="button" data-m="opts"><i aria-hidden="true">&gt;</i><b>OPTIONS</b></button>
     <button type="button" data-m="credits"><i aria-hidden="true">&gt;</i><b>CREDITS</b></button>
@@ -409,7 +410,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <img id="mLogo" src="img/tef-prize-cream-wide.png" alt="The Earth Prize">
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 17 &middot; the creator can reload players' games</div>
+  <div id="mVer">Version 18 &middot; your progress is saved</div>
   <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
 </div>
 <button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
@@ -490,7 +491,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=17"></script>
+<script src="game.js?v=18"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
