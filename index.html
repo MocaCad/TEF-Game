@@ -117,7 +117,7 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
 <div id="toasts" aria-live="polite"></div>
 <div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button><button id="mapBtn" class="mcb" type="button" aria-label="Open map (M)" hidden>Map</button></div>
 <div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b>Inventory</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
-  <div id="invGrid" class="grid"></div><div class="gap"></div><div id="invHot" class="grid"></div><div id="invInfo" class="info"></div></div></div>
+  <div id="invHot" class="grid"></div><div class="gap"></div><div id="invGrid" class="grid"></div><div id="invInfo" class="info"></div></div></div>
 <div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b>The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><div id="pinList"></div><p class="mapkey">Yellow rings: your tasks. Coloured dots: trash to fish out. Tap anywhere to drop a pin, tap a place to pin it. M opens and closes the map.</p></div></div>
 <div id="reel" role="dialog" aria-label="Reel in the trash"><div class="panel"><div class="rh"><img id="reelIcon" alt=""><div><b>Reel in: <span id="reelName"></span></b><span id="reelMsg">Tap REEL as fast as you can!</span></div></div>
   <div class="rbar"><i id="reelBar"></i></div><div class="rbtns"><button id="reelTap" class="big" type="button">REEL!</button><button id="reelQuit" class="mcb" type="button">Let go</button></div><p class="rk">Keyboard: tap Space or E again and again</p></div></div>
@@ -147,7 +147,7 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
-    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 12 · a secret to find...</span></div>
+    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 13 · new look for buttons and the hotbar</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -336,9 +336,73 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 #skip{position:fixed;right:12px;bottom:12px;z-index:8;min-height:44px;padding:4px 16px;font-size:17px;display:none}
 #skip.on{display:block}
 </style>
+<style>
+/* ==== New look: rounded, see-through navy slots and buttons with light-blue edges and gold for "selected"
+   (inspired by classic 2D sandbox-game inventories). The world and the pixel font stay blocky. ==== */
+:root{--tf:rgba(40,50,124,.84);--tf2:rgba(66,82,178,.9);--te:#8d9be8;--td:#121738;--tp:rgba(26,33,86,.84);--tg:#f7d34a;--tg2:#e8a922;
+  --ol:-2px 0 0 #0b0e24,2px 0 0 #0b0e24,0 -2px 0 #0b0e24,0 2px 0 #0b0e24,-2px -2px 0 #0b0e24,2px 2px 0 #0b0e24,-2px 2px 0 #0b0e24,2px -2px 0 #0b0e24;
+  --ol1:-1px 0 0 #0b0e24,1px 0 0 #0b0e24,0 -1px 0 #0b0e24,0 1px 0 #0b0e24,1px 1px 0 #0b0e24}
+/* buttons */
+.big,.mcb,#acts button,.ch button,#capNext,#startAt{background:linear-gradient(180deg,#5465c9,#33409a);color:#fff;text-shadow:var(--ol1);border:2px solid var(--te);border-radius:10px;
+  box-shadow:0 0 0 2px var(--td),0 4px 0 2px var(--td),inset 0 2px 0 rgba(255,255,255,.28);font-weight:700;transition:transform .08s,filter .12s}
+.big:hover,.mcb:hover,#acts button:hover,.ch button:hover,#capNext:hover,.big:focus-visible,.mcb:focus-visible,.ch button:focus-visible,#capNext:focus-visible{background:linear-gradient(180deg,#6b7ce0,#4252b8);box-shadow:0 0 0 2px var(--td),0 4px 0 2px var(--td),inset 0 2px 0 rgba(255,255,255,.35);outline:2px solid #fff;outline-offset:2px}
+.big:active,.mcb:active,#acts button:active,.ch button:active,#capNext:active{transform:translateY(3px);box-shadow:0 0 0 2px var(--td),0 1px 0 2px var(--td),inset 0 2px 0 rgba(255,255,255,.2)}
+.big,#reelTap{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;color:#fff;text-shadow:var(--ol)}
+.big:hover,.big:focus-visible{background:linear-gradient(180deg,#ffec9e,#f2b43a)}
+#acts button{border-radius:16px;font-size:21px;min-height:62px;text-shadow:var(--ol)}
+#talk{background:linear-gradient(180deg,#ffe27a,var(--tg2))!important;border-color:#fff1b8}#pet{background:linear-gradient(180deg,#ff9ec0,#d85c8c)!important;border-color:#ffd3e3}#fish{background:linear-gradient(180deg,#5fb0f0,#2d6fb8)!important;border-color:#bfe2ff}
+#startAt{padding:2px 10px;color:#fff}#startAt option{background:#26307a;color:#fff}
+/* top bar, hints, captions */
+.pill{background:var(--tp);color:#fff;border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}
+#obj{background:var(--tp);color:#ffe680}
+#hint,#tip,#caption,#miniPin{background:var(--tp);border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}
+#actionbar{text-shadow:var(--ol)}
+#area b{text-shadow:var(--ol),0 6px 0 rgba(0,0,0,.35)}#area span{color:#ffe680;text-shadow:var(--ol1)}
+/* dialogue boxes */
+.tag{background:linear-gradient(180deg,#3c4aa8,#27317c);color:#ffe680;border:2px solid var(--te);border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}
+.box,#capDlg .box{background:var(--tp);color:#fff;border:2px solid var(--te);border-radius:0 12px 12px 12px;box-shadow:0 0 0 2px var(--td),inset 0 2px 0 rgba(255,255,255,.12);text-shadow:var(--ol1)}
+#capDlg .tag{color:#ffe680}
+.capPort{background:var(--tf);border:2px solid var(--te);border-radius:12px;box-shadow:0 0 0 2px var(--td)}
+/* panels: bag, tasks, map, creator */
+.sheet{background:rgba(6,9,30,.5)}
+.panel,#panel{background:var(--tp);color:#fff;border:2px solid var(--te);border-radius:14px;box-shadow:0 0 0 2px var(--td),0 10px 30px rgba(0,0,0,.35);text-shadow:var(--ol1);backdrop-filter:blur(3px)}
+.ph{font-size:24px}.ph b{text-shadow:var(--ol);letter-spacing:.5px}
+#panel h1{text-shadow:var(--ol);color:#fff}#panel .sub{color:#cfd6ff}#opts h2{color:#ffe680;text-shadow:var(--ol1)}#panelFoot,#startWrap{border-top:2px solid rgba(141,155,232,.45)}
+.chip{background:linear-gradient(180deg,#4a5ab8,#2f3b8e);color:#fff;border:2px solid var(--te);border-radius:9px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;text-shadow:var(--ol)}
+.sw{border-radius:9px;border:2px solid var(--te);box-shadow:0 0 0 2px var(--td)}.sw[aria-pressed=true]{border-color:#fff1b8;box-shadow:0 0 0 2px var(--td),0 0 0 5px var(--tg)}
+.mcb.x{border-radius:9px}
+/* slots: the hotbar and the bag */
+#hotbar{background:none;border:0;box-shadow:none;gap:5px;padding:4px}
+.slot,.grid .slot{width:50px;height:50px;margin:0;border-radius:9px;background:linear-gradient(180deg,rgba(78,92,190,.86),rgba(40,50,124,.86));border:2px solid var(--te);
+  box-shadow:0 0 0 2px var(--td),inset 0 2px 0 rgba(255,255,255,.18);transition:transform .1s}
+.slot img{inset:7px;width:32px;height:32px;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.45))}
+.slot b{right:4px;bottom:1px;font-size:15px;text-shadow:var(--ol)}
+.slot .num{position:absolute;left:5px;top:1px;font-style:normal;font-size:12px;color:#fff;text-shadow:var(--ol1);line-height:1.2}
+.slot.sel,#hotbar .slot.sel{background:linear-gradient(180deg,#fff0a6,var(--tg) 55%,var(--tg2));border-color:#fff6cf;outline:0;box-shadow:0 0 0 2px #5a3d00,0 0 14px 3px rgba(255,214,80,.55);transform:scale(1.12);z-index:1}
+.slot:hover{filter:brightness(1.15)}
+.grid{grid-template-columns:repeat(9,50px);gap:6px}
+.gap{height:14px}
+.info{background:rgba(14,18,52,.9);border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1);max-width:none}.info .k{color:#9fb0ff}
+.task{background:linear-gradient(180deg,rgba(78,92,190,.7),rgba(40,50,124,.7));border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}
+.task b{color:#ffe680}.task.done b{color:#8dff8d}
+.bar{background:#0d1235;border:2px solid var(--te);border-radius:6px;overflow:hidden}.bar i{background:linear-gradient(#9dff7a,#3fb34a)}
+.none{color:#cfd6ff}
+.toast{background:var(--tp);border:2px solid var(--te);border-radius:12px;box-shadow:0 0 0 2px var(--td);text-shadow:var(--ol1)}.toast b{color:#ffe680;text-shadow:var(--ol1)}
+.toast img{background:var(--tf);border-radius:8px;padding:2px}
+/* bars and the minimap label */
+#cold{background:var(--tp);border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td)}#cold .cb,#reel .rbar{background:#0d1235;border:2px solid var(--te);border-radius:8px;overflow:hidden}
+#reel .rh img{background:var(--tf);border:2px solid var(--te);border-radius:9px}
+#mapCv{border:2px solid var(--te);border-radius:10px;box-shadow:0 0 0 2px var(--td)}
+/* the joystick */
+#joy{border-radius:50%;background:rgba(26,33,86,.38);border:3px solid rgba(141,155,232,.75);box-shadow:0 0 0 2px rgba(18,23,56,.6)}
+#knob{border-radius:50%;background:radial-gradient(circle at 40% 35%,#8d9be8,#3c4aa8);border:3px solid #c9d1ff;box-shadow:0 0 0 2px var(--td),0 4px 0 2px rgba(18,23,56,.6)}
+#loading{background:#151a44}#loading .lb{border:2px solid var(--te);border-radius:10px;background:#0d1235}#loadBar{background:linear-gradient(#ffe27a,var(--tg2))}
+@media (max-width:760px){.slot,.grid .slot{width:36px;height:36px;border-radius:7px}.slot img{inset:4px;width:26px;height:26px}.slot .num{font-size:10px;left:3px}.grid{grid-template-columns:repeat(9,36px);gap:4px}#hotbar{gap:3px}}
+</style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=12"></script>
+<script src="game.js?v=13"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

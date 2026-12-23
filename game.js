@@ -1245,12 +1245,12 @@ function invCount(id){return INV.reduce((n,s)=>n+(s&&s.id===id?s.n:0),0);}
 function invAdd(id,n=1){for(const s of INV)if(s&&s.id===id&&s.n<64){const a=Math.min(n,64-s.n);s.n+=a;n-=a;if(!n)break;}
   while(n>0){const i=INV.indexOf(null);if(i<0)break;const a=Math.min(n,64);INV[i]={id,n:a};n-=a;}drawHotbar();}
 function invTake(id,n=1){for(let i=INV.length-1;i>=0&&n>0;i--){const s=INV[i];if(s&&s.id===id){const a=Math.min(n,s.n);s.n-=a;n-=a;if(!s.n)INV[i]=null;}}drawHotbar();}
-const slotHTML=s=>s?`<img src="${ICONS[s.id]}" alt=""><b>${s.n>1?s.n:''}</b>`:'';
-function drawHotbar(){const hb=$('hotbar');hb.innerHTML='';for(let i=0;i<9;i++){const d=document.createElement('button');d.type='button';d.className='slot'+(i===selSlot?' sel':'');d.innerHTML=slotHTML(INV[i]);
+const slotHTML=(s,num)=>(num?`<i class="num">${num}</i>`:'')+(s?`<img src="${ICONS[s.id]}" alt=""><b>${s.n>1?s.n:''}</b>`:'');
+function drawHotbar(){const hb=$('hotbar');hb.innerHTML='';for(let i=0;i<9;i++){const d=document.createElement('button');d.type='button';d.className='slot'+(i===selSlot?' sel':'');d.innerHTML=slotHTML(INV[i],i+1);
     const s=INV[i];d.setAttribute('aria-label',s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot');d.onclick=e=>{e.stopPropagation();selSlot=i;drawHotbar();if(s)actionbar(ITEMS[s.id].name);};hb.appendChild(d);}
   if($('inv').classList.contains('open'))drawInv();}
 function drawInv(){const g=$('invGrid'),h=$('invHot');g.innerHTML='';h.innerHTML='';
-  INV.forEach((s,i)=>{const d=document.createElement('button');d.type='button';d.className='slot';d.innerHTML=slotHTML(s);d.setAttribute('aria-label',s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot');
+  INV.forEach((s,i)=>{const d=document.createElement('button');d.type='button';d.className='slot'+(i===selSlot?' sel':'');d.innerHTML=slotHTML(s,i<9?i+1:0);d.setAttribute('aria-label',s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot');
     d.onclick=e=>{e.stopPropagation();showItem(s);};d.onpointerenter=()=>showItem(s);(i<9?h:g).appendChild(d);});}
 function showItem(s){const t=$('invInfo');if(!s){t.innerHTML='<i>Empty slot</i>';return;}const it=ITEMS[s.id];t.innerHTML=`<b>${it.name}</b><span class="k">${it.kind}</span><span>${it.tip}</span>`;}
 function toggleInv(on){const el=$('inv');on=on==null?!el.classList.contains('open'):on;el.classList.toggle('open',on);if(on){$('tasks').classList.remove('open');drawInv();showItem(null);}}
@@ -1473,7 +1473,7 @@ function drawMini(){const cv=$('miniCv');if(!mapBase)mapBase=drawMapBase();const
     const wd=Math.hypot(q[0]-P0.x,q[1]-P0.z);if(wd<nd){nd=wd;near=pn;}}
   x.restore();
   // rim, north marker and the player arrow
-  x.lineWidth=8;x.strokeStyle='#000';x.beginPath();x.arc(R,R,R-5,0,7);x.stroke();x.lineWidth=4;x.strokeStyle='#c6c6c6';x.beginPath();x.arc(R,R,R-6,0,7);x.stroke();
+  x.lineWidth=10;x.strokeStyle='#141a40';x.beginPath();x.arc(R,R,R-5,0,7);x.stroke();x.lineWidth=5;x.strokeStyle='#8d9be8';x.beginPath();x.arc(R,R,R-6,0,7);x.stroke();x.lineWidth=2;x.strokeStyle='#f7d34a';x.beginPath();x.arc(R,R,R-10,0,7);x.stroke();
   const nx=-sn*(-1),ny=c*(-1),[nu,nv]=[(0*c-(-1)*sn)*(R-12),(0*sn+(-1)*c)*(R-12)];x.fillStyle='#000';x.fillRect(R+nu-12,R+nv-12,24,24);x.fillStyle='#ffe14d';x.font='700 17px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('N',R+nu,R+nv+1);
   const fy=player.rotation.y,fu=Math.sin(fy),fv=Math.cos(fy),au=fu*c-fv*sn,av=fu*sn+fv*c,ang=Math.atan2(av,au)-Math.PI/2;
   x.save();x.translate(R,R);x.rotate(ang);x.scale(1.4,1.4);x.fillStyle='#000';x.beginPath();x.moveTo(0,12);x.lineTo(-9,-8);x.lineTo(0,-3);x.lineTo(9,-8);x.closePath();x.fill();
