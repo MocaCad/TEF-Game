@@ -829,8 +829,7 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
 drawOpts();
 // the wardrobe changes clothes on the spot: the player stays where they are and the story carries on afterwards
 let returnToPlay=false,wardYaw=0;
-$('sail').addEventListener('click',()=>{audioOn();saveCfg();if(returnToPlay){returnToPlay=false;player.rotation.y=wardYaw;setStage('play');}else if(creatorMode==='menu')openMenu();else startGame();});
-$('ward').addEventListener('click',()=>{if(stage!=='play'||inputLock||cut)return;returnToPlay=true;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');});
+$('sail').addEventListener('click',()=>{audioOn();saveCfg();if(returnToPlay){returnToPlay=false;player.rotation.y=wardYaw;setStage('play');}else if(creatorMode==='menu'){if(MENU.paused)player.rotation.y=wardYaw;openMenu();}else startGame();});
 
 // ---------- captain intro: uniform, floating head with cap, pixel glove hands (stepped "on twos" like a comic) ----------
 const CAP=[
@@ -1528,11 +1527,22 @@ function drawMapBase(){const S=MAPB.s,W=(MAPB.x1-MAPB.x0)*S,H=(MAPB.z1-MAPB.z0)*
     const k=Math.max(0.78,Math.min(1.12,1+(gH(wx-1,wz-1)-h)*0.05)),o=(j*W+i)*4;d[o]=c[0]*k;d[o+1]=c[1]*k;d[o+2]=c[2]*k;d[o+3]=255;}
   x.putImageData(img,0,0);
   // houses, stalls and the igloo as little blocks
-  x.fillStyle='#8a5a36';for(const [hx,hz] of HOUSES){const [u,v]=mapXY(hx,hz);x.fillRect(u-4,v-4,8,8);}
   x.fillStyle='#e4572e';for(const st of STALLS){const [u,v]=mapXY(st.x,st.z);x.fillRect(u-3,v-3,6,6);}
   {const [u,v]=mapXY(IG.x,IG.z);x.fillStyle='#bfe3f7';x.beginPath();x.arc(u,v,IGR*S,0,7);x.fill();x.strokeStyle='#1c3f66';x.lineWidth=2;x.stroke();}
   return cv;}
 const mapXY=(wx,wz)=>[(wx-MAPB.x0)*MAPB.s,(wz-MAPB.z0)*MAPB.s];
+// house markers: every home you can walk into gets a little igloo or house icon on the map and the minimap
+const HOMES=ROOMS.filter(R=>R.kind==='igloo'||R.kind==='cabin'||R.kind==='block');
+function drawHouseIcon(x,u,v,kind,sc=1){x.save();x.translate(u,v);x.scale(sc,sc);x.lineJoin='round';
+  if(kind==='igloo'){x.fillStyle='#000';x.beginPath();x.arc(0,3,9.5,Math.PI,0);x.lineTo(9.5,5);x.lineTo(-9.5,5);x.closePath();x.fill();
+    x.fillStyle='#e9f6ff';x.beginPath();x.arc(0,3,7.5,Math.PI,0);x.lineTo(7.5,3.5);x.lineTo(-7.5,3.5);x.closePath();x.fill();
+    x.strokeStyle='#8fc3e6';x.lineWidth=1;x.beginPath();x.moveTo(-6.5,0);x.lineTo(6.5,0);x.moveTo(-4.5,-3);x.lineTo(4.5,-3);x.stroke();
+    x.fillStyle='#1c3f66';x.beginPath();x.arc(0,3,2.6,Math.PI,0);x.lineTo(2.6,3.5);x.lineTo(-2.6,3.5);x.fill();}
+  else{const wall=kind==='cabin'?'#a0703f':'#9fd3f0',roof=kind==='cabin'?'#e9e2cf':'#ffffff';
+    x.fillStyle='#000';x.beginPath();x.moveTo(-10,-1);x.lineTo(0,-10);x.lineTo(10,-1);x.lineTo(8,-1);x.lineTo(8,7);x.lineTo(-8,7);x.lineTo(-8,-1);x.closePath();x.fill();
+    x.fillStyle=wall;x.fillRect(-6,-1,12,6);x.fillStyle=roof;x.beginPath();x.moveTo(-7.5,-1.5);x.lineTo(0,-8);x.lineTo(7.5,-1.5);x.closePath();x.fill();
+    x.fillStyle='#3e2715';x.fillRect(-1.5,1,3,4);}
+  x.restore();}
 function mapMarks(){const t=id=>T(id),A=id=>t(id).state==='active',L=id=>t(id).state==='locked',N=k=>NPC[k].g.position;
   const recycle=['pond','shore'].some(id=>A(id)&&t(id).got>=t(id).need);
   return [
@@ -1559,6 +1569,7 @@ function drawMap(){const cv=$('mapCv');if(!mapBase)mapBase=drawMapBase();if(cv.w
   const x=cv.getContext('2d'),now=performance.now()/1000;x.imageSmoothingEnabled=false;x.drawImage(mapBase,0,0);
   x.font='700 12px "Pixelify Sans",monospace';x.textBaseline='middle';
   const marks=mapMarks();mapHits.length=0;
+  for(const R of HOMES){const [u,v]=mapXY(R.x,R.z);drawHouseIcon(x,u,v,R.kind);}
   // trash still waiting to be fished out
   for(const o of liveTrash()){const [u,v]=mapXY(o.g.position.x,o.g.position.z);x.fillStyle='#000';x.fillRect(u-4,v-4,8,8);x.fillStyle=TRASHC[o.id]||'#fff';x.fillRect(u-2.5,v-2.5,5,5);}
   for(const m of marks){const [u,v]=mapXY(m.p[0],m.p[1]);
@@ -1604,13 +1615,15 @@ function updatePins(){const P0=player.position;BEAMS.forEach((b,i)=>{const pn=PI
   // walking up to your own pin clears it, like a waypoint
   for(let i=PINS.length-1;i>=0;i--){const pn=PINS[i];if(pn.key!=='custom')continue;if(Math.hypot(pn.p[0]-P0.x,pn.p[1]-P0.z)<5){PINS.splice(i,1);actionbar('You reached your pin');chirp(3);}}}
 let miniT=0;
-function drawMini(){const cv=$('miniCv');if(!mapBase)mapBase=drawMapBase();const x=cv.getContext('2d'),S=cv.width,R=S/2,P0=player.position,VIEW=44,z=(R-6)/(VIEW*MAPB.s);
+function drawMini(){const cv=$('miniCv');if(!mapBase)mapBase=drawMapBase();const x=cv.getContext('2d'),S=cv.width,R=S/2,R0=R,P0=player.position,VIEW=44,z=(R-6)/(VIEW*MAPB.s);
   // the minimap turns with the camera, so "up" is always the way you are looking
   const a=camMode==='chase'?camYaw:player.rotation.y,th=-Math.PI/2-Math.atan2(Math.cos(a),Math.sin(a)),c=Math.cos(th),sn=Math.sin(th);
   const to=(wx,wz)=>{const dx=(wx-P0.x)*MAPB.s*z,dy=(wz-P0.z)*MAPB.s*z;return [dx*c-dy*sn,dx*sn+dy*c];};
   const [pu,pv]=mapXY(P0.x,P0.z);
   x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(R,R,R-5,0,7);x.clip();x.fillStyle='#d8e4ef';x.fillRect(0,0,S,S);
   x.save();x.translate(R,R);x.rotate(th);x.scale(z,z);x.imageSmoothingEnabled=false;x.drawImage(mapBase,-pu,-pv);x.restore();
+  // houses you can walk into
+  for(const R of HOMES){const [u,v]=to(R.x,R.z);if(u*u+v*v>(R0-14)*(R0-14))continue;drawHouseIcon(x,R0+u,R0+v,R.kind,1.25);}
   // trash nearby
   for(const o of liveTrash()){const [u,v]=to(o.g.position.x,o.g.position.z);if(u*u+v*v>(R-12)*(R-12))continue;x.fillStyle='#000';x.fillRect(R+u-6,R+v-6,12,12);x.fillStyle=TRASHC[o.id]||'#fff';x.fillRect(R+u-4,R+v-4,8,8);}
   // places with something to do: shown at the edge when they are far away
@@ -1904,7 +1917,7 @@ function startFree(){chapter='free';glanceOn=true;
   taskStart('pond');setTimeout(()=>taskStart('shore'),600);
   for(const k in NPC){NPC[k].markY=2.7;swapMark(NPC[k],'!','#ffcf3a');}
   $('hud2').classList.add('on');$('hint').style.display='none';tip('I: bag · J: tasks · M: map · E: talk');refreshObj();drawHotbar();
-  mapUnlocked=true;$('mapBtn').hidden=false;setTimeout(()=>toast('Map unlocked','Press M or tap Map to see the valley','rod'),1500);}
+  mapUnlocked=true;setTimeout(()=>toast('Map unlocked','Tap the minimap (or press M) to open the big map','rod'),1500);}
 
 // ======================================================================
 // DIALOGUE
@@ -1996,7 +2009,11 @@ $('invBtn').addEventListener('click',e=>{e.stopPropagation();toggleInv();});
   g.addEventListener('click',()=>{if(returnToPlay&&!confirm('Changing the graphics reloads the game and starts it from the beginning. Change it anyway?'))return;window.__gfx.set(LITE?'high':'low');const u=new URL(location.href);u.searchParams.set('gfx',LITE?'high':'low');location.href=u.toString();});}
 $('taskBtn').addEventListener('click',e=>{e.stopPropagation();toggleTasks();});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();toggleInv(false);toggleTasks(false);toggleMap(false);}));
-$('mapBtn').addEventListener('click',e=>{e.stopPropagation();toggleMap();});
+// the ≡ button holds the bag and the task list
+function morePop(on){const p=$('morePop');on=on==null?p.hidden:on;p.hidden=!on;$('moreBtn').setAttribute('aria-expanded',on);}
+$('moreBtn').addEventListener('click',e=>{e.stopPropagation();audioOn();morePop();});
+for(const id of['invBtn','taskBtn'])$(id).addEventListener('click',()=>morePop(false));
+addEventListener('pointerdown',e=>{if(!$('morePop').hidden&&!e.target.closest('#moreWrap'))morePop(false);});
 
 // ---------- input ----------
 const keys={};
@@ -2120,7 +2137,7 @@ function startGame(){MENU.started=true;startIntro();}
 function menuChoose(k){audioOn();clickSnd();
   if(k==='start'){if(MENU.paused){MENU.paused=false;setStage(MENU.back);$('c').focus();return;}
     if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
-  else if(k==='ward'){creatorMode='menu';returnToPlay=false;wardCam=null;$('sail').textContent='Done';setStage('creator');}
+  else if(k==='ward'){creatorMode='menu';returnToPlay=false;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');}
   else if(k==='opts')drawOptions();
   else if(k==='credits')panel('Credits','<div class="crd">'+'<h3 class="ct">'+esc(CREDITS.title||'')+'</h3>'+CREDITS.sections.map(s=>`<h4>${esc(s.heading)}</h4>`+(s.names||[]).map(n=>`<p>${esc(n)}</p>`).join('')).join('')+'</div>');
   else if(k==='dev')toggleDev(true);}
