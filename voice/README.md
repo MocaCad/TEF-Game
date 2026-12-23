@@ -5,7 +5,7 @@ Put your friends' recordings in this folder. When a line of dialogue shows in th
 ## How to record
 
 1. Record one file per line. Phone voice-memo apps are fine.
-2. Name the file exactly as in the table below, for example `captain_intro_1.mp3`. Lower-case letters, no spaces.
+2. Name the file exactly as in the tables below, for example `captain_intro_1.mp3`. Lower-case letters, no spaces.
 3. Use `.mp3` if you can. `.m4a` (iPhone and most Android voice memos) and `.wav` work too.
 4. Upload the file into this `voice` folder on GitHub (Add file > Upload files), then commit.
 5. Keep each recording close to the written line and trim the silence at the start, so it lines up with the text box.
@@ -16,6 +16,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
+| The voyager (girl) | 31 |
 | The Captain | 8 |
 | The Great Emperor | 2 |
 | The Elder | 7 |
@@ -24,7 +25,47 @@ Players can turn voices down or off in Options > Voices.
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
 
-## Every line
+## The voyager (the player's own lines)
+
+These play when a player who picked **Girl** in the wardrobe chooses an answer in a conversation, and at three moments in the story. While the line plays, the dialogue box shows it next to "You", then the conversation carries on when it finishes. Tapping the box skips it.
+
+If someone records a boy voice later, use the same names with `boy_` instead of `girl_` (for example `boy_giant2_1.mp3`). The Silhouette character stays silent.
+
+| File name | When | Line |
+|---|---|---|
+| `girl_dock_wait.mp3` | (left behind on the dock as the ship sails off) | W-wait for me...! |
+| `girl_slide_here_goes.mp3` | (at the top of the ice slide) | Okay... here goes! |
+| `girl_slide_wheee.mp3` | (sliding down) | Wheeeee! |
+| `girl_giant1_1.mp3` | (answering: "Who are you? And why are you here?") | I... I just... |
+| `girl_elder1_1.mp3` | (answering: "Easy, Your Majesty, easy! Hm? A two-legged visitor on our ic...") | A ship dropped me off... then a snow cloud hit me. |
+| `girl_elder1_2.mp3` | (answering: "Easy, Your Majesty, easy! Hm? A two-legged visitor on our ic...") | I followed them. They found me in the snow. |
+| `girl_elder_who_1.mp3` | (answering: "Forgive the welcome. That is the Great Emperor, head of ever...") | Nice to meet you both! |
+| `girl_elder_who_2.mp3` | (answering: "Forgive the welcome. That is the Great Emperor, head of ever...") | He's... very big. |
+| `girl_giant2_1.mp3` | (answering: "Hmph. The storm threw your ship's junk all over my valley. I...") | I'll help! |
+| `girl_elder2_1.mp3` | (answering: "Good. Take my old fishing rod: most of the junk is floating ...") | Thanks, Elder! |
+| `girl_after_1.mp3` | (answering: "Keep at it, young voyager. The Great Emperor is watching. Ba...") | Okay, Elder. |
+| `girl_final_1.mp3` | (answering: "The whole colony is talking about you. The pond is clean, th...") | Thank you, Elder! |
+| `girl_end_1.mp3` | (answering: "Rest now, young voyager. You can stay with us as long as you...") | The captain! |
+| `girl_rest_1.mp3` | (answering: "The Earth Voyager will come for you soon. Until then, the va...") | Thanks, Elder! |
+| `girl_tef_who_1.mp3` | (answering: "A scribbled note: 'Did you know? Scientists find emperor col...") | Seriously?! |
+| `girl_fin_intro_1.mp3` | (answering: "Oh! A two-legs. You're not here to scare my fish, are you? A...") | Leave it to me |
+| `girl_fin_intro_2.mp3` | (answering: "Oh! A two-legs. You're not here to scare my fish, are you? A...") | A ghost net? |
+| `girl_fin_what_1.mp3` | (answering: "Fishing nets that got lost at sea. They drift for years and ...") | I'll pull it out |
+| `girl_fin_wait_1.mp3` | (answering: "It's still floating right at the edge, just next to me. Hook...") | On it |
+| `girl_fin_give_1.mp3` | (answering: "You got it out! Now I can fish again. Here, take some of my ...") | Thanks, Fin! |
+| `girl_fin_done_1.mp3` | (answering: "The fish are biting again! Come back anytime, two-legs.") | See you, Fin |
+| `girl_bram_intro_1.mp3` | (answering: "Hmph. The wind howls through here and the fathers take the w...") | I'll find them |
+| `girl_bram_intro_2.mp3` | (answering: "Hmph. The wind howls through here and the fathers take the w...") | Why the fathers? |
+| `girl_bram_why_1.mp3` | (answering: "They stand out here for about two months keeping the eggs wa...") | Three planks, coming up |
+| `girl_bram_wait_1.mp3` | (answering: "Three planks. The wreck is south-west, near the water. Don't...") | Got it |
+| `girl_bram_give_1.mp3` | (answering: "Now that's good wood. Hmph. Thank you. Here, you've earned t...") | Thanks, Bram! |
+| `girl_bram_done_1.mp3` | (answering: "The windbreak's holding. The fathers say thanks... in their ...") | Glad I could help |
+| `girl_nora_intro_1.mp3` | (answering: "Shh, the little ones are napping. Well, most of them. Pip he...") | Leave it to me |
+| `girl_nora_wait_1.mp3` | (answering: "Fin at the ice edge might share one. Or try the fish store b...") | I'll be right back |
+| `girl_nora_give_1.mp3` | (answering: "A fish! Pip, look! ... Oh, Pip wants you to have this. That'...") | Aww, thanks Pip |
+| `girl_nora_done_1.mp3` | (answering: "Pip has been following your footprints around all day.") | Hi, Pip! |
+
+## Everyone else
 
 | File name | Character | Line |
 |---|---|---|
