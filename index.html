@@ -409,7 +409,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <img id="mLogo" src="img/tef-prize-cream-wide.png" alt="The Earth Prize">
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 16 &middot; Earth Prize logos, voiced voyager lines</div>
+  <div id="mVer">Version 17 &middot; the creator can reload players' games</div>
   <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
 </div>
 <button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
@@ -417,6 +417,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 <div id="devHeld" hidden><button type="button" class="mcb" data-h="l" aria-label="Turn left">&#10226;</button><button type="button" class="mcb" data-h="r" aria-label="Turn right">&#10227;</button><button type="button" class="mcb" data-h="u" aria-label="Raise">&#9650;</button><button type="button" class="mcb" data-h="d" aria-label="Lower">&#9660;</button><button type="button" class="big" data-h="drop">Drop</button><button type="button" class="mcb" data-h="reset">Put back</button></div>
 <div id="devFly"><button type="button" id="devUp" class="mcb" aria-label="Fly up">&#9650;</button><button type="button" id="devDn" class="mcb" aria-label="Fly down">&#9660;</button></div>
 <div id="devXYZ" hidden></div>
+<div id="reloadNote" hidden role="alert"></div>
 <style>
 #menu{position:fixed;inset:0;display:none;z-index:20;pointer-events:none;color:#fff}
 body[data-stage=menu] #menu{display:block}
@@ -478,6 +479,10 @@ body.devfly[data-stage=play] #devFly{display:flex}
 #devXYZ{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:24;padding:4px 12px;border-radius:10px;background:rgba(10,14,40,.7);color:#bfffbf;font:14px monospace;pointer-events:none}
 #devXYZ[hidden]{display:none}
 body.devpick #c{cursor:crosshair}
+#devB .prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(141,155,232,.3);font-size:14px}
+#devB .prow span{flex:1;min-width:0;overflow-wrap:anywhere}
+#reloadNote{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;padding:16px 24px;border-radius:14px;background:var(--tp);border:3px solid var(--tg);color:#fff;font-size:20px;font-weight:700;text-shadow:var(--ol1);text-align:center}
+#reloadNote[hidden]{display:none}
 body.nohud .play,body.nohud #mini,body.nohud .toast{visibility:hidden!important}
 body.nofilm #post{display:none}
 body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!important}
@@ -485,7 +490,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=16"></script>
+<script src="game.js?v=17"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

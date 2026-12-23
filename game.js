@@ -2224,10 +2224,11 @@ function drawDev(){const t=(k,l)=>`<button type="button" class="chip" data-dt="$
   <p class="sub" id="devPickHint">${DEV.held?'Carrying it: walk to move it, then Drop.':DEV.pick?'Now tap or click the thing you want to move.':'Tap "Pick up a thing", then tap a prop in the world.'}</p>
   <h4>Teleport</h4><div class="row">${PLACES().map(([n],i)=>`<button type="button" class="chip" data-tp="${i}">${esc(n)}</button>`).join('')}</div>
   <h4>Jump to a chapter</h4><div class="row"><button type="button" class="chip" data-ch="start">The beginning</button><button type="button" class="chip" data-ch="slide">The ice slide</button><button type="button" class="chip" data-ch="igloo">The Emperor's igloo</button><button type="button" class="chip" data-ch="free">Free play</button></div>
+  <div id="devLive"></div>
   <h4>View</h4><div class="row">${t('coords','Show position')}<button type="button" class="chip" data-da="hud" aria-pressed="${document.body.classList.contains('nohud')}">Hide the HUD</button></div>
   <h4>Dev tools</h4><div class="row"><button type="button" class="chip" data-da="lock">Lock dev tools</button></div>
-  <textarea id="devOut" hidden readonly></textarea>`;}
-function toggleDev(on){const o=on==null?$('dev').hidden:on;$('dev').hidden=!o;if(o)drawDev();}
+  <textarea id="devOut" hidden readonly></textarea>`;drawDevLive();}
+function toggleDev(on){const o=on==null?$('dev').hidden:on;$('dev').hidden=!o;if(o){drawDev();drawDevLive();}}
 function devHold(o){DEV.pick=false;DEV.held={o,dy:o.position.y-standY(o.position.x,o.position.z),ry:o.rotation.y};if(DEV.box)scene.remove(DEV.box);DEV.box=new THREE.BoxHelper(o,0xffd34a);scene.add(DEV.box);
   $('devHeld').hidden=false;document.body.classList.remove('devpick');if(!$('dev').hidden)drawDev();}
 function devDrop(save){const H=DEV.held;if(!H)return;if(save){const o=H.o;DEV.layout[o.userData.devKey]={x:+o.position.x.toFixed(2),y:+o.position.y.toFixed(2),z:+o.position.z.toFixed(2),ry:+o.rotation.y.toFixed(3)};saveLayout();toast('Moved','Saved on this device','plank');}
@@ -2264,6 +2265,40 @@ $('devBtn').hidden=!DEV.on;
 function devTick(dt){const p=player.position;
   if(DEV.held){const H=DEV.held,o=H.o,f=fwdOf(player.rotation.y),x=p.x+f.x*2.8,z=p.z+f.z*2.8;o.position.set(x,standY(x,z)+H.dy,z);o.rotation.y=H.ry;if(DEV.box)DEV.box.update();}
   if(DEV.coords)$('devXYZ').textContent=`x ${p.x.toFixed(1)}  y ${p.y.toFixed(1)}  z ${p.z.toFixed(1)}`;}
+
+// ======================================================================
+// LIVE (claude.ai version only): who is playing right now, and the creator's button to reload someone's game.
+// Uses the artifact "room". Only the owner (and editors) can send a reload: the platform refuses it from anyone else.
+// ======================================================================
+const LIVE={room:null,user:null,admin:false,peers:[],names:{},me:null,tag:store.get('ev_tag')||Math.random().toString(36).slice(2,6).toUpperCase(),last:''};
+store.set('ev_tag',LIVE.tag);
+const PLACE={intro:'On the cruise ship',dock:'At the dock',wake:'Lost in the snow',flee:'Following the chicks',arch:'At the ice arch',slide:'On the ice slide',valley:'In the valley',iglooCine:'Meeting the Emperor',free:'In the valley'};
+function livePlace(){if(stage==='menu')return 'On the main menu';if(stage==='creator')return 'In the wardrobe';if(stage==='intro')return 'On the cruise ship';return PLACE[chapter]||'Playing';}
+function liveSend(){if(!LIVE.room)return;const st={tag:LIVE.tag,where:livePlace(),look:CFG.body,ver:17},k=JSON.stringify(st);if(k===LIVE.last)return;LIVE.last=k;LIVE.room.presence(st).catch(()=>{});}
+function reloadSoon(){const b=$('reloadNote');b.hidden=false;let n=3;b.textContent=`The game's creator is reloading your game in ${n}...`;
+  const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);location.reload();}else b.textContent=`The game's creator is reloading your game in ${n}...`;},1000);}
+async function liveInit(){try{if(!window.claude||typeof window.claude.use!=='function')return;
+  const room=await window.claude.use('room');if(!room)return;LIVE.room=room;
+  room.on('reload',m=>{const d=m&&m.data;if(!d||typeof d!=='object')return;if((d.to==='all'&&!m.sameTab)||(LIVE.me&&d.to===LIVE.me))reloadSoon();});
+  room.onPeers(ch=>{LIVE.peers=ch.peers;const mine=ch.peers.find(p=>p.sameTab);if(mine)LIVE.me=mine.peer;liveNames();drawDevLive();});
+  liveSend();setInterval(liveSend,4000);
+  const user=await window.claude.use('user');LIVE.user=user;LIVE.admin=!!(user&&await user.canEdit());drawDevLive();}catch(e){}}
+async function liveNames(){const u=LIVE.user;if(!u||!u.profiles)return;const ids=[...new Set(LIVE.peers.map(p=>p.by).filter(Boolean))].filter(id=>!(id in LIVE.names));if(!ids.length)return;
+  try{const ps=await u.profiles(ids);for(const id of ids)LIVE.names[id]=(ps&&ps[id]&&ps[id].name)||'';drawDevLive();}catch(e){}}
+function drawDevLive(){const el=$('devLive');if(!el||$('dev').hidden)return;
+  if(!LIVE.room){el.innerHTML='<h4>Players right now</h4><p class="sub">Reloading other players\u2019 games works in the claude.ai version of the game, for people you shared it with.</p>';return;}
+  if(!LIVE.admin){el.innerHTML='<h4>Players right now</h4><p class="sub">Only the game\u2019s creator can reload other players.</p>';return;}
+  const others=LIVE.peers.filter(p=>p.kind==='viewer'&&!p.sameTab);
+  el.innerHTML=`<h4>Players right now (${others.length})</h4>`+(others.length?'<div class="plist"></div><div class="row"><button type="button" class="chip" data-rl="all">Reload everyone</button></div>':'<p class="sub">Nobody else has the game open right now.</p>')+
+    '<p class="sub">Each player\u2019s game reloads after a 3-second warning. A new version of the game reloads everyone by itself.</p>';
+  const L=el.querySelector('.plist');if(L)for(const p of others){const pr=p.presence||{},row=document.createElement('div');row.className='prow';
+    const nm=document.createElement('span'),who=(p.by&&LIVE.names[p.by])||('Player '+String(pr.tag||'?').slice(0,6));
+    nm.textContent=`${who}${p.isMe?' (your other tab)':''} \u00b7 ${String(pr.where||'').slice(0,40)}${pr.look==='girl'?' \u00b7 girl':pr.look==='boy'?' \u00b7 boy':''}`;
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Reload';b.dataset.rl=p.peer;row.append(nm,b);L.appendChild(row);}}
+$('dev').addEventListener('click',e=>{const b=e.target.closest('button[data-rl]');if(!b||!LIVE.room)return;e.stopPropagation();const to=b.dataset.rl;
+  if(to==='all'&&!confirm('Reload the game for everyone who has it open? They will start again from the menu.'))return;
+  LIVE.room.emit('reload',{to}).then(()=>toast('Reload sent',to==='all'?'Everyone\u2019s game will reload':'Their game will reload','feather')).catch(err=>toast('Could not reload',err&&err.code==='not_permitted'?'Only the creator can do this':'Try again in a moment','feather'));},true);
+liveInit();
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
