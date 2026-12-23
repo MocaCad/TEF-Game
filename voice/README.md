@@ -16,7 +16,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 90 |
+| The voyager (girl) | 93 |
 | The Captain | 8 |
 | The Great Emperor | 2 |
 | The Elder | 7 |
@@ -24,6 +24,7 @@ Players can turn voices down or off in Options > Voices.
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
+| TEF Station (quest terminal) | 2 so far |
 
 ## The voyager (the player's own lines)
 
@@ -64,6 +65,18 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `girl_nora_wait_1.mp3` | (answering: "Fin at the ice edge might share one. Or try the fish store b...") | I'll be right back |
 | `girl_nora_give_1.mp3` | (answering: "A fish! Pip, look! ... Oh, Pip wants you to have this. That'...") | Aww, thanks Pip |
 | `girl_nora_done_1.mp3` | (answering: "Pip has been following your footprints around all day.") | Hi, Pip! |
+
+## The TEF Station
+
+The quest terminal at the foot of the TEF Station's stairs speaks as **TEF Station** (someone from The Earth Foundation on the station's radio). Its quests are still being written; each quest's lines will be named `q_<quest>_intro_1.mp3`, `q_<quest>_outro_1.mp3` and so on.
+
+| File name | Who | Line |
+|---|---|---|
+| `station_locked.mp3` | TEF Station | TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us. |
+| `girl_station_locked_1.mp3` | Voyager | Will do! |
+| `station_empty.mp3` | TEF Station | Great work with the penguins, voyager! New quests are on their way to the station. Check back soon. |
+| `girl_station_empty_1.mp3` | Voyager | See you soon! |
+| `girl_look_questkiosk.mp3` | Voyager (tap line) | The TEF Station's quest terminal. I wonder what they need help with. |
 
 ## The voyager's tap lines
 
