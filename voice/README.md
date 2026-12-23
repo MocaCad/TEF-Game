@@ -16,19 +16,23 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 93 |
-| The Captain | 8 |
+| The voyager (girl) | 116 |
+| The Captain | 7 |
 | The Great Emperor | 2 |
-| The Elder | 7 |
+| The Elder | 9 |
 | Fin | 5 |
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| TEF Station (quest terminal) | 2 so far |
+| TEF Station (quest terminal) | 12 |
+| TEF Headquarters (on the station radio) | 3 |
+| Penguin mother | 2 |
+| The shadow (a dark polar bear) | 1 |
+| The strange bird | 1 |
 
 ## The voyager (the player's own lines)
 
-These play when a player who picked **Girl** in the wardrobe chooses an answer in a conversation, and at three moments in the story. While the line plays, the dialogue box shows it next to "You", then the conversation carries on when it finishes. Tapping the box skips it.
+These play when a player who picked **Girl** in the wardrobe chooses an answer in a conversation, and at a few moments in the story. While the line plays, the dialogue box shows it next to "You", then the conversation carries on when it finishes. Tapping the box skips it.
 
 If someone records a boy voice later, use the same names with `boy_` instead of `girl_` (for example `boy_giant2_1.mp3`). The Silhouette character stays silent.
 
@@ -46,8 +50,17 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `girl_elder2_1.mp3` | (answering: "Good. Take my old fishing rod: most of the junk is floating ...") | Thanks, Elder! |
 | `girl_after_1.mp3` | (answering: "Keep at it, young voyager. The Great Emperor is watching. Ba...") | Okay, Elder. |
 | `girl_final_1.mp3` | (answering: "The whole colony is talking about you. The pond is clean, th...") | Thank you, Elder! |
-| `girl_end_1.mp3` | (answering: "Rest now, young voyager. You can stay with us as long as you...") | The captain! |
-| `girl_rest_1.mp3` | (answering: "The Earth Voyager will come for you soon. Until then, the va...") | Thanks, Elder! |
+| `girl_rest_1.mp3` | (answering: "Go rest in that cabin.") | Great! I will rest in the cabin. Thanks, Elder! |
+| `girl_elder_morning_1.mp3` | (answering: "Good morning, young voyager! Did you sleep well? The little ...") | Morning, Elder! |
+| `girl_elder_day_1.mp3` | (answering: "You saved the little ones! The whole colony saw it. The TEF ...") | I'll go and see! |
+| `girl_mother_plea_1.mp3` | (answering: "Please save our chicks! My children!") | Leave it to me! |
+| `girl_parents_thanks_1.mp3` | (answering: "Thank you so much!") | No worries! I did what I could to help you. |
+| `girl_st_morning_1.mp3` | (waking up in the cabin the next morning) | Ahh... what a great night's sleep. |
+| `girl_st_morning_2.mp3` | (right after) | After all that tiring adventure, I've finally rested. |
+| `girl_st_trust.mp3` | (after the Elder waves back) | Great, I have their trust now. Now I need to do more good deeds for the greater good of the planet. |
+| `girl_st_dodge.mp3` | (when the first block of ice falls during the climb) | I need to dodge them quickly! |
+| `girl_st_top.mp3` | (reaching the top of the ice, out of breath) | Oh... Finally... |
+| `girl_st_kiddos.mp3` | (to the scared chicks at the top) | Don't worry, kiddos. I will save you. |
 | `girl_tef_who_1.mp3` | (answering: "A scribbled note: 'Did you know? Scientists find emperor col...") | Seriously?! |
 | `girl_fin_intro_1.mp3` | (answering: "Oh! A two-legs. You're not here to scare my fish, are you? A...") | Leave it to me |
 | `girl_fin_intro_2.mp3` | (answering: "Oh! A two-legs. You're not here to scare my fish, are you? A...") | A ghost net? |
@@ -68,7 +81,7 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 
 ## The TEF Station
 
-The quest terminal at the foot of the TEF Station's stairs speaks as **TEF Station** (someone from The Earth Foundation on the station's radio). Its quests are still being written; each quest's lines will be named `q_<quest>_intro_1.mp3`, `q_<quest>_outro_1.mp3` and so on.
+The quest terminal at the foot of the TEF Station's stairs speaks as **TEF Station** (someone from The Earth Foundation on the station's radio). Each quest's lines are named after the quest. When the radio is fixed, **TEF Headquarters** speaks over it. The voyager's answers follow the same rule as everywhere else: `girl_` plus the line's name plus the answer number. The "Go on..." button is silent.
 
 | File name | Who | Line |
 |---|---|---|
@@ -77,6 +90,30 @@ The quest terminal at the foot of the TEF Station's stairs speaks as **TEF Stati
 | `station_empty.mp3` | TEF Station | Great work with the penguins, voyager! New quests are on their way to the station. Check back soon. |
 | `girl_station_empty_1.mp3` | Voyager | See you soon! |
 | `girl_look_questkiosk.mp3` | Voyager (tap line) | The TEF Station's quest terminal. I wonder what they need help with. |
+| `q_feast_intro_1.mp3` | TEF Station | TEF Station here! The whole valley is talking about how you saved those chicks. |
+| `q_feast_intro_2.mp3` | TEF Station | Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them? |
+| `q_feast_intro_3.mp3` | TEF Station | Look for the bubbling fishing spots along the ice edge, and cast your rod there. |
+| `girl_q_feast_intro_3_1.mp3` | Voyager | I'll do it! |
+| `girl_q_feast_intro_3_2.mp3` | Voyager | Not now |
+| `q_feast_outro_1.mp3` | TEF Station | That's a feast fit for an Emperor! Thank you, voyager. |
+| `q_feast_outro_2.mp3` | TEF Station | Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all. |
+| `girl_q_feast_outro_2_1.mp3` | Voyager | Thanks! |
+| `q_fixes_intro_1.mp3` | TEF Station | TEF Station again. Some penguins have sent us requests! The chicks' slide has a flat buoy, a few igloos have holes, two fishers are hungry, and some chicks have wandered off. |
+| `q_fixes_intro_2.mp3` | TEF Station | Could you help them out? |
+| `girl_q_fixes_intro_2_1.mp3` | Voyager | I'll do it! |
+| `girl_q_fixes_intro_2_2.mp3` | Voyager | Not now |
+| `q_fixes_outro_1.mp3` | TEF Station | Every penguin on our list is smiling. You're a natural, voyager! |
+| `girl_q_fixes_outro_1_1.mp3` | Voyager | Thanks! |
+| `q_radio_intro_1.mp3` | TEF Station | Bad news, voyager: the station's radio broke in the storm, so we can't reach TEF Headquarters. |
+| `q_radio_intro_2.mp3` | TEF Station | We need three parts: an antenna from the old wreck by the bay, a battery that rolled into the ice cave, and a coil of wire from the builders' ice pile. |
+| `girl_q_radio_intro_2_1.mp3` | Voyager | I'll do it! |
+| `girl_q_radio_intro_2_2.mp3` | Voyager | Not now |
+| `q_radio_outro_1.mp3` | TEF Headquarters | ...crackle... This is TEF Headquarters. We hear you! Voyager, is that you? |
+| `girl_q_radio_outro_1_1.mp3` | Voyager | Yes! It's me! |
+| `q_radio_outro_2.mp3` | TEF Headquarters | We've found you on the map: you're in the Valley of Emperors, on the coast of Antarctica. The Earth Voyager rode out the storm and is safe at sea. |
+| `girl_q_radio_outro_2_1.mp3` | Voyager | Phew, that's great news! |
+| `q_radio_outro_3.mp3` | TEF Headquarters | The captain will come back for you as soon as the sea ice opens. Until then, keep helping the penguins. We'll radio you with more quests soon! |
+| `girl_q_radio_outro_3_1.mp3` | Voyager | Thank you, Headquarters! |
 
 ## The voyager's tap lines
 
@@ -137,6 +174,9 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `girl_look_poster.mp3` | Tap a poster inside the research station | The Earth Foundation. They're the ones backing our voyage! |
 | `girl_act_first_trash.mp3` | Reel in your first piece of trash | Got it! One less piece of junk in the water. |
 | `girl_act_net.mp3` | Reel in Fin's ghost net | The ghost net! Fin's going to be so happy. |
+| `girl_look_canyon.mp3` | Tap the icicle walls on the path where you chase the chicks | Look at all these icicles... I hope none of them fall on me! |
+| `girl_look_cave.mp3` | Tap the ice cave | An ice cave! The icicles look like crystal teeth. |
+| `girl_look_crystal.mp3` | Tap the glowing crystals inside the ice cave | These ice crystals are glowing. So pretty! |
 | `girl_act_slipped.mp3` | A piece of trash slips off the hook | Oh no, it slipped back in! |
 | `girl_act_plank1.mp3` | Pick up the first plank | One plank. Two more to go. |
 | `girl_act_plank3.mp3` | Pick up the third plank | That's three! Back to Bram. |
@@ -155,7 +195,6 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `captain_intro_5.mp3` | The Captain | Aaand here's the dock! Everybody off. I'll swing back to pick you up later... probably. |
 | `captain_intro_6.mp3` | The Captain | Off you hop! I'll toot the horn when I'm back. Probably. Don't pet anything with teeth! |
 | `captain_goodbye.mp3` | The Captain | Have fun out there! I'll toot the horn when I'm back. Probably! |
-| `captain_radio.mp3` | The Captain | (over the radio) Captain here, on the radio! Word travels fast: the whole ship heard what you did for the penguins. Rest up, voyager. When I'm back, we sail on. The world is big, and plenty of places need a hand! |
 | `giant1.mp3` | The Great Emperor | Who are you? And why are you here? |
 | `giant2.mp3` | The Great Emperor | Hmph. The storm threw your ship's junk all over my valley. If you want to stay, you will help clean it. |
 | `elder1.mp3` | The Elder | Easy, Your Majesty, easy! Hm? A two-legged visitor on our ice... and the little ones brought you straight to us. Curious. Very curious. |
@@ -163,8 +202,14 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `elder2.mp3` | The Elder | Good. Take my old fishing rod: most of the junk is floating in the pond and the bay, so reel it out. Then see if Fin, Bram or Nora need a hand. Press M for the map. |
 | `after.mp3` | The Elder | Keep at it, young voyager. The Great Emperor is watching. Bag: I. Tasks: J. Map: M. |
 | `final.mp3` | The Elder | The whole colony is talking about you. The pond is clean, the shore is clear, Pip is fed, and Bram is actually smiling. Even the Great Emperor smiled. You have earned your place among the emperors. |
-| `end.mp3` | The Elder | Rest now, young voyager. You can stay with us as long as you like. Hm? Listen... is that a ship? |
-| `rest.mp3` | The Elder | The Earth Voyager will come for you soon. Until then, the valley is yours: swim, slide, fish... and mind the little ones. |
+| `end.mp3` | The Elder | Rest now, young voyager. You can stay with us as long as you like. |
+| `rest.mp3` | The Elder | Go rest in that cabin. (pointing at the cabin) |
+| `elder_morning.mp3` | The Elder | Good morning, young voyager! Did you sleep well? The little ones are playing by the frozen lake. |
+| `elder_day.mp3` | The Elder | You saved the little ones! The whole colony saw it. The TEF Station up the hill may need your help next. |
+| `mother_plea.mp3` | Penguin mother | Please save our chicks! My children! (crying) |
+| `parents_thanks.mp3` | Penguin mother | Thank you so much! |
+| `bear1.mp3` | The shadow (a dark polar bear) | I will make you humans regret what you have done. (angry, through gritted teeth) |
+| `bird1.mp3` | The strange bird | Master, wait. He will come to us soon. (quiet, sly) |
 | `fin_intro.mp3` | Fin | Oh! A two-legs. You're not here to scare my fish, are you? A ghost net is caught at the edge right next to me. If I dive in, I'll get tangled. |
 | `fin_what.mp3` | Fin | Fishing nets that got lost at sea. They drift for years and keep catching things. Fish. Seals. Penguins. |
 | `fin_wait.mp3` | Fin | It's still floating right at the edge, just next to me. Hook it with your rod and reel it in from the ice! |

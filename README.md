@@ -37,15 +37,29 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | Pick hotbar slot | 1 to 9 | Tap the slot |
 | Go into a house | Walk through its door | Same, with the joystick |
 | Pause / main menu | Menu button, top right | Menu button, top right |
+| Climb the ice (in the rescue) | W and S to climb, A and D to move sideways | Joystick |
+| Dodge falling ice, tighten a rope, fix things | Hold the letter on the round button (Space or E when it shows no letter) | Press and hold the round button |
 | Skip a cutscene | Esc | Skip button |
 
 In the captain's cabin, tap the captain to make him laugh.
 
+## After the Elder's story
+
+When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the frozen lake, just east of the pond. The ice cracks and tilts up with the chicks on it, so you climb it with a pair of ice axes. Blocks of ice fall from the top: time slows down and a round button pops up for about ten seconds, each time with a different letter (on a tablet, somewhere different on the screen). Hold it to dodge. At the top, tie the chicks with rope, slide back down together, and watch what happens at the valley entrance.
+
+The valley also has an ice cave now (on the map), and the path where you chase the chicks runs through a canyon of icicles.
+
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut up the slope with the green flag. At the foot of its stairs stands the quest terminal. Once you have helped the penguins and the Elder's story is done, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map.
+The TEF Station is the orange hut up the slope with the green flag. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
-The quests themselves are still being written. Each one goes into `QUESTS` in the quest code in `game.js` (search for `const QUESTS`): a title, what the station says, the steps (walk somewhere, collect items, or talk to a penguin) and what it says when you come back. There is a copy-and-fill-in example right above it.
+| Quest | Kind | What you do |
+|---|---|---|
+| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots along the ice edge, then lay them out on the table by the market |
+| The penguins' problems | Side | Pump up the buoy at the chicks' slide, patch three igloos, feed two hungry fishers, and send five lost chicks back to the crèche |
+| Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, then fix the radio inside the station to hear from TEF Headquarters |
+
+More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
 
 ## Run it yourself
 
