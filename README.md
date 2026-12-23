@@ -4,7 +4,7 @@ Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Pr
 
 You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
-Every house in the town can be visited: walk in through the door to find beds, stoves, furnaces and more, and the Great Emperor's igloo is open too. In the wardrobe you can dress your voyager up with sunglasses, a gold chain, a dog tag, a scarf, a backpack and more.
+Every house in the town can be visited: walk in through the door to find beds, stoves, furnaces and more, and the Great Emperor's igloo is open too. Homes show as little igloo and house icons on the map and the minimap. In the wardrobe you can dress your voyager up with sunglasses, a gold chain, a dog tag, a scarf, a backpack and more.
 
 The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothing has to be installed.
 
@@ -13,7 +13,7 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 The game opens on a little blocky Earth turning in space.
 
 - **Start** sets sail (the first time, you make your voyager first). While you play, the **Menu** button pauses the game and Start becomes **Continue**.
-- **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device.
+- **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
 - **Options** has graphics, sound effects, music, voices and the film look (grain and vignette).
 - **Credits** lists everyone who made the game, including the voice cast.
 
@@ -26,10 +26,10 @@ The game opens on a little blocky Earth turning in space.
 | Pet a penguin | Space | Pet button |
 | Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |
 | Fish (reel in trash) | E or F near trash in the water, then tap Space or E fast | Fish button, then tap REEL fast |
-| Map (after the igloo) | M | Map button |
+| Map (after the igloo) | M | Tap the minimap |
 | Pin a place on the map | Click it on the big map | Tap it on the big map |
-| Inventory | I or Tab | Bag button |
-| Task list | J | Tasks button |
+| Inventory | I or Tab | ≡ button, then Bag |
+| Task list | J | ≡ button, then Tasks |
 | Pick hotbar slot | 1 to 9 | Tap the slot |
 | Go into a house | Walk through its door | Same, with the joystick |
 | Pause / main menu | Menu button, top right | Menu button, top right |

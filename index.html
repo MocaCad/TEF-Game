@@ -94,9 +94,7 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 @media (max-width:1240px){#portE,#portP{bottom:auto;top:-148px;width:144px;height:144px}#portE{left:0}#portP{right:0}#dlg .tag{margin-left:150px}}
 </style>
 <div id="top" class="play">
-  <div class="pill">Earth Voyagers</div>
   <div class="pill" id="obj">Talk to the Elder</div>
-  <button class="pill" id="ward" type="button">Wardrobe</button>
   <button class="pill" id="menuBtn" type="button" aria-label="Open the main menu (pauses the game)">Menu</button>
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
@@ -116,7 +114,7 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 <div id="caption" aria-live="polite"></div>
 <div id="actionbar" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button><button id="mapBtn" class="mcb" type="button" aria-label="Open map (M)" hidden>Map</button></div>
+<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><div id="moreWrap"><div id="morePop" hidden><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button></div><button id="moreBtn" class="mcb" type="button" aria-label="Bag and tasks" aria-expanded="false"><span></span><span></span><span></span></button></div></div>
 <div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b>Inventory</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
   <div id="invHot" class="grid"></div><div class="gap"></div><div id="invGrid" class="grid"></div><div id="invInfo" class="info"></div></div></div>
 <div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b>The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><div id="pinList"></div><p class="mapkey">Yellow rings: your tasks. Coloured dots: trash to fish out. Tap anywhere to drop a pin, tap a place to pin it. M opens and closes the map.</p></div></div>
@@ -410,7 +408,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
     <button type="button" data-m="dev" id="mDev" hidden><i aria-hidden="true">&gt;</i><b>DEV TOOLS</b></button>
   </nav>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 14 &middot; main menu, houses you can enter, accessories</div>
+  <div id="mVer">Version 15 &middot; tidier screen, house markers on the map</div>
   <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
 </div>
 <button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
@@ -448,7 +446,15 @@ body[data-stage=menu] #menu{display:block}
 #mpB .sub{color:#cfd6ff;font-size:14px}
 #mpBack{margin-top:12px;align-self:center;min-width:180px}
 .crd{text-align:center}.crd .ct{color:var(--tg);font-size:22px;margin:4px 0 6px;text-shadow:var(--ol1)}.crd h4{color:#a9d4ff!important}.crd p{margin:3px 0;font-size:17px}
-#menuBtn{margin-left:0}
+#menuBtn{margin-left:auto}
+#moreWrap{position:relative;display:flex}
+#moreBtn{width:56px;min-height:52px!important;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#moreBtn span{display:block;width:26px;height:4px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px #141a40}
+#moreBtn[aria-expanded=true]{background:linear-gradient(180deg,var(--tg),var(--tg2))!important}
+#morePop{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--tp);border:3px solid var(--te);border-radius:14px}
+#morePop[hidden]{display:none}
+#morePop .mcb{min-width:120px}
+@media (max-width:760px){#moreBtn{width:46px;min-height:44px!important}}
 body.cine #menuBtn,body.pov #menuBtn{display:none}
 #devBtn{position:fixed;right:12px;top:66px;z-index:24;min-height:40px;padding:4px 12px;font-size:15px;background:linear-gradient(180deg,#e4572e,#a93a1b)!important}
 body:not([data-stage=play]):not([data-stage=menu]) #devBtn{display:none}
@@ -477,7 +483,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=14"></script>
+<script src="game.js?v=15"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
