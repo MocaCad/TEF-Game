@@ -39,9 +39,36 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | Pause / main menu | Menu button, top right | Menu button, top right |
 | Climb the ice (in the rescue) | W and S to climb, A and D to move sideways | Joystick |
 | Dodge falling ice, tighten a rope, fix things | Hold the letter on the round button (Space or E when it shows no letter) | Press and hold the round button |
+| Use the item in your hand (eat, feed, ride, cut a hole...) | Q | Use button |
+| Move things in the bag | Drag an item to another slot, or click it and then click where it goes | Tap an item, then tap where it goes (or drag it) |
+| Trade | E at any market stall | Trade button at a stall |
 | Skip a cutscene | Esc | Skip button |
 
 In the captain's cabin, tap the captain to make him laugh.
+
+## Day and night
+
+A day lasts 10 real minutes, then night falls for 10 more, with a sunset and a sunrise in between. At night the lantern posts glow and stars come out. Buy a headlamp at the market to light your way.
+
+## The market, pebbles and item uses
+
+Penguins pay in pebbles. You earn them by recycling trash at the barrel (2 each), selling things at any market stall, feeding or tickling penguins, giving them shells, and finishing quests. Everything in your bag does something:
+
+| Item | What it does |
+|---|---|
+| Fish, silverfish, squid, krill | Eat it to warm up, or feed it to a penguin |
+| Bottle, can, bag, net | Recycle at the barrel for pebbles |
+| Rope + planks | Craft a sled (2 rope, 4 planks), then ride it to zoom over the snow |
+| Feather | Tickle a penguin |
+| Shell | Give it to a penguin, which gives you pebbles back |
+| Medal | Show it off, and the penguins clap |
+| Antenna | Listen to TEF radio for facts about Antarctica |
+| Battery | Light a little lantern on the snow |
+| Wire | Make your fishing line stronger for a few minutes |
+| Ice axes | Cut a fishing hole in the ice (the frozen pond or the sea ice by the bay) |
+| TEF pin | Worth 10 pebbles, and the Thermal jacket needs one |
+
+At the market you can buy buffs that last a few minutes (Hot krill soup, Snow grippers, Lucky lure, Fishy perfume), perks you keep for good (Thermal jacket, Headlamp, Pro reel, Big pockets) and a few basic things.
 
 ## After the Elder's story
 

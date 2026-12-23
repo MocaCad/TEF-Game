@@ -99,7 +99,8 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
 <div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Fish: E · Bag: I · Tasks: J · Map: M</div>
-<div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button><button id="fish" type="button">Fish</button></div>
+<div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button><button id="fish" type="button">Fish</button><button id="use" type="button" title="Use the item in your hand (Q)">Use</button></div>
+<div id="buffs" class="play" aria-live="polite"></div>
 <div id="post"></div>
 <svg id="eyes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><mask id="em"><rect width="100" height="100" fill="white"/><ellipse id="eL" cx="31" cy="50" rx="26" ry="0" fill="black"/><ellipse id="eR" cx="69" cy="50" rx="26" ry="0" fill="black"/></mask></defs><rect width="100" height="100" fill="#05070c" mask="url(#em)"/></svg>
 <div id="white"></div><div id="flash"></div><div id="area"><b></b><span></span></div><div id="fade"></div>
@@ -116,8 +117,10 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 <div id="actionbar" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><div id="moreWrap"><div id="morePop" hidden><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button></div><button id="moreBtn" class="mcb" type="button" aria-label="Bag and tasks" aria-expanded="false"><span></span><span></span><span></span></button></div></div>
-<div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b><img class="phg" src="img/globe-turquoise.png" alt="">Inventory</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
+<div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div class="panel"><div class="ph"><b><img class="phg" src="img/globe-turquoise.png" alt="">Inventory</b><span class="peb"><img class="pebIcon" alt=""><b id="invPeb">0</b> pebbles</span><button class="mcb x" type="button" data-close aria-label="Close">X</button></div>
   <div id="invHot" class="grid"></div><div class="gap"></div><div id="invGrid" class="grid"></div><div id="invInfo" class="info"></div></div></div>
+<div id="market" class="sheet" role="dialog" aria-label="Market"><div class="panel mkPanel"><div class="ph"><b><img class="phg" src="img/globe-turquoise.png" alt=""><span id="mkName">Market</span></b><span class="peb"><img class="pebIcon" alt=""><b id="mkPeb">0</b> pebbles</span><button class="mcb x" id="mkClose" type="button" aria-label="Close">X</button></div>
+  <div class="mkTabs"><button class="mcb mkTab on" data-t="sell" type="button">Sell</button><button class="mcb mkTab" data-t="buy" type="button">Buy</button></div><div id="mkList"></div></div></div>
 <div id="map" class="sheet" role="dialog" aria-label="Map of the valley"><div class="panel"><div class="ph"><b><img class="phg" src="img/globe-turquoise.png" alt="">The Valley of Emperors</b><button class="mcb x" type="button" data-close aria-label="Close">X</button></div><canvas id="mapCv" width="476" height="436"></canvas><div id="pinList"></div><p class="mapkey">Yellow rings: your tasks. Coloured dots: trash to fish out. Tap anywhere to drop a pin, tap a place to pin it. M opens and closes the map.</p></div></div>
 <div id="reel" role="dialog" aria-label="Reel in the trash"><div class="panel"><div class="rh"><img id="reelIcon" alt=""><div><b>Reel in: <span id="reelName"></span></b><span id="reelMsg">Tap REEL as fast as you can!</span></div></div>
   <div class="rbar"><i id="reelBar"></i></div><div class="rbtns"><button id="reelTap" class="big" type="button">REEL!</button><button id="reelQuit" class="mcb" type="button">Let go</button></div><p class="rk">Keyboard: tap Space or E again and again</p></div></div>
@@ -415,7 +418,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 24 &middot; the night, the ice rescue and the first quests</div>
+  <div id="mVer">Version 25 &middot; day and night, the market and item uses</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -460,6 +463,29 @@ body[data-stage=menu] #menu{display:block}
 #mPanel[hidden]{display:none}
 #mPanel .mp{width:min(560px,94vw);max-height:84vh;display:flex;flex-direction:column;background:var(--tp);border:3px solid var(--te);border-radius:18px;box-shadow:0 8px 0 rgba(10,14,40,.6);padding:16px 20px}
 .mpH{margin:0 0 8px;display:flex;align-items:center;gap:10px}#mpT{margin:0;font-size:28px;color:#fff;text-shadow:var(--ol)}
+/* buffs on screen, the market, and moving things around in the bag */
+#buffs{position:fixed;top:64px;right:12px;display:none;flex-direction:column;gap:6px;align-items:flex-end;z-index:4}
+body[data-stage=play] #buffs{display:flex}body.talking #buffs,body.pov #buffs{visibility:hidden}
+.buff{background:rgba(10,14,40,.8);color:#fff;border:2px solid var(--bc);border-radius:8px;padding:3px 9px;font-size:14px;text-shadow:var(--ol1)}
+.buff b{color:var(--bc);margin-left:4px}
+#inv{align-items:flex-start;padding-top:max(8px,4vh)}#inv .panel{width:fit-content}#invInfo{min-height:150px;max-width:none;width:0;min-width:100%;box-sizing:border-box}   /* the info box never widens the bag, so slots stay put */
+#inv .slot{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#inv .slot.held{outline:3px dashed #ffd94a;outline-offset:-3px;background:rgba(255,217,74,.38)}
+#inv .slot.over{outline:3px solid #fff;outline-offset:-3px}
+#inv .slot.dragging img{opacity:.3}
+.dragGhost{position:fixed;left:0;top:0;width:44px;height:44px;transform:translate(-50%,-50%) scale(1.2);pointer-events:none;z-index:80;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgba(0,0,0,.55))}
+.info .val{display:flex!important;align-items:center;gap:6px;color:#ffe680;margin-top:4px}.info .val img{width:18px;height:18px;image-rendering:pixelated}
+.info .uses{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.info .uses .mcb,.mkB .mcb{min-height:40px;padding:4px 12px;font-size:15px}
+.mcb.off{opacity:.45}
+.peb{display:inline-flex;align-items:center;gap:6px;font-size:17px}.peb img{width:22px;height:22px;image-rendering:pixelated}
+.mkPanel{width:min(580px,96vw)}
+.mkTabs{display:flex;gap:8px;margin:4px 0 10px}.mkTab.on{outline:3px solid #ffd94a;outline-offset:0}
+#mkList{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#mkList h4{margin:8px 0 2px;font-size:16px}
+.mkRow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.08);padding:6px 8px;border:2px solid rgba(0,0,0,.25)}
+.mkRow>img{width:36px;height:36px;image-rendering:pixelated;flex:none}
+.mkRow>div:nth-child(2){flex:1;min-width:0}.mkRow b{display:block}.mkRow span{display:block;font-size:14px}
+.mkB{display:flex;gap:6px;flex:none}.mkEmpty{padding:10px}
 /* hold-to-act prompt (dodging falling ice, tightening the rope, fixing things) */
 #holdP{position:fixed;transform:translate(-50%,-50%);z-index:30;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #holdP.on{display:flex}
@@ -575,7 +601,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=24"></script>
+<script src="game.js?v=25"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

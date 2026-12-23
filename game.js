@@ -532,9 +532,10 @@ STALLS.forEach(st=>{const P=rot2(st.x,st.z,st.rot),r=st.rot;
   if(st.goods==='soup'){const [px,pz]=P(-0.9,0.35);STEAM.push([px,GY+1.7,pz]);}
   TOWNCOL.push({x0:Math.min(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[0])),x1:Math.max(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[0])),
     z0:Math.min(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[1])),z1:Math.max(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[1]))});});
-// lantern posts along the roads, and wooden signposts at the crossings
+// lantern posts along the roads, and wooden signposts at the crossings (LAMPS: their lamp heads, which glow at night)
+const LAMPS=[];
 {let k=0;for(const rd of ROADS)for(let s=0;s<2;s++){const [ax,az]=rd.pts[s],[bx,bz]=rd.pts[s+1],L=Math.hypot(bx-ax,bz-az);for(let d=6;d<L-3;d+=13){const t=d/L,nx=-(bz-az)/L,nz=(bx-ax)/L,sd=(k++%2)?1:-1,x=ax+(bx-ax)*t+nx*2.0*sd,z=az+(bz-az)*t+nz*2.0*sd;
-    if(groundY(x,z)>GY+0.6||groundY(x,z)<GY-0.6)continue;sb(0.14,2.3,0.14,0x3e2715,x,GY+1.15,z);sb(0.42,0.46,0.42,0xffd36b,x,GY+2.45,z,false);sb(0.52,0.1,0.52,0x3e2715,x,GY+2.73,z);}}}
+    if(groundY(x,z)>GY+0.6||groundY(x,z)<GY-0.6)continue;sb(0.14,2.3,0.14,0x3e2715,x,GY+1.15,z);sb(0.42,0.46,0.42,0xffd36b,x,GY+2.45,z,false);LAMPS.push([x,GY+2.45,z]);sb(0.52,0.1,0.52,0x3e2715,x,GY+2.73,z);}}}
 [['T','To the Valley ↑'],['P','Market'],['C','Crèche'],['F','Fish Store'],['Hd','The Huddle']].forEach(([n,t],i)=>{const [x,z]=NODES[n],px=x+2.2,pz=z-2.2;sb(0.18,2.2,0.18,0x5d3b22,px,GY+1.1,pz);
   const m=new THREE.Mesh(BOX,signMat(t,'#8a5a36'));m.scale.set(2.2,0.5,0.08);m.position.set(px,GY+2.0,pz);m.rotation.y=i*0.7;scene.add(m);});
 buildWorldExtras();   // the icicle canyon and the ice cave (p71_world)
@@ -1052,7 +1053,7 @@ function cloudTex0(){if(cloudTex0.t)return cloudTex0.t;const cv=document.createE
 function walkTo(a,tx,tz,spd,dt){const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d<0.25)return true;const st=Math.min(d,spd*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.yaw=lerpA(a.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));a.mv=spd;return false;}
 function updateColony(dt){
   const pp=player.position;colonyFrame++;
-  for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=false;let fzT=0.15;
+  for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
     switch(a.role){
       case 'huddle':{a.ha+=dt*0.014;const r=a.hr+Math.sin(a.t*0.35+i)*0.07;a.x=HUD.x+Math.cos(a.ha)*r;a.z=HUD.z+Math.sin(a.ha)*r;a.yaw=2.3+Math.sin(a.t*0.2+i)*0.12;
         if(Math.sin(a.t*0.5+i*1.7)>0.97)fzT=0.9;break;}
@@ -1409,20 +1410,41 @@ function drawIcon(id){const cv=document.createElement('canvas');cv.width=cv.heig
   else if(id==='shell'){r('#f28cb1',4,5,8,7);r('#ffc4d8',5,6,6,1);r('#c25a85',5,8,6,1);r('#c25a85',5,10,6,1);r('#f28cb1',6,12,4,2);r('#ffe0ea',7,4,2,1);}
   return cv.toDataURL();}
 for(const k in ITEMS)ICONS[k]=drawIcon(k);
-const INV=new Array(36).fill(null);let selSlot=0;
+const INV=new Array(45).fill(null);let selSlot=0,BAGCAP=36;   // 45 slots with the Big pockets perk
 function invCount(id){return INV.reduce((n,s)=>n+(s&&s.id===id?s.n:0),0);}
-function invAdd(id,n=1){for(const s of INV)if(s&&s.id===id&&s.n<64){const a=Math.min(n,64-s.n);s.n+=a;n-=a;if(!n)break;}
-  while(n>0){const i=INV.indexOf(null);if(i<0)break;const a=Math.min(n,64);INV[i]={id,n:a};n-=a;}drawHotbar();}
+function invAdd(id,n=1){for(let i=0;i<BAGCAP&&n>0;i++){const s=INV[i];if(s&&s.id===id&&s.n<64){const a=Math.min(n,64-s.n);s.n+=a;n-=a;}}
+  while(n>0){let i=-1;for(let j=0;j<BAGCAP;j++)if(!INV[j]){i=j;break;}if(i<0){actionbar('Your bag is full!');break;}const a=Math.min(n,64);INV[i]={id,n:a};n-=a;}drawHotbar();}
 function invTake(id,n=1){for(let i=INV.length-1;i>=0&&n>0;i--){const s=INV[i];if(s&&s.id===id){const a=Math.min(n,s.n);s.n-=a;n-=a;if(!s.n)INV[i]=null;}}drawHotbar();}
 const slotHTML=(s,num)=>(num?`<i class="num">${num}</i>`:'')+(s?`<img src="${ICONS[s.id]}" alt=""><b>${s.n>1?s.n:''}</b>`:'');
 function drawHotbar(){const hb=$('hotbar');hb.innerHTML='';for(let i=0;i<9;i++){const d=document.createElement('button');d.type='button';d.className='slot'+(i===selSlot?' sel':'');d.innerHTML=slotHTML(INV[i],i+1);
     const s=INV[i];d.setAttribute('aria-label',s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot');d.onclick=e=>{e.stopPropagation();selSlot=i;drawHotbar();if(s)actionbar(ITEMS[s.id].name);};hb.appendChild(d);}
   if($('inv').classList.contains('open'))drawInv();}
+// The bag: drag an item onto another slot, or tap it to pick it up and tap where it should go.
+// Dropping onto the same kind of item stacks them; onto a different item swaps the two.
+const BAGUI={held:-1,drag:null};
 function drawInv(){const g=$('invGrid'),h=$('invHot');g.innerHTML='';h.innerHTML='';
-  INV.forEach((s,i)=>{const d=document.createElement('button');d.type='button';d.className='slot'+(i===selSlot?' sel':'');d.innerHTML=slotHTML(s,i<9?i+1:0);d.setAttribute('aria-label',s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot');
-    d.onclick=e=>{e.stopPropagation();showItem(s);};d.onpointerenter=()=>showItem(s);(i<9?h:g).appendChild(d);});}
-function showItem(s){const t=$('invInfo');if(!s){t.innerHTML='<i>Empty slot</i>';return;}const it=ITEMS[s.id];t.innerHTML=`<b>${it.name}</b><span class="k">${it.kind}</span><span>${it.tip}</span>`;}
-function toggleInv(on){const el=$('inv');on=on==null?!el.classList.contains('open'):on;el.classList.toggle('open',on);if(on){$('tasks').classList.remove('open');drawInv();showItem(null);}}
+  for(let i=0;i<BAGCAP;i++){const s=INV[i],d=document.createElement('button');d.type='button';d.dataset.i=i;d.className='slot'+(i===selSlot?' sel':'')+(i===BAGUI.held?' held':'');d.innerHTML=slotHTML(s,i<9?i+1:0);
+    d.setAttribute('aria-label',(s?`${ITEMS[s.id].name}, ${s.n}`:'Empty slot')+(i===BAGUI.held?', picked up':''));d.addEventListener('pointerdown',bagDown);
+    d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();bagTap(i);}};d.onpointerenter=e=>{if(BAGUI.held<0&&!BAGUI.drag&&e.pointerType==='mouse')showItem(s,i);};(i<9?h:g).appendChild(d);}
+  if(typeof drawPeb==='function')drawPeb();}
+function bagDown(e){if(e.button>0)return;e.preventDefault();const i=+e.currentTarget.dataset.i;BAGUI.drag={i,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,ghost:null};
+  addEventListener('pointermove',bagMove);addEventListener('pointerup',bagUp);addEventListener('pointercancel',bagUp);}
+function bagMove(e){const d=BAGUI.drag;if(!d||e.pointerId!==d.id)return;
+  if(!d.moved&&INV[d.i]&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.moved=true;const gh=document.createElement('img');gh.src=ICONS[INV[d.i].id];gh.className='dragGhost';gh.alt='';document.body.appendChild(gh);d.ghost=gh;
+    const src=document.querySelector(`#inv .slot[data-i="${d.i}"]`);if(src)src.classList.add('dragging');}
+  if(d.ghost){d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#inv .slot[data-i]');
+    document.querySelectorAll('#inv .slot.over').forEach(x=>x!==t&&x.classList.remove('over'));if(t)t.classList.add('over');}}
+function bagUp(e){const d=BAGUI.drag;if(!d||e.pointerId!==d.id)return;removeEventListener('pointermove',bagMove);removeEventListener('pointerup',bagUp);removeEventListener('pointercancel',bagUp);BAGUI.drag=null;
+  if(d.ghost)d.ghost.remove();if(!d.moved){if(e.type!=='pointercancel')bagTap(d.i);return;}
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('#inv .slot[data-i]'),j=t?+t.dataset.i:-1;
+  if(j>=0&&j!==d.i)moveSlot(d.i,j);BAGUI.held=-1;drawInv();const k=j>=0?j:d.i;showItem(INV[k],k);}
+function bagTap(i){if(BAGUI.held>=0&&BAGUI.held!==i){const a=BAGUI.held;BAGUI.held=-1;moveSlot(a,i);drawInv();showItem(INV[i],i);return;}
+  BAGUI.held=BAGUI.held===i||!INV[i]?-1:i;if(i<9)selSlot=i;drawInv();drawHotbar();showItem(INV[i],i);}
+function moveSlot(a,b){if(a===b||a>=BAGCAP||b>=BAGCAP)return;const A=INV[a],B=INV[b];if(!A)return;
+  if(B&&B.id===A.id&&B.n<64){const m=Math.min(A.n,64-B.n);B.n+=m;A.n-=m;if(!A.n)INV[a]=null;}else{INV[a]=B;INV[b]=A;}
+  if(selSlot===a&&b<9)selSlot=b;popSnd();drawHotbar();}
+function showItem(s,i){if(typeof bagInfo==='function')bagInfo(s,i);}
+function toggleInv(on){const el=$('inv');on=on==null?!el.classList.contains('open'):on;el.classList.toggle('open',on);BAGUI.held=-1;if(on){$('tasks').classList.remove('open');if($('market'))$('market').classList.remove('open');drawInv();showItem(null);}}
 let abT=null;function actionbar(t){const a=$('actionbar');a.textContent=t;a.style.opacity=1;clearTimeout(abT);abT=setTimeout(()=>a.style.opacity=0,1800);}
 let QUIET=false;   // no pop-ups while a saved game is being put back
 function toast(title,body,icon){if(QUIET)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<img src="${ICONS[icon]||ICONS.medal}" alt=""><div><b>${title}</b><span>${body}</span></div>`;
@@ -1487,8 +1509,9 @@ function updatePicks(dt){const p=player.position;const was=nearFish;nearFish=nul
       drawTasks();refreshObj();}}
   if(nearFish&&nearFish!==was&&!FISH.o)actionbar(`${ITEMS[nearFish.id].name} in the water! Press E or tap Fish to reel it in`);
   // the recycling barrel takes all your trash
-  if(chapter==='free'&&Math.hypot(p.x-RECYCLE.x,p.z-RECYCLE.z)<3.2){let n=0;for(const k of['bottle','can','bag','rope'])n+=invCount(k),invTake(k,invCount(k));
-    if(n){actionbar(`Recycled ${n} piece${n>1?'s':''} of trash`);chirp(4);youSay('act_recycle');for(const id of['pond','shore']){const t=T(id);if(t.state==='active'&&t.got>=t.need)taskDone(id);}}}}
+  if(chapter==='free'&&Math.hypot(p.x-RECYCLE.x,p.z-RECYCLE.z)<3.2){let n=0;const kinds=['bottle','can','bag','net'].concat(T('pond').state==='active'||T('shore').state==='active'?['rope']:[]);   // rope only counts as trash during the clean-up tasks
+    for(const k of kinds)n+=invCount(k),invTake(k,invCount(k));
+    if(n){addPeb(n*RECYCLE_PAY,`recycled ${n} piece${n>1?'s':''} of trash`);chirp(4);youSay('act_recycle');for(const id of['pond','shore']){const t=T(id);if(t.state==='active'&&t.got>=t.need)taskDone(id);}}}}
 let lastPop=0;function popSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(980,t+0.06);g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
 
 // ======================================================================
@@ -1511,7 +1534,7 @@ function endFish(won){const o=FISH.o;if(!o)return;$('reel').classList.remove('op
   const t=T(o.task);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling barrel':'fish it out';}
   if(o.task==='fin')t.stage='bring it to Fin';drawTasks();refreshObj();
   youSay(o.task==='fin'?'act_net':T('pond').got+T('shore').got===1?'act_first_trash':null);}
-function tapReel(){if(!FISH.o||FISH.won)return;const heavy=FISH.o.id==='net';FISH.p=Math.min(1,FISH.p+(heavy?0.05:0.085)*(FISH.tug>0?0.55:1));FISH.lastTap=0;reelSnd(FISH.p);
+function tapReel(){if(!FISH.o||FISH.won)return;const heavy=FISH.o.id==='net';FISH.p=Math.min(1,FISH.p+(heavy?0.05:0.085)*(FISH.tug>0?0.55:1)*ecoReel());FISH.lastTap=0;reelSnd(FISH.p);
   if(FISH.p>=1)winFish();
   const b=$('reelTap');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}
 function winFish(){const o=FISH.o;if(!o||FISH.won)return;FISH.won=0.0001;FISH.p=1;FISH.tug=0;FISH.from.copy(o.g.position);$('reelMsg').textContent='Got it!';splash(o.g.position,8);reelSnd(1.4);}
@@ -1688,7 +1711,7 @@ function tickCold(dt,p,moving){const inW=stage==='play'&&isWater(p.x,p.z);
   if(inW&&!swimming){swimming=true;puff(p.x,WATERY+0.1,p.z,8,1.2);popSnd();if(!warnedCold){warnedCold=true;toast('Brrr!','Antarctic water is about -1.8 °C. Get out before you freeze!','fish');}}
   if(!inW&&swimming){swimming=false;puff(p.x,WATERY+0.2,p.z,5,0.8);}
   if(!inW&&!freezing&&stage==='play'&&!cut)lastLand.copy(p);
-  if(inW&&!freezing&&!dOpen){coldness=Math.min(1,coldness+dt/12);splT-=dt;if(moving&&splT<0){splT=0.25;puff(p.x,WATERY+0.05,p.z,2,0.5);}}
+  if(inW&&!freezing&&!dOpen){coldness=Math.min(1,coldness+dt/12*ecoCold());splT-=dt;if(moving&&splT<0){splT=0.25;puff(p.x,WATERY+0.05,p.z,2,0.5);}}
   else coldness=Math.max(0,coldness-dt/5);
   const el=$('cold');el.classList.toggle('on',coldness>0.01);if(swimming!==el._sw){el._sw=swimming;$('coldMsg').textContent=swimming?'Get out of the water!':'Warming up...';}$('coldBar').style.width=(100-coldness*100).toFixed(1)+'%';$('coldBar').classList.toggle('low',coldness>0.65);
   $('frost').style.opacity=Math.max(0,(coldness-0.35)/0.65).toFixed(3);
@@ -2012,6 +2035,7 @@ function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const 
   if(k==='sleep'){nightScene();return;}
   if(k==='qfix'){doQuestFix();return;}
   if(k==='fishspot'){const f=fishSpotNear(player.position);if(f)castAt(f);return;}
+  if(k==='market'){openMarket();return;}
   if(k!=='elder'){swapMark(NPC[k],null);NPC[k].g.rotation.y=Math.atan2(player.position.x-NPC[k].g.position.x,player.position.z-NPC[k].g.position.z);}else eMark.visible=false;
   talk(questTalk(k)||npcNode(k));}
 function closeTalk(){stopVoice();dOpen=false;elderTalk=false;giantTalk=false;$('dlg').style.display='none';document.body.classList.remove('talking');elderSad=false;if(chapter==='free')elderMood='neutral';$('c').focus();}
@@ -2058,6 +2082,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(stage!=='play')ret
   if(k===' '){e.preventDefault();if(DEV.fly)return;if(!dOpen&&nearCub)pet(nearCub);else if(!dOpen&&nearTalk)openTalk();else if(!dOpen&&nearFish&&!inputLock)startFish(nearFish);}
   if((k==='i'||k==='tab')&&chapter==='free'){e.preventDefault();toggleInv();}
   if(k==='j'&&chapter==='free')toggleTasks();
+  if(k==='q'&&chapter==='free'&&!dOpen&&!inputLock&&!e.repeat)useSelected();
   if(k==='escape'){toggleInv(false);toggleTasks(false);toggleMap(false);}
   if(/^[1-9]$/.test(k)&&chapter==='free'){selSlot=+k-1;drawHotbar();const s=INV[selSlot];if(s)actionbar(ITEMS[s.id].name);}
   if(k.startsWith('arrow'))e.preventDefault();});
@@ -2227,7 +2252,7 @@ let saveT=3,lastCP=null;
 function saveGame(){if(!MENU.started||MENU.wiping)return;const cp=stage==='intro'?'start':CP_OF[chapter];if(!cp)return;const sv={v:1,cp,t:Date.now()};
   if(cp==='free'){const q=swimming?lastLand:player.position;
     sv.free={tasks:TASKS.map(t=>({id:t.id,state:t.state,got:t.got,stage:t.stage||''})),inv:INV.map(s=>s?{id:s.id,n:s.n}:null),sel:selSlot,
-      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)],quests:questSave(),epi:EPI.k===4?3:EPI.k};}
+      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)],quests:questSave(),epi:EPI.k===4?3:EPI.k,eco:ecoSave()};}
   store.set('ev_save',JSON.stringify(sv));lastCP=cp;ss.set('ev_live','1');}
 function tickSave(dt){if(!MENU.started||(stage!=='play'&&stage!=='intro'))return;const cp=stage==='intro'?'start':CP_OF[chapter];
   if(cp&&cp!==lastCP){saveGame();return;}if(cp==='free'){saveT-=dt;if(saveT<=0){saveT=3;saveGame();}}}
@@ -2241,7 +2266,7 @@ function applyFree(f){
   if(T('bram').state==='done')fixWindbreak();
   for(const k in NPC)if(T(k)&&T(k).state!=='locked')swapMark(NPC[k],null);
   PINS.length=0;(f.pins||[]).slice(0,MAXPINS).forEach(p=>{if(p&&Array.isArray(p.p))PINS.push({key:p.key==='mark'?'mark':'custom',n:String(p.n||'Your pin'),p:[+p.p[0]||0,+p.p[1]||0]});});
-  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,f.epi|0):1):0;epiRestore();questLoad(f.quests||{});
+  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,f.epi|0):1):0;ecoLoad(f.eco);epiRestore();questLoad(f.quests||{});
   if(storyDone){eMark.visible=false;setObj(questObj()||'Explore the valley');}
   else if(TASKS.every(t=>t.state==='done')){eMark.material=emote('!','#ffcf3a').material;eMark.visible=true;setObj('Go back and talk to the Elder');}
   else refreshObj();
@@ -2712,7 +2737,7 @@ function advanceQuest(q){const a=qAct(q.id);if(!a)return;stepTeardown(q,a);a.ste
   if(aDone(a)&&q.autoFinish)setTimeout(()=>{if(!dOpen&&qAct(q.id))talk(`q_${q.id}_outro_1`);},900);}
 function finishQuest(q){const a=qAct(q.id);if(!a)return;for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
   if(q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();toast('You got',ITEMS[q.reward.item].name);}
-  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);toast('Quest complete!',q.title);chirp(8);if(q.onDone)q.onDone();refreshQ();
+  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);toast('Quest complete!',q.title);chirp(8);addPeb(q.pebbles||10,'quest reward');if(q.onDone)q.onDone();refreshQ();
   if(nextQuest())setTimeout(()=>toast('The TEF Station','has another quest for you'),2600);}
 function questTalk(k){for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='talk'&&s.who===k)return `q_${q.id}_talk_${a.step+1}`;}return null;}
 // ---------- world bits a step needs: things to pick up, spots to fix, scattered chicks ----------
@@ -2891,15 +2916,30 @@ function drawIcon2(id){const cv=document.createElement('canvas');cv.width=cv.hei
   return cv.toDataURL();}
 for(const k of['silverfish','squid','krill','antenna','battery','wire','axes','tefpin'])ICONS[k]=drawIcon2(k);
 // ---------- night: dark sky, stars and a cool moon ----------
-const NIGHT={k:0,to:0},NIGHTC=new THREE.Color(0x0b1430),NSKYT=new THREE.Color(0x050a1c),NSKYB=new THREE.Color(0x16245a),DAYTOP=sky.material.uniforms.top.value.clone();
+const NIGHT={k:0,force:null},NIGHTC=new THREE.Color(0x0b1430),NSKYT=new THREE.Color(0x050a1c),NSKYB=new THREE.Color(0x16245a),DAYTOP=sky.material.uniforms.top.value.clone();
 const HEMI0=HEMI?HEMI.intensity:0.55;   // HEMI is the sky light from p4
-const MOON=new THREE.DirectionalLight(0x9db8ff,0);MOON.position.set(-30,40,10);scene.add(MOON);
+const RIM0=rimLight.intensity,MOON=new THREE.DirectionalLight(0x9db8ff,0);MOON.position.set(-30,40,10);scene.add(MOON);
 const Q2STARS=(()=>{const n=600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*Math.PI*2,v=Math.random()*0.5+0.06,R=800;pos[i*3]=Math.cos(u)*Math.cos(v)*R;pos[i*3+1]=Math.sin(v)*R;pos[i*3+2]=Math.sin(u)*Math.cos(v)*R;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:0,depthWrite:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m;})();
-function nightTick(dt){NIGHT.k+=(NIGHT.to-NIGHT.k)*Math.min(1,dt*3);const k=NIGHT.k;
-  if(k<0.003){if(Q2STARS.visible){Q2STARS.visible=false;MOON.intensity=0;sky.material.uniforms.top.value.copy(DAYTOP);if(HEMI)HEMI.intensity=HEMI0;}return;}
-  scene.fog.color.lerp(NIGHTC,k);scene.background.copy(scene.fog.color);sky.material.uniforms.top.value.copy(DAYTOP).lerp(NSKYT,k);sky.material.uniforms.bot.value.lerp(NSKYB,k);
-  sun.intensity*=1-0.85*k;if(HEMI)HEMI.intensity=HEMI0*(1-0.55*k);MOON.intensity=0.5*k;Q2STARS.visible=true;Q2STARS.material.opacity=k;Q2STARS.position.copy(camera.position);}
+// ---------- the day and night cycle: 10 real minutes of day, then 10 of night ----------
+// DAY.t runs from 0 to 1200 seconds: sunrise around 0, day until 540, sunset 540-600, night 600-1140, dawn 1140-1200.
+// The daytime look is the soft, bluish snow (k about 0.33); night goes dark blue with stars, glowing lanterns and the moon.
+const DAY={t:60,len:1200},DAYK=0.36,NIGHTK=0.93,SUNSETC=new THREE.Color(0xff9e72);
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+function cycleOn(){return stage==='play'&&chapter!=='dock'&&chapter!=='none';}
+function cycleK(){const t=((DAY.t%DAY.len)+DAY.len)%DAY.len;
+  if(t<540)return DAYK;if(t<600)return DAYK+(NIGHTK-DAYK)*sstep(540,600,t);if(t<1140)return NIGHTK;return NIGHTK+(DAYK-NIGHTK)*sstep(1140,1200,t);}
+function sunsetGlow(){const t=((DAY.t%DAY.len)+DAY.len)%DAY.len,b=(c,w)=>Math.max(0,1-Math.abs(t-c)/w);return Math.max(b(570,55),b(1170,55),b(-30,55));}
+function isNight(){return NIGHT.k>0.6;}
+function nightTick(dt){if(cycleOn()&&!cut&&NIGHT.force==null)DAY.t=(DAY.t+dt)%DAY.len;
+  const tgt=NIGHT.force!=null?NIGHT.force:cycleOn()?cycleK():0;NIGHT.k+=(tgt-NIGHT.k)*Math.min(1,dt*(NIGHT.force!=null?3:1.2));const k=NIGHT.k;
+  if(k<0.003){if(Q2STARS.visible){Q2STARS.visible=false;MOON.intensity=0;rimLight.intensity=RIM0;sky.material.uniforms.top.value.copy(DAYTOP);if(HEMI)HEMI.intensity=HEMI0;}return;}
+  const nk=sstep(0.4,1,k),glow=NIGHT.force==null&&cycleOn()?sunsetGlow():0;
+  scene.fog.color.lerp(NIGHTC,k);if(glow)scene.fog.color.lerp(SUNSETC,0.32*glow);scene.background.copy(scene.fog.color);
+  sky.material.uniforms.top.value.copy(DAYTOP).lerp(NSKYT,k);sky.material.uniforms.bot.value.lerp(NSKYB,k);if(glow)sky.material.uniforms.bot.value.lerp(SUNSETC,0.5*glow);
+  sun.intensity*=(1-0.85*k)*(1-0.6*nk);if(HEMI)HEMI.intensity=HEMI0*(1-0.55*k)*(1-0.55*nk);rimLight.intensity=RIM0*(1-0.8*nk);MOON.intensity=0.24*sstep(0.4,0.9,k);
+  const so=sstep(0.45,0.9,k);Q2STARS.visible=so>0.01;Q2STARS.material.opacity=so;Q2STARS.position.copy(camera.position);
+  nightLamps(k);}
 // ---------- the cabin the Elder points to ----------
 const REST=(()=>{let best=null,bd=1e9;for(const R of ROOMS)if(R.kind==='cabin'){const d=Math.hypot(R.x-IG.x,R.z-IG.z);if(d<bd){bd=d;best=R;}}
   const bed=LOOKF.find(f=>f.k==='bed'&&f.R===best);const mk=emote('Z','#9db8ff');mk.scale.set(1.3,1.3,1);mk.position.set(best.x,GY+5.6,best.z);mk.visible=false;scene.add(mk);
@@ -2934,9 +2974,13 @@ function makeBird(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0);box(b,0.5,0.5,0.8
   const h=grp(b,0,0.98,0.28);box(h,0.4,0.36,0.42,0x2a221e,0,0,0);box(h,0.12,0.1,0.26,0x1b1b1f,0,-0.03,0.32);box(h,0.1,0.12,0.08,0x1b1b1f,0,-0.1,0.44);box(h,0.08,0.16,0.22,0x2a221e,0,0.24,-0.1);const eyeM=new THREE.MeshBasicMaterial({color:0xffd23a,toneMapped:false});
   for(const s of[-1,1]){const e=new THREE.Mesh(BOX,eyeM);e.scale.set(0.1,0.1,0.06);e.position.set(s*0.12,0.07,0.21);h.add(e);}
   const wl=grp(b,-0.26,0.7,0),wr=grp(b,0.26,0.7,0);box(wl,0.85,0.07,0.46,0x241c18,-0.42,0,-0.05);box(wr,0.85,0.07,0.46,0x241c18,0.42,0,-0.05);box(wl,0.2,0.07,0.3,0xd9d2c4,-0.75,0.01,-0.05);box(wr,0.2,0.07,0.3,0xd9d2c4,0.75,0.01,-0.05);
-  box(b,0.3,0.08,0.46,0x241c18,0,0.48,-0.58);box(b,0.06,0.3,0.06,0x1b1b1f,-0.12,0.15,0);box(b,0.06,0.3,0.06,0x1b1b1f,0.12,0.15,0);
+  box(b,0.26,0.08,0.3,0x241c18,0,0.48,-0.5);box(b,0.06,0.3,0.06,0x1b1b1f,-0.12,0.15,0);box(b,0.06,0.3,0.06,0x1b1b1f,0.12,0.15,0);
   outline(b,0.035);return {g,b,h,wl,wr};}
 const BIRD=makeBird();BIRD.g.visible=false;
+function foldWings(on){BIRD.wl.rotation.set(0,0,on?1.45:0);BIRD.wr.rotation.set(0,0,on?-1.45:0);BIRD.wl.scale.x=BIRD.wr.scale.x=on?0.55:1;}   // folded: hanging flat against its sides
+const PERCH=(()=>{const x=-45.5,z=15.5,y=groundY(x,z),g=grp(scene,x,y,z);   // by the foot of the ice slide from the cliff: the way into the village
+  box(g,0.24,4.2,0.24,0x4a3020,0,2.1,0);box(g,0.42,0.14,0.42,0x3a2618,0,4.24,0);box(g,0.3,0.5,0.3,0x3a2618,0,0.25,0);
+  colliders.push({x0:x-0.3,x1:x+0.3,z0:z-0.3,z1:z+0.3});return {x,y:y+4.3,z,cabin:new THREE.Vector3(REST.R.x,REST.R.y+1,REST.R.z)};})();
 function makeBear(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0),C=0x2a2f3c,C2=0x1d212b;
   box(b,1.6,1.3,2.6,C,0,1.45,0);for(const [x,z] of[[-0.55,0.85],[0.55,0.85],[-0.55,-0.85],[0.55,-0.85]])box(b,0.5,1.0,0.55,C2,x,0.5,z);
   const h=grp(b,0,1.95,1.5);box(h,1.0,0.9,0.95,C,0,0,0);box(h,0.55,0.45,0.5,C2,0,-0.15,0.6);box(h,0.25,0.2,0.1,0x07080b,0,-0.03,0.86);
@@ -2970,26 +3014,44 @@ function pctx2(id){const x=$(id).getContext('2d');return (c,a,b,w,h)=>{x.fillSty
 function startRest(){EPI.k=1;REST.mk.visible=true;toast('The Elder','points you to a cabin for the night');refreshObj();}
 function epiObj(){if(chapter!=='free')return null;return {1:'Rest in the cabin the Elder pointed to',2:'Go outside',3:'Visit the chicks playing by the frozen lake',4:'Climb the ice and save the chicks'}[EPI.k]||null;}
 function epiMarks(){if(EPI.k===1)return [{n:'Your cabin for the night',p:[REST.R.x,REST.R.z],c:'#9db8ff',g:'Z',hi:true}];if(EPI.k===3||EPI.k===4)return [{n:'The frozen lake',p:[LAKE.meet.x,LAKE.meet.z],c:'#3a86ff',g:'!',hi:true}];return [];}
-function lieOn(pos,yaw){ownP=true;player.rotation.order='YXZ';player.rotation.set(-Math.PI/2,yaw,0);player.position.copy(pos);}
-function standUp(){player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);ownP=false;ownPose=null;}
+// lying down: feet at pos, head pointing along yaw's -z (the pillow end of a bed); sc shrinks the big chibi head to fit the bed
+function lieOn(pos,yaw,sc){ownP=true;player.rotation.order='YXZ';player.rotation.set(-Math.PI/2,yaw,0);player.position.copy(pos);player.scale.setScalar(sc||1);}
+function standUp(){player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);player.scale.setScalar(1);ownP=false;ownPose=null;}
+// the quilt pulled over you in the cabin bed (only shown while you sleep)
+const QUILT=(()=>{const g=new THREE.Group();box(g,1.36,0.5,0.8,0x4a7fc0,0,0,0);box(g,1.38,0.52,0.16,0xf4f6fa,0,0.01,-0.33);box(g,1.37,0.05,0.12,0x6d9ad6,0,0.25,0.1);g.visible=false;scene.add(g);return g;})();
 function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=true;bars(true);camMode='cut';
-  const bedPos=new THREE.Vector3(B.x,R.y+0.72,B.z),bedYaw=B.ry||R.rot,door=toWorld(R,0,R.hd+0.4),doorV=new THREE.Vector3(door[0],R.y,door[1]);
-  const inside=toWorld(R,R.hw*0.55,-R.hd*0.5),camIn=new THREE.Vector3(inside[0],R.y+2.1,inside[1]);
+  // the bed's pillow end is its local -z; the head rests on the pillow and the quilt covers the rest
+  const ry=B.ry!=null?B.ry:R.rot,hdir=new THREE.Vector3(-Math.sin(ry),0,-Math.cos(ry)),bedC=new THREE.Vector3(B.x,R.y,B.z),SL=0.74;
+  const feet=bedC.clone().addScaledVector(hdir,-1.28);feet.y=R.y+0.98;const bedPos=bedC.clone().addScaledVector(hdir,0.3);bedPos.y=R.y+1.0;
+  const toMid=new THREE.Vector3(R.x-bedC.x,0,R.z-bedC.z).normalize(),getUp=bedC.clone().addScaledVector(toMid,1.5);
+  const door=toWorld(R,0,R.hd+0.4),doorV=new THREE.Vector3(door[0],R.y,door[1]);
+  // looking at the bed from the room's middle, a little above head height
+  const camIn=bedC.clone().addScaledVector(toMid,2.1).addScaledVector(hdir,-1.0);camIn.y=R.y+3.1;
+  const sleepPose=()=>{P.armL.rotation.set(0,0,-0.12);P.armR.rotation.set(0,0,0.12);P.legL.rotation.set(0,0,0);P.legR.rotation.set(0,0,0);pb.rotation.set(0,0,0);P.head.rotation.set(0,0,0);pBlink=-1;return 0;};
   runCut([
     {dur:0.7,start(){fade(1,600);}},
-    {dur:0.2,start(){lieOn(bedPos,bedYaw);ownPose=()=>{P.armL.rotation.set(0,0,-0.15);P.armR.rotation.set(0,0,0.15);P.legL.rotation.set(0,0,0);P.legR.rotation.set(0,0,0);pb.rotation.set(0,0,0);P.head.rotation.set(0,0,0);pBlink=-1;return 0;};
-      NIGHT.to=1;NIGHT.k=1;REST.mk.visible=false;caption('That night...',2600);camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=52;fade(0,900);}},
-    {dur:3.2,update(t){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=52-t*2;if((t*2|0)%2===0&&t%0.5<0.03)puff(bedPos.x,bedPos.y+0.8,bedPos.z,1,0.2);}},
-    // something lands in the doorway, peers in at you, tilts its head like a bird... and flies off
-    {dur:4.2,start(){BIRD.g.visible=true;BIRD.g.position.set(doorV.x,R.y+0.1,doorV.z);BIRD.g.rotation.y=Math.atan2(bedPos.x-doorV.x,bedPos.z-doorV.z);BIRD.b.scale.setScalar(1.15);},
-      update(t){const tilt=t<1.0?0:t<1.8?0.55:t<2.5?-0.5:t<3.2?0.7:0;BIRD.h.rotation.z+=(tilt-BIRD.h.rotation.z)*Math.min(1,0.016*40);BIRD.wl.rotation.z=0.1;BIRD.wr.rotation.z=-0.1;
-        const m=new THREE.Vector3().lerpVectors(camIn,doorV,0.35);camCut.pos.set(m.x,R.y+1.3,m.z);camCut.look.set(doorV.x,R.y+0.9,doorV.z);camCut.fov=40;}},
-    {dur:1.6,update(t){const f=Math.sin(t*28);BIRD.wl.rotation.z=0.9*f;BIRD.wr.rotation.z=-0.9*f;const g=BIRD.g.position;g.y+=0.05+t*0.1;const d=fwdOf(BIRD.g.rotation.y+Math.PI);g.x+=d.x*0.12;g.z+=d.z*0.12;}},
+    {dur:0.2,start(){lieOn(feet,ry,SL);ownPose=sleepPose;QUILT.visible=true;QUILT.position.copy(bedC).addScaledVector(hdir,-0.86);QUILT.position.y=R.y+0.86;QUILT.rotation.set(0,ry,0);
+      NIGHT.force=1;NIGHT.k=1;REST.mk.visible=false;caption('That night...',2600);camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=52;fade(0,900);}},
+    {dur:3.2,update(t){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=52-t*2;if(t%0.8<0.03){const z=emote('z','#9db8ff');z.scale.set(0.4,0.4,1);z.position.copy(bedPos).add(new THREE.Vector3(0,0.9,0));scene.add(z);setTimeout(()=>scene.remove(z),900);}}},
+    // far away, on a pole by the ice slide into the village, something is watching the cabin... it tilts its head like a bird, then flies off
+    {dur:2.8,start(){fade(1,300);setTimeout(()=>fade(0,500),320);BIRD.g.visible=true;BIRD.b.scale.setScalar(1.05);foldWings(true);BIRD.h.rotation.set(0,0,0);
+        const d=new THREE.Vector3(PERCH.cabin.x-PERCH.x,0,PERCH.cabin.z-PERCH.z).normalize();this.d=d;this.sd=new THREE.Vector3(d.z,0,-d.x);
+        BIRD.g.position.set(PERCH.x,PERCH.y,PERCH.z);BIRD.g.rotation.y=Math.atan2(d.x,d.z);},
+      update(t){const P0=BIRD.g.position,c=P0.clone().addScaledVector(this.d,-3.4).addScaledVector(this.sd,1.7);camCut.pos.set(c.x,P0.y+1.0,c.z);
+        camCut.look.copy(P0).addScaledVector(this.d,4).add(new THREE.Vector3(0,-0.6,0));camCut.fov=50;}},
+    {dur:3.4,update(t){const tilt=t<0.6?0:t<1.2?0.6:t<1.7?-0.55:t<2.3?0.75:t<2.8?0.1:-0.4;BIRD.h.rotation.z+=(tilt-BIRD.h.rotation.z)*0.5;
+        const P0=BIRD.g.position,c=P0.clone().addScaledVector(this.d||new THREE.Vector3(0,0,1),2.3);const sd=new THREE.Vector3(BIRD.g.rotation.y,0,0);
+        const d=new THREE.Vector3(Math.sin(BIRD.g.rotation.y),0,Math.cos(BIRD.g.rotation.y)),side=new THREE.Vector3(d.z,0,-d.x);
+        const cc=P0.clone().addScaledVector(d,2.4).addScaledVector(side,0.9);camCut.pos.set(cc.x,P0.y+1.15,cc.z);camCut.look.set(P0.x,P0.y+0.95,P0.z);camCut.fov=42;}},
+    {dur:2.2,start(){foldWings(false);BIRD.h.rotation.z=0;chirp(1);},update(t){const f=Math.sin(t*26);BIRD.wl.rotation.z=0.9*f;BIRD.wr.rotation.z=-0.9*f;
+        const g=BIRD.g.position,d=new THREE.Vector3(Math.sin(BIRD.g.rotation.y),0,Math.cos(BIRD.g.rotation.y));g.y+=0.03+t*0.05;g.addScaledVector(d,-0.05-t*0.08);BIRD.g.rotation.y+=0.012;
+        const P0=new THREE.Vector3(PERCH.x,PERCH.y,PERCH.z),side=new THREE.Vector3(d.z,0,-d.x),c=P0.clone().addScaledVector(d,3.5).addScaledVector(side,2.5);camCut.pos.set(c.x,P0.y+1.6,c.z);camCut.look.copy(g);camCut.fov=50;}},
+    {dur:1.4,start(){BIRD.g.visible=false;foldWings(true);fade(1,200);setTimeout(()=>fade(0,400),220);},update(){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=46;}},
     {dur:0.9,start(){fade(1,800);}},
-    {dur:0.3,start(){BIRD.g.visible=false;NIGHT.to=0;NIGHT.k=0;EPI.k=2;cutRoom=R;caption('Next morning...',2600);fade(0,1000);pBlink=1;pHappy=1.5;}},
-    {start(){this.t0=0;youSay('st_morning_1');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=48;}},
-    {start(){standUp();player.position.set(bedPos.x+Math.sin(bedYaw+Math.PI/2)*1.2,R.y,bedPos.z+Math.cos(bedYaw+Math.PI/2)*1.2);youSay('st_morning_2');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.2,0.4,0.2);camCut.fov=46;}}
-  ],()=>{cutRoom=null;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;REST.inside=true;refreshObj();toast('Good morning!','Head outside');});}
+    {dur:0.3,start(){BIRD.g.visible=false;NIGHT.force=null;DAY.t=40;NIGHT.k=cycleK();EPI.k=2;cutRoom=R;caption('Next morning...',2600);fade(0,1000);pBlink=1;pHappy=1.5;}},
+    {start(){youSay('st_morning_1');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=48;}},
+    {start(){standUp();QUILT.visible=false;player.position.copy(getUp);player.rotation.y=Math.atan2(toMid.x,toMid.z);youSay('st_morning_2');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.2,0.4,0.2);camCut.fov=46;}}
+  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;REST.inside=true;refreshObj();toast('Good morning!','Head outside');});}
 // ---------- step 2: outside, the Elder waves ----------
 function elderWave(){inputLock=true;bars(true);camMode='cut';const R=REST.R,o=REST.out,P0=new THREE.Vector3(o[0],GY,o[1]);
   const dir=new THREE.Vector3(Math.sin(R.rot),0,Math.cos(R.rot)),side=new THREE.Vector3(dir.z,0,-dir.x),EP=P0.clone().addScaledVector(dir,6).addScaledVector(side,2.6);
@@ -2997,7 +3059,7 @@ function elderWave(){inputLock=true;bars(true);camMode='cut';const R=REST.R,o=RE
     {dur:0.4,start(){elder.visible=true;elder.position.set(EP.x,GY,EP.z);elder.rotation.y=Math.atan2(side.x,side.z);player.position.copy(P0);player.rotation.y=Math.atan2(EP.x-P0.x,EP.z-P0.z);}},
     {dur:2.4,start(){ownPose=wavePose;},update(t){const m=P0.clone().lerp(EP,0.5),c=m.clone().addScaledVector(side,-7.5).addScaledVector(dir,-1.2);camCut.pos.set(c.x,GY+3.0,c.z);camCut.look.set(m.x,GY+1.3,m.z);camCut.fov=46;
       if(t>1.1)elder.rotation.y=lerpA(elder.rotation.y,Math.atan2(P0.x-EP.x,P0.z-EP.z),0.08);}},
-    {dur:2.4,start(){ownPose=null;ELW.t=2.4;elderMood='happy';elderHop=0.6;},update(t){const c=EP.clone().addScaledVector(dir,-3.2).addScaledVector(side,-0.6);camCut.pos.set(c.x,GY+2.0,c.z);camCut.look.set(EP.x,GY+1.6,EP.z);camCut.fov=40;}},
+    {dur:2.6,start(){ownPose=null;ELW.t=2.6;elderMood='happy';elderHop=0.6;const f=new THREE.Vector3(EP.x-P0.x,0,EP.z-P0.z).normalize();this.c=P0.clone().addScaledVector(f,-1.6).add(new THREE.Vector3(f.z,0,-f.x).multiplyScalar(2.4));},update(t){camCut.pos.set(this.c.x,GY+3.1,this.c.z);camCut.look.set(EP.x,GY+3.3,EP.z);camCut.fov=52;}},
     {start(){youSay('st_trust');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.0,0.6,0.1);camCut.fov=46;}}
   ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;elderMood='neutral';elderHome=elder.position.clone();EPI.k=3;setupLake();refreshObj();toast('Next','Visit the chicks by the frozen lake');});}
 const ELW={t:0};
@@ -3097,19 +3159,19 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
         camCut.pos.set(S0.x+10,GY+5,S0.z-14);camCut.look.set(S0.x,GY+1,S0.z-3);camCut.fov=52;}},
     {dur:0.7,start(){fade(1,600);}},
     // somewhere near the valley entrance, a shadow is watching
-    {dur:2.4,start(){BEAR.g.visible=true;BEAR.g.position.copy(BEARSPOT);BEAR.g.rotation.y=Math.atan2(S0.x-BEARSPOT.x,S0.z-BEARSPOT.z);NIGHT.to=0.35;fade(0,800);rumbleSnd(1.8,0.1);},
+    {dur:2.4,start(){BEAR.g.visible=true;BEAR.g.position.copy(BEARSPOT);BEAR.g.rotation.y=Math.atan2(S0.x-BEARSPOT.x,S0.z-BEARSPOT.z);NIGHT.force=Math.max(cycleK(),0.55);fade(0,800);rumbleSnd(1.8,0.1);},
       update(t){const h=BEAR.g.position;camCut.pos.set(h.x+Math.sin(BEAR.g.rotation.y)*7+1.5,h.y+1.4,h.z+Math.cos(BEAR.g.rotation.y)*7);camCut.look.set(h.x,h.y+2.2,h.z);camCut.fov=40-t*3;BEAR.teeth.visible=(t*3|0)%2===0;}},
     {until:()=>!dOpen,start(){BEAR.teeth.visible=true;talk('bear1');},update(){const h=BEAR.g.position,f=fwdOf(BEAR.g.rotation.y);camCut.pos.set(h.x+f.x*7.5+1.2,h.y+2.1,h.z+f.z*7.5);camCut.look.set(h.x+f.x*1.2,h.y+1.1,h.z+f.z*1.2);camCut.fov=40;}},
     {dur:1.8,start(){BIRD.g.visible=true;BIRD.b.scale.setScalar(0.9);this.a=BEARSPOT.clone().add(new THREE.Vector3(-6,9,4));},update(t){const k=ease(Math.min(1,t/1.5)),sh=BEARSPOT.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));
-        BIRD.g.position.lerpVectors(this.a,sh,k);BIRD.g.rotation.y=BEAR.g.rotation.y;const f=k<1?Math.sin(t*28):0;BIRD.wl.rotation.z=0.9*f;BIRD.wr.rotation.z=-0.9*f;
+        BIRD.g.position.lerpVectors(this.a,sh,k);BIRD.g.rotation.y=BEAR.g.rotation.y;if(k<1){foldWings(false);const f=Math.sin(t*28);BIRD.wl.rotation.z=0.9*f;BIRD.wr.rotation.z=-0.9*f;}else foldWings(true);
         const h=BEAR.g.position;camCut.pos.set(h.x+Math.sin(BEAR.g.rotation.y)*5+1.2,h.y+2.6,h.z+Math.cos(BEAR.g.rotation.y)*5);camCut.look.set(h.x,h.y+2.4,h.z);camCut.fov=40;}},
     {until:()=>!dOpen,start(){talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const h=BEAR.g.position,f=fwdOf(BEAR.g.rotation.y);camCut.pos.set(h.x+f.x*7.5+1.2,h.y+2.6,h.z+f.z*7.5);camCut.look.set(h.x+f.x*1.2,h.y+1.6,h.z+f.z*1.2);camCut.fov=40;}},
     {dur:2.4,update(t){const k=Math.min(1,t/2.2);BEAR.g.rotation.y+=0.04;const d=fwdOf(BEAR.g.rotation.y);BEAR.g.position.x+=d.x*0.06;BEAR.g.position.z+=d.z*0.06;
-        const sh=BEAR.g.position.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));BIRD.g.position.copy(sh).add(new THREE.Vector3(0,k*3,0));BIRD.wl.rotation.z=0.9*Math.sin(t*28);BIRD.wr.rotation.z=-0.9*Math.sin(t*28);}},
+        const sh=BEAR.g.position.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));BIRD.g.position.copy(sh).add(new THREE.Vector3(0,k*3,0));foldWings(false);BIRD.wl.rotation.z=0.9*Math.sin(t*28);BIRD.wr.rotation.z=-0.9*Math.sin(t*28);}},
     {dur:0.7,start(){fade(1,600);}},
-    {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;NIGHT.to=0;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
+    {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;NIGHT.force=null;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
   ],finishRescue);}
-function finishRescue(){bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;
+function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;
   EPI.k=5;setupLake(true);refreshObj();toast('The TEF Station','has quests for you. Look for the ! by its stairs');chirp(10);saveGame();}
 // after loading a save: put the world back the way the story left it
 function epiRestore(){if(EPI.k===2)EPI.k=3;REST.mk.visible=EPI.k===1;REST.inside=false;if(EPI.k>=3){if(EPI.k===4)EPI.k=3;setupLake(EPI.k>=5);if(EPI.k>=5){elderHome=elder.position.clone();}}}
@@ -3138,7 +3200,7 @@ const FSPOTS=[12,30,48].map(z=>{const x=edgeX(z)-3.2;const g=grp(scene,x,GY-0.45
   const bub=[];for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),new THREE.MeshBasicMaterial({color:0xffffff}));g.add(b);bub.push(b);}g.visible=false;return {x,z,g,ring,bub};});
 function tickFishSpots(dt){const on=EPI.k>=5;for(const f of FSPOTS){f.g.visible=on;if(!on)continue;f.ring.scale.setScalar(1+Math.sin(time*2+f.z)*0.15);f.bub.forEach((b,i)=>{const t=(time*0.8+i*0.2)%1;b.position.set(Math.sin(i*2.4)*0.5,t*0.6,Math.cos(i*2.4)*0.5);b.scale.setScalar(1-t);});}
   for(let i=CATCHES.length-1;i>=0;i--){const o=CATCHES[i];if(FISH.o!==o&&(o.taken||!FISH.o)){scene.remove(o.g);CATCHES.splice(i,1);}}}
-function fishSpotNear(p){if(EPI.k<5)return null;for(const f of FSPOTS)if(Math.hypot(p.x-f.x,p.z-f.z)<FISHR+0.4)return f;return null;}
+function fishSpotNear(p){for(const h of HOLES)if(Math.hypot(p.x-h.x,p.z-h.z)<2.4)return h;if(EPI.k<5)return null;for(const f of FSPOTS)if(Math.hypot(p.x-f.x,p.z-f.z)<FISHR+0.4)return f;return null;}
 const CATCHES=[];
 function castAt(f){const need=[];for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='collect'&&['silverfish','squid','krill'].includes(s.item)&&invCount(s.item)<s.n)need.push(s.item);}
   const id=need.length?need[0]:['silverfish','squid','krill'][Math.floor(rnd()*3)];const g=grp(scene,f.x+(rnd()-.5)*0.6,GY-0.35,f.z+(rnd()-.5)*0.6);
@@ -3193,6 +3255,168 @@ QUESTS.push(
    reward:{item:'tefpin',n:1}});
 QUESTS.forEach(questNodes);
 
+// ======================================================================
+// THE MARKET, ITEM USES, BUFFS AND PERKS, AND NIGHT LIGHTS
+// Every item in the bag has a use (eat, feed, recycle, craft, ride, tickle, gift...) and most have a market
+// value in pebbles. Trade at any market stall: sell what you carry, buy buffs (for a few minutes) and perks (for good).
+// ======================================================================
+// ---------- pebbles: the penguins' money ----------
+const ECO={peb:0,perks:{},buffs:{},earned:0};
+ICONS.pebble=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');const r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+  r('#5d6673',3,6,10,7);r('#8a95a3',4,5,8,7);r('#b5bfcb',5,6,4,2);r('#3e4550',3,12,10,1);r('#d6dde6',6,6,1,1);return cv.toDataURL();})();
+function addPeb(n,why){if(!n)return;ECO.peb=Math.max(0,ECO.peb+n);if(n>0)ECO.earned+=n;actionbar((n>0?'+':'')+n+' pebble'+(Math.abs(n)===1?'':'s')+(why?' · '+why:''));drawPeb();}
+function drawPeb(){for(const id of['invPeb','mkPeb'])if($(id))$(id).textContent=ECO.peb;}
+// ---------- the sled (crafted from rope and planks) ----------
+ITEMS.sled={name:'Wooden sled',kind:'Ride',tip:'Made from rope and planks. Ride it to zoom across the snow.'};
+ICONS.sled=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');const r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+  r('#8a5a36',2,6,12,3);r('#a8744a',3,6,10,1);r('#5d6673',1,11,14,1);r('#5d6673',1,9,1,2);r('#5d6673',14,9,1,2);r('#6d4429',4,9,1,2);r('#6d4429',11,9,1,2);r('#d9a86a',2,5,1,2);return cv.toDataURL();})();
+// ---------- what things are worth at the market (0 = the market won't buy it) ----------
+const VALUE={rope:3,plank:3,fish:3,silverfish:2,squid:4,krill:1,feather:4,shell:5,antenna:5,battery:6,wire:4,axes:10,tefpin:10,sled:8,
+  bottle:0,can:0,bag:0,net:0,medal:0,rod:0};
+const TRASH=['bottle','can','bag','net'],FOOD=['fish','silverfish','squid','krill'],RECYCLE_PAY=2;
+// ---------- buffs (last a few minutes) and perks (keep for good) ----------
+const BUFFS={
+  soup:{name:'Hot krill soup',short:'Warm',col:'#e4572e',mins:3,price:5,tip:'Icy water chills you 60% slower.'},
+  grip:{name:'Snow grippers',short:'Fast',col:'#3a86ff',mins:3,price:6,tip:'Walk 30% faster.'},
+  lure:{name:'Lucky lure',short:'Lucky',col:'#2f8f53',mins:4,price:6,tip:'Reeling in is 70% easier.'},
+  perfume:{name:'Fishy perfume',short:'Friendly',col:'#f28cb1',mins:3,price:4,tip:'Penguins love you: feeding or tickling one always earns a pebble.'},
+  belly:{name:'Full belly',short:'Full',col:'#f2c14e',mins:1,tip:'You ate something warm: icy water chills you 40% slower.'},
+  line:{name:'Strong line',short:'Strong line',col:'#c8742b',mins:4,tip:'Your fishing line is reinforced with wire: reeling is 50% easier.'}};
+const PERKS={
+  jacket:{name:'Thermal jacket',price:25,pins:1,tip:'Icy water chills you 40% slower, for good.'},
+  lamp:{name:'Headlamp',price:18,tip:'Lights your way at night.'},
+  reel:{name:'Pro reel',price:20,tip:'Reeling in is 30% easier, for good.'},
+  pockets:{name:'Big pockets',price:30,tip:'9 more slots in your bag.'}};
+const SHOP=[['fish',4],['rope',5],['plank',5],['battery',8]];
+function hasBuff(id){return (ECO.buffs[id]||0)>0;}
+function addBuff(id,mins){ECO.buffs[id]=Math.max(ECO.buffs[id]||0,0)+(mins||BUFFS[id].mins)*60;drawBuffs(true);}
+function ecoCold(){return (ECO.perks.jacket?0.6:1)*(hasBuff('soup')?0.4:1)*(hasBuff('belly')?0.6:1);}
+function ecoSpeed(){return (hasBuff('grip')?1.3:1)*(SLED.on?1.6:1);}
+function ecoReel(){return (ECO.perks.reel?1.3:1)*(hasBuff('lure')?1.7:1)*(hasBuff('line')?1.5:1);}
+function applyPerks(){BAGCAP=ECO.perks.pockets?45:36;}
+// ---------- the buff chips on screen ----------
+function drawBuffs(force){const el=$('buffs');if(!el)return;const ids=Object.keys(ECO.buffs).filter(id=>ECO.buffs[id]>0&&BUFFS[id]);
+  const key=ids.map(id=>id+':'+Math.ceil(ECO.buffs[id])).join(',');if(!force&&key===el._k)return;el._k=key;
+  el.innerHTML=ids.map(id=>{const b=BUFFS[id],t=Math.ceil(ECO.buffs[id]);return `<span class="buff" style="--bc:${b.col}" title="${b.name}: ${b.tip}">${b.short} <b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b></span>`;}).join('');}
+// ---------- penguins near you (for feeding, tickling and gifts) ----------
+function nearPenguin(r){const p=player.position;let best=null,bd=r||4.5;for(const a of PG){if(a.hide||a.gone)continue;const d=Math.hypot(a.x-p.x,a.z-p.z);if(d<bd){bd=d;best=a;}}return best;}
+const pPos=a=>new THREE.Vector3(a.x,(a.y!=null?a.y:GY),a.z);
+function happyPenguin(a,n){for(let i=0;i<(n||3);i++)heart(pPos(a),6);chirp(6);a.yaw=Math.atan2(player.position.x-a.x,player.position.z-a.z);}
+// ---------- what each item does ----------
+// Each use: [label, run, ready() -> true or a reason it can't be done now]
+function itemUses(id){const U=[];const pen=()=>nearPenguin()?true:'Walk up to a penguin first';
+  if(FOOD.includes(id)){
+    U.push(['Eat',()=>{invTake(id,1);coldness=Math.max(0,coldness-(id==='krill'?0.15:0.35));addBuff('belly');pHappy=1;actionbar('Yum! You feel warmer.');}]);
+    U.push(['Feed a penguin',()=>{const a=nearPenguin();if(!a)return;invTake(id,1);happyPenguin(a,4);if(hasBuff('perfume')||rnd()<0.35)addPeb(1,'a thank-you pebble');else actionbar('The penguin gobbles it up!');},pen]);}
+  if(TRASH.includes(id))U.push(['Recycle',()=>{let n=0;for(const t of TRASH){const c=invCount(t);if(c){invTake(t,c);n+=c;}}addPeb(n*RECYCLE_PAY,'recycled '+n+' piece'+(n===1?'':'s')+' of trash');puff(RECYCLE.x,GY+1.2,RECYCLE.z,6,0.6);popSnd();},
+    ()=>Math.hypot(player.position.x-RECYCLE.x,player.position.z-RECYCLE.z)<4.5?true:'Take it to the recycling barrel by the Great Emperor\'s igloo']);
+  if(id==='rope'||id==='plank')U.push(['Craft a sled',()=>{invTake('rope',2);invTake('plank',4);invAdd('sled',1);toast('You made a sled!','Pick it in your hotbar and press Use to ride.','sled');},
+    ()=>invCount('rope')>=2&&invCount('plank')>=4?true:'Needs 2 rope and 4 planks (you have '+invCount('rope')+' and '+invCount('plank')+')']);
+  if(id==='sled')U.push([SLED.on?'Get off the sled':'Ride the sled',()=>sledToggle(),()=>SLED.on||(!curRoom&&!swimming)?true:'Go outside onto the snow first']);
+  if(id==='feather')U.push(['Tickle a penguin',()=>{const a=nearPenguin();if(!a)return;happyPenguin(a,5);if(hasBuff('perfume')||rnd()<0.2)addPeb(1,'the penguin giggles and gives you a pebble');else actionbar('Hee hee! The penguin wriggles.');},pen]);
+  if(id==='shell')U.push(['Give it to a penguin',()=>{const a=nearPenguin();if(!a)return;invTake('shell',1);happyPenguin(a,8);addPeb(2+(rnd()<0.5?1:0),'the penguin loves the shiny shell');},pen]);
+  if(id==='medal')U.push(['Show it off',()=>{let n=0;for(const a of PG){if(a.hide||a.gone)continue;if(Math.hypot(a.x-player.position.x,a.z-player.position.z)<9&&n<10){heart(pPos(a),5);n++;}}chirp(10);actionbar(n?'The penguins clap for your medal!':'No one is around to see it');}]);
+  if(id==='antenna')U.push(['Listen to TEF radio',()=>{const f=RADIOFACTS[(ECO.rf=(ECO.rf||0)+1)%RADIOFACTS.length];toast('TEF radio',f,'antenna');}]);
+  if(id==='battery')U.push(['Light a lantern',()=>{invTake('battery',1);placeLantern();actionbar('A little lantern glows on the snow.');},()=>!curRoom&&!swimming?true:'Go outside first']);
+  if(id==='wire')U.push(['Strengthen your line',()=>{invTake('wire',1);addBuff('line');actionbar('Your fishing line is extra strong now.');},()=>invCount('rod')?true:'You need a fishing rod']);
+  if(id==='axes')U.push(['Cut a fishing hole',()=>cutHole(),()=>holeSpotOk()]);
+  if(id==='rod')U.push(['How to fish',()=>actionbar('Walk up to trash in the water, a bubbling fishing spot or a hole you cut, then press Fish.')]);
+  if(id==='tefpin')U.push(['Spend it at the market',()=>actionbar('TEF pins are worth 10 pebbles, and the Thermal jacket needs one.')]);
+  if(['silverfish','squid','krill','fish'].includes(id)||['antenna','battery','wire','plank','rope'].includes(id)){}
+  return U;}
+const RADIOFACTS=["Emperor penguins can dive deeper than 500 metres and hold their breath for over 20 minutes.",
+  "In winter, emperor penguin dads balance the egg on their feet for about two months, without eating.",
+  "Antarctica holds about 70% of the world's fresh water, frozen in its ice sheet.",
+  "Krill are tiny, but there are so many that they may outweigh all the people on Earth.",
+  "Sea ice is where emperor penguins raise their chicks. As the planet warms, that ice is melting earlier.",
+  "Recycling one plastic bottle saves enough energy to power a light bulb for hours.",
+  "The Earth Foundation backs young people with ideas to protect the planet. Maybe you're next!",
+  "Penguins huddle together and take turns on the cold outside edge, so everyone stays warm."];
+// ---------- the bag's info panel: what it is, what it's worth, and buttons to use it ----------
+function bagInfo(s,i){const t=$('invInfo');if(!s){t.innerHTML='<i>Tap an item to pick it up, then tap another slot to move it. You can also drag it.</i>';return;}
+  const it=ITEMS[s.id],v=VALUE[s.id],val=TRASH.includes(s.id)?`Recycle it at the barrel for ${RECYCLE_PAY} pebbles`:v?`Market value: ${v} pebble${v===1?'':'s'} each`:s.id==='medal'?'A keepsake (not for sale)':'';
+  t.innerHTML=`<b>${it.name}</b><span class="k">${it.kind}</span><span>${it.tip}</span>${val?`<span class="val"><img src="${ICONS.pebble}" alt="">${val}</span>`:''}<div class="uses"></div>`;
+  const ub=t.querySelector('.uses');for(const [label,run,ready] of itemUses(s.id)){const ok=ready?ready():true,b=document.createElement('button');b.type='button';b.className='mcb';b.textContent=label;
+    if(ok!==true){b.classList.add('off');b.title=ok;}b.onclick=e=>{e.stopPropagation();const r=ready?ready():true;if(r!==true){actionbar(r);return;}run();drawInv();bagInfo(INV[i],i);};ub.appendChild(b);}}
+// ---------- using the selected hotbar item (Q, or the Use button) ----------
+function selUse(){const s=INV[selSlot];if(!s||chapter!=='free')return null;const u=itemUses(s.id).filter(x=>!['How to fish','Spend it at the market'].includes(x[0]));if(!u.length)return null;
+  for(const x of u){const r=x[2]?x[2]():true;if(r===true)return x;}return u[0];}
+function useSelected(){const u=selUse();if(!u)return;const r=u[2]?u[2]():true;if(r!==true){actionbar(r);return;}u[1]();drawHotbar();}
+// ---------- the market: any stall in the town ----------
+function marketNear(p){for(const st of STALLS){if(st.x==null)continue;const f=rot2(st.x,st.z,st.rot)(0,1.9);if(Math.hypot(p.x-f[0],p.z-f[1])<2.6)return st;}return null;}
+let MK={tab:'sell',stall:null};
+function openMarket(){MK.stall=marketNear(player.position);toggleInv(false);toggleTasks(false);$('market').classList.add('open');drawMarket();}
+function closeMarket(){$('market').classList.remove('open');}
+function drawMarket(){const L=$('mkList');$('mkName').textContent=MK.stall?MK.stall.name.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\B\w+/g,w=>w.toLowerCase())+' · Market':'Market';drawPeb();
+  document.querySelectorAll('#market .mkTab').forEach(b=>b.classList.toggle('on',b.dataset.t===MK.tab));L.innerHTML='';
+  const row=(icon,title,sub,btns)=>{const d=document.createElement('div');d.className='mkRow';d.innerHTML=`<img src="${icon}" alt=""><div><b>${title}</b><span>${sub}</span></div><div class="mkB"></div>`;
+    const bb=d.querySelector('.mkB');for(const [lab,fn,ok] of btns){const b=document.createElement('button');b.type='button';b.className='mcb';b.textContent=lab;if(ok===false)b.classList.add('off');b.onclick=e=>{e.stopPropagation();if(ok===false)return;fn();drawMarket();drawHotbar();};bb.appendChild(b);}L.appendChild(d);};
+  if(MK.tab==='sell'){const seen={};let any=false;
+    for(let i=0;i<BAGCAP;i++){const s=INV[i];if(!s||seen[s.id])continue;seen[s.id]=1;const v=VALUE[s.id],n=invCount(s.id);
+      if(v>0){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`${v} pebble${v===1?'':'s'} each`,[['Sell 1',()=>{invTake(s.id,1);addPeb(v,'sold '+ITEMS[s.id].name.toLowerCase());}],['Sell all',()=>{invTake(s.id,n);addPeb(v*n,'sold '+n+' × '+ITEMS[s.id].name.toLowerCase());}]]);}
+      else if(TRASH.includes(s.id)){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`The market doesn't buy trash. Recycle it at the barrel for ${RECYCLE_PAY} pebbles each.`,[]);}}
+    if(!any)L.innerHTML='<p class="mkEmpty">Nothing to sell yet. Catch fish, find shells and feathers, or fish things out of the water.</p>';}
+  else{const h=t=>{const e=document.createElement('h4');e.textContent=t;L.appendChild(e);};
+    h('Buffs (last a few minutes)');for(const id of['soup','grip','lure','perfume']){const b=BUFFS[id];row(ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);toast(b.name,b.tip,'pebble');},ECO.peb>=b.price]]);}
+    h('Perks (yours for good)');for(const id in PERKS){const k=PERKS[id],own=!!ECO.perks[id],can=ECO.peb>=k.price&&(!k.pins||invCount('tefpin')>=k.pins);
+      row(ICONS.pebble,`${k.name} · ${k.price} pebbles${k.pins?' + '+k.pins+' TEF pin':''}`,own?'You have it!':k.tip,own?[]:[['Buy',()=>{ECO.peb-=k.price;if(k.pins)invTake('tefpin',k.pins);ECO.perks[id]=true;applyPerks();toast('New perk: '+k.name,k.tip,'pebble');chirp(10);},can]]);}
+    h('Things');for(const [id,p] of SHOP)row(ICONS[id],`${ITEMS[id].name} · ${p} pebbles`,ITEMS[id].tip,[['Buy',()=>{ECO.peb-=p;invAdd(id,1);actionbar('+1 '+ITEMS[id].name);},ECO.peb>=p]]);}}
+// ---------- the sled ----------
+const SLED={on:false,g:null};
+function sledToggle(){SLED.on=!SLED.on;if(SLED.on){if(!SLED.g){const g=new THREE.Group();box(g,1.1,0.12,2.0,0x8a5a36,0,0.32,0);box(g,1.0,0.04,1.8,0xa8744a,0,0.39,0);
+      for(const sx of[-0.48,0.48]){box(g,0.08,0.08,2.3,0x5d6673,sx,0.05,0.05);box(g,0.08,0.3,0.08,0x6d4429,sx,0.2,0.6);box(g,0.08,0.3,0.08,0x6d4429,sx,0.2,-0.6);box(g,0.08,0.3,0.08,0x5d6673,sx,0.2,1.2);}SLED.g=g;}
+    player.add(SLED.g);ownPose=sledPose;actionbar('Wheee! Press Use again to get off.');}
+  else{if(SLED.g&&SLED.g.parent)SLED.g.parent.remove(SLED.g);if(ownPose===sledPose)ownPose=null;}drawHotbar();}
+function sledPose(){P.legL.rotation.set(-1.45,0,-0.08);P.legR.rotation.set(-1.45,0,0.08);P.armL.rotation.set(-0.5,0,-0.3);P.armR.rotation.set(-0.5,0,0.3);return -0.25;}
+// ---------- fishing holes cut with the ice axes ----------
+const HOLES=[];
+function holeSpotOk(){const p=player.position;if(chapter!=='free')return 'Not here';if(curRoom||swimming)return 'Go out onto the ice first';
+  const onPond=Math.hypot(p.x-POND.x,p.z-POND.z)<POND.r+1.5,onSea=p.x<-160&&p.z>18&&p.z<80&&p.x-edgeX(p.z)<10;
+  return onPond||onSea?true:'Cut holes on the ice: the frozen pond, or the sea ice by the bay';}
+function cutHole(){const p=player.position,d=fwdOf(player.rotation.y),x=p.x+d.x*1.8,z=p.z+d.z*1.8;if(HOLES.length>=2){const o=HOLES.shift();scene.remove(o.g);}
+  const g=grp(scene,x,GY+0.03,z),disk=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.85,0.06,16),new THREE.MeshLambertMaterial({color:0x0c2a48,emissive:0x061626}));g.add(disk);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(g,0.36,0.18,0.36,0xe8f6ff,Math.cos(a)*1.05,0.06,Math.sin(a)*1.05);}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.7,0.05,6,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));ring.rotation.x=Math.PI/2;ring.position.y=0.05;g.add(ring);
+  HOLES.push({x,z,g,ring,t:150});puff(x,GY+0.4,z,10,0.9);popSnd();shake=Math.max(shake,0.08);
+  P.armR.rotation.set(-2.6,0,0);actionbar('Chip, chip... a fishing hole! Stand next to it and press Fish.');}
+// ---------- little lanterns you can light with a battery ----------
+const LANTS=[];
+function placeLantern(){const p=player.position,d=fwdOf(player.rotation.y),x=p.x+d.x*1.4,z=p.z+d.z*1.4,y=standY(x,z);if(LANTS.length>=3){const o=LANTS.shift();scene.remove(o.g);}
+  const g=grp(scene,x,y,z);box(g,0.42,0.08,0.42,0x3e2715,0,0.04,0);box(g,0.32,0.4,0.32,0xffd36b,0,0.28,0,false).material=new THREE.MeshBasicMaterial({color:0xffd36b});box(g,0.46,0.08,0.46,0x3e2715,0,0.52,0);
+  const h=new THREE.Sprite(HALOMAT.clone());h.scale.set(3.2,3.2,1);h.position.y=0.3;g.add(h);LANTS.push({g,h,t:240});}
+// ---------- night lights: lantern posts glow, and the headlamp ----------
+const HALOMAT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);
+  gr.addColorStop(0,'rgba(255,220,140,0.95)');gr.addColorStop(0.35,'rgba(255,190,90,0.45)');gr.addColorStop(1,'rgba(255,170,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});})();
+const LAMPGLOW=(()=>{if(!LAMPS.length)return null;const g=new THREE.Group();
+  const im=new THREE.InstancedMesh(BOX,new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0}),LAMPS.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(0.47,0.5,0.47);
+  LAMPS.forEach(([x,y,z],i)=>{m4.compose(new THREE.Vector3(x,y,z),q,sc);im.setMatrixAt(i,m4);});g.add(im);
+  const pos=new Float32Array(LAMPS.length*3);LAMPS.forEach(([x,y,z],i)=>pos.set([x,y,z],i*3));const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pm=new THREE.PointsMaterial({size:3.4,map:HALOMAT.map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,fog:false});const pts=new THREE.Points(geo,pm);pts.frustumCulled=false;g.add(pts);
+  g.visible=false;scene.add(g);return {g,im,pm};})();
+const HEADLAMP=new THREE.PointLight(0xffe9c0,0,12,2);scene.add(HEADLAMP);
+function nightLamps(k){const glow=sstep(0.42,0.8,k);if(LAMPGLOW){LAMPGLOW.g.visible=glow>0.02;LAMPGLOW.im.material.opacity=glow;LAMPGLOW.pm.opacity=0.85*glow;}
+  for(const l of LANTS)l.h.material.opacity=0.35+0.65*glow;
+  const lamp=ECO.perks.lamp&&glow>0.02&&stage==='play'&&!curRoom;HEADLAMP.intensity=lamp?0.9*glow:0;if(lamp){const d=fwdOf(player.rotation.y);HEADLAMP.position.set(player.position.x+d.x*2.2,player.position.y+2.6,player.position.z+d.z*2.2);}}
+// ---------- every frame ----------
+function ecoTick(dt){let ch=false;for(const id in ECO.buffs)if(ECO.buffs[id]>0){ECO.buffs[id]-=dt;if(ECO.buffs[id]<=0){delete ECO.buffs[id];ch=true;if(BUFFS[id])actionbar(BUFFS[id].name+' wore off');}}drawBuffs(ch);
+  for(let i=HOLES.length-1;i>=0;i--){const h=HOLES[i];h.t-=dt;h.ring.scale.setScalar(1+Math.sin(time*2.4+i)*0.12);if(h.t<=0){scene.remove(h.g);HOLES.splice(i,1);}}
+  for(let i=LANTS.length-1;i>=0;i--){const l=LANTS[i];l.t-=dt;if(l.t<=0){scene.remove(l.g);LANTS.splice(i,1);}}
+  if(SLED.on&&(cut||dOpen||curRoom||swimming||chapter!=='free'))sledToggle();
+  // the Use button, next to Talk and Pet
+  const u=$('use');if(u){const x=stage==='play'&&!dOpen&&!inputLock&&!FISH.o&&chapter==='free'?selUse():null;const show=!!x&&!(nearTalk&&x[0].indexOf('penguin')<0);
+    u.style.display=show?'block':'none';if(show&&u.textContent!==x[0])u.textContent=x[0];}}
+// ---------- saving ----------
+function ecoSave(){return {peb:ECO.peb,perks:{...ECO.perks},buffs:{...ECO.buffs},earned:ECO.earned,day:Math.round(DAY.t)};}
+function ecoLoad(o){o=o||{};ECO.peb=Math.max(0,o.peb|0);ECO.perks=Object.assign({},o.perks||{});ECO.buffs={};for(const k in(o.buffs||{}))if(BUFFS[k]&&o.buffs[k]>0)ECO.buffs[k]=+o.buffs[k];ECO.earned=o.earned|0;
+  if(o.day!=null)DAY.t=+o.day||0;applyPerks();drawBuffs(true);drawPeb();}
+// ---------- buttons and keys ----------
+$('use').addEventListener('click',e=>{e.stopPropagation();useSelected();});
+$('mkClose').addEventListener('click',e=>{e.stopPropagation();closeMarket();});
+document.querySelectorAll('#market .mkTab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();MK.tab=b.dataset.t;drawMarket();}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('market').classList.contains('open'))closeMarket();});
+document.querySelectorAll('.pebIcon').forEach(i=>i.src=ICONS.pebble);
+
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
   r(O,8,46,48,18);r(N,9,47,46,17);r('#f4f6fa',21,50,22,14);r('#ffe08a',21,50,22,3);
@@ -3230,7 +3454,7 @@ function frame(now){
     if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
   const moving=len>0.1;lastP.copy(p);
-  if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1);if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
+  if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
     if(swimming)spd*=0.52;
     const nx=p.x+mx*spd*dt,nz=p.z+mz*spd*dt,ok=(x,z)=>canStep(p,x,z);
     if(DEV.fly||DEV.noclip){p.x=Math.max(GX0+3,Math.min(GX0+NX-3,nx));p.z=Math.max(GZ0+3,Math.min(GZ0+NZ-3,nz));}   // dev tools: fly over everything, or walk through walls
@@ -3411,7 +3635,7 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);updateBirds(dt);updateSeals(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);tickQuests(dt);rescueTick(dt);
+  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock){let bd=3.4;
@@ -3422,7 +3646,8 @@ function frame(now){
     {const dq=Math.hypot(p.x-QK.x,p.z-QK.z);if(dq<2.9&&(nearTalk!=='board'||dq<Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)))nearTalk='quest';}
     if(EPI.k===1&&curRoom===REST.R&&REST.bed&&Math.hypot(p.x-REST.bed.x,p.z-REST.bed.z)<2.6)nearTalk='sleep';
     if(questFixNear(p))nearTalk='qfix';
-    if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';}
+    if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';
+    if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';}
   // ----- pet hand -----
   if(!petHand)petHand=makePetHand();
   {const hc2=(stage==='play'&&!dOpen&&!inputLock)?(comboT>0&&handCub&&(handCub.settled||handCub.isPip)?handCub:nearCub):null;
@@ -3430,7 +3655,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
