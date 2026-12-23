@@ -2251,20 +2251,16 @@ function resumeSave(sv){MENU.started=true;ss.set('ev_live','1');QUIET=true;lastC
 // ======================================================================
 const REGIONS=[
   {title:'The Snow Areas',place:'Antarctica \u00b7 Chapter 1',blurb:'Emperor penguins, sea ice, and a little town hidden in a frozen valley.',theme:'snow',ready:true,play:()=>playRegion1()},
-  {title:'The Frozen North',place:'The Arctic',theme:'arctic'},
-  {title:'The Coral Reefs',place:'Warm tropical seas',theme:'reef'},
-  {title:'The Rainforests',place:'Deep in the jungle',theme:'jungle'},
-  {title:'The Rivers',place:'From mountains to the sea',theme:'river'},
-  {title:'The Big Cities',place:'Where most people live',theme:'city'}
+  {title:'The Forest Areas',place:'Canada & Europe',theme:'forest'},
+  {title:'The Tropical Areas',place:'Near the equator',theme:'tropical'},
+  {title:'The Desert Areas',place:'Hot, dry lands',theme:'desert'}
 ];
 // colours, the shape along the top of the card, and what floats across it
 const RTHEME={
   snow:{bg:'linear-gradient(180deg,#d9f0ff 0%,#8cc0ee 48%,#3f7cc6 100%)',cap:'#fbfdff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(150,210,255,.35)'},
-  arctic:{bg:'linear-gradient(180deg,#123a66 0%,#1d5c7a 55%,#2a9c96 100%)',cap:'#e6f5ff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(90,255,200,.25)'},
-  reef:{bg:'linear-gradient(180deg,#7fe3ef 0%,#1f93c2 55%,#0b4a7d 100%)',cap:'#c4f5ff',capT:'#0b3a5c',edge:'wave',fx:'bubbles',glow:'rgba(90,220,255,.3)'},
-  jungle:{bg:'linear-gradient(180deg,#a6dd7a 0%,#2f8f3e 55%,#14532a 100%)',cap:'#5cbf48',capT:'#0f2f12',edge:'leaf',fx:'leaves',glow:'rgba(120,255,120,.25)'},
-  river:{bg:'linear-gradient(180deg,#b6e2f5 0%,#3e94c4 55%,#2b6a5a 100%)',cap:'#e8f8ff',capT:'#123a5c',edge:'wave',fx:'rain',glow:'rgba(150,210,255,.3)'},
-  city:{bg:'linear-gradient(180deg,#2a2f6b 0%,#5a3f8f 55%,#c0587a 100%)',cap:'#171a3c',capT:'#ffe680',edge:'sky',fx:'lights',glow:'rgba(255,150,220,.28)'}
+  forest:{bg:'linear-gradient(180deg,#d4ecc0 0%,#6faa5c 48%,#2c5a33 100%)',cap:'#2f6e38',capT:'#fff2c4',edge:'leaf',fx:'autumn',glow:'rgba(170,230,120,.3)'},
+  tropical:{bg:'linear-gradient(180deg,#c4f6ff 0%,#3cc6b6 50%,#11806a 100%)',cap:'#3fbf4f',capT:'#0e3014',edge:'fronds',fx:'tropic',glow:'rgba(90,255,200,.3)'},
+  desert:{bg:'linear-gradient(180deg,#ffe9b0 0%,#f2aa5c 55%,#c4673a 100%)',cap:'#f3d48e',capT:'#6b3a12',edge:'wave',fx:'sand',glow:'rgba(255,200,120,.32)'}
 };
 // the shape along the top of each card (an SVG path in a 600 x 100 box)
 function rgEdge(kind){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;let d='M0,0 H600 ';
@@ -2273,6 +2269,7 @@ function rgEdge(kind){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;let
       else d+=`Q${(x+nx)/2},${54+rnd()*10} ${nx},${44+rnd()*8} `;x=nx;}}
   else if(kind==='wave'){d+='V52 ';for(let x=600;x>0;x-=50)d+=`Q${x-25},${70} ${x-50},52 `;}
   else if(kind==='leaf'){d+='V48 ';for(let x=600;x>0;x-=38)d+=`A19,17 0 0 1 ${x-38},48 `;}
+  else if(kind==='fronds'){d+='V44 ';for(let x=600;x>0;){const w=30+rnd()*26,nx=Math.max(0,x-w),m=(x+nx)/2;d+=`Q${x-2},${60+rnd()*8} ${m},${72+rnd()*20} Q${nx+2},${58+rnd()*8} ${nx},${44+rnd()*6} `;x=nx;}}
   else{d+='V40 ';let x=600;while(x>0){const w=34+rnd()*40,h=40+rnd()*46;d+=`V${h} H${Math.max(0,x-w)} `;x-=w;}d+='V40 ';}
   return d+'V0 Z';}
 const LOCK_SVG='<svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="10" width="16" height="13" rx="2" fill="#ffd94a" stroke="#0b0e24" stroke-width="2"/><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#0b0e24" stroke-width="3"/><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#ffd94a" stroke-width="1.4"/></svg>';
@@ -2323,7 +2320,7 @@ function rgFur(){const cv=$('rgFur'),dpr=Math.min(2,devicePixelRatio||1),W=inner
 function rgFxStep(f,dt,all){const cv=f.cv,r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
   const W=Math.max(1,Math.round(cv.offsetWidth*dpr)),H=Math.max(1,Math.round(cv.offsetHeight*dpr));
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;f.p=null;}
-  const x=cv.getContext('2d');if(!f.p){f.p=[];const n=f.kind==='lights'?46:f.kind==='rain'?60:f.kind==='leaves'?22:f.kind==='bubbles'?30:70;
+  const x=cv.getContext('2d');if(!f.p){f.p=[];const n={lights:46,rain:60,leaves:22,bubbles:30,autumn:26,tropic:24,sand:90}[f.kind]||70;
     for(let i=0;i<n;i++)f.p.push({x:Math.random()*W,y:Math.random()*H,s:(0.6+Math.random()*1.4)*dpr,v:0.5+Math.random(),ph:Math.random()*6.3});}
   x.clearRect(0,0,W,H);const k=f.kind,t=performance.now()/1000;
   for(const p of f.p){
@@ -2333,6 +2330,11 @@ function rgFxStep(f,dt,all){const cv=f.cv,r=cv.getBoundingClientRect(),dpr=Math.
       x.strokeStyle='rgba(235,252,255,.85)';x.lineWidth=1.4*dpr;x.beginPath();x.arc(p.x,p.y,2+p.s*3,0,7);x.stroke();}
     else if(k==='leaves'){p.y+=dt*(18+p.v*22)*dpr;p.x+=Math.sin(t*1.1+p.ph)*dt*30*dpr;if(p.y>H+8){p.y=-8;p.x=Math.random()*W;}
       x.save();x.translate(p.x,p.y);x.rotate(t*p.v+p.ph);x.fillStyle=p.v>1?'#9be05a':'#3f9e34';x.fillRect(-4*p.s,-2*p.s,8*p.s,4*p.s);x.restore();}
+    else if(k==='autumn'||k==='tropic'){p.y+=dt*(16+p.v*20)*dpr;p.x+=Math.sin(t*1.1+p.ph)*dt*34*dpr;if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
+      const col=k==='autumn'?['#e0782a','#c9402a','#f2b632','#a85a1e'][Math.floor(p.ph*0.63)%4]:(p.ph>4.6?'#ff7eb3':p.v>1?'#b8f25a':'#2fa84a');
+      x.save();x.translate(p.x,p.y);x.rotate(t*p.v*0.9+p.ph);x.fillStyle=col;const w=(k==='tropic'&&p.ph>4.6?4:8)*p.s,h=4*p.s;x.fillRect(-w/2,-h/2,w,h);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(-w/2,h/2-1,w,1.2*p.s);x.restore();}
+    else if(k==='sand'){p.x+=dt*(60+p.v*90)*dpr;p.y+=Math.sin(t*2+p.ph)*dt*8*dpr;if(p.x>W+6){p.x=-6;p.y=H*0.3+Math.random()*H*0.7;}
+      const z=Math.max(1,Math.round(p.s*1.3));x.fillStyle=`rgba(255,${226+Math.round(p.ph*4)},170,${(0.45+0.4*Math.sin(p.ph)).toFixed(2)})`;x.fillRect(Math.round(p.x),Math.round(p.y),z*2,z);}
     else if(k==='rain'){p.y+=dt*(220+p.v*120)*dpr;p.x-=dt*40*dpr;if(p.y>H+10){p.y=-10;p.x=Math.random()*W*1.2;}
       x.strokeStyle='rgba(235,248,255,.6)';x.lineWidth=1.2*dpr;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+3*dpr,p.y-12*dpr);x.stroke();}
     else{const a=0.35+0.65*Math.abs(Math.sin(t*p.v*1.6+p.ph));x.fillStyle=`rgba(255,${200+Math.round(p.ph*8)},120,${a.toFixed(2)})`;const z=Math.round(2+p.s*1.5);x.fillRect(Math.round(p.x),Math.round(p.y*0.6+H*0.38),z,z);}}}
