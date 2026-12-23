@@ -70,7 +70,7 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | File name | Character | Line |
 |---|---|---|
 | `captain_intro_1.mp3` | The Captain | Ahoy, voyagers! Welcome aboard the Earth Voyager. I'm your captain: best sailor on the seven seas, and the only one who remembered snacks. |
-| `captain_intro_2.mp3` | The Captain | This voyage is backed by The Earth Prize: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed! |
+| `captain_intro_2.mp3` | The Captain | This voyage is backed by The Earth Foundation: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed! |
 | `captain_intro_3.mp3` | The Captain | First stop: Antarctica, the coldest place on Earth. A research station there once measured -89.2 °C. Bring a jacket. Actually, bring three. |
 | `captain_intro_4.mp3` | The Captain | And yet it's packed with life! Emperor penguins raise their chicks right through the dark winter, out on the sea ice. Tough little birds. |
 | `captain_intro_5.mp3` | The Captain | Aaand here's the dock! Everybody off. I'll swing back to pick you up later... probably. |
@@ -100,7 +100,7 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `nora_wait.mp3` | Nora | Fin at the ice edge might share one. Or try the fish store by the water. |
 | `nora_give.mp3` | Nora | A fish! Pip, look! ... Oh, Pip wants you to have this. That's chick for thank you. |
 | `nora_done.mp3` | Nora | Pip has been following your footprints around all day. |
-| `tef1.mp3` | Logbook narrator (optional) | A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Prize backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.' |
+| `tef1.mp3` | Logbook narrator (optional) | A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Foundation backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.' |
 | `tef2.mp3` | Logbook narrator (optional) | 'Next stops: the Arctic, coral reefs, rainforests, rivers, big cities... anywhere people and animals need a hand. Whoever reads this: welcome to the crew!' |
 | `tef_who.mp3` | Logbook narrator (optional) | A scribbled note: 'Did you know? Scientists find emperor colonies from space, by spotting the brown penguin droppings on the white snow in satellite photos!' |
 

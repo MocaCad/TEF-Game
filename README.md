@@ -1,6 +1,6 @@
 # Earth Voyagers: Antarctica
 
-Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Prize (TEF) community by Syed Ibraheem. This first chapter is set in Antarctica.
+Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Foundation (TEF) community by Syed Ibraheem. This first chapter is set in Antarctica.
 
 You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
@@ -12,7 +12,9 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 The game opens on a little blocky Earth turning in space.
 
-- **Start** sets sail (the first time, you make your voyager first). While you play, the **Menu** button pauses the game and Start becomes **Continue**.
+- **Start** sets sail (the first time, you make your voyager first). Once you have played, it becomes **Continue**, and **Start again** begins a new voyage from the very beginning. While you play, the **Menu** button pauses the game.
+
+Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pins and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
 - **Options** has graphics, sound effects, music, voices and the film look (grain and vignette).
 - **Credits** lists everyone who made the game, including the voice cast.
