@@ -109,6 +109,7 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 <div id="tip"></div>
 <div id="frost" aria-hidden="true"></div>
 <div id="cold" role="status" aria-label="Body warmth"><b>Warmth</b><div class="cb"><i id="coldBar"></i></div><span id="coldMsg">Get out of the water!</span></div>
+<div id="youSay" aria-live="polite"><div class="capPort" id="youPort"><canvas class="capPx" id="youPortC" width="64" height="64"></canvas></div><div class="capMain"><div class="tag">You</div><div class="box"><p id="youSayTxt"></p></div></div></div>
 <div id="capSay" aria-live="polite"><div class="capPort" id="capPortS"><img class="capArt" alt="The captain" hidden><canvas class="capPx" width="64" height="64"></canvas></div><div class="capMain"><div class="tag" id="capSayTag">Captain</div><div class="box"><p id="capSayTxt"></p></div></div></div>
 <div id="mini" role="button" tabindex="0" aria-label="Minimap. Tap to open the big map"><canvas id="miniCv" width="320" height="320"></canvas><div id="miniPin"></div></div>
 <div id="caption" aria-live="polite"></div>
@@ -209,6 +210,9 @@ body.introExt #intro::after{display:none}
 #capDlg .ch{display:flex;gap:8px;justify-content:flex-end}#capSkip{min-height:40px;font-size:15px;padding:2px 12px;opacity:.85}
 #capSay{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,94vw);z-index:12;display:none;gap:10px;align-items:flex-end;pointer-events:none}
 #capSay.on{display:flex}body.cine #capSay{bottom:calc(11vh + 8px)}#capSay .box p{margin:4px 0;font-size:18px}
+/* the voyager's own lines: same box, their portrait on the right, just above the hotbar */
+#youSay{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:min(600px,86vw);z-index:12;display:none;gap:10px;align-items:flex-end;flex-direction:row-reverse;pointer-events:none}
+#youSay.on{display:flex}#youSay .box p{margin:4px 0;font-size:18px}#youSay .capPort{width:clamp(72px,12vw,120px)}body.cine #youSay,body.talking #youSay{display:none}
 @media (max-width:760px){.capPort{width:clamp(72px,22vw,110px)}}
 /* the joystick and the big action buttons are for touch screens; on a laptop or PC you use the keyboard */
 body.desk #joy{display:none!important}
@@ -410,7 +414,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <img id="mLogo" src="img/earth-foundation-cream.png" alt="The Earth Foundation">
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 20 &middot; reload everyone on the website</div>
+  <div id="mVer">Version 21 &middot; tap things to hear your voyager</div>
   <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
 </div>
 <button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
@@ -491,7 +495,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=20"></script>
+<script src="game.js?v=21"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

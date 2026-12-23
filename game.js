@@ -390,7 +390,7 @@ const rot2=(x,z,rot)=>(lx,lz)=>[x+lx*Math.cos(rot)+lz*Math.sin(rot),z-lx*Math.si
 function sbr(w,h,d,c,P,lx,y,lz,rot,cast=true){const [px,pz]=P(lx,lz);const e=sb(w,h,d,c,px,GY+y,pz,cast);e.rotation.y=rot;return e;}
 // ---------- houses you can walk into: real walls, a doorway, and furniture inside ----------
 // each house is a "room": walls are kept in the house's own frame (door on local +z), so rotated houses collide properly
-const ROOMS=[],GLOWB=[],FLAMES=[];
+const ROOMS=[],GLOWB=[],FLAMES=[],LOOKF=[]   /* LOOKF: furniture the voyager can tap to say something about */;
 const toLocal=(R,x,z)=>{const dx=x-R.x,dz=z-R.z,c=Math.cos(R.rot),s=Math.sin(R.rot);return [dx*c-dz*s,dx*s+dz*c];};
 const toWorld=(R,lx,lz)=>[R.x+lx*Math.cos(R.rot)+lz*Math.sin(R.rot),R.z-lx*Math.sin(R.rot)+lz*Math.cos(R.rot)];
 const FLAMEM=[new THREE.MeshBasicMaterial({color:0xff7a1a}),new THREE.MeshBasicMaterial({color:0xffd34a})];FLAMEM.forEach(m=>m.toneMapped=false);
@@ -400,32 +400,35 @@ function furn(R,lx,lz,ry,parts,fp){const c=Math.cos(ry),s=Math.sin(ry);
     if(k==='glow')GLOWB.push([w,h,d,col,px,R.y+y,pz,R.rot+ry]);
     else if(k==='flame'){for(let i=0;i<2;i++){const m=new THREE.Mesh(BOX,FLAMEM[i]);m.scale.set(w*(i?0.55:1),h*(i?0.7:1),d*(i?0.55:1));m.position.set(px,R.y+y-(i?h*0.12:0),pz);m.rotation.y=R.rot+ry;scene.add(m);FLAMES.push({m,h:m.scale.y,y:m.position.y,ph:rnd()*6,R});}}
     else{const e=sb(w,h,d,col,px,R.y+y,pz,k!=='flat');e.rotation.y=R.rot+ry;}}
+  if(parts.look){let lo=9,hi=-9,ex=0.3;for(const [w,h,d,,ox,y,oz] of parts){lo=Math.min(lo,y-h/2);hi=Math.max(hi,y+h/2);ex=Math.max(ex,Math.abs(ox)+w/2,Math.abs(oz)+d/2);}
+    const [wx,wz]=toWorld(R,lx,lz);LOOKF.push({k:parts.look,x:wx,y:R.y+(lo+hi)/2,z:wz,R,s:Math.max(0.55,ex,(hi-lo)/2)});}
   if(fp){const sw=Math.abs(s)>0.7,hw=(sw?fp[1]:fp[0])/2,hd=(sw?fp[0]:fp[1])/2;R.walls.push({x0:lx-hw,x1:lx+hw,z0:lz-hd,z1:lz+hd});}}
 const W_=0x6d4429,W2=0x8a5a36,W3=0x5a3a22,IRON=0x2f3138;
-const BED=c=>[[1.4,0.3,2.4,W_,0,0.15,0],[1.3,0.22,2.25,0xeef2f6,0,0.41,0.02],[1.34,0.1,1.45,c,0,0.56,0.42],[1.36,0.05,0.2,0xffffff,0,0.6,-0.24],[0.9,0.18,0.45,0xffffff,0,0.6,-0.8],[1.4,1.0,0.14,W3,0,0.5,-1.16],[1.4,0.6,0.14,W3,0,0.3,1.16]];
-const BUNK=c=>[...BED(c),[0.12,2.4,0.12,W3,-0.64,1.2,-1.12],[0.12,2.4,0.12,W3,0.64,1.2,-1.12],[0.12,2.4,0.12,W3,-0.64,1.2,1.12],[0.12,2.4,0.12,W3,0.64,1.2,1.12],
-  [1.4,0.16,2.4,W_,0,1.55,0],[1.3,0.2,2.25,0xeef2f6,0,1.73,0.02],[1.34,0.1,1.45,0x3a86ff,0,1.87,0.42],[0.9,0.16,0.42,0xffffff,0,1.9,-0.8],[0.08,1.3,0.08,W3,0.62,1.0,1.3],[0.4,0.06,0.08,W3,0.62,0.6,1.3],[0.4,0.06,0.08,W3,0.62,1.1,1.3]];
-const FURBED=c=>[[2.0,0.42,2.7,0xcfe6f2,0,0.21,0],[1.7,0.16,2.3,0xd8c3a0,0,0.5,0],[1.5,0.12,2.0,0xf0e4cc,0,0.62,0.05],[1.56,0.1,1.2,c,0,0.72,0.45],[0.8,0.16,0.42,0xffffff,0,0.74,-0.75]];
-const STOVE=()=>[[1.1,1.0,0.9,IRON,0,0.55,0],[1.22,0.1,1.02,0x1c1d22,0,1.1,0],[0.08,0.1,0.08,0x1c1d22,-0.45,0.05,-0.35],[0.08,0.1,0.08,0x1c1d22,0.45,0.05,-0.35],[0.08,0.1,0.08,0x1c1d22,-0.45,0.05,0.35],[0.08,0.1,0.08,0x1c1d22,0.45,0.05,0.35],
-  [0.62,0.44,0.04,0x15161a,0,0.5,0.46],[0.5,0.3,0.06,0,0,0.44,0.44,'flame'],[0.3,2.6,0.3,IRON,0.25,2.4,-0.2],[0.36,0.3,0.36,0xc9542f,-0.22,1.3,0.12],[0.08,0.1,0.2,0xc9542f,-0.22,1.42,0.34]];
-const FURNACE=()=>[[1.0,1.0,1.0,0x7d838e,0,0.5,0],[1.04,0.1,1.04,0x5d636e,0,1.04,0],[0.3,0.3,0.06,0x6a707b,-0.3,0.82,0.5],[0.3,0.3,0.06,0x8b919c,0.25,0.2,0.5],[0.56,0.42,0.04,0x24262c,0,0.4,0.5],[0.44,0.26,0.06,0,0,0.36,0.49,'flame']];
-const FIREPIT=()=>[[0.34,0.26,0.34,0x6b6f7d,-0.5,0.13,0],[0.34,0.26,0.34,0x7d838e,0.5,0.13,0],[0.34,0.26,0.34,0x5d636e,0,0.13,-0.5],[0.34,0.26,0.34,0x7d838e,0,0.13,0.5],[0.3,0.24,0.3,0x6b6f7d,0.36,0.12,0.36],[0.3,0.24,0.3,0x6b6f7d,-0.36,0.12,-0.36],
-  [0.7,0.12,0.14,W3,0,0.08,0],[0.14,0.12,0.7,W3,0,0.12,0],[0.44,0.5,0.44,0,0,0.38,0,'flame'],[0.1,1.7,0.1,W_,-0.62,0.85,0],[0.1,1.7,0.1,W_,0.62,0.85,0],[1.34,0.08,0.08,W_,0,1.68,0],[0.04,0.5,0.04,0x2b2b33,0,1.4,0],[0.46,0.36,0.46,0x3b3f58,0,1.05,0],[0.5,0.06,0.5,0x2b2b33,0,1.25,0]];
-const TABLE=()=>[[1.3,0.1,0.85,W2,0,0.8,0],[0.1,0.78,0.1,W_,-0.55,0.39,-0.33],[0.1,0.78,0.1,W_,0.55,0.39,-0.33],[0.1,0.78,0.1,W_,-0.55,0.39,0.33],[0.1,0.78,0.1,W_,0.55,0.39,0.33],
-  [0.36,0.04,0.36,0xffffff,0.25,0.87,0],[0.32,0.08,0.11,0x9fb7c9,0.25,0.92,0],[0.12,0.16,0.12,0x3a86ff,-0.32,0.93,0.15],[0.14,0.22,0.14,0xffe7a0,-0.35,0.96,-0.2,'glow'],[0.2,0.05,0.2,W3,-0.35,0.86,-0.2]];
+function LK(k,a){a.look=k;return a;}   // tags a piece of furniture so tapping it gives a voyager line
+const BED=c=>LK('bed',[[1.4,0.3,2.4,W_,0,0.15,0],[1.3,0.22,2.25,0xeef2f6,0,0.41,0.02],[1.34,0.1,1.45,c,0,0.56,0.42],[1.36,0.05,0.2,0xffffff,0,0.6,-0.24],[0.9,0.18,0.45,0xffffff,0,0.6,-0.8],[1.4,1.0,0.14,W3,0,0.5,-1.16],[1.4,0.6,0.14,W3,0,0.3,1.16]]);
+const BUNK=c=>LK('bunk',[...BED(c),[0.12,2.4,0.12,W3,-0.64,1.2,-1.12],[0.12,2.4,0.12,W3,0.64,1.2,-1.12],[0.12,2.4,0.12,W3,-0.64,1.2,1.12],[0.12,2.4,0.12,W3,0.64,1.2,1.12],
+  [1.4,0.16,2.4,W_,0,1.55,0],[1.3,0.2,2.25,0xeef2f6,0,1.73,0.02],[1.34,0.1,1.45,0x3a86ff,0,1.87,0.42],[0.9,0.16,0.42,0xffffff,0,1.9,-0.8],[0.08,1.3,0.08,W3,0.62,1.0,1.3],[0.4,0.06,0.08,W3,0.62,0.6,1.3],[0.4,0.06,0.08,W3,0.62,1.1,1.3]]);
+const FURBED=c=>LK('furbed',[[2.0,0.42,2.7,0xcfe6f2,0,0.21,0],[1.7,0.16,2.3,0xd8c3a0,0,0.5,0],[1.5,0.12,2.0,0xf0e4cc,0,0.62,0.05],[1.56,0.1,1.2,c,0,0.72,0.45],[0.8,0.16,0.42,0xffffff,0,0.74,-0.75]]);
+const STOVE=()=>LK('stove',[[1.1,1.0,0.9,IRON,0,0.55,0],[1.22,0.1,1.02,0x1c1d22,0,1.1,0],[0.08,0.1,0.08,0x1c1d22,-0.45,0.05,-0.35],[0.08,0.1,0.08,0x1c1d22,0.45,0.05,-0.35],[0.08,0.1,0.08,0x1c1d22,-0.45,0.05,0.35],[0.08,0.1,0.08,0x1c1d22,0.45,0.05,0.35],
+  [0.62,0.44,0.04,0x15161a,0,0.5,0.46],[0.5,0.3,0.06,0,0,0.44,0.44,'flame'],[0.3,2.6,0.3,IRON,0.25,2.4,-0.2],[0.36,0.3,0.36,0xc9542f,-0.22,1.3,0.12],[0.08,0.1,0.2,0xc9542f,-0.22,1.42,0.34]]);
+const FURNACE=()=>LK('furnace',[[1.0,1.0,1.0,0x7d838e,0,0.5,0],[1.04,0.1,1.04,0x5d636e,0,1.04,0],[0.3,0.3,0.06,0x6a707b,-0.3,0.82,0.5],[0.3,0.3,0.06,0x8b919c,0.25,0.2,0.5],[0.56,0.42,0.04,0x24262c,0,0.4,0.5],[0.44,0.26,0.06,0,0,0.36,0.49,'flame']]);
+const FIREPIT=()=>LK('firepit',[[0.34,0.26,0.34,0x6b6f7d,-0.5,0.13,0],[0.34,0.26,0.34,0x7d838e,0.5,0.13,0],[0.34,0.26,0.34,0x5d636e,0,0.13,-0.5],[0.34,0.26,0.34,0x7d838e,0,0.13,0.5],[0.3,0.24,0.3,0x6b6f7d,0.36,0.12,0.36],[0.3,0.24,0.3,0x6b6f7d,-0.36,0.12,-0.36],
+  [0.7,0.12,0.14,W3,0,0.08,0],[0.14,0.12,0.7,W3,0,0.12,0],[0.44,0.5,0.44,0,0,0.38,0,'flame'],[0.1,1.7,0.1,W_,-0.62,0.85,0],[0.1,1.7,0.1,W_,0.62,0.85,0],[1.34,0.08,0.08,W_,0,1.68,0],[0.04,0.5,0.04,0x2b2b33,0,1.4,0],[0.46,0.36,0.46,0x3b3f58,0,1.05,0],[0.5,0.06,0.5,0x2b2b33,0,1.25,0]]);
+const TABLE=()=>LK('table',[[1.3,0.1,0.85,W2,0,0.8,0],[0.1,0.78,0.1,W_,-0.55,0.39,-0.33],[0.1,0.78,0.1,W_,0.55,0.39,-0.33],[0.1,0.78,0.1,W_,-0.55,0.39,0.33],[0.1,0.78,0.1,W_,0.55,0.39,0.33],
+  [0.36,0.04,0.36,0xffffff,0.25,0.87,0],[0.32,0.08,0.11,0x9fb7c9,0.25,0.92,0],[0.12,0.16,0.12,0x3a86ff,-0.32,0.93,0.15],[0.14,0.22,0.14,0xffe7a0,-0.35,0.96,-0.2,'glow'],[0.2,0.05,0.2,W3,-0.35,0.86,-0.2]]);
 const STOOL=()=>[[0.46,0.08,0.46,W2,0,0.5,0],[0.08,0.48,0.08,W_,-0.15,0.24,-0.15],[0.08,0.48,0.08,W_,0.15,0.24,-0.15],[0.08,0.48,0.08,W_,-0.15,0.24,0.15],[0.08,0.48,0.08,W_,0.15,0.24,0.15]];
 const BOOKC=[0xe4572e,0x3a86ff,0x2f8f53,0xf2b134,0x8a4fd1,0xf28cb1];
 const SHELF=()=>{const p=[[0.08,1.8,0.4,W_,-0.7,0.9,0],[0.08,1.8,0.4,W_,0.7,0.9,0],[1.48,0.06,0.42,W2,0,0.06,0],[1.48,0.06,0.42,W2,0,0.62,0],[1.48,0.06,0.42,W2,0,1.18,0],[1.48,0.06,0.42,W2,0,1.78,0],[1.4,1.8,0.04,W3,0,0.9,-0.19]];
-  for(let r=0;r<3;r++)for(let i=0;i<5;i++){const h=0.3+((i*7+r*3)%4)*0.04;p.push([0.18,h,0.3,BOOKC[(i+r*2)%6],-0.48+i*0.24,0.09+r*0.56+h/2,0.02]);}return p;};
-const CHEST=()=>[[0.9,0.55,0.6,W2,0,0.28,0],[0.94,0.1,0.64,W3,0,0.58,0],[0.94,0.06,0.64,0xb07a3a,0,0.36,0],[0.14,0.16,0.04,0xf2c037,0,0.45,0.32]];
+  for(let r=0;r<3;r++)for(let i=0;i<5;i++){const h=0.3+((i*7+r*3)%4)*0.04;p.push([0.18,h,0.3,BOOKC[(i+r*2)%6],-0.48+i*0.24,0.09+r*0.56+h/2,0.02]);}return LK('shelf',p);};
+const CHEST=()=>LK('chest',[[0.9,0.55,0.6,W2,0,0.28,0],[0.94,0.1,0.64,W3,0,0.58,0],[0.94,0.06,0.64,0xb07a3a,0,0.36,0],[0.14,0.16,0.04,0xf2c037,0,0.45,0.32]]);
 const RUG=(a,b)=>[[2.4,0.03,1.7,a,0,0.016,0,'flat'],[1.7,0.032,2.4,a,0,0.016,0,'flat'],[1.4,0.036,1.0,b,0,0.018,0,'flat'],[1.0,0.037,1.4,b,0,0.018,0,'flat']];
 const PICTURE=(c)=>[[1.0,0.78,0.06,W3,0,0,0,'flat'],[0.86,0.64,0.07,0x7fc8f8,0,0,0.005,'flat'],[0.5,0.3,0.075,0xffffff,-0.1,-0.12,0.008,'flat'],[0.3,0.16,0.076,0xffffff,0.2,-0.2,0.008,'flat'],[0.16,0.16,0.077,c,0.24,0.16,0.009,'flat']];
-const BARREL=()=>[[0.62,0.8,0.62,0x7b4e2e,0,0.4,0],[0.66,0.07,0.66,0x3b3f58,0,0.18,0],[0.66,0.07,0.66,0x3b3f58,0,0.64,0],[0.56,0.04,0.56,0x9fb7c9,0,0.82,0]];
-const RACK=()=>{const p=[[0.1,1.7,0.1,W_,-0.8,0.85,0],[0.1,1.7,0.1,W_,0.8,0.85,0],[1.7,0.08,0.08,W_,0,1.62,0]];for(let i=0;i<5;i++)p.push([0.1,0.42,0.16,i%2?0x9fb7c9:0x8ea7bb,-0.6+i*0.3,1.3,0]);return p;};
-const WORKB=()=>[[1.2,0.9,0.8,0xa0703f,0,0.45,0],[1.26,0.1,0.86,0xb98b52,0,0.95,0],[0.5,0.06,0.12,0x9aa3ad,-0.2,1.03,0.1],[0.08,0.08,0.4,W3,0.3,1.04,-0.1],[0.2,0.12,0.12,0x5d636e,0.3,1.06,0.1]];
+const BARREL=()=>LK('barrel',[[0.62,0.8,0.62,0x7b4e2e,0,0.4,0],[0.66,0.07,0.66,0x3b3f58,0,0.18,0],[0.66,0.07,0.66,0x3b3f58,0,0.64,0],[0.56,0.04,0.56,0x9fb7c9,0,0.82,0]]);
+const RACK=()=>{const p=[[0.1,1.7,0.1,W_,-0.8,0.85,0],[0.1,1.7,0.1,W_,0.8,0.85,0],[1.7,0.08,0.08,W_,0,1.62,0]];for(let i=0;i<5;i++)p.push([0.1,0.42,0.16,i%2?0x9fb7c9:0x8ea7bb,-0.6+i*0.3,1.3,0]);return LK('rack',p);};
+const WORKB=()=>LK('workbench',[[1.2,0.9,0.8,0xa0703f,0,0.45,0],[1.26,0.1,0.86,0xb98b52,0,0.95,0],[0.5,0.06,0.12,0x9aa3ad,-0.2,1.03,0.1],[0.08,0.08,0.4,W3,0.3,1.04,-0.1],[0.2,0.12,0.12,0x5d636e,0.3,1.06,0.1]]);
 const TORCH=()=>[[0.1,0.5,0.1,W3,0,0,0],[0.18,0.2,0.18,0xffd36b,0,0.32,0,'glow']];
-const DESK=()=>[[1.6,0.1,0.8,W2,0,0.8,0],[0.1,0.78,0.7,W_,-0.72,0.39,0],[0.1,0.78,0.7,W_,0.72,0.39,0],[0.7,0.45,0.05,0x2b2f3a,0.25,1.1,-0.2],[0.62,0.36,0.04,0x7fe3ff,0.25,1.1,-0.17,'glow'],[0.55,0.04,0.3,0x2b2f3a,0.25,0.87,0.12],
-  [0.4,0.3,0.3,0x5d636e,-0.45,1.0,-0.1],[0.08,0.08,0.02,0xff5a4a,-0.55,1.05,0.06,'glow'],[0.06,0.5,0.06,0x9aa3ad,-0.3,1.4,-0.15],[0.36,0.04,0.26,0x2f8f53,-0.2,0.87,0.2]];
+const DESK=()=>LK('desk',[[1.6,0.1,0.8,W2,0,0.8,0],[0.1,0.78,0.7,W_,-0.72,0.39,0],[0.1,0.78,0.7,W_,0.72,0.39,0],[0.7,0.45,0.05,0x2b2f3a,0.25,1.1,-0.2],[0.62,0.36,0.04,0x7fe3ff,0.25,1.1,-0.17,'glow'],[0.55,0.04,0.3,0x2b2f3a,0.25,0.87,0.12],
+  [0.4,0.3,0.3,0x5d636e,-0.45,1.0,-0.1],[0.08,0.08,0.02,0xff5a4a,-0.55,1.05,0.06,'glow'],[0.06,0.5,0.06,0x9aa3ad,-0.3,1.4,-0.15],[0.36,0.04,0.26,0x2f8f53,-0.2,0.87,0.2]]);
 // the walls of a round igloo, with a tunnel that is tall enough to walk through
 function iglooShell(R,Ro,tun){const P=(lx,lz)=>toWorld(R,lx,lz);
   for(let l=0;l<9;l++){const h=l*0.9+0.45,q=Ro*Ro-h*h*0.75;if(q<1.4)break;const r=Math.sqrt(q),n=Math.max(6,Math.floor(Math.PI*2*r/0.9));
@@ -472,7 +475,7 @@ function cabin(x,z,rot,k){const R=addRoom({x,z,rot,kind:'cabin',shape:'rect',hw:
   furn(R,2.75,-2.3,0,STOVE(),[1.3,1.1]);
   furn(R,1.35,0.55,0,TABLE(),[1.4,0.95]);furn(R,0.4,0.55,1.57,STOOL());furn(R,2.3,0.55,-1.57,STOOL());
   furn(R,0.15,-2.83,0,SHELF(),[1.6,0.5]);furn(R,-2.55,0.05,0,CHEST(),[1.0,0.7]);
-  furn(R,-0.2,0.2,0,RUG(0x3a86ff,0xf3f0e0));furn(R,-3.66,1.0,1.57,PICTURE(0xf2b134).map(p=>(p[5]+=1.9,p)));
+  furn(R,-0.2,0.2,0,RUG(0x3a86ff,0xf3f0e0));furn(R,-3.66,1.0,1.57,LK('picture',PICTURE(0xf2b134).map(p=>(p[5]+=1.9,p))));
   const [cx,cz]=toWorld(R,3.0,-2.5);B(0.32,2.1,0.32,0x2b2b33,3.0,4.55,-2.5);SMOKERS.push([cx,R.y+5.7,cz]);}
 // a house built from cut ice blocks: a furnace, a workbench and a bunk bed inside
 function blockHouse(x,z,k){const R=addRoom({x,z,rot:0,kind:'block',shape:'rect',hw:3.02,hd:3.02,bound:7,camY:3.5,ceil:4.0,light:[0,3.2,-0.5]});
@@ -488,7 +491,7 @@ function blockHouse(x,z,k){const R=addRoom({x,z,rot:0,kind:'block',shape:'rect',
   furn(R,-2.25,-1.6,0,BUNK([0xe4572e,0x2f8f53][k%2]),[1.5,2.5]);
   furn(R,2.72,0.9,-1.57,SHELF(),[0.5,1.6]);furn(R,-2.3,1.65,0,CHEST(),[1.0,0.7]);
   furn(R,0,0.5,0,RUG(0x8a4fd1,0xffd36b));
-  for(const [lx,lz,ry] of[[-2.9,0.6,1.57],[2.9,-2.0,-1.57]])furn(R,lx,lz,ry,TORCH().map(p=>(p[5]+=2.5,p)));
+  for(const [lx,lz,ry] of[[-2.9,0.6,1.57],[2.9,-2.0,-1.57]])furn(R,lx,lz,ry,LK('torch',TORCH().map(p=>(p[5]+=2.5,p))));
   R.walls.push({x0:-4,x1:4,z0:-4,z1:-3.0},{x0:-4,x1:-3.0,z0:-4,z1:4},{x0:3.0,x1:4,z0:-4,z1:4},{x0:-4,x1:-1.0,z0:3.0,z1:4},{x0:1.0,x1:4,z0:3.0,z1:4});
   R.door=[x,z+4.4];}
 HOUSES.forEach(([x,z,t,r],i)=>{if(t==='cabin')cabin(x,z,r,i);else if(t==='igloo')iglooHome(x,z,r,i);else blockHouse(x,z,i);});
@@ -499,7 +502,7 @@ ROOMS.forEach(R=>{if(!R.door)R.door=toWorld(R,0,R.shape==='rect'?R.hd+1.2:R.ring
 {const R=addRoom({x:IG.x,z:IG.z,rot:Math.PI/2,kind:'big',shape:'circle',ri:6.15,ring:7.6,dw:1.12,tun:2,bound:12,camR:4.7,camY:4.15,ceil:6,light:[0,4.2,1.0],
    circles:[[0,-0.9,2.05]]});
   R.walls.push({x0:-2.15,x1:-1.12,z0:5.9,z1:8.7},{x0:1.12,x1:2.15,z0:5.9,z1:8.7});R.door=[IG.x+IGR+2.4,IG.z];R.roofY=GY+7.8;
-  furn(R,0,-4.4,0,[[4.2,0.5,2.6,0x9a8c7a,0,0.25,0],[3.8,0.3,2.3,0xd8c3a0,0,0.62,0],[3.2,0.2,1.8,0xf0e4cc,0,0.82,0],[1.2,0.3,0.6,0xffffff,-0.9,0.98,-0.5],[1.2,0.3,0.6,0xffffff,0.9,0.98,-0.5]],[4.3,2.7]);
+  furn(R,0,-4.4,0,LK('giantbed',[[4.2,0.5,2.6,0x9a8c7a,0,0.25,0],[3.8,0.3,2.3,0xd8c3a0,0,0.62,0],[3.2,0.2,1.8,0xf0e4cc,0,0.82,0],[1.2,0.3,0.6,0xffffff,-0.9,0.98,-0.5],[1.2,0.3,0.6,0xffffff,0.9,0.98,-0.5]]),[4.3,2.7]);
   furn(R,-3.7,-1.2,0,FIREPIT(),[1.4,1.4]);
   furn(R,3.4,-3.4,0,BARREL(),[0.7,0.7]);furn(R,4.15,-2.55,0,BARREL(),[0.7,0.7]);furn(R,-3.4,-3.7,0.7,CHEST(),[1.0,1.0]);
   furn(R,-4.5,1.6,1.57,RACK(),[1.8,0.4]);furn(R,0,2.5,0,RUG(0x2f8f83,0xf2b134));}
@@ -587,8 +590,8 @@ const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
   furn(R,-1.45,-1.5,1.57,BUNK(0x2f8f53),[1.5,2.5]);furn(R,1.6,-1.75,0,DESK(),[1.7,0.9]);furn(R,1.6,-0.75,0,STOOL());
   furn(R,2.45,0.95,-1.57,STOVE(),[1.3,1.1]);furn(R,-2.7,1.2,1.57,SHELF(),[0.5,1.6]);furn(R,0,0.6,0,RUG(0x1f3b6f,0x7fc8f8));
   // posters: The Earth Prize inside on the back wall, The Earth Foundation on the outside of the right wall
-  {B(0.92,1.7,0.06,0x2b2f3a,0.2,y+1.9,-2.2,false);const [px,pz]=toWorld(R,0.2,-2.16);const pm=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.6),logoMat('img/tef-prize-turquoise-tall.png',200,390,'#ffffff',0.08));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot;scene.add(pm);}
-  {B(0.06,1.34,1.74,0x2b2f3a,3.23,y+1.9,1.2,false);const [px,pz]=toWorld(R,3.27,1.2);const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.64,1.24),logoMat('img/earth-foundation-teal.png',400,302,'#ffffff',0.07));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot+Math.PI/2;scene.add(pm);}
+  {B(0.92,1.7,0.06,0x2b2f3a,0.2,y+1.9,-2.2,false);const [px,pz]=toWorld(R,0.2,-2.16);const pm=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.6),logoMat('img/tef-prize-turquoise-tall.png',200,390,'#ffffff',0.08));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot;scene.add(pm);LOOKF.push({k:'poster',x:px,y:y+1.9,z:pz,R,s:0.85});}
+  {B(0.06,1.34,1.74,0x2b2f3a,3.23,y+1.9,1.2,false);const [px,pz]=toWorld(R,3.27,1.2);const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.64,1.24),logoMat('img/earth-foundation-teal.png',400,302,'#ffffff',0.07));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot+Math.PI/2;scene.add(pm);LOOKF.push({k:'poster',x:px,y:y+1.9,z:pz,R,s:0.85});}
   R.walls.push({x0:-3.4,x1:3.4,z0:-2.9,z1:-2.25},{x0:-3.4,x1:-2.95,z0:-2.9,z1:2.9},{x0:2.95,x1:3.4,z0:-2.9,z1:2.9},{x0:-3.4,x1:0.68,z0:2.25,z1:2.6},{x0:2.12,x1:3.4,z0:2.25,z1:2.6});
   R.floorAt=(lx,lz)=>{if(Math.abs(lx)<3.55&&Math.abs(lz)<2.95)return y;if(lx>0.45&&lx<2.35&&lz>=2.9&&lz<3.95)return y;const S=R.stairs;if(lx>S.x0&&lx<S.x1&&lz>=3.9&&lz<3.9+S.len)return y-(lz-3.9)*0.76;return -1e9;};
   R.door=toWorld(R,1.4,3.9+R.stairs.len+0.8);R.roofY=y+3.9;}
@@ -1474,12 +1477,12 @@ function updatePicks(dt){const p=player.position;const was=nearFish;nearFish=nul
     if(live&&o.float){const d=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(d<FISHR&&d<fishBest&&!FISH.o){fishBest=d;nearFish=o;}continue;}
     if(live&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<1.7){o.taken=true;o.g.visible=false;invAdd(o.id);puff(o.g.position.x,o.g.position.y,o.g.position.z,3,0.5);popSnd();
       actionbar('+1 '+ITEMS[o.id].name);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling barrel':'collect';}
-      if(o.task==='bram'){t.got=invCount('plank');t.stage=t.got>=3?'bring them to Bram':'collect';}if(o.task==='fin'){t.stage='bring it to Fin';}
+      if(o.task==='bram'){t.got=invCount('plank');t.stage=t.got>=3?'bring them to Bram':'collect';youSay(t.got===1?'act_plank1':t.got===3?'act_plank3':null);}if(o.task==='fin'){t.stage='bring it to Fin';}
       drawTasks();refreshObj();}}
   if(nearFish&&nearFish!==was&&!FISH.o)actionbar(`${ITEMS[nearFish.id].name} in the water! Press E or tap Fish to reel it in`);
   // the recycling barrel takes all your trash
   if(chapter==='free'&&Math.hypot(p.x-RECYCLE.x,p.z-RECYCLE.z)<3.2){let n=0;for(const k of['bottle','can','bag','rope'])n+=invCount(k),invTake(k,invCount(k));
-    if(n){actionbar(`Recycled ${n} piece${n>1?'s':''} of trash`);chirp(4);for(const id of['pond','shore']){const t=T(id);if(t.state==='active'&&t.got>=t.need)taskDone(id);}}}}
+    if(n){actionbar(`Recycled ${n} piece${n>1?'s':''} of trash`);chirp(4);youSay('act_recycle');for(const id of['pond','shore']){const t=T(id);if(t.state==='active'&&t.got>=t.need)taskDone(id);}}}}
 let lastPop=0;function popSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(980,t+0.06);g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
 
 // ======================================================================
@@ -1497,10 +1500,11 @@ function startFish(o){if(!o||FISH.o||!invCount('rod'))return;Object.assign(FISH,
   inputLock=true;toggleInv(false);toggleTasks(false);const P0=player.position;player.rotation.y=Math.atan2(o.g.position.x-P0.x,o.g.position.z-P0.z);
   $('reelName').textContent=ITEMS[o.id].name;$('reelIcon').src=ICONS[o.id];$('reelMsg').textContent='Tap REEL as fast as you can!';$('reel').classList.add('open');$('reelTap').focus();splash(o.g.position,4);}
 function endFish(won){const o=FISH.o;if(!o)return;$('reel').classList.remove('open');ROD.visible=LINE.visible=BOB.visible=false;inputLock=false;FISH.o=null;$('c').focus();
-  if(!won){o.g.position.copy(o.home);actionbar('It slipped back into the water');return;}
+  if(!won){o.g.position.copy(o.home);actionbar('It slipped back into the water');youSay('act_slipped');return;}
   o.taken=true;o.g.visible=false;invAdd(o.id);popSnd();chirp(3);puff(player.position.x,player.position.y+1.2,player.position.z,6,0.8);actionbar('+1 '+ITEMS[o.id].name);
   const t=T(o.task);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling barrel':'fish it out';}
-  if(o.task==='fin')t.stage='bring it to Fin';drawTasks();refreshObj();}
+  if(o.task==='fin')t.stage='bring it to Fin';drawTasks();refreshObj();
+  youSay(o.task==='fin'?'act_net':T('pond').got+T('shore').got===1?'act_first_trash':null);}
 function tapReel(){if(!FISH.o||FISH.won)return;const heavy=FISH.o.id==='net';FISH.p=Math.min(1,FISH.p+(heavy?0.05:0.085)*(FISH.tug>0?0.55:1));FISH.lastTap=0;reelSnd(FISH.p);
   if(FISH.p>=1)winFish();
   const b=$('reelTap');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}
@@ -1929,6 +1933,7 @@ function startFree(){chapter='free';glanceOn=true;
   taskStart('pond');setTimeout(()=>taskStart('shore'),600);
   for(const k in NPC){NPC[k].markY=2.7;swapMark(NPC[k],'!','#ffcf3a');}
   $('hud2').classList.add('on');$('hint').style.display='none';tip('I: bag · J: tasks · M: map · E: talk');refreshObj();drawHotbar();
+  setTimeout(()=>{if(chapter==='free'&&!store.get('ev_looktip')){store.set('ev_looktip','1');tip('Tap things around you to hear what you think of them');}},9000);
   mapUnlocked=true;setTimeout(()=>toast('Map unlocked','Tap the minimap (or press M) to open the big map','rod'),1500);}
 
 // ======================================================================
@@ -1993,9 +1998,9 @@ function show(id){const n=D[id];$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkW
       $('ch').appendChild(b);});
     $('ch').firstChild.focus();});}
 $('dlg').addEventListener('click',e=>{if(typing&&e.target.tagName!=='BUTTON')dFin();else if(VOICE.skip&&e.target.tagName!=='BUTTON'){stopVoice();VOICE.skip();}});
-function talk(id){dOpen=true;$('dlg').style.display='flex';document.body.classList.add('talking');toggleInv(false);toggleTasks(false);show(id);}
+function talk(id){hideYou();dOpen=true;$('dlg').style.display='flex';document.body.classList.add('talking');toggleInv(false);toggleTasks(false);show(id);}
 function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const k=nearTalk;
-  if(k==='store'){if(invCount('fish')){actionbar('You already have a fish');return;}invAdd('fish');actionbar('The mothers let you take a fish');popSnd();return;}
+  if(k==='store'){if(invCount('fish')){actionbar('You already have a fish');return;}invAdd('fish');actionbar('The mothers let you take a fish');popSnd();youSay('act_takefish');return;}
   if(k==='board'){talk('tef1');return;}
   if(k!=='elder'){swapMark(NPC[k],null);NPC[k].g.rotation.y=Math.atan2(player.position.x-NPC[k].g.position.x,player.position.z-NPC[k].g.position.z);}else eMark.visible=false;
   talk(npcNode(k));}
@@ -2006,7 +2011,7 @@ let petHand=null,patDip=0,handCub=null;
 function makePetHand(){const cv=document.createElement('canvas');cv.width=cv.height=24;drawHand(cv,'open');const t=new THREE.CanvasTexture(cv);t.magFilter=t.minFilter=THREE.NearestFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(0.95,0.95,1);sp.renderOrder=11;sp.visible=false;scene.add(sp);return sp;}
 function pet(c){
   audioOn();handCub=c;patDip=1;c.sqv=-8.5;c.happy=1.3;combo=time-lastPet<0.9?combo+1:1;lastPet=time;comboT=1.4;pHappy=1.2;
-  heart(c.g.position,combo);if(combo>8&&combo%2===0)heart(c.g.position,combo);chirp(combo);
+  heart(c.g.position,combo);if(combo>8&&combo%2===0)heart(c.g.position,combo);chirp(combo);if(combo===1)youSay('act_pet',{once:true});
   if(combo%10===0&&combo<50)c.spin=1;
   if(combo>=35&&combo<50&&!DISCO.on)actionbar(combo>=43?'Something is happening...!':'The chick is getting excited...');
   if(combo===50&&!DISCO.on&&DISCO.cool<=0&&chapter==='free'){c.dspin=0;c.dang=0;combo=0;}
@@ -2153,7 +2158,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let creatorMode='first';
 const MI=()=>[...document.querySelectorAll('#mList button:not([hidden])')];
 function mSel(b){MI().forEach(x=>x.classList.toggle('on',x===b));}
-function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;saveGame();}stopVoice();closePanel();setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
+function openMenu(paused){if(paused){MENU.paused=true;MENU.back=stage;saveGame();}hideYou();stopVoice();closePanel();setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
   $('mDev').hidden=!DEV.on;mSel(MI()[0]);setTimeout(()=>MI()[0].focus(),30);}
 function closePanel(){$('mPanel').hidden=true;$('menu').classList.remove('panel');}
 function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$('mPanel').hidden=false;$('menu').classList.add('panel');$('mpB').scrollTop=0;setTimeout(()=>$('mpBack').focus(),30);}
@@ -2385,6 +2390,133 @@ $('dev').addEventListener('click',async e=>{const b=e.target.closest('button[dat
     else if(a==='send'){if(!confirm('Reload the game for everyone playing on the website right now?'))return;b.disabled=true;const ok=await relaySend('all');b.disabled=false;toast(ok?'Reload sent':'Could not send',ok?'Every open game on the website will reload in a few seconds':'Check the internet connection and try again','feather');}
     relayDraw($('devRelay'));}catch(err){toast('Something went wrong',String(err&&err.message||err).slice(0,80),'feather');}
   function a2(){const u=URL.createObjectURL(new Blob([relayFile()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='reload-key.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}},true);
+
+// ======================================================================
+// THE VOYAGER'S OWN LINES: tap or click things in the world and your voyager says what they think.
+// Each line plays voice/girl_<key>.mp3 (or boy_<key>.mp3) if it is in the voice folder; see voice/README.md
+// ======================================================================
+const SAYS={
+  // on the way to the valley
+  look_debris:["Barrels, sails, broken masts... the storm scattered them everywhere.",'frightened'],
+  look_wreck:["A whole ship, stuck in the ice. I hope everyone got off okay.",'surprised'],
+  look_hut:["That's the hut the others ran to. I hope they made it.",'frightened'],
+  look_arch:["An arch made of solid ice! It's glowing blue.",'surprised'],
+  // the town
+  look_bigigloo:["The biggest igloo in the valley. That must be the Emperor's.",'surprised'],
+  look_guard:["A guard. He looks very serious... and a little sleepy.",'happy'],
+  look_house_igloo:["A penguin home, built from blocks of snow.",'happy'],
+  look_house_cabin:["A little cabin made from shipwreck wood. Clever!",'happy'],
+  look_house_block:["Snow-block walls and ice windows. So cosy!",'happy'],
+  look_station:["A real research station! Scientists must stay here.",'surprised'],
+  look_stall_fish:["Fresh fish! The penguins' favourite snack.",'happy'],
+  look_stall_soup:["Krill soup? Krill are tiny shrimp... I'll pass, thanks!",'surprised'],
+  look_stall_pebble:["Pebbles for sale! Some penguins give pebbles as presents.",'happy'],
+  look_stall_crate:["Wreck finds... hey, some of this is from our ship!",'surprised'],
+  look_stall_ice:["Ice sculptures! These penguins are real artists.",'happy'],
+  look_stall_shell:["Shells! They're so shiny.",'happy'],
+  look_choir:["They're singing! Every penguin's call is different, so families can find each other.",'happy'],
+  look_snowball:["A snowball game! Can I play too?",'happy'],
+  look_builders:["Busy builders, stacking blocks of ice.",'happy'],
+  look_huddle:["The fathers huddle to stay warm. They take turns standing in the middle.",'determined'],
+  look_creche:["A penguin nursery! The chicks stay together while their parents fish.",'happy'],
+  look_pond:["Ugh, look at all that junk stuck in the pond.",'determined'],
+  look_pond_clean:["The pond's clean now. Much better!",'happy'],
+  look_bay:["The bay. The mothers dive in here to catch fish.",'happy'],
+  look_bay_clean:["No more trash in the bay. The mothers can fish in peace.",'happy'],
+  look_fishstore:["The mothers' fish store. It smells very... fishy.",'surprised'],
+  look_recycle:["The recycling barrel. Trash goes in here, not in the sea!",'determined'],
+  look_windbreak:["Bram's windbreak still has gaps. It needs more wood.",'determined'],
+  look_windbreak_fixed:["The windbreak's finished. No more icy wind for the fathers!",'happy'],
+  look_slide:["The chicks' slide! Made from an old lifeboat and planks.",'happy'],
+  look_penguin_1:["Hello there!",'happy'],
+  look_penguin_2:["Emperor penguins are the biggest penguins in the world.",'happy'],
+  look_penguin_3:["They waddle everywhere... so cute!",'happy'],
+  // inside the houses
+  look_giant:["The Great Emperor. He's even bigger up close...",'frightened'],
+  look_giantbed:["The Emperor's bed. It's enormous!",'surprised'],
+  look_bed:["A bed! I could sleep for a week after that blizzard.",'happy'],
+  look_furbed:["A fur bed. So soft and warm.",'happy'],
+  look_bunk:["Bunk beds! I call the top one.",'happy'],
+  look_stove:["A little stove. Finally, warm hands!",'happy'],
+  look_furnace:["A furnace. It's toasty in here.",'happy'],
+  look_firepit:["A fire pit. The snow walls keep the warmth in.",'happy'],
+  look_table:["A table set for dinner. Fish again, I bet.",'happy'],
+  look_shelf:["Books! Even penguins like a good story.",'happy'],
+  look_chest:["A treasure chest... probably full of fish.",'surprised'],
+  look_picture:["A painting of the sea. Pretty!",'happy'],
+  look_barrel:["A barrel from the wreck. Penguins reuse everything!",'happy'],
+  look_rack:["Fish hung up to dry. Penguin snacks for later!",'happy'],
+  look_workbench:["A workbench. Someone's been fixing things.",'determined'],
+  look_torch:["A torch. Nice and bright in here.",'happy'],
+  look_desk:["A desk covered in notes. Penguin counts, maybe?",'surprised'],
+  look_poster:["The Earth Foundation. They're the ones backing our voyage!",'happy'],
+  // when you do things
+  act_first_trash:["Got it! One less piece of junk in the water.",'happy'],
+  act_net:["The ghost net! Fin's going to be so happy.",'happy'],
+  act_slipped:["Oh no, it slipped back in!",'surprised'],
+  act_plank1:["One plank. Two more to go.",'determined'],
+  act_plank3:["That's three! Back to Bram.",'happy'],
+  act_recycle:["Into the recycling barrel it goes!",'happy'],
+  act_takefish:["Thank you, mothers! This one's for Pip.",'happy'],
+  act_pet:["Aww, so fluffy!",'happy']
+};
+// what can be tapped: a point, a size (for how big it looks on screen), and the room it is in (null = outdoors)
+const LOOKS=[];
+{const add=(k,x,y,z,s,R=null,alt=null)=>LOOKS.push({k,x,y,z,s,R,alt});
+  for(const d of DEBRIS)add('debris',d[1],groundY(d[1],d[2])+0.6,d[2],1.3);
+  for(const w of shipWrecks)add('wreck',w.position.x,w.position.y+2.4,w.position.z,4.5);
+  add('hut',HUT.x,groundY(HUT.x,HUT.z)+2,HUT.z,3.4);
+  add('arch',-2,4,AZ,6.5);
+  add('bigigloo',IG.x,GY+3.6,IG.z,IGR);
+  for(const o of GUARDS)add('guard',o.g.position.x,o.g.position.y+1.3,o.g.position.z,1.1);
+  for(const [x,z,t] of HOUSES)add('house_'+t,x,groundY(x,z)+2.1,z,3.4);
+  add('station',TEFST.x,TEFST.y+2.2,TEFST.z,3.6);
+  for(const s of STALLS)add('stall_'+s.goods,s.x,GY+1.4,s.z,1.9);
+  add('choir',CHOIR.x,GY+1,CHOIR.z,3.6);add('snowball',BALL.x,GY+1,BALL.z,4.5);
+  add('builders',BUILD.x,GY+1,BUILD.z,3.6);add('builders',ICEPILE.x,GY+1,ICEPILE.z,2.8);
+  add('huddle',HUD.x,GY+1,HUD.z,5.5);add('creche',CRE.x,GY+1,CRE.z,4.5);
+  add('pond',POND.x,GY+0.3,POND.z,8,null,()=>T('pond').state==='done'?'pond_clean':null);
+  add('bay',edgeX(BAYZ)-4,GY,BAYZ,8,null,()=>T('shore').state==='done'?'bay_clean':null);
+  add('fishstore',FISHSTORE.x,GY+1,FISHSTORE.z,2);add('recycle',RECYCLE.x,GY+0.8,RECYCLE.z,1.4);
+  add('windbreak',-119,GY+1.2,-73,3,null,()=>T('bram').state==='done'?'windbreak_fixed':null);
+  {const sx=(CSL.top.x+CSL.bot.x)/2,sz=(CSL.top.z+CSL.bot.z)/2;add('slide',sx,groundY(sx,sz)+1,sz,4);}
+  const BIG=ROOMS.find(r=>r.kind==='big');add('giant',giant.position.x,GY+3.4,giant.position.z,2.3,BIG);
+  for(const f of LOOKF)add(f.k,f.x,f.y,f.z,f.s,f.R);}
+const _lv=new THREE.Vector3(),PENG={k:'penguin'};let pengN=0;
+// which tappable thing is under this point on the screen (or null)
+function lookAt(cx,cy){
+  if(stage!=='play'||dOpen||inputLock||FISH.o||DEV.pick)return null;
+  const p=player.position,R0=curRoom,f=innerHeight/2/Math.tan(camera.fov*Math.PI/360);let best=null,bs=1;
+  const test=(x,y,z,s,maxD,o)=>{if(Math.hypot(x-p.x,z-p.z)>maxD)return;_lv.set(x,y,z);const cd=_lv.distanceTo(camera.position);_lv.project(camera);if(_lv.z>1||_lv.z<-1)return;
+    const sx=(_lv.x+1)/2*innerWidth,sy=(1-_lv.y)/2*innerHeight,r=Math.max(40,s*f/Math.max(cd,0.5)),q=Math.hypot(sx-cx,sy-cy)/r;if(q<bs){bs=q;best=o;}};
+  for(const L of LOOKS){if(L.R!==R0)continue;test(L.x,L.y,L.z,L.s,R0?9:Math.max(16,L.s*5),L);}
+  if(!R0&&chapter==='free')for(const a of PG){if(a.hide)continue;test(a.x,a.y+0.8*a.s,a.z,0.55*a.s,11,PENG);}
+  return best;}
+// the voyager's line pops up in a box with their portrait, and plays the recording if there is one
+const SAY={k:null,t:-9,n:0,typ:null,hide:null,a:null,used:{}};
+function youSay(key,o){if(!key||!SAYS[key])return;o=o||{};
+  if(stage!=='play'||dOpen||$('capSay').classList.contains('on'))return;
+  if(o.once){if(SAY.used[key])return;SAY.used[key]=1;}
+  if(SAY.k===key&&time-SAY.t<2.5)return;
+  const [txt,mood]=SAYS[key],tok=++SAY.n;SAY.k=key;SAY.t=time;
+  setPMood(mood);drawPlayerPortrait(mood);const pc=$('youPortC').getContext('2d');pc.imageSmoothingEnabled=false;pc.clearRect(0,0,64,64);pc.drawImage($('portP'),0,0);
+  const el=$('youSay'),pe=$('youSayTxt'),port=$('youPort');el.classList.add('on');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  clearInterval(SAY.typ);clearTimeout(SAY.hide);const t0=performance.now();pe.textContent='';port.classList.add('talk');
+  SAY.typ=setInterval(()=>{const i=Math.floor((performance.now()-t0)/12);pe.textContent=txt.slice(0,i);if(i>=txt.length)clearInterval(SAY.typ);},24);   // by the clock, so a slow tablet catches up
+  pVoice(key,()=>{if(tok!==SAY.n)return;clearInterval(SAY.typ);pe.textContent=txt;port.classList.remove('talk');SAY.hide=setTimeout(()=>{if(tok===SAY.n)hideYou();},1000);},1300+txt.length*40);
+  SAY.a=VOICE.a;}
+function hideYou(){clearInterval(SAY.typ);clearTimeout(SAY.hide);SAY.n++;const el=$('youSay');if(el)el.classList.remove('on');$('youPort')&&$('youPort').classList.remove('talk');
+  if(SAY.a&&VOICE.a===SAY.a)stopVoice();SAY.a=null;SAY.k=null;}
+function sayFor(L){if(L===PENG){pengN=pengN%3+1;return 'look_penguin_'+pengN;}const a=L.alt&&L.alt();return 'look_'+(a||L.k);}
+// a tap (or a click) that didn't drag: say something about what's under it. Chicks get petted instead (see petting)
+{let down=null;const cv=$('c');
+  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),pet:lastPet===time};});   // (the petting handler runs first)
+  cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>600)return;
+    if(d.pet)return;   // that tap petted a chick
+    for(const c of ALLCUBS){if(!c.g.visible)continue;_lv.copy(c.g.position);_lv.y+=0.9;_lv.project(camera);if(Math.hypot((_lv.x+1)/2*innerWidth-e.clientX,(1-_lv.y)/2*innerHeight-e.clientY)<80)return;}
+    const L=lookAt(e.clientX,e.clientY);if(L)youSay(sayFor(L));});
+  // with a mouse, the pointer turns into a hand over things you can click
+  let hv=0;cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now();if(n-hv<120)return;hv=n;cv.style.cursor=lookAt(e.clientX,e.clientY)?'pointer':'';});}
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
