@@ -12,7 +12,9 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 The game opens on a little blocky Earth turning in space.
 
-- **Start** sets sail (the first time, you make your voyager first). Once you have played, it becomes **Continue**, and **Start again** begins a new voyage from the very beginning. While you play, the **Menu** button pauses the game.
+- **Start** opens the region screen: one card per region, with the next region peeking in from the side. Swipe, tap the arrows or use the arrow keys to look around, and press **Play** on a region to set sail (the first time, you make your voyager first). Region 1, The Snow Areas (Antarctica), is playable; the others show *Coming soon*. Once you have played, **Start** becomes **Continue**, the region card shows where you saved, and **Start again** begins a new voyage from the very beginning. While you play, the **Menu** button pauses the game.
+
+  To add a region, add an entry to `REGIONS` at the top of the regions code in `game.js` (title, place, blurb, theme) and set `ready: true` with a `play` function once it can be played.
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pins and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
@@ -65,7 +67,7 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `lib/` | three.js r128 and its glTF loader, kept here so the game works offline |
 | `models/` | Snow and gravel blocks, wreck props and the old sailing ship, as glTF |
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
-| `img/` | The Earth Prize and The Earth Foundation logos used in the game |
+| `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
 | `voice/` | Voice recordings for the dialogue (see `voice/README.md`) |
 | `audio/` | Music, such as the song for the secret party (see `audio/README.md`) |
 
