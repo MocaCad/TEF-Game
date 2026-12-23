@@ -36,7 +36,7 @@ window.addEventListener('error',function(e){showErr(e.message||'Unknown error');
 window.addEventListener('unhandledrejection',function(e){showErr(e.reason&&e.reason.message||e.reason);});
 </script>
 </head>
-<body data-stage="creator">
+<body data-stage="menu">
 <div id="err" role="alert"><div style="font-size:22px" id="errT">Something went wrong loading the game.</div><div id="errS">Screenshot this and send it to me:</div>
 <ol id="errFix" hidden><li>Close every other tab or chat panel that shows this game.</li><li>Fully close Edge: open your recent apps and swipe Edge away.</li><li>Reopen Edge and open the game in one place only.</li><li>Still blocked? Restart the tablet.</li></ol>
 <code id="errMsg"></code><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="big" type="button" onclick="lowGfx()">Reload in low graphics</button><button class="big" type="button" onclick="location.reload()">Reload</button></div></div>
@@ -58,7 +58,7 @@ body.cine #ward,body.pov #ward{display:none}
 #talk{background:var(--sun)}#pet{background:#ffb3c8}
 #acts button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
 .lid{display:none}
-#post{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 52%,rgba(8,12,20,.45) 100%)}
+#post{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 46%,rgba(6,10,22,.6) 100%)}
 #post::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 body[data-stage=creator] #post,body[data-stage=intro] #post{display:none}
 #eyes{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
@@ -67,8 +67,8 @@ body[data-stage=creator] #post,body[data-stage=intro] #post{display:none}
 #white::before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(168deg,rgba(255,255,255,0) 0 16px,rgba(190,202,216,.7) 16px 19px);animation:wind .22s linear infinite}
 #white.on{opacity:1}
 @keyframes wind{to{transform:translate(-70px,18px)}}
-body.cine::before,body.cine::after{content:"";position:fixed;left:0;right:0;height:10vh;background:#000;z-index:6;pointer-events:none}
-body.cine::before{top:0}body.cine::after{bottom:0}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:11vh;background:#000;z-index:6;pointer-events:none;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+body::before{top:0;transform-origin:top}body::after{bottom:0;transform-origin:bottom}body.cine::before,body.cine::after{transform:scaleY(1)}
 #area{position:fixed;left:6%;bottom:16vh;z-index:8;color:#fff;opacity:0;pointer-events:none;text-shadow:0 3px 0 rgba(0,0,0,.45)}
 #area b{display:block;font-size:clamp(34px,6vw,66px);font-weight:900;line-height:1.05}#area span{font-size:18px;font-weight:800}
 #area.show{animation:area 4s}
@@ -78,7 +78,7 @@ body.pov .play{visibility:hidden}
 #combo{position:fixed;left:50%;top:84px;transform:translateX(-50%);font-weight:900;font-size:30px;color:#ff4f87;-webkit-text-stroke:2px #fff;paint-order:stroke;opacity:0;transition:opacity .4s;pointer-events:none}
 #tip{position:fixed;left:50%;top:136px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;padding:8px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;white-space:pre-line}
 #dlg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(780px,calc(100% - 24px));display:none;flex-direction:column;align-items:flex-start;z-index:7}
-body.cine #dlg{bottom:calc(10vh + 12px)}
+body.cine #dlg{bottom:calc(11vh + 12px)}
 .tag{background:var(--navy);color:#fff;font-weight:900;padding:8px 18px;border-radius:14px 14px 0 0}
 .box{background:#fff;border:3px solid var(--navy);border-radius:0 20px 20px 20px;padding:16px 20px;width:100%;box-shadow:0 6px 0 var(--navy)}
 .box p{margin:0 0 12px;font-size:19px;line-height:1.45;min-height:3em}
@@ -97,6 +97,7 @@ body.cine #dlg{bottom:calc(10vh + 12px)}
   <div class="pill">Earth Voyagers</div>
   <div class="pill" id="obj">Talk to the Elder</div>
   <button class="pill" id="ward" type="button">Wardrobe</button>
+  <button class="pill" id="menuBtn" type="button" aria-label="Open the main menu (pauses the game)">Menu</button>
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
 <div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Fish: E · Bag: I · Tasks: J · Map: M</div>
@@ -147,7 +148,6 @@ body[data-stage=creator] #creator{display:block}
     <h1>Create your voyager</h1>
     <p class="sub">Everything changes live on your character.</p>
     <div id="opts"></div>
-    <div id="startWrap"><label for="startAt">Start at</label><select id="startAt" class="mcb"><option value="start">The beginning (cruise ship)</option><option value="slide">The ice slide</option><option value="igloo">The Great Emperor's igloo</option><option value="free">The valley (tasks, fishing, map)</option></select><span id="ver">Version 13 · new look for buttons and the hotbar</span></div>
     <div id="panelFoot"><button id="gfx" class="mcb" type="button">Graphics: Low</button><button id="sail" class="big" type="button">Set sail</button></div>
   </div>
 </div>
@@ -210,7 +210,7 @@ body.introExt #intro::after{display:none}
 .pop{animation:capPop .38s cubic-bezier(.3,1.55,.5,1)}@keyframes capPop{0%{transform:translateY(24px) scale(.88);opacity:0}100%{transform:none;opacity:1}}
 #capDlg .ch{display:flex;gap:8px;justify-content:flex-end}#capSkip{min-height:40px;font-size:15px;padding:2px 12px;opacity:.85}
 #capSay{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,94vw);z-index:12;display:none;gap:10px;align-items:flex-end;pointer-events:none}
-#capSay.on{display:flex}body.cine #capSay{bottom:calc(10vh + 8px)}#capSay .box p{margin:4px 0;font-size:18px}
+#capSay.on{display:flex}body.cine #capSay{bottom:calc(11vh + 8px)}#capSay .box p{margin:4px 0;font-size:18px}
 @media (max-width:760px){.capPort{width:clamp(72px,22vw,110px)}}
 /* the joystick and the big action buttons are for touch screens; on a laptop or PC you use the keyboard */
 body.desk #joy{display:none!important}
@@ -400,9 +400,84 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
 #loading{background:#151a44}#loading .lb{border:2px solid var(--te);border-radius:10px;background:#0d1235}#loadBar{background:linear-gradient(#ffe27a,var(--tg2))}
 @media (max-width:760px){.slot,.grid .slot{width:36px;height:36px;border-radius:7px}.slot img{inset:4px;width:26px;height:26px}.slot .num{font-size:10px;left:3px}.grid{grid-template-columns:repeat(9,36px);gap:4px}#hotbar{gap:3px}}
 </style>
+<div id="menu" aria-label="Main menu">
+  <div id="mHead"><h1 id="mTitle"><span class="e">EARTH</span><span class="v">VOYAGERS</span></h1><div id="mChap">Chapter 1 · Antarctica</div></div>
+  <nav id="mList" aria-label="Menu">
+    <button type="button" data-m="start" class="on"><i aria-hidden="true">&gt;</i><b id="mStartT">START</b></button>
+    <button type="button" data-m="ward"><i aria-hidden="true">&gt;</i><b>WARDROBE</b></button>
+    <button type="button" data-m="opts"><i aria-hidden="true">&gt;</i><b>OPTIONS</b></button>
+    <button type="button" data-m="credits"><i aria-hidden="true">&gt;</i><b>CREDITS</b></button>
+    <button type="button" data-m="dev" id="mDev" hidden><i aria-hidden="true">&gt;</i><b>DEV TOOLS</b></button>
+  </nav>
+  <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
+  <div id="mVer">Version 14 &middot; main menu, houses you can enter, accessories</div>
+  <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
+</div>
+<button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
+<div id="dev" hidden role="dialog" aria-label="Dev tools"><div class="dh"><b>Dev tools</b><button type="button" id="devClose" class="mcb" aria-label="Close dev tools">&times;</button></div><div id="devB"></div></div>
+<div id="devHeld" hidden><button type="button" class="mcb" data-h="l" aria-label="Turn left">&#10226;</button><button type="button" class="mcb" data-h="r" aria-label="Turn right">&#10227;</button><button type="button" class="mcb" data-h="u" aria-label="Raise">&#9650;</button><button type="button" class="mcb" data-h="d" aria-label="Lower">&#9660;</button><button type="button" class="big" data-h="drop">Drop</button><button type="button" class="mcb" data-h="reset">Put back</button></div>
+<div id="devFly"><button type="button" id="devUp" class="mcb" aria-label="Fly up">&#9650;</button><button type="button" id="devDn" class="mcb" aria-label="Fly down">&#9660;</button></div>
+<div id="devXYZ" hidden></div>
+<style>
+#menu{position:fixed;inset:0;display:none;z-index:20;pointer-events:none;color:#fff}
+body[data-stage=menu] #menu{display:block}
+#menu>*{pointer-events:auto}
+#mHead{position:absolute;left:0;right:0;top:3.5vh;text-align:center;pointer-events:none}
+#mTitle{margin:0;display:inline-flex;gap:.32em;flex-wrap:wrap;justify-content:center;font-size:clamp(40px,8.2vw,108px);line-height:1;letter-spacing:.03em;user-select:none;-webkit-user-select:none;pointer-events:auto;cursor:default}
+#mTitle span{display:inline-block;-webkit-background-clip:text;background-clip:text;color:transparent}
+#mTitle .e{background-image:linear-gradient(180deg,#c8ff8a 0%,#5df25a 45%,#1fb53e 100%);transform:rotate(-5deg);filter:drop-shadow(0 5px 0 #0b3d17) drop-shadow(0 0 2px #041f0a)}
+#mTitle .v{background-image:linear-gradient(180deg,#ffffff 0%,#dfe5f1 50%,#9aa6bd 100%);transform:rotate(4deg) translateY(.12em);filter:drop-shadow(0 5px 0 #1a2240) drop-shadow(0 0 2px #0a0f22)}
+#mChap{margin-top:10px;font-size:clamp(14px,1.8vw,20px);color:#a9d4ff;text-shadow:var(--ol1)}
+#mList{position:absolute;left:50%;top:56%;transform:translate(-62%,-50%);display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);align-items:flex-start}
+#mList button{display:flex;align-items:center;gap:12px;background:transparent;border:3px solid transparent;border-radius:999px;padding:4px 26px 4px 10px;color:#e8eeff;font-size:clamp(24px,3.6vw,44px);font-weight:700;letter-spacing:.06em;text-shadow:var(--ol);cursor:pointer;min-height:48px;transition:transform .12s}
+#mList button[hidden]{display:none}
+#mList button i{font-style:normal;color:var(--tg);visibility:hidden;font-size:.9em}
+#mList button.on{color:#fff;border-color:#6dff6d;background:rgba(30,140,60,.28);box-shadow:0 0 22px rgba(90,255,110,.55),inset 0 0 14px rgba(90,255,110,.25);transform:scale(1.06)}
+#mList button.on i{visibility:visible}
+#mList button:focus-visible{outline:none}
+#mHint{position:absolute;left:14px;bottom:12px;font-size:14px;color:#c8d6ff;text-shadow:var(--ol1);pointer-events:none}
+@media (pointer:coarse){#mHint{display:none}}
+#mVer{position:absolute;right:14px;bottom:12px;max-width:45vw;text-align:right;font-size:12px;color:#c8d6ff;opacity:.8;text-shadow:var(--ol1)}
+#menu.panel #mList,#menu.panel #mHead{opacity:.25;pointer-events:none}
+#mPanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,24,.35)}
+#mPanel[hidden]{display:none}
+#mPanel .mp{width:min(560px,94vw);max-height:84vh;display:flex;flex-direction:column;background:var(--tp);border:3px solid var(--te);border-radius:18px;box-shadow:0 8px 0 rgba(10,14,40,.6);padding:16px 20px}
+#mpT{margin:0 0 8px;font-size:28px;color:#fff;text-shadow:var(--ol)}
+#mpB{flex:1;overflow-y:auto;padding-right:6px;touch-action:pan-y}
+#mpB h4{margin:14px 0 6px;color:#ffe680;font-size:16px;text-shadow:var(--ol1)}
+#mpB .sub{color:#cfd6ff;font-size:14px}
+#mpBack{margin-top:12px;align-self:center;min-width:180px}
+.crd{text-align:center}.crd .ct{color:var(--tg);font-size:22px;margin:4px 0 6px;text-shadow:var(--ol1)}.crd h4{color:#a9d4ff!important}.crd p{margin:3px 0;font-size:17px}
+#menuBtn{margin-left:0}
+body.cine #menuBtn,body.pov #menuBtn{display:none}
+#devBtn{position:fixed;right:12px;top:66px;z-index:24;min-height:40px;padding:4px 12px;font-size:15px;background:linear-gradient(180deg,#e4572e,#a93a1b)!important}
+body:not([data-stage=play]):not([data-stage=menu]) #devBtn{display:none}
+#dev{position:fixed;left:12px;top:66px;z-index:25;width:min(380px,92vw);max-height:calc(100vh - 150px);display:flex;flex-direction:column;background:var(--tp);border:3px solid #e4572e;border-radius:16px;color:#fff;box-shadow:0 6px 0 rgba(10,14,40,.6)}
+#dev[hidden]{display:none}
+#dev .dh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:2px solid rgba(141,155,232,.45);font-size:20px;text-shadow:var(--ol1)}
+#dev .dh button{min-width:40px;min-height:40px;padding:0;font-size:22px}
+#devB{overflow-y:auto;padding:4px 12px 12px;touch-action:pan-y}
+#devB h4{margin:12px 0 6px;color:#ffe680;font-size:15px;text-shadow:var(--ol1)}
+#devB .sub{margin:6px 0 0;font-size:13px;color:#cfd6ff}
+#devB .chip{min-height:40px;font-size:14px;padding:4px 10px}
+#devOut{width:100%;height:90px;margin-top:8px;font:12px monospace;background:#0b1030;color:#cfe6ff;border:2px solid var(--te);border-radius:8px}
+#devHeld{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:24;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#devHeld[hidden]{display:none}
+#devHeld button{min-width:56px;min-height:52px;font-size:20px}
+#devFly{position:fixed;right:24px;top:40%;z-index:23;display:none;flex-direction:column;gap:12px}
+body.devfly[data-stage=play] #devFly{display:flex}
+#devFly button{width:64px;height:64px;font-size:26px;touch-action:none}
+#devXYZ{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:24;padding:4px 12px;border-radius:10px;background:rgba(10,14,40,.7);color:#bfffbf;font:14px monospace;pointer-events:none}
+#devXYZ[hidden]{display:none}
+body.devpick #c{cursor:crosshair}
+body.nohud .play,body.nohud #mini,body.nohud .toast{visibility:hidden!important}
+body.nofilm #post{display:none}
+body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!important}
+#menu,#dev,#devXYZ,#panel .sub,.crd p,#mpB .sub{font-weight:700}
+</style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=13"></script>
+<script src="game.js?v=14"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

@@ -1,0 +1,54 @@
+{
+  "title": "Earth Voyagers: Antarctica",
+  "sections": [
+    {
+      "heading": "Created by",
+      "names": [
+        "Syed Ibraheem"
+      ]
+    },
+    {
+      "heading": "Voice cast",
+      "names": [
+        "The Captain: coming soon",
+        "The Elder: coming soon",
+        "The Great Emperor: coming soon",
+        "Fin: coming soon",
+        "Bram: coming soon",
+        "Nora: coming soon"
+      ]
+    },
+    {
+      "heading": "Made for",
+      "names": [
+        "The Earth Prize community"
+      ]
+    },
+    {
+      "heading": "Secret party song",
+      "names": [
+        "Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers"
+      ]
+    },
+    {
+      "heading": "3D models",
+      "names": [
+        "KayKit by Kay Lousberg (CC0)",
+        "Quaternius (CC0)"
+      ]
+    },
+    {
+      "heading": "Engine and font",
+      "names": [
+        "three.js (MIT licence)",
+        "Pixelify Sans (SIL Open Font Licence)"
+      ]
+    },
+    {
+      "heading": "Code help",
+      "names": [
+        "Claude by Anthropic"
+      ]
+    }
+  ]
+}

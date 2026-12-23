@@ -4,7 +4,18 @@ Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Pr
 
 You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
+Every house in the town can be visited: walk in through the door to find beds, stoves, furnaces and more, and the Great Emperor's igloo is open too. In the wardrobe you can dress your voyager up with sunglasses, a gold chain, a dog tag, a scarf, a backpack and more.
+
 The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothing has to be installed.
+
+## The main menu
+
+The game opens on a little blocky Earth turning in space.
+
+- **Start** sets sail (the first time, you make your voyager first). While you play, the **Menu** button pauses the game and Start becomes **Continue**.
+- **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device.
+- **Options** has graphics, sound effects, music, voices and the film look (grain and vignette).
+- **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
 
@@ -20,6 +31,8 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 | Inventory | I or Tab | Bag button |
 | Task list | J | Tasks button |
 | Pick hotbar slot | 1 to 9 | Tap the slot |
+| Go into a house | Walk through its door | Same, with the joystick |
+| Pause / main menu | Menu button, top right | Menu button, top right |
 | Skip a cutscene | Esc | Skip button |
 
 In the captain's cabin, tap the captain to make him laugh.
@@ -31,11 +44,15 @@ The game loads its 3D models with web requests, so opening `index.html` straight
 - **GitHub Pages:** in the repository go to Settings › Pages, choose "Deploy from a branch", pick `main` and `/ (root)`, and save. The game appears at `https://<your-username>.github.io/<repository-name>/` a minute later.
 - **On a computer:** run `python3 -m http.server` in this folder and open `http://localhost:8000`.
 
-If the game is slow or shows a graphics error, add `?gfx=low` to the end of the address, or use the "Graphics" button in the character creator.
+If the game is slow or shows a graphics error, add `?gfx=low` to the end of the address, or choose Options › Graphics › Low on the main menu.
 
 ## Add your own captain art
 
 Put a square picture named `captain.png` next to `index.html` (on GitHub: Add file › Upload files). It shows in the captain's pop-up dialogue and as the 3D captain's face. Without it, a pixel-art captain is shown.
+
+## Voice acting
+
+The dialogue can be voiced. Put recordings in the `voice` folder, named after each line, and the game plays them when that line shows. `voice/README.md` lists every line, who says it and the file name to use. Add the voice cast's names to `credits.json` and they appear in Credits.
 
 ## Files
 
@@ -45,6 +62,9 @@ Put a square picture named `captain.png` next to `index.html` (on GitHub: Add fi
 | `game.js` | The whole game: world, characters, penguin town, story, tasks |
 | `lib/` | three.js r128 and its glTF loader, kept here so the game works offline |
 | `models/` | Snow and gravel blocks, wreck props and the old sailing ship, as glTF |
+| `credits.json` | The names shown in Credits on the main menu |
+| `voice/` | Voice recordings for the dialogue (see `voice/README.md`) |
+| `audio/` | Music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits
 
