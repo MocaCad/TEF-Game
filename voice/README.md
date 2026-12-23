@@ -16,7 +16,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 31 |
+| The voyager (girl) | 90 |
 | The Captain | 8 |
 | The Great Emperor | 2 |
 | The Elder | 7 |
@@ -64,6 +64,72 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `girl_nora_wait_1.mp3` | (answering: "Fin at the ice edge might share one. Or try the fish store b...") | I'll be right back |
 | `girl_nora_give_1.mp3` | (answering: "A fish! Pip, look! ... Oh, Pip wants you to have this. That'...") | Aww, thanks Pip |
 | `girl_nora_done_1.mp3` | (answering: "Pip has been following your footprints around all day.") | Hi, Pip! |
+
+## The voyager's tap lines
+
+These play when the player taps or clicks something in the world (on a laptop, the pointer turns into a hand over things you can click), or does one of the things in the last rows. The line pops up in a box next to the voyager's portrait. Use the same names with `boy_` instead of `girl_` for a boy voice.
+
+| File name | When | Line |
+|---|---|---|
+| `girl_look_debris.mp3` | Tap the barrels, sails or broken masts on the way to the arch | Barrels, sails, broken masts... the storm scattered them everywhere. |
+| `girl_look_wreck.mp3` | Tap a shipwreck | A whole ship, stuck in the ice. I hope everyone got off okay. |
+| `girl_look_hut.mp3` | Tap the hut near where you wake up | That's the hut the others ran to. I hope they made it. |
+| `girl_look_arch.mp3` | Tap the ice arch | An arch made of solid ice! It's glowing blue. |
+| `girl_look_bigigloo.mp3` | Tap the Emperor's big igloo from outside | The biggest igloo in the valley. That must be the Emperor's. |
+| `girl_look_guard.mp3` | Tap one of the two guards at the big igloo | A guard. He looks very serious... and a little sleepy. |
+| `girl_look_house_igloo.mp3` | Tap a penguin igloo from outside | A penguin home, built from blocks of snow. |
+| `girl_look_house_cabin.mp3` | Tap a wooden cabin from outside | A little cabin made from shipwreck wood. Clever! |
+| `girl_look_house_block.mp3` | Tap a snow-block house from outside | Snow-block walls and ice windows. So cosy! |
+| `girl_look_station.mp3` | Tap the research station from outside | A real research station! Scientists must stay here. |
+| `girl_look_stall_fish.mp3` | Tap the FRESH FISH market stall | Fresh fish! The penguins' favourite snack. |
+| `girl_look_stall_soup.mp3` | Tap the KRILL SOUP stall | Krill soup? Krill are tiny shrimp... I'll pass, thanks! |
+| `girl_look_stall_pebble.mp3` | Tap the PEBBLES stall | Pebbles for sale! Some penguins give pebbles as presents. |
+| `girl_look_stall_crate.mp3` | Tap the WRECK FINDS stall | Wreck finds... hey, some of this is from our ship! |
+| `girl_look_stall_ice.mp3` | Tap the ICE ART stall | Ice sculptures! These penguins are real artists. |
+| `girl_look_stall_shell.mp3` | Tap the SHELLS stall | Shells! They're so shiny. |
+| `girl_look_choir.mp3` | Tap the penguin choir | They're singing! Every penguin's call is different, so families can find each other. |
+| `girl_look_snowball.mp3` | Tap the snowball game | A snowball game! Can I play too? |
+| `girl_look_builders.mp3` | Tap the penguins building with ice blocks | Busy builders, stacking blocks of ice. |
+| `girl_look_huddle.mp3` | Tap the fathers' huddle | The fathers huddle to stay warm. They take turns standing in the middle. |
+| `girl_look_creche.mp3` | Tap the chick nursery (crèche) | A penguin nursery! The chicks stay together while their parents fish. |
+| `girl_look_pond.mp3` | Tap the pond while there is still trash in it | Ugh, look at all that junk stuck in the pond. |
+| `girl_look_pond_clean.mp3` | Tap the pond after cleaning it | The pond's clean now. Much better! |
+| `girl_look_bay.mp3` | Tap the bay while there is still trash in it | The bay. The mothers dive in here to catch fish. |
+| `girl_look_bay_clean.mp3` | Tap the bay after clearing it | No more trash in the bay. The mothers can fish in peace. |
+| `girl_look_fishstore.mp3` | Tap the mothers' fish store | The mothers' fish store. It smells very... fishy. |
+| `girl_look_recycle.mp3` | Tap the recycling barrel | The recycling barrel. Trash goes in here, not in the sea! |
+| `girl_look_windbreak.mp3` | Tap Bram's windbreak before it is fixed | Bram's windbreak still has gaps. It needs more wood. |
+| `girl_look_windbreak_fixed.mp3` | Tap Bram's windbreak after it is fixed | The windbreak's finished. No more icy wind for the fathers! |
+| `girl_look_slide.mp3` | Tap the chicks' slide | The chicks' slide! Made from an old lifeboat and planks. |
+| `girl_look_penguin_1.mp3` | Tap a penguin (1st time) | Hello there! |
+| `girl_look_penguin_2.mp3` | Tap a penguin (2nd time) | Emperor penguins are the biggest penguins in the world. |
+| `girl_look_penguin_3.mp3` | Tap a penguin (3rd time, then it repeats) | They waddle everywhere... so cute! |
+| `girl_look_giant.mp3` | Tap the Great Emperor inside his igloo | The Great Emperor. He's even bigger up close... |
+| `girl_look_giantbed.mp3` | Tap the Emperor's bed | The Emperor's bed. It's enormous! |
+| `girl_look_bed.mp3` | Tap a bed inside a cabin | A bed! I could sleep for a week after that blizzard. |
+| `girl_look_furbed.mp3` | Tap a fur bed inside an igloo | A fur bed. So soft and warm. |
+| `girl_look_bunk.mp3` | Tap bunk beds | Bunk beds! I call the top one. |
+| `girl_look_stove.mp3` | Tap a stove | A little stove. Finally, warm hands! |
+| `girl_look_furnace.mp3` | Tap a furnace | A furnace. It's toasty in here. |
+| `girl_look_firepit.mp3` | Tap a fire pit | A fire pit. The snow walls keep the warmth in. |
+| `girl_look_table.mp3` | Tap a table | A table set for dinner. Fish again, I bet. |
+| `girl_look_shelf.mp3` | Tap a bookshelf | Books! Even penguins like a good story. |
+| `girl_look_chest.mp3` | Tap a chest | A treasure chest... probably full of fish. |
+| `girl_look_picture.mp3` | Tap a painting | A painting of the sea. Pretty! |
+| `girl_look_barrel.mp3` | Tap a barrel indoors | A barrel from the wreck. Penguins reuse everything! |
+| `girl_look_rack.mp3` | Tap a fish-drying rack | Fish hung up to dry. Penguin snacks for later! |
+| `girl_look_workbench.mp3` | Tap a workbench | A workbench. Someone's been fixing things. |
+| `girl_look_torch.mp3` | Tap a wall torch | A torch. Nice and bright in here. |
+| `girl_look_desk.mp3` | Tap the desk in the research station | A desk covered in notes. Penguin counts, maybe? |
+| `girl_look_poster.mp3` | Tap a poster inside the research station | The Earth Foundation. They're the ones backing our voyage! |
+| `girl_act_first_trash.mp3` | Reel in your first piece of trash | Got it! One less piece of junk in the water. |
+| `girl_act_net.mp3` | Reel in Fin's ghost net | The ghost net! Fin's going to be so happy. |
+| `girl_act_slipped.mp3` | A piece of trash slips off the hook | Oh no, it slipped back in! |
+| `girl_act_plank1.mp3` | Pick up the first plank | One plank. Two more to go. |
+| `girl_act_plank3.mp3` | Pick up the third plank | That's three! Back to Bram. |
+| `girl_act_recycle.mp3` | Drop trash in the recycling barrel | Into the recycling barrel it goes! |
+| `girl_act_takefish.mp3` | Take a fish from the fish store | Thank you, mothers! This one's for Pip. |
+| `girl_act_pet.mp3` | Pet a chick for the first time | Aww, so fluffy! |
 
 ## Everyone else
 
