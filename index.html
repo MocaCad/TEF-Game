@@ -40,7 +40,7 @@ window.addEventListener('unhandledrejection',function(e){showErr(e.reason&&e.rea
 <div id="err" role="alert"><div style="font-size:22px" id="errT">Something went wrong loading the game.</div><div id="errS">Screenshot this and send it to me:</div>
 <ol id="errFix" hidden><li>Close every other tab or chat panel that shows this game.</li><li>Fully close Edge: open your recent apps and swipe Edge away.</li><li>Reopen Edge and open the game in one place only.</li><li>Still blocked? Restart the tablet.</li></ol>
 <code id="errMsg"></code><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="big" type="button" onclick="lowGfx()">Reload in low graphics</button><button class="big" type="button" onclick="location.reload()">Reload</button></div></div>
-<div id="loading"><img class="llogo" src="img/tef-prize-cream-wide.png" alt="The Earth Prize"><div class="lt">Loading the Antarctic...</div><div class="lb"><div id="loadBar"></div></div></div>
+<div id="loading"><img class="llogo" src="img/earth-foundation-cream.png" alt="The Earth Foundation"><div class="lt">Loading the Antarctic...</div><div class="lb"><div id="loadBar"></div></div></div>
 <canvas id="c" tabindex="0" aria-label="Game view: Antarctic ice with the elder penguin, two chicks and your character"></canvas>
 
 <style>
@@ -291,7 +291,7 @@ button{font-family:inherit}
 .chip[aria-pressed=true]{background:#5a8f3a;box-shadow:inset 2px 2px 0 #8fd06a,inset -2px -2px 0 #2f5a1c}
 .sw{border-radius:0;border:3px solid #000}.sw[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #000}
 #panelFoot{border-top:3px solid #8b8b8b}
-#loading{font-family:'Pixelify Sans',monospace;background:#1e1e1e;color:#fff}#loading .llogo{width:min(420px,70vw);height:auto;margin-bottom:10px}#loading .lb{border-radius:0;border:3px solid #fff;background:#000}#loadBar{background:#5a8f3a}
+#loading{font-family:'Pixelify Sans',monospace;background:#1e1e1e;color:#fff}#loading .llogo{width:min(240px,46vw);height:auto;margin-bottom:12px}#loading .lb{border-radius:0;border:3px solid #fff;background:#000}#loadBar{background:#5a8f3a}
 #joy{border-radius:0;background:rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.5)}#knob{border-radius:0;background:#c6c6c6;border:3px solid #000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #555}
 #hint{background:rgba(0,0,0,.55);color:#fff;border-radius:0;text-shadow:2px 2px 0 #3f3f3f}
 /* hotbar, bag and tasks */
@@ -408,9 +408,9 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
     <button type="button" data-m="credits"><i aria-hidden="true">&gt;</i><b>CREDITS</b></button>
     <button type="button" data-m="dev" id="mDev" hidden><i aria-hidden="true">&gt;</i><b>DEV TOOLS</b></button>
   </nav>
-  <img id="mLogo" src="img/tef-prize-cream-wide.png" alt="The Earth Prize">
+  <img id="mLogo" src="img/earth-foundation-cream.png" alt="The Earth Foundation">
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 18 &middot; your progress is saved</div>
+  <div id="mVer">Version 19 &middot; The Earth Foundation logo</div>
   <div id="mPanel" hidden><div class="mp" role="dialog" aria-labelledby="mpT"><h2 id="mpT"></h2><div id="mpB"></div><button type="button" id="mpBack" class="big">Back</button></div></div>
 </div>
 <button id="devBtn" class="mcb" type="button" hidden aria-label="Dev tools">DEV</button>
@@ -436,7 +436,7 @@ body[data-stage=menu] #menu{display:block}
 #mList button.on{color:#fff;border-color:#6dff6d;background:rgba(30,140,60,.28);box-shadow:0 0 22px rgba(90,255,110,.55),inset 0 0 14px rgba(90,255,110,.25);transform:scale(1.06)}
 #mList button.on i{visibility:visible}
 #mList button:focus-visible{outline:none}
-#mLogo{position:absolute;left:16px;bottom:14px;height:clamp(26px,5vh,42px);width:auto;opacity:.92;pointer-events:none}
+#mLogo{position:absolute;left:18px;bottom:16px;height:clamp(58px,11vh,96px);width:auto;opacity:.95;pointer-events:none}
 #mHint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;font-size:14px;color:#c8d6ff;text-shadow:var(--ol1);pointer-events:none}
 @media (pointer:coarse){#mHint{display:none}}
 #mVer{position:absolute;right:14px;bottom:12px;max-width:45vw;text-align:right;font-size:12px;color:#c8d6ff;opacity:.8;text-shadow:var(--ol1)}
@@ -491,7 +491,7 @@ body[data-stage=menu] #mini,body[data-stage=creator] #mini{display:none!importan
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=18"></script>
+<script src="game.js?v=19"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
