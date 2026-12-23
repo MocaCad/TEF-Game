@@ -42,6 +42,13 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,24,12),new THREE.ShaderMa
 const povFill=new THREE.PointLight(0xffffff,0,8);scene.add(povFill);
 
 const C=hex=>new THREE.Color(hex);
+// the official logos (img folder), drawn into canvases so they can go on flags, boards and clothes
+const LOGO={};function logoImg(src){if(!LOGO[src]){const i=new Image();i.src=src;LOGO[src]=i;}return LOGO[src];}
+function logoTex(src,W,H,bg,pad=0.08){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),t=new THREE.CanvasTexture(cv);t.anisotropy=4;
+  const draw=()=>{x.clearRect(0,0,W,H);if(bg){x.fillStyle=bg;x.fillRect(0,0,W,H);}const im=logoImg(src);if(!im.naturalWidth)return;
+    const s=Math.min(W*(1-2*pad)/im.naturalWidth,H*(1-2*pad)/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);t.needsUpdate=true;};
+  const im=logoImg(src);if(im.complete&&im.naturalWidth)draw();else{draw();im.addEventListener('load',draw);}return t;}
+const logoMat=(src,W,H,bg,pad)=>new THREE.MeshLambertMaterial({map:logoTex(src,W,H,bg,pad),transparent:!bg,depthWrite:!!bg});
 if(!THREE.GLTFLoader)throw new Error('The 3D engine did not load. Check your internet connection and reload.');
 const manager=new THREE.LoadingManager();manager.onProgress=(u,l,t)=>{$('loadBar').style.width=Math.round(l/t*100)+'%';};
 const loader=new THREE.GLTFLoader(manager),A={};
@@ -569,17 +576,19 @@ const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
     const e=B(0.08,0.08,n*0.5+0.1,0x5a3a22,sx,y+1.0-n*0.19,3.9+n*0.25);e.rotation.x=Math.atan2(0.38,0.5);}
   // solar panel, radio mast and the green TEF flag, and the sign over the door
   const sp=B(2.4,0.08,1.4,0x1f3b6f,-1.2,y+3.95,-0.6,false);sp.rotation.x=0.5;
-  {const [mx,mz]=toWorld(R,-2.6,-1.8);sb(0.12,4.5,0.12,0x8a8f99,mx,y+5.9,mz,true);sb(1.4,0.8,0.05,0x2f8f53,mx-0.75,y+7.7,mz,false);
-   const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),nameMat('TEF','#2f8f53','#ffffff'));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
+  {const [mx,mz]=toWorld(R,-2.6,-1.8);sb(0.12,4.5,0.12,0x8a8f99,mx,y+5.9,mz,true);sb(1.4,0.8,0.05,0xffffff,mx-0.75,y+7.7,mz,false);
+   const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),logoMat('img/tef-prize-turquoise.png',256,146,'#ffffff',0.07));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
   {const [px,pz]=toWorld(R,-1.0,2.53);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.75),nameMat('TEF FIELD STATION','#ffffff','#1f2d4f'));sg.position.set(px,y+2.95,pz);sg.rotation.y=R.rot;scene.add(sg);}
   // the noticeboard by the stairs (its logbook can be read)
   {const Bd=TEFBOARD,by=gH(Bd.x,Bd.z);sb(0.14,1.6,0.14,0x6d4429,Bd.x-0.9,by+0.8,Bd.z,true);sb(0.14,1.6,0.14,0x6d4429,Bd.x+0.9,by+0.8,Bd.z,true);sb(2.2,1.3,0.12,0x8a5a36,Bd.x,by+1.7,Bd.z,true);
-   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),nameMat('THE EARTH PRIZE','#2f8f53','#ffffff'));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
+   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/tef-prize-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
    const bd2=bd.clone();bd2.rotation.y=0;bd2.position.z=Bd.z+0.07;scene.add(bd2);}
   // inside: a bunk bed, a desk with a laptop and the radio, a heater, a shelf of sample jars, a map on the wall
   furn(R,-1.45,-1.5,1.57,BUNK(0x2f8f53),[1.5,2.5]);furn(R,1.6,-1.75,0,DESK(),[1.7,0.9]);furn(R,1.6,-0.75,0,STOOL());
   furn(R,2.45,0.95,-1.57,STOVE(),[1.3,1.1]);furn(R,-2.7,1.2,1.57,SHELF(),[0.5,1.6]);furn(R,0,0.6,0,RUG(0x1f3b6f,0x7fc8f8));
-  furn(R,0.2,-2.22,0,PICTURE(0x2f8f53).map(p=>(p[5]+=1.9,p)));
+  // posters: The Earth Prize inside on the back wall, The Earth Foundation on the outside of the right wall
+  {B(0.92,1.7,0.06,0x2b2f3a,0.2,y+1.9,-2.2,false);const [px,pz]=toWorld(R,0.2,-2.16);const pm=new THREE.Mesh(new THREE.PlaneGeometry(0.82,1.6),logoMat('img/tef-prize-turquoise-tall.png',200,390,'#ffffff',0.08));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot;scene.add(pm);}
+  {B(0.06,1.34,1.74,0x2b2f3a,3.23,y+1.9,1.2,false);const [px,pz]=toWorld(R,3.27,1.2);const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.64,1.24),logoMat('img/earth-foundation-teal.png',400,302,'#ffffff',0.07));pm.position.set(px,y+1.9,pz);pm.rotation.y=R.rot+Math.PI/2;scene.add(pm);}
   R.walls.push({x0:-3.4,x1:3.4,z0:-2.9,z1:-2.25},{x0:-3.4,x1:-2.95,z0:-2.9,z1:2.9},{x0:2.95,x1:3.4,z0:-2.9,z1:2.9},{x0:-3.4,x1:0.68,z0:2.25,z1:2.6},{x0:2.12,x1:3.4,z0:2.25,z1:2.6});
   R.floorAt=(lx,lz)=>{if(Math.abs(lx)<3.55&&Math.abs(lz)<2.95)return y;if(lx>0.45&&lx<2.35&&lz>=2.9&&lz<3.95)return y;const S=R.stairs;if(lx>S.x0&&lx<S.x1&&lz>=3.9&&lz<3.9+S.len)return y-(lz-3.9)*0.76;return -1e9;};
   R.door=toWorld(R,1.4,3.9+R.stairs.len+0.8);R.roofY=y+3.9;}
@@ -666,7 +675,8 @@ function decal(kind){if(decalCache[kind])return decalCache[kind];const cv=docume
   if(kind==='heart'){txt('TEF','#1e7a2a',14,64,62);x.fillStyle='#7a0f18';x.beginPath();x.moveTo(196,100);x.bezierCurveTo(150,70,160,28,196,46);x.bezierCurveTo(232,28,242,70,196,100);x.fill();}
   if(kind==='tree'){txt('TEF','#1e7a2a',8,60,54);x.fillStyle='#1e7a2a';[[128,22,22],[128,40,30],[128,60,38]].forEach(([cx,y,w])=>{x.beginPath();x.moveTo(cx,y-14);x.lineTo(cx-w/2,y+12);x.lineTo(cx+w/2,y+12);x.fill();});x.fillStyle='#6b3d1e';x.fillRect(122,72,12,16);
     x.fillStyle='#ffd21f';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.arc(206+Math.cos(a)*15,62+Math.sin(a)*15,9,0,7);x.fill();}x.fillStyle='#7a4a16';x.beginPath();x.arc(206,62,10,0,7);x.fill();}
-  if(kind==='cape'){x.save();x.translate(128,64);txt('TEF','#c8202b',-82,0,84);x.restore();}
+  // the cape and the logo chest print use The Earth Prize's own logo
+  if(kind==='cape'||kind==='logo_d'||kind==='logo_l')return decalCache[kind]=new THREE.MeshLambertMaterial({map:logoTex(kind==='logo_l'?'img/tef-prize-black.png':'img/tef-prize-cream.png',256,128,null,0.05),transparent:true,depthWrite:false});
   const t=new THREE.CanvasTexture(cv);return decalCache[kind]=new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});}
 const PLANE=new THREE.PlaneGeometry(1,1);
 function plane(p,mt,w,h,x,y,z,ry=0){const m=new THREE.Mesh(PLANE,mt);m.scale.set(w,h,1);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;p.add(m);return m;}
@@ -694,7 +704,8 @@ function buildPlayer(){
   P.armL=grp(bd,-0.6,1.32,0);P.armR=grp(bd,0.6,1.32,0);
   for(const a of[P.armL,P.armR]){box(a,aw,0.58,0.3,jc,0,-0.27,0);box(a,0.28,0.2,0.32,mit,0,-0.64,0);}
   const front={parka:0.312,puffer:0.352,duffle:0.312,sweater:0.322}[CFG.jacket];
-  if(!sil&&CFG.badge!=='none')plane(bd,decal(CFG.badge),0.78,0.39,0,1.12,front+0.004);
+  const lum=c=>{const k=new THREE.Color(c);return 0.3*k.r+0.59*k.g+0.11*k.b;};
+  if(!sil&&CFG.badge!=='none')plane(bd,decal(CFG.badge==='logo'?(lum(CLOTH[CFG.jacketC])>0.55?'logo_l':'logo_d'):CFG.badge),0.78,0.39,0,1.12,front+0.004);
   const hasA=k=>Array.isArray(CFG.acc)&&CFG.acc.includes(k);
   if(CFG.cape==='tef'){P.cape=grp(bd,0,1.42,hasA('bag')?-0.66:-0.33);box(P.cape,0.98,1.36,0.05,C(0x1f7a2e),0,-0.68,0);box(P.cape,1.02,0.1,0.1,C(0x17611f),0,0,0.02);if(!sil)plane(P.cape,decal('cape'),0.8,0.4,0,-0.5,-0.03,Math.PI);}else P.cape=null;
   const SNO=C(0xf3f7fb);[[-0.44,1.43,0.04,0.24,0.07,0.2],[0.47,1.42,-0.02,0.2,0.06,0.18],[0.12,1.2,0.33,0.08,0.09,0.02],[-0.3,0.95,0.33,0.07,0.1,0.02]].forEach(([x,y,z,w,hh,d])=>box(bd,w,hh,d,SNO,x,y,z,false));
@@ -808,8 +819,8 @@ const OPTS=[
   {k:'hat',l:'Hat',v:[['chullo','Tassel hat'],['beanie','Bobble hat'],['flap','Ear-flap hat'],['muffs','Earmuffs'],['hood','Hood'],['none','No hat']]},
   {k:'hatC',l:'Hat colour',sw:CLOTH},
   {k:'jacket',l:'Jacket',v:[['parka','Parka'],['sweater','Sweater'],['puffer','Puffer'],['duffle','Duffle coat']]},
-  {k:'badge',l:'Chest print',v:[['tree','TEF + tree'],['heart','TEF + heart'],['none','Plain']]},
-  {k:'cape',l:'Cape',v:[['tef','TEF cape'],['none','No cape']]},
+  {k:'badge',l:'Chest print',v:[['logo','The Earth Prize logo'],['tree','TEF + tree'],['heart','TEF + heart'],['none','Plain']]},
+  {k:'cape',l:'Cape',v:[['tef','Earth Prize cape'],['none','No cape']]},
   {k:'jacketC',l:'Jacket colour',sw:CLOTH},
   {k:'boots',l:'Boots',v:[['snow','Snow boots'],['wellies','Wellies'],['fur','Fur boots']]},
   {k:'bootsC',l:'Boot colour',sw:BOOTC},
@@ -1774,7 +1785,7 @@ function dockScene(){
     {dur:3.6,start(){camCut.fov=46;VOY.forEach(v=>{v.st='run';swapMark(v,null);});caption('"The hut! Run for the hut!"',2600);face='shocked';player.rotation.y=toHut;},
       update(t,dt){const k=ease(t/3.6);camCut.pos.set(100.6-1.2*k,2.5,DOCK.z+2.4-0.6*k);camCut.look.set(HUT.x,4,HUT.z);blzS=-95+20*(t/3.6);storm=0.6+0.1*(t/3.6);runVoy(dt);}},
     // 4b. he reaches out after them, but they don't stop
-    {dur:2.0,start(){face='frightened';reachOut=1;caption('"W-wait for me...!"',2000);},
+    {dur:2.0,start(){face='frightened';reachOut=1;caption('"W-wait for me...!"',2000);pVoice('dock_wait');},
       update(t,dt){player.rotation.y=toHut;camFront(3.1,0.55,0.2);blzS=-75+13*(t/2);runVoy(dt);}},
     // 4c. far away, the white wall swallows them, one by one, and then the hut
     {dur:2.8,start(){camCut.fov=46;},
@@ -1865,9 +1876,9 @@ function startSlide(){
       update(t,dt){const c0=cubs[0].g.position,c1=cubs[1].g.position,p=player.position,f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y);camCut.pos.set(p.x-f.x*3.4+r.x*1.2,p.y+2.6,p.z-f.z*3.4+r.z*1.2);camCut.look.set((c0.x+c1.x)/2,c0.y+0.2,(c0.z+c1.z)/2);
         cubs.forEach((c,i)=>{c.flop=Math.min(1.3,c.flop+dt*3);if(t>1.3+i*0.25){c.ss+=dt*(4+t*2);}});}},
     // his turn
-    {dur:2.0,start(){face='awe';caption('"Okay... here goes!"',1900);},update(t){camFront(3.0,0.4,0.15);if(t>1.2&&!slideP){slideP=true;face=null;pHappy=2;const p=player.position;puff(p.x,p.y+0.2,p.z,8,1.2);popSnd();}}},
+    {dur:2.0,start(){face='awe';caption('"Okay... here goes!"',1900);pVoice('slide_here_goes');},update(t){camFront(3.0,0.4,0.15);if(t>1.2&&!slideP){slideP=true;face=null;pHappy=2;const p=player.position;puff(p.x,p.y+0.2,p.z,8,1.2);popSnd();}}},
     // the ride: chase camera, a look back at his face, the valley opening up, then the run-out
-    {until:()=>SL.s>=TLEN-0.5,start(){camCut.fov=62;SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);windSnd(6);caption('Wheeeee!',1600);},
+    {until:()=>SL.s>=TLEN-0.5,start(){camCut.fov=62;SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);windSnd(6);caption('Wheeeee!',1600);pVoice('slide_wheee');},
       update(t,dt){ride(dt);const p=player.position;
         if(SL.s>58&&SL.s<88){const f=fwdOf(player.rotation.y);camCut.pos.lerp(new THREE.Vector3(p.x-4.6+f.x*1.5,p.y+1.3,p.z+f.z*1.5),Math.min(1,dt*6));camCut.look.set(p.x,p.y+0.6,p.z);SL.cam.copy(camCut.pos);SL.look.set(p.x,p.y,p.z);}
         else if(SL.s>140&&SL.s<176){camCut.pos.lerp(new THREE.Vector3(p.x+10,p.y+7,p.z+6),Math.min(1,dt*2.5));camCut.look.lerp(new THREE.Vector3(p.x-12,p.y-3,p.z),Math.min(1,dt*3));SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);}
@@ -1971,12 +1982,16 @@ function show(id){const n=D[id];$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkW
   if(n.who==='giant'){giantTalk=true;}else if(n.who==='elder'){elderMood=n.e||'neutral';elderSad=elderMood==='sad'||elderMood==='worried';elderTalk=true;}else if(NPC[n.who]){NPC[n.who].talk=true;}
   drawPortrait(n.who,n.e);portPop('portE');$('portE').classList.remove('dim');$('portP').classList.add('hide');
   dFin=typeText($('txt'),n.t,()=>{elderTalk=false;giantTalk=false;for(const k in NPC)NPC[k].talk=false;drawPlayerPortrait(face||'neutral');$('portP').classList.remove('hide');$('portE').classList.add('dim');portPop('portP');
-    n.c.forEach(([label,next,pe,act])=>{const b=document.createElement('button');b.type='button';b.textContent=label;
+    n.c.forEach(([label,next,pe,act],ci)=>{const b=document.createElement('button');b.type='button';b.textContent=label;
       b.onpointerenter=b.onfocus=()=>drawPlayerPortrait(pe||'neutral');
-      b.onclick=e=>{e.stopPropagation();setPMood(pe||'neutral');drawPlayerPortrait(pe||'neutral');portPop('portP');$('ch').innerHTML='';if(act)act();setTimeout(()=>{next?show(next):closeTalk();},reduce?0:600);};
+      b.onclick=e=>{e.stopPropagation();setPMood(pe||'neutral');drawPlayerPortrait(pe||'neutral');portPop('portP');$('ch').innerHTML='';if(act)act();
+        const go=()=>{next?show(next):closeTalk();};
+        // the voyager says their line out loud (if a recording is in the voice folder), then the conversation carries on
+        if(/^(Read |Close |Back to )/.test(label))setTimeout(go,reduce?0:600);
+        else pVoice(id+'_'+(ci+1),go,reduce?0:600,()=>{$('dlgTag').textContent='You';$('txt').textContent=label;});};
       $('ch').appendChild(b);});
     $('ch').firstChild.focus();});}
-$('dlg').addEventListener('click',e=>{if(typing&&e.target.tagName!=='BUTTON')dFin();});
+$('dlg').addEventListener('click',e=>{if(typing&&e.target.tagName!=='BUTTON')dFin();else if(VOICE.skip&&e.target.tagName!=='BUTTON'){stopVoice();VOICE.skip();}});
 function talk(id){dOpen=true;$('dlg').style.display='flex';document.body.classList.add('talking');toggleInv(false);toggleTasks(false);show(id);}
 function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const k=nearTalk;
   if(k==='store'){if(invCount('fish')){actionbar('You already have a fish');return;}invAdd('fish');actionbar('The mothers let you take a fish');popSnd();return;}
@@ -2107,17 +2122,25 @@ const MENU=(()=>{const sc=new THREE.Scene();sc.background=new THREE.Color(0x0509
   return {scene:sc,cam,frame,paused:false,back:'play',started:false};})();
 
 // ---------- voice lines: drop recordings into the voice folder and they play with the matching line ----------
-const VOICE={a:null,miss:new Set()};
-function voice(id){stopVoice();if(!id||SET.voice<=0||VOICE.miss.has(id))return;const exts=['mp3','m4a','wav'],a=new Audio();let i=0;VOICE.a=a;a.volume=Math.min(1,SET.voice);
-  const next=()=>{if(VOICE.a!==a)return;if(i>=exts.length){VOICE.miss.add(id);return;}a.src='voice/'+id+'.'+exts[i++];a.play().catch(()=>{});};
-  a.addEventListener('error',next);next();}
+const VOICE={a:null,miss:new Set(),skip:null};
+// voice(id): play voice/<id>.mp3 (or .m4a / .wav). With done: call it when the line has finished (or after minMs if there is no recording)
+function voice(id,done,minMs=0,onStart){stopVoice();let fired=false;const fin=()=>{if(fired)return;fired=true;VOICE.skip=null;done&&done();};
+  if(!id||SET.voice<=0||VOICE.miss.has(id)){if(done)setTimeout(fin,minMs);return;}
+  const exts=['mp3','m4a','wav'],a=new Audio();let i=0;VOICE.a=a;a.volume=Math.min(1,SET.voice);
+  const next=()=>{if(VOICE.a!==a)return;if(i>=exts.length){VOICE.miss.add(id);if(done)setTimeout(fin,minMs);return;}a.src='voice/'+id+'.'+exts[i++];a.play().catch(()=>{});};
+  a.addEventListener('error',next);
+  if(done){a.addEventListener('playing',()=>{VOICE.skip=fin;onStart&&onStart();},{once:true});a.addEventListener('ended',()=>setTimeout(fin,120));setTimeout(fin,15000);}
+  next();}
 function stopVoice(){if(VOICE.a){try{VOICE.a.pause();}catch(e){}VOICE.a=null;}}
+// the player's own lines: voice/girl_<line>.mp3 for the girl voyager, voice/boy_<line>.mp3 for the boy (the silhouette stays silent)
+const pvPrefix=()=>CFG.body==='girl'?'girl_':CFG.body==='boy'?'boy_':null;
+function pVoice(key,done,minMs=0,onStart){const p=pvPrefix();if(!p){if(done)setTimeout(done,minMs);return;}voice(p+key,done,minMs,onStart);}
 
 // ---------- credits (edit credits.json to add the voice cast's names) ----------
 let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
   {heading:'Created by',names:['Syed Ibraheem']},
-  {heading:'Voice cast',names:['The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon']},
-  {heading:'Made for',names:['The Earth Prize community']},
+  {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon']},
+  {heading:'Made for',names:['The Earth Prize community'],logos:['img/tef-prize-turquoise.png','img/earth-foundation-teal.png']},
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
   {heading:'3D models',names:['KayKit by Kay Lousberg (CC0)','Quaternius (CC0)']},
   {heading:'Engine and font',names:['three.js (MIT licence)','Pixelify Sans (SIL Open Font Licence)']},
@@ -2139,7 +2162,7 @@ function menuChoose(k){audioOn();clickSnd();
     if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
   else if(k==='ward'){creatorMode='menu';returnToPlay=false;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');}
   else if(k==='opts')drawOptions();
-  else if(k==='credits')panel('Credits','<div class="crd">'+'<h3 class="ct">'+esc(CREDITS.title||'')+'</h3>'+CREDITS.sections.map(s=>`<h4>${esc(s.heading)}</h4>`+(s.names||[]).map(n=>`<p>${esc(n)}</p>`).join('')).join('')+'</div>');
+  else if(k==='credits')panel('Credits','<div class="crd">'+'<h3 class="ct">'+esc(CREDITS.title||'')+'</h3>'+CREDITS.sections.map(s=>`<h4>${esc(s.heading)}</h4>`+(s.names||[]).map(n=>`<p>${esc(n)}</p>`).join('')+(Array.isArray(s.logos)&&s.logos.length?'<div class="crl">'+s.logos.map(l=>`<img src="${esc(l)}" alt="">`).join('')+'</div>':'')).join('')+'</div>');
   else if(k==='dev')toggleDev(true);}
 function clickSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.04);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
 const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']];

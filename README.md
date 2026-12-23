@@ -52,7 +52,7 @@ Put a square picture named `captain.png` next to `index.html` (on GitHub: Add fi
 
 ## Voice acting
 
-The dialogue can be voiced. Put recordings in the `voice` folder, named after each line, and the game plays them when that line shows. `voice/README.md` lists every line, who says it and the file name to use. Add the voice cast's names to `credits.json` and they appear in Credits.
+The dialogue can be voiced, including the player's own answers when they play as the girl voyager. Put recordings in the `voice` folder, named after each line, and the game plays them when that line shows. `voice/README.md` lists every line, who says it and the file name to use. Add the voice cast's names to `credits.json` and they appear in Credits.
 
 ## Files
 
@@ -62,7 +62,8 @@ The dialogue can be voiced. Put recordings in the `voice` folder, named after ea
 | `game.js` | The whole game: world, characters, penguin town, story, tasks |
 | `lib/` | three.js r128 and its glTF loader, kept here so the game works offline |
 | `models/` | Snow and gravel blocks, wreck props and the old sailing ship, as glTF |
-| `credits.json` | The names shown in Credits on the main menu |
+| `credits.json` | The names (and logos) shown in Credits on the main menu |
+| `img/` | The Earth Prize and The Earth Foundation logos used in the game |
 | `voice/` | Voice recordings for the dialogue (see `voice/README.md`) |
 | `audio/` | Music, such as the song for the secret party (see `audio/README.md`) |
 

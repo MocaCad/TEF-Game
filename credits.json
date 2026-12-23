@@ -10,6 +10,7 @@
     {
       "heading": "Voice cast",
       "names": [
+        "The voyager (girl): coming soon",
         "The Captain: coming soon",
         "The Elder: coming soon",
         "The Great Emperor: coming soon",
@@ -22,6 +23,10 @@
       "heading": "Made for",
       "names": [
         "The Earth Prize community"
+      ],
+      "logos": [
+        "img/tef-prize-turquoise.png",
+        "img/earth-foundation-teal.png"
       ]
     },
     {
