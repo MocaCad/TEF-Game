@@ -2237,7 +2237,7 @@ function resumeSave(sv){MENU.started=true;ss.set('ev_live','1');QUIET=true;lastC
 // To unlock: tap the word EARTH on the main menu 7 times quickly, press Ctrl+Shift+D, or add ?dev=1 to the address.
 // It stays unlocked on that device until you press "Lock dev tools".
 // ======================================================================
-const DEVQ=new URLSearchParams(location.search);
+const DEVQ=new URLSearchParams(location.search);let relayDraw=null;   // filled in by the website-only relay code
 const DEV={on:store.get('ev_dev')==='1'||DEVQ.get('dev')==='1',fly:false,noclip:false,fast:false,coords:false,vy:0,pick:false,held:null,box:null,layout:{}};
 if(DEV.on)store.set('ev_dev','1');
 // everything that stands still in the world can be picked up; characters and animals walk by themselves, so they are left out
@@ -2267,10 +2267,10 @@ function drawDev(){const t=(k,l)=>`<button type="button" class="chip" data-dt="$
   <p class="sub" id="devPickHint">${DEV.held?'Carrying it: walk to move it, then Drop.':DEV.pick?'Now tap or click the thing you want to move.':'Tap "Pick up a thing", then tap a prop in the world.'}</p>
   <h4>Teleport</h4><div class="row">${PLACES().map(([n],i)=>`<button type="button" class="chip" data-tp="${i}">${esc(n)}</button>`).join('')}</div>
   <h4>Jump to a chapter</h4><div class="row"><button type="button" class="chip" data-ch="start">The beginning</button><button type="button" class="chip" data-ch="slide">The ice slide</button><button type="button" class="chip" data-ch="igloo">The Emperor's igloo</button><button type="button" class="chip" data-ch="free">Free play</button></div>
-  <div id="devLive"></div>
+  <div id="devLive"></div><div id="devRelay"></div>
   <h4>View</h4><div class="row">${t('coords','Show position')}<button type="button" class="chip" data-da="hud" aria-pressed="${document.body.classList.contains('nohud')}">Hide the HUD</button></div>
   <h4>Dev tools</h4><div class="row"><button type="button" class="chip" data-da="lock">Lock dev tools</button></div>
-  <textarea id="devOut" hidden readonly></textarea>`;drawDevLive();}
+  <textarea id="devOut" hidden readonly></textarea>`;drawDevLive();if(relayDraw)relayDraw($('devRelay'));}
 function toggleDev(on){const o=on==null?$('dev').hidden:on;$('dev').hidden=!o;if(o){drawDev();drawDevLive();}}
 function devHold(o){DEV.pick=false;DEV.held={o,dy:o.position.y-standY(o.position.x,o.position.z),ry:o.rotation.y};if(DEV.box)scene.remove(DEV.box);DEV.box=new THREE.BoxHelper(o,0xffd34a);scene.add(DEV.box);
   $('devHeld').hidden=false;document.body.classList.remove('devpick');if(!$('dev').hidden)drawDev();}
@@ -2317,7 +2317,7 @@ const LIVE={room:null,user:null,admin:false,peers:[],names:{},me:null,tag:store.
 store.set('ev_tag',LIVE.tag);
 const PLACE={intro:'On the cruise ship',dock:'At the dock',wake:'Lost in the snow',flee:'Following the chicks',arch:'At the ice arch',slide:'On the ice slide',valley:'In the valley',iglooCine:'Meeting the Emperor',free:'In the valley'};
 function livePlace(){if(stage==='menu')return 'On the main menu';if(stage==='creator')return 'In the wardrobe';if(stage==='intro')return 'On the cruise ship';return PLACE[chapter]||'Playing';}
-function liveSend(){if(!LIVE.room)return;const st={tag:LIVE.tag,where:livePlace(),look:CFG.body,ver:18},k=JSON.stringify(st);if(k===LIVE.last)return;LIVE.last=k;LIVE.room.presence(st).catch(()=>{});}
+function liveSend(){if(!LIVE.room)return;const st={tag:LIVE.tag,where:livePlace(),look:CFG.body,ver:20},k=JSON.stringify(st);if(k===LIVE.last)return;LIVE.last=k;LIVE.room.presence(st).catch(()=>{});}
 function reloadSoon(){const b=$('reloadNote');b.hidden=false;let n=3;const msg=()=>b.textContent=`The game's creator is reloading your game in ${n}... You'll carry on where you were.`;msg();saveGame();
   const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);saveGame();location.reload();}else msg();},1000);}
 async function liveInit(){try{if(!window.claude||typeof window.claude.use!=='function')return;
@@ -2329,7 +2329,7 @@ async function liveInit(){try{if(!window.claude||typeof window.claude.use!=='fun
 async function liveNames(){const u=LIVE.user;if(!u||!u.profiles)return;const ids=[...new Set(LIVE.peers.map(p=>p.by).filter(Boolean))].filter(id=>!(id in LIVE.names));if(!ids.length)return;
   try{const ps=await u.profiles(ids);for(const id of ids)LIVE.names[id]=(ps&&ps[id]&&ps[id].name)||'';drawDevLive();}catch(e){}}
 function drawDevLive(){const el=$('devLive');if(!el||$('dev').hidden)return;
-  if(!LIVE.room){el.innerHTML='<h4>Players right now</h4><p class="sub">Reloading other players\u2019 games works in the claude.ai version of the game, for people you shared it with.</p>';return;}
+  if(!LIVE.room){el.innerHTML=relayDraw?'':'<h4>Players right now</h4><p class="sub">Reloading other players\u2019 games works in the claude.ai version of the game, for people you shared it with.</p>';return;}
   if(!LIVE.admin){el.innerHTML='<h4>Players right now</h4><p class="sub">Only the game\u2019s creator can reload other players.</p>';return;}
   const others=LIVE.peers.filter(p=>p.kind==='viewer'&&!p.sameTab);
   el.innerHTML=`<h4>Players right now (${others.length})</h4>`+(others.length?'<div class="plist"></div><div class="row"><button type="button" class="chip" data-rl="all">Reload everyone</button></div>':'<p class="sub">Nobody else has the game open right now.</p>')+
@@ -2342,6 +2342,49 @@ $('dev').addEventListener('click',e=>{const b=e.target.closest('button[data-rl]'
   if(to==='all'&&!confirm('Reload the game for everyone who has it open? They will start again from the menu.'))return;
   LIVE.room.emit('reload',{to}).then(()=>toast('Reload sent',to==='all'?'Everyone\u2019s game will reload':'Their game will reload','feather')).catch(err=>toast('Could not reload',err&&err.code==='not_permitted'?'Only the creator can do this':'Try again in a moment','feather'));},true);
 liveInit();
+
+// ======================================================================
+// RELOAD EVERYONE ON THE WEBSITE (GitHub Pages version only; the Claude version uses its own live room instead).
+// Every open game listens on a channel at ntfy.sh, a free message relay. The creator's button sends a reload
+// signal there, signed with a secret key that only lives on the creator's device; each game checks the
+// signature against reload-key.json (the matching public key, uploaded to the repo) and ignores anything else.
+// ======================================================================
+const RELAY={url:'https://ntfy.sh/earthvoyagers-jeqbd10lzum0v3y034dp',pub:null,pubJwk:null,live:false,sent:0};
+const ECDSA={name:'ECDSA',namedCurve:'P-256'},SIGN={name:'ECDSA',hash:'SHA-256'};
+const b64e=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function relayKey(){try{const r=await fetch('reload-key.json',{cache:'no-store'});if(!r.ok)return null;const j=await r.json();if(!j||j.kty!=='EC'||!j.x||!j.y)return null;
+  RELAY.pubJwk={kty:'EC',crv:'P-256',x:j.x,y:j.y};return await crypto.subtle.importKey('jwk',{...RELAY.pubJwk,ext:true},ECDSA,false,['verify']);}catch(e){return null;}}
+(async()=>{if(!window.crypto||!crypto.subtle||!window.EventSource)return;RELAY.pub=await relayKey();if(!RELAY.pub)return;
+  const es=new EventSource(RELAY.url+'/sse');es.onopen=()=>{RELAY.live=true;};
+  es.onmessage=async ev=>{try{const m=JSON.parse(ev.data);if(m.event&&m.event!=='message')return;const d=JSON.parse(m.message||'{}');if(d.k!=='reload'||typeof d.sig!=='string')return;
+    // the relay's own clock must agree with the time inside the signed message, so an old signal can't be replayed later
+    if(!m.time||Math.abs(m.time*1000-d.at)>120000)return;
+    const seen=JSON.parse(store.get('ev_rseen')||'[]');if(seen.includes(d.id))return;
+    const ok=await crypto.subtle.verify(SIGN,RELAY.pub,b64d(d.sig),new TextEncoder().encode(`reload|${d.to}|${d.at}|${d.id}`));if(!ok)return;
+    seen.push(d.id);store.set('ev_rseen',JSON.stringify(seen.slice(-40)));if(d.to==='all'||d.to===LIVE.tag)reloadSoon();}catch(e){}};})();
+// the creator's side, inside dev tools
+async function relaySend(to){const pj=JSON.parse(store.get('ev_rpriv')||'null');if(!pj)return false;const key=await crypto.subtle.importKey('jwk',pj,ECDSA,false,['sign']);
+  const at=Date.now(),id=Math.random().toString(36).slice(2,10);const seen=JSON.parse(store.get('ev_rseen')||'[]');seen.push(id);store.set('ev_rseen',JSON.stringify(seen.slice(-40)));   // so your own game doesn't reload
+  const sig=b64e(await crypto.subtle.sign(SIGN,key,new TextEncoder().encode(`reload|${to}|${at}|${id}`)));
+  const r=await fetch(RELAY.url,{method:'POST',body:JSON.stringify({k:'reload',to,at,id,sig})});return r.ok;}
+async function relaySetup(){const kp=await crypto.subtle.generateKey(ECDSA,true,['sign','verify']);const priv=await crypto.subtle.exportKey('jwk',kp.privateKey),pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
+  store.set('ev_rpriv',JSON.stringify(priv));store.set('ev_rpub',JSON.stringify({kty:'EC',crv:'P-256',x:pub.x,y:pub.y}));}
+function relayFile(){return JSON.stringify(JSON.parse(store.get('ev_rpub')||'{}'),null,1);}
+relayDraw=async el=>{if(!el)return;const mine=JSON.parse(store.get('ev_rpub')||'null');if(!RELAY.pubJwk)await relayKey();const site=RELAY.pubJwk;
+  const ready=mine&&site&&mine.x===site.x&&mine.y===site.y;
+  let h='<h4>Reload everyone on the website</h4>';
+  if(ready)h+='<div class="row"><button type="button" class="chip" data-relay="send">Reload everyone</button></div><p class="sub">Sends a signal to every game open on this website right now. Each player gets a 3-second warning, then carries on from their save.</p>';
+  else if(!mine)h+='<p class="sub">One-time setup: press Set up, then upload the file it gives you (reload-key.json) to the main folder of your TEF-Game repo on GitHub. After that, only this device can reload players.</p><div class="row"><button type="button" class="chip" data-relay="setup">Set up</button></div>';
+  else h+='<p class="sub">Almost done: upload reload-key.json to the main folder of your TEF-Game repo on GitHub (Add file, Upload files), wait a minute, then open dev tools again.</p><div class="row"><button type="button" class="chip" data-relay="download">Download reload-key.json</button><button type="button" class="chip" data-relay="copy">Copy the key</button></div>'+
+    (site?'<p class="sub">The website has a different key. If you set up again on another device, upload the new file to replace the old one.</p>':'');
+  el.innerHTML=h;};
+$('dev').addEventListener('click',async e=>{const b=e.target.closest('button[data-relay]');if(!b)return;e.stopPropagation();const a=b.dataset.relay;
+  try{if(a==='setup'){if(store.get('ev_rpriv')&&!confirm('Make a new key? The old one stops working once you upload the new file.'))return;await relaySetup();a2();}
+    else if(a==='download'){a2();}
+    else if(a==='copy'){try{await navigator.clipboard.writeText(relayFile());toast('Copied','Paste it into a new file called reload-key.json on GitHub, or send it to Claude','feather');}catch(err){const o=$('devOut');o.hidden=false;o.value=relayFile();o.select();}}
+    else if(a==='send'){if(!confirm('Reload the game for everyone playing on the website right now?'))return;b.disabled=true;const ok=await relaySend('all');b.disabled=false;toast(ok?'Reload sent':'Could not send',ok?'Every open game on the website will reload in a few seconds':'Check the internet connection and try again','feather');}
+    relayDraw($('devRelay'));}catch(err){toast('Something went wrong',String(err&&err.message||err).slice(0,80),'feather');}
+  function a2(){const u=URL.createObjectURL(new Blob([relayFile()],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='reload-key.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}},true);
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
