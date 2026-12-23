@@ -581,7 +581,7 @@ const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
   const sp=B(2.4,0.08,1.4,0x1f3b6f,-1.2,y+3.95,-0.6,false);sp.rotation.x=0.5;
   {const [mx,mz]=toWorld(R,-2.6,-1.8);sb(0.12,4.5,0.12,0x8a8f99,mx,y+5.9,mz,true);sb(1.4,0.8,0.05,0xffffff,mx-0.75,y+7.7,mz,false);
    const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),logoMat('img/globe-turquoise.png',256,146,'#ffffff',0.07));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
-  {const [px,pz]=toWorld(R,-1.0,2.53);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.75),nameMat('TEF FIELD STATION','#ffffff','#1f2d4f'));sg.position.set(px,y+2.95,pz);sg.rotation.y=R.rot;scene.add(sg);}
+  {const [px,pz]=toWorld(R,-1.0,2.53);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.75),nameMat('TEF STATION','#ffffff','#1f2d4f'));sg.position.set(px,y+2.95,pz);sg.rotation.y=R.rot;scene.add(sg);}
   // the noticeboard by the stairs (its logbook can be read)
   {const Bd=TEFBOARD,by=gH(Bd.x,Bd.z);sb(0.14,1.6,0.14,0x6d4429,Bd.x-0.9,by+0.8,Bd.z,true);sb(0.14,1.6,0.14,0x6d4429,Bd.x+0.9,by+0.8,Bd.z,true);sb(2.2,1.3,0.12,0x8a5a36,Bd.x,by+1.7,Bd.z,true);
    const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/globe-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
@@ -1447,13 +1447,13 @@ const T=id=>TASKS.find(t=>t.id===id);
 function taskStart(id){const t=T(id);if(t.state!=='locked')return;t.state='active';toast('New task',t.title,t.icon);drawTasks();refreshObj();}
 function taskDone(id){const t=T(id);if(t.state==='done')return;t.state='done';t.got=t.need;toast('Task complete!',t.title,t.icon);setTimeout(()=>toast('Did you know?',t.fact,'feather'),900);chirp(6);drawTasks();refreshObj();
   if(TASKS.every(x=>x.state==='done'))setTimeout(()=>{eMark.material=emote('!','#ffcf3a').material;eMark.visible=true;setObj('Go back and talk to the Elder');},2500);}
-function drawTasks(){const L=$('taskList');L.innerHTML='';
-  const vis=TASKS.filter(t=>t.state!=='locked');if(!vis.length){L.innerHTML='<p class="none">No tasks yet. Someone in the colony might need your help.</p>';return;}
+function drawTasks(){const L=$('taskList');L.innerHTML='';questCards(L);
+  const vis=TASKS.filter(t=>t.state!=='locked');if(!vis.length){if(!L.children.length)L.innerHTML='<p class="none">No tasks yet. Someone in the colony might need your help.</p>';return;}
   vis.sort((a,b)=>(a.state==='done')-(b.state==='done')).forEach(t=>{const d=document.createElement('div');d.className='task'+(t.state==='done'?' done':'');
     const prog=t.state==='done'?t.need:t.got;d.innerHTML=`<img src="${ICONS[t.icon]}" alt=""><div><b>${t.title}${t.state==='done'?' ✔':''}</b><span>${t.desc}</span><span class="w">${t.where}</span>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${t.need}" aria-valuenow="${prog}"><i style="width:${prog/t.need*100}%"></i></div><span class="n">${prog} / ${t.need}${t.stage?` · ${t.stage}`:''}</span></div>`;L.appendChild(d);});}
 function toggleTasks(on){const el=$('tasks');on=on==null?!el.classList.contains('open'):on;el.classList.toggle('open',on);if(on){$('inv').classList.remove('open');drawTasks();}}
-function refreshObj(){if(chapter!=='free')return;const a=TASKS.filter(t=>t.state==='active');setObj(a.length?`${a[0].title} (${a[0].state==='active'?a[0].got:''}/${a[0].need})${a.length>1?` +${a.length-1} more`:''}`:'Explore the valley. Look for penguins with a yellow !');}
+function refreshObj(){if(chapter!=='free')return;const qo=questObj();if(qo){setObj(qo);return;}const a=TASKS.filter(t=>t.state==='active');setObj(a.length?`${a[0].title} (${a[0].state==='active'?a[0].got:''}/${a[0].need})${a.length>1?` +${a.length-1} more`:''}`:'Explore the valley. Look for penguins with a yellow !');}
 
 // trash and materials lying around the valley
 const PICK=[];
@@ -1579,7 +1579,7 @@ function mapMarks(){const t=id=>T(id),A=id=>t(id).state==='active',L=id=>t(id).s
     {n:'Crèche',p:[CRE.x,CRE.z],c:'#c9d2de',g:'\u25cf'},
     {n:'Chick slide',p:[CSL.top.x,CSL.top.z],c:'#f28c28',g:'\u2198'},
     {n:'Snowball game',p:[BALL.x,BALL.z],c:'#ffffff',g:'o'},
-    {n:'TEF Field Station',p:[TEFBOARD.x,TEFBOARD.z],c:'#2f8f53',g:'T'},
+    {n:'TEF Station',p:[QK.x,QK.z],c:'#15b3b5',g:'T',hi:questReady()},...questMarks(),
     {n:'Ice slide from the cliff',p:[-40,20],c:'#96cdee',g:'\u2198'},
     {n:'Fin',p:[N('fin').x,N('fin').z],c:'#3a86ff',g:'!',hi:L('fin')||(A('fin')&&invCount('net'))},
     {n:'Bram',p:[N('bram').x,N('bram').z],c:'#f2b134',g:'!',hi:L('bram')||(A('bram')&&invCount('plank')>=3)},
@@ -1824,7 +1824,7 @@ function startWake(){
 function hornSnd(){if(!ac)return;try{const t=ac.currentTime;for(const [f,d] of [[110,0],[138,0]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.05,t+0.3);g.gain.setValueAtTime(0.05,t+1.6);g.gain.linearRampToValueAtTime(0,t+2.4);o.connect(g).connect(acOut());o.start(t);o.stop(t+2.5);}}catch(e){}}
 function shipCalls(){setTimeout(()=>{hornSnd();caption('Far away, a ship\u2019s horn sounds across the ice...',3800);},900);
   setTimeout(()=>capSay("Captain here, on the radio! Word travels fast: the whole ship heard what you did for the penguins. Rest up, voyager. When I'm back, we sail on. The world is big, and plenty of places need a hand!",5200,'Captain (radio)','captain_radio'),4300);
-  setTimeout(()=>setObj('To be continued: the Earth Voyager is coming back for you'),9000);}
+  setTimeout(()=>{const qo=questObj();setObj(qo||'To be continued: the Earth Voyager is coming back for you');if(qo)toast('The TEF Station','has a quest for you. Look for the ! by its stairs');},9000);}
 // ---------- start at a later part (for testing, and for replaying a favourite bit) ----------
 function jumpTo(k){MENU.started=true;
   setStage('play');bars(false);fade(1,0);setTimeout(()=>fade(0,600),60);$('white').classList.remove('on');tumble=-1;face=null;inputLock=false;hideSelf=false;shipV=0;camMode='chase';
@@ -1983,11 +1983,11 @@ function npcNode(k){
   if(k==='bram')return invCount('plank')>=3?'bram_give':'bram_wait';
   if(k==='nora')return invCount('fish')?'nora_give':'nora_wait';}
 function fixWindbreak(){for(let i=0;i<5;i++){const m=box(scene,0.3,2.6,0.16,0x8a5a36,-121+i*1.1,GY+1.3,-76.2);m.rotation.z=(rnd()-.5)*0.1;}}
-const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board:'Field station logbook'};
+const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board:'TEF Station logbook'};
 let dFin=null,pMood=null,pMoodT=0,talkWith=null;
 function setPMood(m){pMood=m;pMoodT=1.8;if(m==='happy')pHappy=1.8;}
 function drawBoardPortrait(){const r=pctx('portE');r('#14301f',4,4,56,56);r('#2f8f53',6,6,52,52);r('#3a86ff',14,14,36,36);r('#5a8f3a',18,20,12,10);r('#5a8f3a',32,30,14,12);r('#5a8f3a',22,36,8,6);r('#ffffff',14,14,36,3);r('#ffffff',30,8,4,8);r('#8ce08c',34,6,10,6);r('#ffffff',10,50,44,6);r('#1f2d4f',12,51,6,4);r('#1f2d4f',20,51,6,4);r('#1f2d4f',28,51,6,4);}
-function drawPortrait(who,mood){if(who==='board'){drawBoardPortrait();return;}if(who==='giant')drawGiantPortrait();else if(who==='elder')drawElderPortrait(mood||'neutral');else drawPenguinPortrait(who,mood||'neutral');}
+function drawPortrait(who,mood){if(who==='board'){drawBoardPortrait();return;}if(who==='station'){drawStationPortrait();return;}if(who==='giant')drawGiantPortrait();else if(who==='elder')drawElderPortrait(mood||'neutral');else drawPenguinPortrait(who,mood||'neutral');}
 function show(id){const n=D[id];$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkWith=n.who;
   $('dlgTag').textContent=n.name||WHO[n.who];voice(id);
   if(n.who==='giant'){giantTalk=true;}else if(n.who==='elder'){elderMood=n.e||'neutral';elderSad=elderMood==='sad'||elderMood==='worried';elderTalk=true;}else if(NPC[n.who]){NPC[n.who].talk=true;}
@@ -2007,8 +2007,9 @@ function talk(id){hideYou();dOpen=true;$('dlg').style.display='flex';document.bo
 function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const k=nearTalk;
   if(k==='store'){if(invCount('fish')){actionbar('You already have a fish');return;}invAdd('fish');actionbar('The mothers let you take a fish');popSnd();youSay('act_takefish');return;}
   if(k==='board'){talk('tef1');return;}
+  if(k==='quest'){openQuests();return;}
   if(k!=='elder'){swapMark(NPC[k],null);NPC[k].g.rotation.y=Math.atan2(player.position.x-NPC[k].g.position.x,player.position.z-NPC[k].g.position.z);}else eMark.visible=false;
-  talk(npcNode(k));}
+  talk(questTalk(k)||npcNode(k));}
 function closeTalk(){stopVoice();dOpen=false;elderTalk=false;giantTalk=false;$('dlg').style.display='none';document.body.classList.remove('talking');elderSad=false;if(chapter==='free')elderMood='neutral';$('c').focus();}
 
 // ---------- petting ----------
@@ -2170,16 +2171,17 @@ function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$(
 function startGame(){MENU.started=true;ss.set('ev_live','1');lastCP=null;startIntro();}
 function menuChoose(k){audioOn();clickSnd();
   if(k==='start'){if(MENU.paused){MENU.paused=false;setStage(MENU.back);$('c').focus();return;}
-    openRegions();}   // START / CONTINUE opens the region select screen (see p65b_regions)
-  else if(k==='new'){if((MENU.started||loadSave())&&!confirm('Start the voyage again from the very beginning? Your saved progress will be lost.'))return;
-    MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;
-    if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
+    const sv=loadSave();if(sv){resumeSave(sv);return;}   // CONTINUE carries straight on
+    openRegions();}   // a new game: pick a region first (see p65b_regions)
+  else if(k==='new')openRegions();   // START AGAIN: pick a region, then PLAY asks before wiping the save
   else if(k==='ward'){creatorMode='menu';returnToPlay=false;wardYaw=player.rotation.y;wardCam=null;$('sail').textContent='Done';setStage('creator');}
   else if(k==='opts')drawOptions();
   else if(k==='credits')panel('Credits','<div class="crd">'+'<h3 class="ct">'+esc(CREDITS.title||'')+'</h3>'+CREDITS.sections.map(s=>`<h4>${esc(s.heading)}</h4>`+(s.names||[]).map(n=>`<p>${esc(n)}</p>`).join('')+(Array.isArray(s.logos)&&s.logos.length?'<div class="crl">'+s.logos.map(l=>`<img src="${esc(l)}" alt="">`).join('')+'</div>':'')).join('')+'</div>');
   else if(k==='dev')toggleDev(true);}
 // Region 1 (Antarctica): carry on from the save, or make your voyager the first time, then set sail
-function playRegion1(){const sv=loadSave();if(sv){resumeSave(sv);return;}
+// Region 1 (Antarctica): a brand-new voyage. If there is a saved one, ask first (returns false if you say no)
+function playRegion1(){if(MENU.started||loadSave()){if(!confirm('Start a new voyage from the very beginning? Your saved progress will be lost.'))return false;
+    MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;}
   if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
 function clickSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.04);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
 const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']];
@@ -2221,7 +2223,7 @@ let saveT=3,lastCP=null;
 function saveGame(){if(!MENU.started||MENU.wiping)return;const cp=stage==='intro'?'start':CP_OF[chapter];if(!cp)return;const sv={v:1,cp,t:Date.now()};
   if(cp==='free'){const q=swimming?lastLand:player.position;
     sv.free={tasks:TASKS.map(t=>({id:t.id,state:t.state,got:t.got,stage:t.stage||''})),inv:INV.map(s=>s?{id:s.id,n:s.n}:null),sel:selSlot,
-      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)]};}
+      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)],quests:{active:QST.active?{...QST.active}:null,done:[...QST.done]}};}
   store.set('ev_save',JSON.stringify(sv));lastCP=cp;ss.set('ev_live','1');}
 function tickSave(dt){if(!MENU.started||(stage!=='play'&&stage!=='intro'))return;const cp=stage==='intro'?'start':CP_OF[chapter];
   if(cp&&cp!==lastCP){saveGame();return;}if(cp==='free'){saveT-=dt;if(saveT<=0){saveT=3;saveGame();}}}
@@ -2235,8 +2237,8 @@ function applyFree(f){
   if(T('bram').state==='done')fixWindbreak();
   for(const k in NPC)if(T(k)&&T(k).state!=='locked')swapMark(NPC[k],null);
   PINS.length=0;(f.pins||[]).slice(0,MAXPINS).forEach(p=>{if(p&&Array.isArray(p.p))PINS.push({key:p.key==='mark'?'mark':'custom',n:String(p.n||'Your pin'),p:[+p.p[0]||0,+p.p[1]||0]});});
-  storyDone=!!f.story;
-  if(storyDone){eMark.visible=false;setObj('To be continued: the Earth Voyager is coming back for you');}
+  storyDone=!!f.story;if(f.quests){QST.active=f.quests.active&&qById(f.quests.active.id)?{...f.quests.active}:null;QST.done=Array.isArray(f.quests.done)?[...f.quests.done]:[];}
+  if(storyDone){eMark.visible=false;setObj(questObj()||'To be continued: the Earth Voyager is coming back for you');}
   else if(TASKS.every(t=>t.state==='done')){eMark.material=emote('!','#ffcf3a').material;eMark.visible=true;setObj('Go back and talk to the Elder');}
   else refreshObj();
   if(Array.isArray(f.pos)){const [x,z,ry]=f.pos;if(isFinite(x)&&isFinite(z)){player.position.set(x,standY(x,z),z);player.rotation.y=+ry||0;camYaw=player.rotation.y;lastLand.copy(player.position);camPos.set(x-Math.sin(camYaw)*5.4,player.position.y+4.3,z-Math.cos(camYaw)*5.4);}}
@@ -2257,10 +2259,10 @@ const REGIONS=[
 ];
 // colours, the shape along the top of the card, and what floats across it
 const RTHEME={
-  snow:{bg:'linear-gradient(180deg,#d9f0ff 0%,#8cc0ee 48%,#3f7cc6 100%)',cap:'#fbfdff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(150,210,255,.35)'},
-  forest:{bg:'linear-gradient(180deg,#d4ecc0 0%,#6faa5c 48%,#2c5a33 100%)',cap:'#2f6e38',capT:'#fff2c4',edge:'leaf',fx:'autumn',glow:'rgba(170,230,120,.3)'},
-  tropical:{bg:'linear-gradient(180deg,#c4f6ff 0%,#3cc6b6 50%,#11806a 100%)',cap:'#3fbf4f',capT:'#0e3014',edge:'fronds',fx:'tropic',glow:'rgba(90,255,200,.3)'},
-  desert:{bg:'linear-gradient(180deg,#ffe9b0 0%,#f2aa5c 55%,#c4673a 100%)',cap:'#f3d48e',capT:'#6b3a12',edge:'wave',fx:'sand',glow:'rgba(255,200,120,.32)'}
+  snow:{logo:'globe-turquoise',bg:'linear-gradient(180deg,#d9f0ff 0%,#8cc0ee 48%,#3f7cc6 100%)',cap:'#fbfdff',capT:'#14305c',edge:'drips',fx:'snow',glow:'rgba(150,210,255,.35)'},
+  forest:{logo:'globe-white',bg:'linear-gradient(180deg,#d4ecc0 0%,#6faa5c 48%,#2c5a33 100%)',cap:'#2f6e38',capT:'#fff2c4',edge:'leaf',fx:'autumn',glow:'rgba(170,230,120,.3)'},
+  tropical:{logo:'globe-white',bg:'linear-gradient(180deg,#c4f6ff 0%,#3cc6b6 50%,#11806a 100%)',cap:'#3fbf4f',capT:'#0e3014',edge:'fronds',fx:'tropic',glow:'rgba(90,255,200,.3)'},
+  desert:{logo:'globe-turquoise',bg:'linear-gradient(180deg,#ffe9b0 0%,#f2aa5c 55%,#c4673a 100%)',cap:'#f3d48e',capT:'#6b3a12',edge:'wave',fx:'sand',glow:'rgba(255,200,120,.32)'}
 };
 // the shape along the top of each card (an SVG path in a 600 x 100 box)
 function rgEdge(kind){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;let d='M0,0 H600 ';
@@ -2277,7 +2279,7 @@ const CP_NAME={start:'Aboard the ship',wake:'Lost in the snow',slide:'The slide'
 const RG={open:false,i:0,raf:0,fx:[],last:0,sx:null};
 function rgSaveLine(){const sv=loadSave();if(!sv)return '';let s='Saved: '+(CP_NAME[sv.cp]||'your voyage');
   if(sv.free&&sv.free.tasks){const d=sv.free.tasks.filter(t=>t.state==='done').length;s+=` \u00b7 ${d} of ${sv.free.tasks.length} tasks done`;}return s;}
-function rgBuild(){const tr=$('rgTrack');const sv=loadSave();
+function rgBuild(){const tr=$('rgTrack');
   tr.innerHTML=REGIONS.map((r,i)=>{const T=RTHEME[r.theme]||RTHEME.snow;
     return `<div class="rgCard${r.ready?'':' locked'}" data-i="${i}" style="--bg:${T.bg};--capT:${T.capT};--glow:${T.glow}" aria-label="Region ${i+1}: ${esc(r.title)}${r.ready?'':' (coming soon)'}">
       <canvas class="rgFx"></canvas>
@@ -2285,22 +2287,22 @@ function rgBuild(){const tr=$('rgTrack');const sv=loadSave();
       <div class="rgIn">
         <div class="rgNum">REGION #${i+1}</div>
         <div class="rgBody"><h2 class="rgT">${esc(r.title.toUpperCase())}</h2><div class="rgP">${esc(r.place)}</div>
-          <p class="rgB">${esc(r.blurb||'Under development: this region opens in a future update.')}</p>${r.ready&&i===0&&sv?`<div class="rgS">${esc(rgSaveLine())}</div>`:''}</div>
-        <div class="rgFoot">${r.ready?`<button type="button" class="big rgGo" data-go="${i}">${i===0&&sv?'CONTINUE':'PLAY'} &#9654;</button>`:`<div class="rgLock">${LOCK_SVG}COMING SOON</div>`}</div>
+          <p class="rgB">${esc(r.blurb||'Under development: this region opens in a future update.')}</p></div>
+        <div class="rgFoot">${r.ready?`<button type="button" class="big rgGo" data-go="${i}">PLAY &#9654;</button>`:`<div class="rgLock">${LOCK_SVG}COMING SOON</div>`}</div>
       </div>
-      <img class="rgG" src="img/globe-white.png" alt="">
+      <img class="rgG" src="img/${T.logo||'globe-white'}.png" alt="">
     </div>`;}).join('');
   $('rgDots').innerHTML=REGIONS.map((r,i)=>`<span class="rgDot${r.ready?'':' lk'}" data-i="${i}"></span>`).join('');
   RG.fx=[...tr.querySelectorAll('.rgFx')].map((cv,i)=>({cv,kind:(RTHEME[REGIONS[i].theme]||RTHEME.snow).fx,p:null,w:0,h:0}));}
 function rgShow(i){RG.i=Math.max(0,Math.min(REGIONS.length-1,i));
   document.querySelectorAll('.rgCard').forEach(c=>{const k=+c.dataset.i,d=k-RG.i;c.classList.toggle('cur',d===0);c.classList.toggle('next',d===1);c.classList.toggle('prev',d===-1);c.classList.toggle('farR',d>1);c.classList.toggle('farL',d<-1);c.setAttribute('aria-hidden',d!==0);c.inert=d!==0;c.querySelectorAll('button').forEach(x=>x.tabIndex=d===0?0:-1);});
   document.querySelectorAll('.rgDot').forEach(d=>d.classList.toggle('on',+d.dataset.i===RG.i));
-  $('rgPrev').disabled=RG.i===0;$('rgNext').disabled=RG.i===REGIONS.length-1;
+  rgFit();$('rgPrev').disabled=RG.i===0;$('rgNext').disabled=RG.i===REGIONS.length-1;
   const go=document.querySelector('.rgCard.cur .rgGo');if(go)setTimeout(()=>go.focus({preventScroll:true}),40);else{const a=document.activeElement;if(a&&a.closest&&a.closest('.rgCard'))a.blur();$('regions').focus({preventScroll:true});}}
 function openRegions(){rgBuild();RG.open=true;$('regions').hidden=false;$('menu').classList.add('reg');rgFur();rgShow(0);RG.last=performance.now();cancelAnimationFrame(RG.raf);RG.raf=requestAnimationFrame(rgTick);}
 function closeRegions(){if(!RG.open)return;RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');const b=MI()[0];if(b){mSel(b);b.focus();}}
 function rgPlay(i){const r=REGIONS[i];if(!r)return;if(!r.ready){const c=document.querySelector(`.rgCard[data-i="${i}"] .rgLock`);if(c){c.animate([{transform:'none'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260});}return;}
-  clickSnd();RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');r.play();}
+  clickSnd();if(r.play()===false)return;RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');}
 function rgKey(e){const k=e.key;
   if(k==='ArrowRight'||k==='d'){e.preventDefault();rgShow(RG.i+1);}
   else if(k==='ArrowLeft'||k==='a'){e.preventDefault();rgShow(RG.i-1);}
@@ -2358,7 +2360,11 @@ function fitMenu(){const L=$('mList');if(!L||stage!=='menu')return;const B=[...L
   L.style.overflowY=L.scrollHeight>avail+1?'auto':'';}
 function fitTick(){if(stage!=='menu'||RG.open)return;const sig=[innerWidth,innerHeight,MI().length,$('mTitle').offsetHeight,$('mBrand').offsetHeight].join();if(sig!==fitSig){fitSig=sig;fitMenu();}}
 {const mf=MENU.frame;MENU.frame=dt=>{mf(dt);fitTick();};}
-addEventListener('resize',()=>{fitSig='';if(RG.open){rgFur();}});
+addEventListener('resize',()=>{fitSig='';if(RG.open){rgFur();rgFit();}});
+// shrink a card's text until it fits above the PLAY button (big system text sizes or a narrow screen)
+function rgFit(){const c=document.querySelector('.rgCard.cur');if(!c)return;const b=c.querySelector('.rgBody'),bl=c.querySelector('.rgB');let k=1;bl.hidden=false;c.style.setProperty('--k',k);
+  const over=()=>b.scrollHeight>b.clientHeight+1;while(over()&&k>0.6){k-=0.05;c.style.setProperty('--k',k.toFixed(2));}if(over())bl.hidden=true;}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(RG.open)rgFit();});
 // ======================================================================
 // DEV TOOLS (secret, only for the game's maker): fly, walk through walls, move things, teleport, jump to a chapter
 // To unlock: tap the word EARTH on the main menu 7 times quickly, press Ctrl+Shift+D, or add ?dev=1 to the address.
@@ -2640,6 +2646,93 @@ function sayFor(L){if(L===PENG){pengN=pengN%3+1;return 'look_penguin_'+pengN;}co
   // with a mouse, the pointer turns into a hand over things you can click
   let hv=0;cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now();if(n-hv<120)return;hv=n;cv.style.cursor=lookAt(e.clientX,e.clientY)?'pointer':'';});}
 
+// ======================================================================
+// TEF STATION QUESTS: once the penguins' tasks and the Elder's story are done, the quest terminal at the
+// TEF Station hands out quests, one at a time. Write each quest into QUESTS below.
+// ======================================================================
+/* How to write a quest (copy this, fill it in, and put it inside QUESTS):
+  {id:'beach',                          // a short name: letters, numbers and _ only (used in voice file names)
+   title:'Clean the far beach',          // shown on the terminal, in Tasks and at the top of the screen
+   intro:["First thing the TEF Station says.","Second thing it says."],   // when you take the quest
+   steps:[                               // what the player has to do, in order
+     {do:'visit',x:-150,z:70,r:6,text:'Go to the old wreck by the bay'},           // walk to a spot
+     {do:'collect',item:'plank',n:2,take:true,text:'Collect 2 planks'},            // have items in the bag (take:true hands them in at the end)
+     {do:'talk',who:'fin',line:"What Fin says when you talk to him for this quest.",reply:"Thanks, Fin!",text:'Tell Fin the news'},
+   ],                                    // who can be: elder, fin, bram, nora
+   outro:["What the station says when you come back."],
+   reward:{item:'shell',n:1}}            // optional
+  Voice files: the station's lines are q_<id>_intro_1, q_<id>_intro_2 ... q_<id>_outro_1, and a talk step's line is
+  q_<id>_talk_<step number>. The voyager's answers get girl_/boy_ in front and _1 at the end, like the other lines.
+*/
+const QUESTS=[];
+const QST={active:null,done:[]};   // active: {id, step}; done: ids of finished quests (saved with the game)
+// the quest terminal: a little blocky kiosk at the foot of the station's stairs, with a screen and an aerial
+const QK=(()=>{const R=ROOMS.find(r=>r.kind==='station');const [x,z]=toWorld(R,-1.05,3.9+R.stairs.len+0.55);const y=gH(x,z);
+  const g=grp(scene,x,y,z);g.rotation.y=R.rot;
+  box(g,1.5,0.25,1.0,0x5d6470,0,0.12,0);box(g,1.3,1.9,0.8,0xe8f1f4,0,1.15,0);box(g,1.42,0.16,0.92,0x15b3b5,0,2.15,0);box(g,1.42,0.12,0.92,0x15b3b5,0,0.32,0);
+  // the screen
+  const cv=document.createElement('canvas');cv.width=256;cv.height=192;const sx=cv.getContext('2d'),st=new THREE.CanvasTexture(cv);
+  const scr=()=>{sx.fillStyle='#0b2f33';sx.fillRect(0,0,256,192);sx.fillStyle='#15b3b5';sx.fillRect(8,8,240,176);sx.fillStyle='#0d3b40';sx.fillRect(14,14,228,164);
+    const im=logoImg('img/globe-white.png');if(im.naturalWidth)sx.drawImage(im,88,24,80,80);sx.fillStyle='#ffffff';sx.font='900 30px system-ui,sans-serif';sx.textAlign='center';sx.fillText('QUESTS',128,140);
+    sx.fillStyle='#8ff3e6';sx.font='700 16px system-ui,sans-serif';sx.fillText('TEF STATION',128,164);st.needsUpdate=true;};
+  scr();logoImg('img/globe-white.png').addEventListener('load',scr);
+  const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.06,0.8),new THREE.MeshBasicMaterial({map:st,toneMapped:false}));sm.position.set(0,1.42,0.405);g.add(sm);
+  box(g,1.1,0.08,0.5,0x9aa3ad,0,0.72,0.55);   // a little shelf under the screen
+  // aerial with a blinking light
+  box(g,0.06,1.0,0.06,0x8a8f99,0.5,2.7,-0.2);const blink=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xff5a4a}));blink.scale.set(0.14,0.14,0.14);blink.position.set(0.5,3.25,-0.2);g.add(blink);
+  // the ! that floats above it when there is a quest to take or hand in
+  const mk=emote('!','#f2c14e');mk.position.set(0,3.55,0);mk.scale.set(1.25,1.25,1);g.add(mk);mk.visible=false;
+  colliders.push({x0:x-0.8,x1:x+0.8,z0:z-0.6,z1:z+0.6});
+  return {x,z,y,g,mk,blink};})();
+LOOKS.push({k:'questkiosk',x:QK.x,y:QK.y+1.4,z:QK.z,s:1.1,R:null,alt:null});
+SAYS.look_questkiosk=["The TEF Station's quest terminal. I wonder what they need help with.",'determined'];
+const qById=id=>QUESTS.find(q=>q.id===id);
+function nextQuest(){return QUESTS.find(q=>!QST.done.includes(q.id))||null;}
+function questStepsDone(){const a=QST.active,q=a&&qById(a.id);return !!q&&a.step>=q.steps.length;}
+function questReady(){return storyDone&&(QST.active?questStepsDone():!!nextQuest());}
+function questObj(){if(chapter!=='free')return null;const a=QST.active,q=a&&qById(a.id);
+  if(q)return a.step<q.steps.length?`${q.title}: ${q.steps[a.step].text}`:`${q.title}: go back to the TEF Station`;
+  if(storyDone&&nextQuest())return 'The TEF Station has a quest for you';return null;}
+// dialogue nodes for the station and for each quest (built from QUESTS, so the script only lives in one place)
+WHO.station='TEF Station';
+D.station_locked={who:'station',t:"TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us.",c:[["Will do!",null,'determined']]};
+D.station_empty={who:'station',t:"Great work with the penguins, voyager! New quests are on their way to the station. Check back soon.",c:[["See you soon!",null,'happy']]};
+function questNodes(q){const id='q_'+q.id;
+  q.intro.forEach((t,i)=>{const last=i===q.intro.length-1;D[`${id}_intro_${i+1}`]={who:'station',t,c:last?[["I'll do it!",null,'determined',()=>acceptQuest(q)],["Not now",null,'neutral']]:[["Go on...",`${id}_intro_${i+2}`,'neutral']]};});
+  (q.outro||["Thank you, voyager!"]).forEach((t,i,arr)=>{const last=i===arr.length-1;D[`${id}_outro_${i+1}`]={who:'station',t,c:last?[["Thanks!",null,'happy',()=>finishQuest(q)]]:[["Go on...",`${id}_outro_${i+2}`,'happy']]};});
+  q.steps.forEach((s,i)=>{if(s.do==='talk')D[`${id}_talk_${i+1}`]={who:s.who,e:'happy',t:s.line,c:[[s.reply||'Okay!',null,'happy',()=>advanceQuest(q)]]};});}
+QUESTS.forEach(questNodes);
+// talking to the terminal
+function openQuests(){if(!storyDone){talk('station_locked');return;}
+  const a=QST.active,q=a&&qById(a.id);
+  if(q){if(questStepsDone()){talk(`q_${q.id}_outro_1`);return;}
+    D.station_wait={who:'station',t:`Your quest: ${q.title}. Next: ${q.steps[a.step].text}.`,c:[["On it!",null,'determined']]};talk('station_wait');return;}
+  const n=nextQuest();if(!n){talk('station_empty');return;}talk(`q_${n.id}_intro_1`);}
+function acceptQuest(q){QST.active={id:q.id,step:0};toast('New quest',q.title);chirp(5);refreshObj();if($('tasks').classList.contains('open'))drawTasks();}
+function advanceQuest(q){const a=QST.active;if(!a||a.id!==q.id)return;a.step++;chirp(4);
+  toast(questStepsDone()?'Quest step done':'Quest updated',questStepsDone()?'Go back to the TEF Station':q.steps[a.step].text);refreshObj();if($('tasks').classList.contains('open'))drawTasks();}
+function finishQuest(q){for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
+  if(q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();}
+  QST.active=null;if(!QST.done.includes(q.id))QST.done.push(q.id);toast('Quest complete!',q.title);chirp(8);refreshObj();
+  const n=nextQuest();if(n)setTimeout(()=>toast('The TEF Station','has another quest for you'),2500);}
+// a talk step: the character says the quest's line instead of their usual one
+function questTalk(k){const a=QST.active,q=a&&qById(a.id);if(!q||a.step>=q.steps.length)return null;const s=q.steps[a.step];return s.do==='talk'&&s.who===k?`q_${q.id}_talk_${a.step+1}`:null;}
+// quests in the Tasks list
+function questCards(L){const a=QST.active,q=a&&qById(a.id);const add=(qq,done)=>{const n=qq.steps.length,k=done?n:Math.min(a.step,n),d=document.createElement('div');d.className='task'+(done?' done':'');
+    d.innerHTML=`<img src="img/globe-turquoise.png" alt=""><div><b>${esc(qq.title)}${done?' \u2714':''}</b><span>${done?'Finished':esc(k<n?qq.steps[k].text:'Go back to the TEF Station')}</span><span class="w">TEF Station quest</span>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${k}"><i style="width:${n?k/n*100:100}%"></i></div><span class="n">${k} / ${n} steps</span></div>`;L.appendChild(d);};
+  if(q)add(q,false);QST.done.map(qById).filter(Boolean).forEach(qq=>add(qq,true));}
+// quest places on the map
+function questMarks(){const a=QST.active,q=a&&qById(a.id),s=q&&q.steps[a.step];return s&&s.do==='visit'?[{n:q.title,p:[s.x,s.z],c:'#15b3b5',g:'!',hi:true}]:[];}
+// every frame: the floating !, the blinking aerial, and checking walk-to and collect steps
+function tickQuests(dt){QK.mk.visible=chapter==='free'&&questReady();if(QK.mk.visible)QK.mk.position.y=3.55+Math.sin(time*3)*0.12;QK.blink.visible=Math.sin(time*4)>0;
+  const a=QST.active,q=a&&qById(a.id);if(!q||a.step>=q.steps.length||stage!=='play'||chapter!=='free')return;const s=q.steps[a.step];
+  if(s.do==='visit'&&Math.hypot(player.position.x-s.x,player.position.z-s.z)<(s.r||5))advanceQuest(q);
+  else if(s.do==='collect'&&invCount(s.item)>=s.n)advanceQuest(q);}
+// the TEF Station's portrait in the dialogue box: its screen with the globe
+function drawStationPortrait(){const r=pctx('portE');r('#0b2f33',4,4,56,56);r('#15b3b5',6,6,52,52);r('#0d3b40',10,10,44,36);r('#e8f1f4',10,49,44,7);r('#ffd94a',46,51,5,3);r('#8a8f99',50,0,2,8);
+  const im=logoImg('img/globe-white.png'),x=$('portE').getContext('2d');if(im.naturalWidth){x.imageSmoothingEnabled=true;x.drawImage(im,19,13,26,26);x.imageSmoothingEnabled=false;}}
+
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
   r(O,8,46,48,18);r(N,9,47,46,17);r('#f4f6fa',21,50,22,14);r('#ffe08a',21,50,22,3);
@@ -2857,14 +2950,15 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);updateBirds(dt);updateSeals(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);
+  tickMini(dt);tickQuests(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock){let bd=3.4;
     if(elder.visible){const d=Math.hypot(p.x-elder.position.x,p.z-elder.position.z);if(d<bd){bd=d;nearTalk='elder';}}
     for(const k in NPC){const o=NPC[k].g.position,d=Math.hypot(p.x-o.x,p.z-o.z);if(d<bd){bd=d;nearTalk=k;}}
     if(T('nora').state==='active'&&!invCount('fish')&&Math.hypot(p.x-FISHSTORE.x,p.z-FISHSTORE.z)<3.4)nearTalk='store';
-    if(Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)<3.2)nearTalk='board';}
+    if(Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)<3.2)nearTalk='board';
+    {const dq=Math.hypot(p.x-QK.x,p.z-QK.z);if(dq<2.9&&(nearTalk!=='board'||dq<Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)))nearTalk='quest';}}
   // ----- pet hand -----
   if(!petHand)petHand=makePetHand();
   {const hc2=(stage==='play'&&!dOpen&&!inputLock)?(comboT>0&&handCub&&(handCub.settled||handCub.isPip)?handCub:nearCub):null;
@@ -2872,7 +2966,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;

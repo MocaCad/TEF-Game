@@ -12,7 +12,7 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 The game opens on a little blocky Earth turning in space.
 
-- **Start** opens the region screen: one card per region, with the next region peeking in from the side. Swipe, tap the arrows or use the arrow keys to look around, and press **Play** on a region to set sail (the first time, you make your voyager first). Region 1, The Snow Areas (Antarctica), is playable; the others show *Coming soon*. Once you have played, **Start** becomes **Continue**, the region card shows where you saved, and **Start again** begins a new voyage from the very beginning. While you play, the **Menu** button pauses the game.
+- **Start** begins a new game on the region screen: one card per region (The Snow Areas, The Forest Areas, The Tropical Areas, The Desert Areas), with the next region peeking in from the side. Swipe, tap the arrows or use the arrow keys to look around, and press **Play** to set sail (the first time, you make your voyager first). Only The Snow Areas (Antarctica) is playable so far. Once you have played, **Continue** carries straight on from your save, and **Start again** opens the region screen for a brand-new voyage (it asks before wiping your save). While you play, the **Menu** button pauses the game.
 
   To add a region, add an entry to `REGIONS` at the top of the regions code in `game.js` (title, place, blurb, theme) and set `ready: true` with a `play` function once it can be played.
 
@@ -40,6 +40,12 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | Skip a cutscene | Esc | Skip button |
 
 In the captain's cabin, tap the captain to make him laugh.
+
+## The TEF Station and its quests
+
+The TEF Station is the orange hut up the slope with the green flag. At the foot of its stairs stands the quest terminal. Once you have helped the penguins and the Elder's story is done, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map.
+
+The quests themselves are still being written. Each one goes into `QUESTS` in the quest code in `game.js` (search for `const QUESTS`): a title, what the station says, the steps (walk somewhere, collect items, or talk to a penguin) and what it says when you come back. There is a copy-and-fill-in example right above it.
 
 ## Run it yourself
 
