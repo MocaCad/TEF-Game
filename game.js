@@ -375,7 +375,7 @@ for(let i=0;i<26;i++){const x=9+rnd()*45,z=zc(x)+(rnd()-.5)*24;if(Math.abs(z-zc(
 
 // ---------- valley: props the penguins have repurposed from the wreck ----------
 const VALLEY_PROPS=[
-  ['barrels',-79,-15,1.4,0.3],            // the recycling barrel by the igloo
+  ['barrels',-78.56,-7.11,1.4,0.3,'g'],   // an old barrel beside the road from the market to the igloo ('g': sits on the ground there)
   ['barrels',-165,24,1.3,1.1],['textiles',-163,22,1.0,0.2],['pallet',-166.5,21.5,1.6,0.5,'x'],   // the mothers' fish store
   ['pallet',-118,-70,1.8,0.2,'x'],['textiles',-116,-73,1.1,0.9],['pallet',-121,-73,1.8,1.4,'x'] // Bram's windbreak
 ];
@@ -576,7 +576,7 @@ STALLS.forEach(st=>{const P=rot2(st.x,st.z,st.rot),r=st.rot;
   sbr(3.0,1.0,1.0,0x8a5a36,P,0,0.5,0.45,r);sbr(3.1,0.12,1.15,0x6d4429,P,0,1.02,0.45,r);
   for(const [lx,lz] of[[-1.45,1.0],[1.45,1.0],[-1.45,-0.9],[1.45,-0.9]])sbr(0.16,2.6,0.16,0x5d3b22,P,lx,1.3,lz,r);
   const aw=new THREE.Mesh(BOX,stripeMat(st.c1,st.c2));aw.scale.set(3.4,0.12,2.4);const [ax,az]=P(0,0.15);aw.position.set(ax,GY+2.62,az);aw.rotation.set(0.16,r,0,'YXZ');aw.castShadow=true;aw.receiveShadow=true;scene.add(aw);
-  const sg=new THREE.Mesh(BOX,signMat(st.name));sg.scale.set(2.4,0.6,0.08);const [sx,sz]=P(0,1.38);sg.position.set(sx,GY+3.05,sz);sg.rotation.y=r;scene.add(sg);
+  const sg=new THREE.Mesh(BOX,signMat(st.name));sg.scale.set(2.4,0.6,0.08);const [sx,sz]=P(0,-0.55);sg.position.set(sx,GY+3.05,sz);sg.rotation.y=r;scene.add(sg);   // the name board stands at the back of the stall, over the keeper
   GOODS[st.goods].forEach(([w,h,d,c],i)=>{for(let k=0;k<3;k++)sbr(w,h,d,c,P,-0.9+k*0.9+(i-1)*0.2,1.08+h/2+(st.goods==='fish'?i*0.12:0),0.35+(i-1)*0.15,r+i*0.4);});
   if(st.goods==='soup'){const [px,pz]=P(-0.9,0.35);STEAM.push([px,GY+1.7,pz]);}
   TOWNCOL.push({x0:Math.min(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[0])),x1:Math.max(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[0])),
@@ -585,8 +585,11 @@ STALLS.forEach(st=>{const P=rot2(st.x,st.z,st.rot),r=st.rot;
 const LAMPS=[];
 {let k=0;for(const rd of ROADS)for(let s=0;s<2;s++){const [ax,az]=rd.pts[s],[bx,bz]=rd.pts[s+1],L=Math.hypot(bx-ax,bz-az);for(let d=6;d<L-3;d+=13){const t=d/L,nx=-(bz-az)/L,nz=(bx-ax)/L,sd=(k++%2)?1:-1,x=ax+(bx-ax)*t+nx*2.0*sd,z=az+(bz-az)*t+nz*2.0*sd;
     if(groundY(x,z)>GY+0.6||groundY(x,z)<GY-0.6)continue;sb(0.14,2.3,0.14,0x3e2715,x,GY+1.15,z);sb(0.42,0.46,0.42,0xffd36b,x,GY+2.45,z,false);LAMPS.push([x,GY+2.45,z]);sb(0.52,0.1,0.52,0x3e2715,x,GY+2.73,z);}}}
-[['T','To the Valley ↑'],['P','Market'],['C','Crèche'],['F','Fish Store'],['Hd','The Huddle']].forEach(([n,t],i)=>{const [x,z]=NODES[n],px=x+2.2,pz=z-2.2;sb(0.18,2.2,0.18,0x5d3b22,px,GY+1.1,pz);
-  const m=new THREE.Mesh(BOX,signMat(t,'#8a5a36'));m.scale.set(2.2,0.5,0.08);m.position.set(px,GY+2.0,pz);m.rotation.y=i*0.7;scene.add(m);});
+// SIGNAT: boards placed by hand (x, height above the floor, z, turn); the post always stands under its board
+const SIGNAT={T:[-47.86,2.5,10.77,-1.178],P:[-90.5,2.0,-6.38,1.485],Hd:[-127.95,2.25,-13.97,2.8]};
+[['T','To the Valley ↑'],['P','Market'],['C','Crèche'],['F','Fish Store'],['Hd','The Huddle']].forEach(([n,t],i)=>{const [x,z]=NODES[n],[px,hy,pz,ry]=SIGNAT[n]||[x+2.2,2.0,z-2.2,i*0.7],ph=Math.max(2.2,hy);
+  sb(0.18,ph,0.18,0x5d3b22,px,GY+ph/2,pz);
+  const m=new THREE.Mesh(BOX,signMat(t,'#8a5a36'));m.scale.set(2.2,0.5,0.08);m.position.set(px,GY+hy,pz);m.rotation.y=ry;scene.add(m);});
 buildWorldExtras();   // the icicle canyon and the ice cave (p71_world)
 // icicles (instanced cones)
 {const g=new THREE.ConeGeometry(0.17,1,5);g.rotateX(Math.PI);g.translate(0,-0.5,0);
@@ -703,7 +706,7 @@ DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
 {const [ax,az]=FPATH[0],[bx,bz]=FPATH[1],x=ax-1.6,z=az+2.4,y=gH(x,z),g=grp(scene,x,y,z);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;const W=0x7b4e2e,D=0x5e3b22;
   box(g,0.2,2.2,0.2,D,0,1.1,0);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.6,0.1),[0,0,0,0,signMat('FISHING GROUNDS','#2f6ea8'),signMat('FISHING GROUNDS','#2f6ea8')].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
   sg.position.set(1.5,1.85,0);g.add(sg);box(g,0.3,0.3,0.12,W,2.9,1.85,0).rotation.z=Math.PI/4;}
-VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax);g.position.y+=GY;});
+VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax==='g'?'y':ax);g.position.y+=ax==='g'?groundY(x,z):GY;});
 prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2);
 
 const colliders=[
@@ -1551,7 +1554,7 @@ function toast(title,body,icon){if(QUIET)return;const t=document.createElement('
 
 const TASKS=[
   {id:'pond',title:'Clean the frozen pond',icon:'bottle',need:6,got:0,state:'locked',where:'The frozen pond, past the market (check the map)',
-    desc:'Trash is stuck in the hole in the pond ice. Walk up to it and reel each piece out with your fishing rod, then drop it all in the recycling bin next to the igloo.',
+    desc:'Trash is stuck in the hole in the pond ice. Walk up to it and reel each piece out with your fishing rod, then drop it all in the recycling bins by the east road into town.',
     fact:'Scientists have found microplastics even in fresh Antarctic snow.'},
   {id:'shore',title:'Clear the shore',icon:'net',need:8,got:0,state:'locked',where:'The ice edge of the bay, far west',
     desc:'Trash is bobbing in the bay where the mothers fish. Stand at the ice edge and reel each piece out with your fishing rod, then bring it to the recycling bin.',
@@ -1596,20 +1599,20 @@ const farPiece=addPick('bag',POND.x+0.6,POND.z-0.4,'pond',true);farPiece.far=tru
 const ghostNet=addPick('net',FISHG.wet(FISHG.net[0],FISHG.net[1],1.2),FISHG.net[1],'fin',true);   // in the water right next to Fin
 [[-144,66],[-155,66.5],[-149,78.5]].forEach(([x,z])=>addPick('plank',x,z,'bram'));
 const FISHSTORE={x:-164.5,z:26.4};
-const RECYCLE={x:-76.8,z:-21.0};   // a proper recycling station: three sorting bins under a sign, on the snow beside the road
+const RECYCLE={x:-58.22,z:-3.48,ry:5.146};   // a proper recycling station: three sorting bins under a sign, beside the east road into town
 {const cvT=(bg)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,128,128);
     // the recycling symbol: three arrows chasing each other round a triangle
     x.translate(64,70);x.strokeStyle=x.fillStyle='#ffffff';x.lineWidth=12;x.lineCap='round';const V=k=>[Math.sin(k*2.0944)*44,-Math.cos(k*2.0944)*44];
     for(let k=0;k<3;k++){const [ax,ay]=V(k),[bx,by]=V(k+1),L=(u)=>[ax+(bx-ax)*u,ay+(by-ay)*u],[sx,sy]=L(0.2),[ex,ey]=L(0.66),[hx,hy]=L(0.9),nx=-(by-ay)/88*15,ny=(bx-ax)/88*15;
       x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();x.beginPath();x.moveTo(hx,hy);x.lineTo(ex+nx,ey+ny);x.lineTo(ex-nx,ey-ny);x.closePath();x.fill();}
     const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;};
-  const g=grp(scene,RECYCLE.x,groundY(RECYCLE.x,RECYCLE.z),RECYCLE.z);g.rotation.y=Math.atan2(-79-RECYCLE.x,-15-RECYCLE.z);
+  const g=grp(scene,RECYCLE.x,groundY(RECYCLE.x,RECYCLE.z),RECYCLE.z);g.rotation.y=RECYCLE.ry;
   [[0x2e8b57,'#2e8b57',-1.45],[0x2f6fd6,'#2f6fd6',0],[0xe0a81c,'#e0a81c',1.45]].forEach(([c,cs,ox])=>{box(g,1.25,1.2,0.95,c,ox,0.62,0);const lid=box(g,1.36,0.14,1.06,0x24303f,ox,1.3,-0.06);lid.rotation.x=-0.12;
     box(g,0.5,0.06,0.08,0x1b222c,ox,1.22,0.5);for(const s of[-1,1])box(g,0.16,0.22,0.22,0x1b222c,ox+s*0.45,0.1,-0.3);
     const sym=new THREE.Mesh(new THREE.PlaneGeometry(0.74,0.74),new THREE.MeshLambertMaterial({map:cvT(cs)}));sym.position.set(ox,0.68,0.48);g.add(sym);});
   for(const s of[-1,1])box(g,0.14,2.5,0.14,0x6d4429,s*2.3,1.25,-0.35);
   const sg=new THREE.Mesh(new THREE.BoxGeometry(4.8,0.6,0.1),[0,0,0,0,signMat('RECYCLING','#2e8b57'),0].map(m=>m||new THREE.MeshLambertMaterial({color:0x6d4429})));sg.position.set(0,2.35,-0.35);g.add(sg);
-  colliders.push({x0:RECYCLE.x-2.2,x1:RECYCLE.x+2.2,z0:RECYCLE.z-1.2,z1:RECYCLE.z+1.2});}
+  {const c=Math.abs(Math.cos(RECYCLE.ry)),s=Math.abs(Math.sin(RECYCLE.ry)),hx=2.4*c+0.6*s,hz=2.4*s+0.6*c;colliders.push({x0:RECYCLE.x-hx,x1:RECYCLE.x+hx,z0:RECYCLE.z-hz,z1:RECYCLE.z+hz});}}   // the box round the turned station
 function updatePicks(dt){const p=player.position;const was=nearFish;nearFish=null;let fishBest=1e9;
   for(const o of PICK){if(o.taken)continue;o.t+=dt;if(o===FISH.o)continue;
     if(o.far){const ready=T('pond').got>=5;if(ready&&!o.g.visible){o.g.visible=true;toast('One last piece!','It drifted far out into the melted middle of the pond. Swim out to it, but get out fast: the water is freezing!','bag');}if(!ready)continue;}o.g.rotation.y+=dt*(o.float?0.4:1.2);o.g.position.y=o.y0+Math.sin(o.t*2)*0.06+(o.float?Math.sin(o.t*1.3)*0.05:0);
@@ -2524,6 +2527,8 @@ const DEVC=[];{const bb=new THREE.Box3(),sz=new THREE.Vector3();
 const DEVBYKEY=new Map(DEVC.map(o=>[o.userData.devKey,o]));
 // moves saved on this device are put back every time the game loads
 try{DEV.layout=JSON.parse(store.get('ev_layout')||'{}')||{};}catch(e){DEV.layout={};}
+// moves the game now makes by itself leave their old entries behind: drop any that no longer point at anything
+{let gone=0;for(const k in DEV.layout)if(!DEVBYKEY.has(k)){delete DEV.layout[k];gone++;}if(gone)store.set('ev_layout',JSON.stringify(DEV.layout));}
 for(const k in DEV.layout){const o=DEVBYKEY.get(k),L=DEV.layout[k];if(o&&L){o.position.set(L.x,L.y,L.z);o.rotation.y=L.ry;}}
 const saveLayout=()=>store.set('ev_layout',JSON.stringify(DEV.layout));
 
@@ -3346,7 +3351,7 @@ function itemUses(id){const U=[];const pen=()=>nearPenguin()?true:'Walk up to a 
     U.push(['Eat',()=>{invTake(id,1);coldness=Math.max(0,coldness-(id==='krill'?0.15:0.35));addBuff('belly');pHappy=1;actionbar('Yum! You feel warmer.');}]);
     U.push(['Feed a penguin',()=>{const a=nearPenguin();if(!a)return;invTake(id,1);happyPenguin(a,4);if(hasBuff('perfume')||rnd()<0.35)addPeb(1,'a thank-you pebble');else actionbar('The penguin gobbles it up!');},pen]);}
   if(TRASH.includes(id))U.push(['Recycle',()=>{let n=0;for(const t of TRASH){const c=invCount(t);if(c){invTake(t,c);n+=c;}}addPeb(n*RECYCLE_PAY,'recycled '+n+' piece'+(n===1?'':'s')+' of trash');puff(RECYCLE.x,GY+1.2,RECYCLE.z,6,0.6);popSnd();},
-    ()=>Math.hypot(player.position.x-RECYCLE.x,player.position.z-RECYCLE.z)<4.5?true:'Take it to the recycling bins by the Great Emperor\'s igloo']);
+    ()=>Math.hypot(player.position.x-RECYCLE.x,player.position.z-RECYCLE.z)<4.5?true:'Take it to the recycling bins by the east road into town']);
   if(id==='rope'||id==='plank')U.push(['Craft a sled',()=>{invTake('rope',2);invTake('plank',4);invAdd('sled',1);toast('You made a sled!','Pick it in your hotbar and press Use to ride.','sled');},
     ()=>invCount('rope')>=2&&invCount('plank')>=4?true:'Needs 2 rope and 4 planks (you have '+invCount('rope')+' and '+invCount('plank')+')']);
   if(id==='sled')U.push([SLED.on?'Get off the sled':'Ride the sled',()=>sledToggle(),()=>SLED.on||(!curRoom&&!swimming)?true:'Go outside onto the snow first']);
