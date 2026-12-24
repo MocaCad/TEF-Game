@@ -218,9 +218,10 @@ let mtn=0;
 function terrainAt(x,z){
   let h,m=0;mtn=0;
   if(x>-18){h=0;
-    const hw=x>70?30:x>-2?22:13,d=Math.abs(z-zc(x))-hw;
+    const hw=x>70?30:13+9*sst01((x+6)/8),d=Math.abs(z-zc(x))-hw;   // the corridor widens smoothly past the arch (no step in the hills)
     if(x>97)h=-4;
-    else if(d>0){h=Math.min(42,d*1.6)+fbm(x*0.05,z*0.05)*18*Math.min(1,d/8);if(d>2.5)mtn=1;}
+    // near the arch the hills come down to the top of the slide instead of ending in a sheer wall over it
+    else if(d>0){h=(Math.min(42,d*1.6)+fbm(x*0.05,z*0.05)*18*Math.min(1,d/8))*(x<4?sst01((x+18)/22):1);if(d>2.5&&x>4)mtn=1;}
     else if(!(x>85||(x>-14&&x<10)||Math.hypot(x-WAKE.x,z-WAKE.z)<8))h=(fbm(x*0.11+3,z*0.11)-0.5)*1.1*Math.min(1,Math.max(0,(-d-3)/6));
   }else if(x>-40){h=cliffNat(x,z);}
   else{h=-30+(fbm(x*0.035,z*0.035)-0.5)*1.4;
@@ -2184,9 +2185,9 @@ function pet(c){
   if(combo===50&&!DISCO.on&&DISCO.cool<=0&&chapter==='free'){c.dspin=0;c.dang=0;combo=0;}
   const e=$('combo');e.textContent=combo>1?`x${combo} pets!`:'';e.style.opacity=combo>1?1:0;}
 const v3=new THREE.Vector3(),ALLCUBS=[...cubs,pip];
-$('c').addEventListener('pointerdown',e=>{audioOn();if(stage!=='play'||dOpen||inputLock)return;
+$('c').addEventListener('pointerdown',e=>{audioOn();if(stage!=='play'||dOpen||inputLock)return;const [ex,ey]=ptrXY(e);
   for(const c of ALLCUBS){if(!c.g.visible)continue;v3.copy(c.g.position);v3.y+=0.9;v3.project(camera);const sx=(v3.x+1)/2*innerWidth,sy=(1-v3.y)/2*innerHeight;
-    if(Math.hypot(sx-e.clientX,sy-e.clientY)<80){
+    if(Math.hypot(sx-ex,sy-ey)<80){
       if(!c.settled&&!c.isPip){tip(chapter==='flee'?'They are scared of you!':'They are busy leading the way!');return;}
       if(player.position.distanceTo(c.g.position)>5){tip('Walk a little closer to pet');return;}
       pet(c);return;}}});
@@ -2212,7 +2213,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(stage!=='play')ret
   if(k==='e'||k==='enter'){if(!dOpen&&nearTalk){e.preventDefault();openTalk();}else if(!dOpen&&nearFish&&!inputLock){e.preventDefault();startFish(nearFish);}}
   if(k==='f'&&!dOpen&&nearFish&&!inputLock)startFish(nearFish);
   if(k==='m'&&mapUnlocked&&!dOpen)toggleMap();
-  if(k===' '){e.preventDefault();if(DEV.fly)return;if(!dOpen&&nearCub)pet(nearCub);else if(!dOpen&&nearTalk)openTalk();else if(!dOpen&&nearFish&&!inputLock)startFish(nearFish);}
+  if(k===' '){e.preventDefault();if(DEV.fly||VIEW.mode==='free')return;if(!dOpen&&nearCub)pet(nearCub);else if(!dOpen&&nearTalk)openTalk();else if(!dOpen&&nearFish&&!inputLock)startFish(nearFish);}
   if((k==='i'||k==='tab')&&chapter==='free'){e.preventDefault();toggleInv();}
   if(k==='j'&&chapter==='free')toggleTasks();
   if(k==='q'&&chapter==='free'&&!dOpen&&!inputLock&&!e.repeat)useSelected();
@@ -2808,8 +2809,8 @@ function sayFor(L){if(L===PENG){pengN=pengN%3+1;return 'look_penguin_'+pengN;}co
   cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),pet:lastPet===time};});   // (the petting handler runs first)
   cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>600)return;
     if(d.pet)return;   // that tap petted a chick
-    for(const c of ALLCUBS){if(!c.g.visible)continue;_lv.copy(c.g.position);_lv.y+=0.9;_lv.project(camera);if(Math.hypot((_lv.x+1)/2*innerWidth-e.clientX,(1-_lv.y)/2*innerHeight-e.clientY)<80)return;}
-    const L=lookAt(e.clientX,e.clientY);if(L)youSay(sayFor(L));});
+    const [ex,ey]=ptrXY(e);for(const c of ALLCUBS){if(!c.g.visible)continue;_lv.copy(c.g.position);_lv.y+=0.9;_lv.project(camera);if(Math.hypot((_lv.x+1)/2*innerWidth-ex,(1-_lv.y)/2*innerHeight-ey)<80)return;}
+    const L=lookAt(ex,ey);if(L)youSay(sayFor(L));});
   // with a mouse, the pointer turns into a hand over things you can click
   let hv=0;cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const n=performance.now();if(n-hv<120)return;hv=n;cv.style.cursor=lookAt(e.clientX,e.clientY)?'pointer':'';});}
 
@@ -4068,6 +4069,76 @@ function toolUses(id,U){const out=()=>!curRoom&&!swimming?true:'Go outside first
 function lifeTick(dt){bedTick(dt);hatchTick(dt);digTick(dt);
   if(BINO.on&&(cut||dOpen||curRoom||swimming||chapter!=='free'||!invCount('binoculars')))binoToggle();
   if(SKATE.on&&(cut||swimming||chapter!=='free'||!invCount('skates')))skateToggle();}
+// ======================================================================
+// THE CAMERA: look anywhere with the mouse (click to grab it, like Minecraft; Esc lets go) or by dragging on the
+// screen, and three views, changed with the View button or V: behind you, first person, and a free camera that flies.
+// ======================================================================
+const VIEW={mode:'back',pitch:0.493,fp:0.08,lookT:-99,vy:0,hid:false,fc:{pos:new THREE.Vector3(),yaw:0,pitch:0.2},told:{}};
+const VIEWNAME={back:'Behind',first:'First person',free:'Free cam'};
+const lookedLately=()=>document.pointerLockElement===$('c')||time-VIEW.lookT<8;
+function canLook(){return stage==='play'&&!cut&&!dOpen&&camMode==='chase'&&!FISH.o&&!DEV.pick&&!anyPanel();}
+function anyPanel(){return !!document.querySelector('#inv.open,#market.open,#map.open,#tasks.open,#quests.open,#dev.open');}
+// turn the view: dx, dy in pixels (or mouse counts), s = radians per pixel
+function lookBy(dx,dy,s){if(BINO.on){BINO.yaw-=dx*s*0.35;BINO.pitch=Math.max(-0.6,Math.min(0.5,BINO.pitch-dy*s*0.35));return;}
+  if(VIEW.mode==='free'){const f=VIEW.fc;f.yaw-=dx*s;f.pitch=Math.max(-1.45,Math.min(1.45,f.pitch+dy*s));}
+  else if(VIEW.mode==='first'){camYaw-=dx*s;VIEW.fp=Math.max(-1.4,Math.min(1.4,VIEW.fp+dy*s));}
+  else{camYaw-=dx*s;VIEW.pitch=Math.max(-0.7,Math.min(1.25,VIEW.pitch+dy*s*0.8));}
+  VIEW.lookT=time;}
+// the screen point a tap or click acts on: the middle of the screen while the mouse is grabbed
+function ptrXY(e){return document.pointerLockElement===$('c')?[innerWidth/2,innerHeight/2]:[e.clientX,e.clientY];}
+
+// ---------- input: grab the mouse, or drag ----------
+{const cv=$('c');let drag=null;
+  cv.addEventListener('click',()=>{if(!document.body.classList.contains('desk')||!canLook()||inputLock||document.pointerLockElement===cv||!cv.requestPointerLock)return;
+    try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(err){}});
+  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===cv&&canLook())lookBy(e.movementX||0,e.movementY||0,0.0028);});
+  document.addEventListener('pointerlockchange',()=>{const on=document.pointerLockElement===cv;document.body.classList.toggle('mlock',on);
+    if(on&&!VIEW.told.lock){VIEW.told.lock=true;actionbar('Mouse look on. Press Esc to get your cursor back.');}});
+  cv.addEventListener('pointerdown',e=>{if(document.pointerLockElement===cv)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,m:e.pointerType==='mouse'};});
+  addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.on&&Math.hypot(dx,dy)>10)drag.on=true;if(drag.on){if(canLook())lookBy(dx,dy,drag.m?0.0045:0.0068);drag.x=e.clientX;drag.y=e.clientY;}});
+  const end=e=>{if(drag&&e.pointerId===drag.id)drag=null;};addEventListener('pointerup',end);addEventListener('pointercancel',end);}
+
+// ---------- the View button, the free camera's up and down buttons, and the crosshair ----------
+const VIEWBTN=(()=>{const b=document.createElement('button');b.type='button';b.className='pill';b.id='viewBtn';b.setAttribute('aria-label','Change the camera view');
+  b.style.marginLeft='auto';$('menuBtn').style.marginLeft='8px';$('top').insertBefore(b,$('menuBtn'));b.addEventListener('click',e=>{e.stopPropagation();cycleView();});return b;})();
+const FCFLY=(()=>{const d=document.createElement('div');d.id='fcFly';for(const [t,v,lab] of[['\u25B2',1,'Fly up'],['\u25BC',-1,'Fly down']]){const b=document.createElement('button');b.type='button';b.className='mcb';b.textContent=t;b.setAttribute('aria-label',lab);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();VIEW.vy=v;});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{VIEW.vy=0;});d.appendChild(b);}
+  document.body.appendChild(d);return d;})();
+{const c=document.createElement('div');c.id='xhair';c.textContent='+';document.body.appendChild(c);
+  const st=document.createElement('style');st.textContent=`#viewBtn{white-space:nowrap}body.cine #viewBtn,body.pov #viewBtn{display:none}
+#fcFly{position:fixed;right:24px;top:40%;z-index:23;display:none;flex-direction:column;gap:12px}#fcFly button{width:64px;height:64px;font-size:26px;touch-action:none}
+body.freecam[data-stage=play] #fcFly{display:flex}body.desk #fcFly{display:none!important}
+#xhair{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;color:#fff;font:28px/1 monospace;text-shadow:0 0 3px #000,0 0 1px #000;display:none}
+body.mlock[data-stage=play] #xhair{display:block}`;document.head.appendChild(st);}
+function drawViewBtn(){VIEWBTN.textContent='View: '+VIEWNAME[VIEW.mode];document.body.classList.toggle('freecam',VIEW.mode==='free');}
+drawViewBtn();
+function setView(m){if(m===VIEW.mode)return;if(m==='free'){const f=VIEW.fc,d=new THREE.Vector3();f.pos.copy(camera.position);camera.getWorldDirection(d);f.yaw=Math.atan2(d.x,d.z);f.pitch=-Math.asin(Math.max(-1,Math.min(1,d.y)));}
+  if(VIEW.mode==='first'&&m!=='first'){VIEW.pitch=0.493;}
+  if(m==='first')VIEW.fp=0.08;VIEW.mode=m;VIEW.vy=0;drawViewBtn();roomSnap=true;
+  const touch=!document.body.classList.contains('desk'),how=touch?'Drag on the screen to look around.':'Move the mouse to look around (click the game first).';
+  actionbar(VIEWNAME[m]+(m==='free'?': fly with the joystick'+(touch?' and the arrow buttons. ':', Space and Shift. ')+how:'. '+how));}
+function cycleView(){if(stage!=='play'||cut||dOpen)return;setView({back:'first',first:'free',free:'back'}[VIEW.mode]);clickSnd&&clickSnd();}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v'&&!e.repeat&&stage==='play'&&!dOpen&&!anyPanel())cycleView();});
+
+// ---------- the free camera flies; the first-person camera sits in your head ----------
+function freeMove(ix,iz,dt){const f=VIEW.fc,sp=9*dt,cp=Math.cos(f.pitch),fw=new THREE.Vector3(Math.sin(f.yaw)*cp,-Math.sin(f.pitch),Math.cos(f.yaw)*cp),rt=rightOf(f.yaw);
+  f.pos.addScaledVector(fw,-iz*sp).addScaledVector(rt,ix*sp);const up=(keys[' ']?1:0)-(keys.shift?1:0)+VIEW.vy;f.pos.y+=up*sp;
+  f.pos.x=Math.max(GX0+4,Math.min(GX0+NX-4,f.pos.x));f.pos.z=Math.max(GZ0+4,Math.min(GZ0+NZ-4,f.pos.z));f.pos.y=Math.max(groundY(f.pos.x,f.pos.z)+0.6,Math.min(f.pos.y,140));}
+function freeCam(dt){if(VIEW.vy)freeMove(0,0,dt);const f=VIEW.fc,cp=Math.cos(f.pitch);camera.position.copy(f.pos);camera.lookAt(f.pos.x+Math.sin(f.yaw)*cp,f.pos.y-Math.sin(f.pitch),f.pos.z+Math.cos(f.yaw)*cp);}
+function fpCam(){const p=player.position,e=new THREE.Vector3(p.x,p.y+1.8,p.z),cp=Math.cos(VIEW.fp);camera.position.copy(e);camera.lookAt(e.x+Math.sin(camYaw)*cp,e.y-Math.sin(VIEW.fp),e.z+Math.cos(camYaw)*cp);}
+// behind you: the camera circles your head; at the starting angle it sits exactly where it always did
+// (looking up: the camera stays low behind you and tilts up at the sky, instead of diving under your head)
+function backCamPos(p,f,th){const D=6.13;th=Math.max(0.1,th);return new THREE.Vector3(p.x-f.x*D*Math.cos(th),p.y+1.4+D*Math.sin(th),p.z-f.z*D*Math.cos(th));}
+function backLook(p,f,th){const c=backCamPos(p,f,th),ph=th-0.088-(th<0.1?(0.1-th)*0.8:0),cp=Math.cos(ph);return c.set(c.x+f.x*cp*7.6,c.y-Math.sin(ph)*7.6,c.z+f.z*cp*7.6);}
+const firstOn=()=>VIEW.mode==='first'&&camMode==='chase'&&stage==='play'&&!curRoom&&!cut&&!FISH.o;
+
+// ---------- every frame ----------
+function viewTick(){const fp=firstOn();if(fp&&player.visible&&!BINO.on){player.visible=false;VIEW.hid=true;}else if(!fp&&VIEW.hid){VIEW.hid=false;if(!BINO.on)player.visible=true;}
+  if(VIEW.mode==='free'&&(cut||stage!=='play'||FISH.o))setView('back');
+  if(document.pointerLockElement===$('c')&&(stage!=='play'||dOpen||cut||anyPanel()||inputLock))document.exitPointerLock();
+  if(stage==='play'&&chapter==='free'&&!cut&&!dOpen&&!VIEW.told.hint){VIEW.told.hint=true;if(!store.get('ev_viewtip')){store.set('ev_viewtip','1');
+    setTimeout(()=>tip(document.body.classList.contains('desk')?'Click the game to look around with the mouse. V or the View button changes the camera.':'Drag on the screen to look around. The View button changes the camera.'),14000);}}}
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
@@ -4103,7 +4174,7 @@ function frame(now){
   let mx=0,mz=0,fwdIn=0;
   if(stage==='play'&&!dOpen&&!inputLock&&!ownP&&wakePhase==='up'&&dizzyT<=0){
     const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jv.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jv.y;
-    if(BINO.on)binoSteer(ix,iz,dt);else if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
+    if(BINO.on)binoSteer(ix,iz,dt);else if(VIEW.mode==='free'&&camMode==='chase')freeMove(ix,iz,dt);else if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
   const moving=len>0.1;lastP.copy(p);
   if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
@@ -4113,6 +4184,7 @@ function frame(now){
     else if(ok(nx,nz)){p.x=nx;p.z=nz;}else if(ok(nx,p.z))p.x=nx;else if(ok(p.x,nz))p.z=nz;
     player.rotation.y=lerpA(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));}
   if(stage==='play'&&!cut&&!ownP)skateGlide(p,moving,dt);
+  if(VIEW.mode==='first'&&camMode==='chase'&&!ownP&&!cut&&stage==='play')player.rotation.y=camYaw;   // in first person you face where you look
   if(autoWalk){autoWalk.t+=dt;const k=Math.min(1,autoWalk.t/autoWalk.dur),a=autoWalk.a,b=autoWalk.b;p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;player.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);}
   if(stage==='play'&&chapter!=='dock'&&!cut&&!ownP&&!DEV.noclip&&!(DEV.fly&&p.y>groundY(p.x,p.z)+3)){resolve(p,0.5);bumpPenguins(p,0.5);}
   if(stage==='play'&&DEV.fly){const up=(keys[' ']||keys.r||DEV.vy>0?1:0)-(keys.shift||keys.c||DEV.vy<0?1:0);p.y+=up*(DEV.fast?16:8)*dt;p.y=Math.max(p.y,standY(p.x,p.z));}
@@ -4121,7 +4193,7 @@ function frame(now){
   const pvx=(p.x-lastP.x)/Math.max(dt,1e-4),pvz=(p.z-lastP.z)/Math.max(dt,1e-4);
   // walking into or out of a house switches to an indoor camera by the door, looking into the room
   {let r=stage==='play'&&!cut&&camMode==='chase'&&!FISH.o?roomAt(p.x,p.z):(cut&&cutRoom)||null;if(r&&p.y>r.y+2.4)r=null;if(r!==curRoom){curRoom=r;roomSnap=true;camYaw=r?r.rot+Math.PI:player.rotation.y;}}
-  if(camMode==='chase'&&moving&&!curRoom)camYaw=lerpA(camYaw,player.rotation.y,dt*(fwdIn>0.2?1.6:0.35));
+  if(camMode==='chase'&&moving&&!curRoom&&VIEW.mode==='back'&&!lookedLately())camYaw=lerpA(camYaw,player.rotation.y,dt*(fwdIn>0.2?1.6:0.35));   // (not once you look around yourself)
   if(stage==='creator'){player.rotation.y+=dt*0.7;if(!returnToPlay&&!MENU.paused)p.set(70,groundY(70,6),6);}
   const walking=moving||!!autoWalk,want=stage==='creator'?1:walking?1:0;
   amp+=(want-amp)*Math.min(1,dt*10);walkT+=dt*W.f*amp;
@@ -4288,7 +4360,7 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);updateBirds(dt);updateSeals(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);lifeTick(dt);
+  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);lifeTick(dt);viewTick();
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock&&!ownP&&!CL.on){let bd=3.4;   // nobody to talk to while you're climbing
@@ -4345,6 +4417,7 @@ function frame(now){
   else if(FISH.o){// reeling in: a side-on view of the player, the rod and the catch
     const it=FISH.o.g.position,mx=(p.x+it.x)/2,mz=(p.z+it.z)/2,dx=it.x-p.x,dz=it.z-p.z,dl=Math.hypot(dx,dz)||1,wp=new THREE.Vector3(mx-dz/dl*7.5-dx/dl*1.5,p.y+3.6,mz+dx/dl*7.5-dz/dl*1.5);
     camPos.lerp(wp,Math.min(1,dt*3));camera.position.copy(camPos);camera.lookAt(mx,p.y+1.0,mz);fov=50;}
+  else if(VIEW.mode==='free'&&stage==='play'){freeCam(dt);fov=62;camPos.copy(camera.position);}   // the free camera (p75_camera)
   else if(curRoom&&stage==='play'){// indoors: the camera stays inside the room, high up on the far side from you, looking at you
     const R=curRoom,[plx,plz]=toLocal(R,p.x,p.z),pd=Math.hypot(plx,plz);
     // the camera swings round the room at a steady pace (never through the middle)
@@ -4357,11 +4430,12 @@ function frame(now){
     if(roomSnap){camPos.copy(wp);roomSnap=false;}else camPos.lerp(wp,Math.min(1,dt*4));camera.position.copy(camPos);camera.lookAt(p.x,p.y+1.2,p.z);fov=64;
     // controls follow the camera, but only once you let go (so walking in a straight line never flips round)
     if(!moving&&R.kind!=='big')camYaw=Math.atan2(p.x-camPos.x,p.z-camPos.z);}
-  else{const f=fwdOf(camYaw),wp=new THREE.Vector3(p.x-f.x*5.4,p.y+4.3,p.z-f.z*5.4);
+  else if(VIEW.mode==='first'){fpCam();fov=70;camPos.copy(camera.position);if(BINO.on){binoCam();fov=BINO.fov;}}
+  else{const f=fwdOf(camYaw),wp=backCamPos(p,f,VIEW.pitch),lk=backLook(p,f,VIEW.pitch);
     // keep the camera out of cliffs and mountains: walk back along the line and stop before solid ground
-    for(let k=1;k<=10;k++){const u=k/10,x=p.x+(wp.x-p.x)*u,z=p.z+(wp.z-p.z)*u,y=p.y+1.4+(wp.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y))){if(k<7)camYaw=lerpA(camYaw,player.rotation.y,Math.min(1,dt*2.5));const v=Math.max(0.25,(k-1)/10);wp.set(p.x+(wp.x-p.x)*v,p.y+1.4+(wp.y-p.y-1.4)*v+0.6,p.z+(wp.z-p.z)*v);break;}}
+    for(let k=1;k<=10;k++){const u=k/10,x=p.x+(wp.x-p.x)*u,z=p.z+(wp.z-p.z)*u,y=p.y+1.4+(wp.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y))){if(k<7&&!lookedLately())camYaw=lerpA(camYaw,player.rotation.y,Math.min(1,dt*2.5));const v=Math.max(0.25,(k-1)/10);wp.set(p.x+(wp.x-p.x)*v,p.y+1.4+(wp.y-p.y-1.4)*v+0.6,p.z+(wp.z-p.z)*v);break;}}
     if(camPos.distanceTo(wp)>9||roomSnap){camPos.copy(wp);roomSnap=false;}
-    camPos.lerp(wp,Math.min(1,dt*6));camera.position.copy(camPos);camera.lookAt(p.x+f.x*1.6,p.y+1.3,p.z+f.z*1.6);fov=54;if(BINO.on){binoCam();fov=BINO.fov;}}
+    camPos.lerp(wp,Math.min(1,dt*6));camera.position.copy(camPos);camera.lookAt(lk);fov=54;if(BINO.on){binoCam();fov=BINO.fov;}}
   if(shake>0){shake=Math.max(0,shake-dt*0.12);camera.position.x+=(rnd()-.5)*shake;camera.position.y+=(rnd()-.5)*shake;}
   if(Math.abs(camera.fov-fov)>0.01){camera.fov=fov;camera.updateProjectionMatrix();}
   const focus=stage==='intro'?(INT.ph==='in'?CABIN.position:ship.position):camMode==='cut'?camCut.look:p;snow.visible=!(stage==='intro'&&INT.ph==='in')&&!curRoom;
