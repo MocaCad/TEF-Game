@@ -53,12 +53,12 @@ A day lasts 10 real minutes, then night falls for 10 more, with a sunset and a s
 
 ## The market, pebbles and item uses
 
-Penguins pay in pebbles. You earn them by recycling trash at the barrel (2 each), selling things at any market stall, feeding or tickling penguins, giving them shells, and finishing quests. Everything in your bag does something:
+Penguins pay in pebbles. You earn them by recycling trash at the recycling bins (2 each), selling things at any market stall, feeding or tickling penguins, giving them shells, and finishing quests. Everything in your bag does something:
 
 | Item | What it does |
 |---|---|
 | Fish, silverfish, squid, krill | Eat it to warm up, or feed it to a penguin |
-| Bottle, can, bag, net | Recycle at the barrel for pebbles |
+| Bottle, can, bag, net | Recycle at the recycling bins for pebbles |
 | Rope + planks | Craft a sled (2 rope, 4 planks), then ride it to zoom over the snow |
 | Feather | Tickle a penguin |
 | Shell | Give it to a penguin, which gives you pebbles back |
@@ -73,9 +73,11 @@ At the market you can buy buffs that last a few minutes (Hot krill soup, Snow gr
 
 ## After the Elder's story
 
-When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. The glacier is melting: meltwater pours off it, there are pools on the sea ice, and a sheet of sea ice has already cracked. While the chicks' parents tell you about it, the sheet breaks away and drifts off: an icequake. The shaking breaks a giant icicle off the glacier, and it falls across the ice like a wall, cutting the chicks off behind it, with a strip of open water in front. Two seconds later the parents turn to you for help. Grab the ice axes, jump the water and climb the wall. Lumps of ice break off the top of the icicle and tumble down at you: time slows down and a round button pops up for about ten seconds on the side you should dodge to. Hold Q to dodge left or E to dodge right (on a tablet, hold the button). Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens on the cliff top by the ice arch.
+When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. The glacier is melting: meltwater pours off it, there are pools on the sea ice, and a sheet of sea ice has already cracked. While the chicks' parents tell you about it, the sheet breaks away and drifts off: an icequake. The shaking breaks a giant icicle off the glacier, and it falls across the ice like a wall, cutting the chicks off behind it, with a strip of open water in front. Two seconds later the parents turn to you for help. Grab the ice axes, jump the water and climb the wall. Lumps of ice break off the top of the icicle and tumble down at you: time slows down and a round button pops up for about ten seconds on the side you should dodge to. Hold Q to dodge left or E to dodge right (on a tablet, hold the button). Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens by the junk from the shipwreck, outside the ice arch.
 
-The valley also has a cave inside a rocky, snow-capped mountain (on the map), and the path where you chase the chicks runs through a canyon of icicles.
+The valley also has a cave inside a rocky, snow-capped mountain (on the map). Three treasure chests in its chamber hold pebbles, rope, planks, squid and a TEF pin; walk up to one and press **Open**. The path where you chase the chicks runs through a canyon of icicles.
+
+At the west end of the valley, past the small igloo, a road climbs through the hills to a closed gate. It leads to the next lands, which are coming soon.
 
 ## The TEF Station and its quests
 
