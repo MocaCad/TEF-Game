@@ -1,6 +1,6 @@
 # Earth Voyagers: Antarctica
 
-Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Foundation (TEF) community by Syed Ibraheem. This first chapter is set in Antarctica.
+Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Foundation (TEF) community by MocaCad. This first chapter is set in Antarctica.
 
 You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
@@ -149,4 +149,4 @@ The dialogue can be voiced, including the player's own answers when they play as
 - 3D engine: [three.js](https://threejs.org) r128, MIT licence (see `lib/LICENSE-three.js.txt`)
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
 - Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font Licence
-- Story, characters, penguin town and code: Syed Ibraheem, built with Claude
+- Story, characters, penguin town and code: MocaCad, built with Claude

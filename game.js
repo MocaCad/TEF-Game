@@ -2312,7 +2312,7 @@ function pVoice(key,done,minMs=0,onStart){const p=pvPrefix();if(!p){if(done)setT
 
 // ---------- credits (edit credits.json to add the voice cast's names) ----------
 let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
-  {heading:'Created by',names:['Syed Ibraheem']},
+  {heading:'Created by',names:['MocaCad']},
   {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon']},
   {heading:'Made for',names:['The Earth Foundation (TEF) community'],logos:['img/globe-turquoise.png','img/earth-foundation-teal.png']},
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
