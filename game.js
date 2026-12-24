@@ -3006,11 +3006,17 @@ function makeBear(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0),C=0x2a2f3c,C2=0x1
   outline(b,0.05);return {g,b,h,teeth,shoulder:new THREE.Vector3(0.62,2.12,0.4)};}
 const BEAR=makeBear();BEAR.g.visible=false;
 // ---------- dialogue for this chapter ----------
-WHO.mother='Penguin mother';WHO.bear='???';WHO.bird='Strange bird';WHO.hq='TEF Headquarters';
+WHO.mother='Penguin mother';WHO.father='Penguin father';WHO.bear='???';WHO.bird='Strange bird';WHO.hq='TEF Headquarters';
 D.end={who:'elder',e:'proud',t:"Rest now, young voyager. You can stay with us as long as you like.",c:[["Next",'rest','happy',()=>{storyDone=true;eMark.visible=false;elderPointT=9;}]]};
 D.rest={who:'elder',e:'happy',t:"Go rest in that cabin.",c:[["Great! I will rest in the cabin. Thanks, Elder!",null,'happy',()=>{elderPointT=3;if(EPI.k<1)startRest();}]]};
 D.elder_morning={who:'elder',e:'happy',t:"Good morning, young voyager! Did you sleep well? The little ones are playing on the ice at the end of the bay.",c:[["Morning, Elder!",null,'happy']]};
 D.elder_day={who:'elder',e:'proud',t:"You saved the little ones! The whole colony saw it. The TEF Station up the hill may need your help next.",c:[["I'll go and see!",null,'determined']]};
+// at the bay, before the icequake: the chicks' parents talk about the melting ice
+D.melt1={who:'mother',e:'happy',t:"Oh, hello! You're the voyager everyone is talking about. Our little ones love playing out on the ice.",c:[["They look so happy out there!",null,'happy']]};
+D.melt2={who:'father',e:'worried',t:"Enjoy it while it lasts. This ice isn't what it used to be.",c:[["What do you mean?",null,'neutral']]};
+D.melt3={who:'father',e:'worried',t:"Look at the glacier. It never used to drip like that. Now the meltwater pours off it all day long.",c:[["The glacier is melting...",null,'frightened']]};
+D.melt4={who:'mother',e:'worried',t:"And the sea ice gets thinner every year. Big sheets crack off and drift away, and when they break, the whole shore shakes.",c:[["Because the planet keeps getting warmer...",null,'determined']]};
+D.melt5={who:'father',e:'worried',t:"Did you feel that? It's happening again! Hold on, everyone!",c:[["Whoa! The ice is moving!",null,'frightened']]};
 D.mother_plea={who:'mother',e:'sad',t:"Please save our chicks! My children!",c:[["Leave it to me!",null,'determined']]};
 D.parents_thanks={who:'mother',e:'happy',t:"Thank you so much!",c:[["No worries! I did what I could to help you.",null,'happy']]};
 D.bear1={who:'bear',e:'angry',t:"I will make you humans regret what you have done.",c:[["Next",null,'frightened']]};
@@ -3018,7 +3024,7 @@ D.bird1={who:'bird',e:'neutral',t:"Master, wait. He will come to us soon.",c:[["
 // the voyager's own story lines (in the "You" box, like the tap lines)
 Object.assign(SAYS,{st_morning_1:["Ahh... what a great night's sleep.",'happy'],st_morning_2:["After all that tiring adventure, I've finally rested.",'happy'],
   st_trust:["Great, I have their trust now. Now I need to do more good deeds for the greater good of the planet.",'determined'],
-  st_dodge:["I need to dodge them quickly!",'frightened'],st_top:["Oh... Finally...",'frightened'],st_kiddos:["Don't worry, kiddos. I will save you.",'determined']});
+  st_dodge:["I need to dodge them quickly!",'frightened'],st_quake:["An icequake! The melting ice broke away and shook the whole shore!",'frightened'],st_top:["Oh... Finally...",'frightened'],st_kiddos:["Don't worry, kiddos. I will save you.",'determined']});
 // portraits for the new speakers
 function drawBearPortrait(){const r=pctx('portE');r('#0b0d14',4,4,56,56);r('#2a2f3c',12,16,40,36);r('#1d212b',10,10,10,10);r('#1d212b',44,10,10,10);r('#1d212b',22,34,20,14);r('#07080b',28,36,8,5);
   r('#ff5a3c',20,26,8,3);r('#ff5a3c',36,26,8,3);r('#eeeeee',24,45,16,3);}
@@ -3314,17 +3320,21 @@ document.querySelectorAll('.pebIcon').forEach(i=>i.src=ICONS.pebble);
 
 // ======================================================================
 // THE ICE RESCUE (from the voice script), at the south end of the big bay.
-// A giant icicle breaks off the glacier, splits the sea ice in two and lies across it like a huge wall,
-// with the chicks stuck on the far side. You climb it dodging falling ice, rest on top, climb down,
-// rope the chicks, climb back up and loosen the rope: they dive into the water in front of the wall
-// and swim to their parents. Then, at the entrance to the valley, a shadow is watching...
+// The glacier is melting: meltwater pours off it, and a sheet of sea ice has already cracked off. While the
+// chick's parents tell you about it, the sheet breaks away and drifts off, and the icequake shakes a giant
+// icicle off the glacier. It lies across the ice like a huge wall, with the chicks stuck on the far side.
+// You climb it dodging ice that breaks off the top, rest, climb down, rope the chicks, climb back up and
+// loosen the rope: they dive into the water in front of the wall and swim to their parents.
+// Then, on the cliff top by the ice arch, a shadow is watching...
 // ======================================================================
 const BAY=WX.bay;
 // ---------- the giant icicle: hanging under the glacier's lip, then lying across the ice ----------
-// local frame: origin at the tip, axis +Y to the thick broken base
-const ICL={L:26,RB:8.5,RT:1.7,th:-1.478,hang:new THREE.Vector3(BAY.X0,GY+2.4,BAY.ZT),rest:new THREE.Vector3(BAY.X0,GY+1.0,BAY.ZT)};
+// local frame: origin at the tip, axis +Y to the thick broken base. It stays thick for most of its length and tapers fast to the tip.
+const ICL={L:30,RB:13.5,RT:2.4,th:-1.478,hang:new THREE.Vector3(BAY.X0,GY+2.4,BAY.ZT),rest:new THREE.Vector3(BAY.X0-4,GY+1.0,BAY.ZT),hanging:true};
+const WXC=ICL.rest.x;   // the lying wall's axis
+const icR=y=>ICL.RT+(ICL.RB-ICL.RT)*Math.sqrt(clamp(y/ICL.L,0,1));
 ICL.g=(()=>{const g=new THREE.Group(),cells=[];
-  for(let j=-1;j<=ICL.L;j++){const y=j+0.5,r=j<0?0.7:ICL.RT+(ICL.RB-ICL.RT)*Math.min(1,y/ICL.L),R=Math.ceil(r);
+  for(let j=-1;j<=ICL.L;j++){const y=j+0.5,r=j<0?0.7:icR(y),R=Math.ceil(r);
     for(let i=-R;i<=R;i++)for(let k=-R;k<=R;k++){const d=Math.hypot(i,k);if(d>r)continue;
       if(j>=0&&j<ICL.L-1&&d<r-1.25)continue;                       // hollow inside: only the skin is drawn
       if(j===ICL.L&&(d>r*0.8||hsh(i+40,k+40)<0.45))continue;         // the broken, jagged base
@@ -3333,28 +3343,31 @@ ICL.g=(()=>{const g=new THREE.Group(),cells=[];
   cells.forEach(([i,y,k,an],n)=>{m4.compose(new THREE.Vector3(i,y,k),q,one);im.setMatrixAt(n,m4);const streak=Math.sin(an*7+y*0.15)>0.75,v=0.86+hsh(i*7+n%5,k*3)*0.12;
     col.setRGB(streak?v*0.86:v*0.93,streak?v*0.95:v*0.99,1);im.setColorAt(n,col);});
   im.castShadow=!LITE;im.receiveShadow=true;g.add(im);scene.add(g);return g;})();
-function icicleHang(){ICL.g.position.copy(ICL.hang);ICL.g.rotation.set(0,0,0);}
-function icicleRest(){ICL.g.position.copy(ICL.rest);ICL.g.rotation.set(ICL.th,0,0);}
+function icicleHang(){ICL.g.position.copy(ICL.hang);ICL.g.rotation.set(0,0,0);ICL.hanging=true;}
+function icicleRest(){ICL.g.position.copy(ICL.rest);ICL.g.rotation.set(ICL.th,0,0);ICL.hanging=false;}
 icicleHang();
 // the lying icicle as a wall: at a given z, its axis height and radius
 const WALL={ca:Math.cos(ICL.th),sa:-Math.sin(ICL.th)};
-function wallAt(z){const a=clamp((ICL.rest.z-z)/WALL.sa,0,ICL.L);return {a,r:ICL.RT+(ICL.RB-ICL.RT)*a/ICL.L,cy:ICL.rest.y+WALL.ca*a};}
+function wallAt(z){const a=clamp((ICL.rest.z-z)/WALL.sa,0,ICL.L);return {a,r:icR(a),cy:ICL.rest.y+WALL.ca*a};}
 // a point on the wall's surface: phi 0 = east (your side), PI/2 = the top, PI = west (the chicks' side)
-function facePt(z,phi,off){const w=wallAt(z),rr=w.r+(off||0);return new THREE.Vector3(BAY.X0+rr*Math.cos(phi),w.cy+rr*Math.sin(phi),z);}
+function facePt(z,phi,off){const w=wallAt(z),rr=w.r+(off||0);return new THREE.Vector3(WXC+rr*Math.cos(phi),w.cy+rr*Math.sin(phi),z);}
 function phiFoot(z,east){const w=wallAt(z),s=Math.asin(clamp((GY+0.05-w.cy)/w.r,-1,1));return east?s:Math.PI-s;}
-const footX=(z,east)=>{const w=wallAt(z),h=w.cy-GY,dx=Math.sqrt(Math.max(0,w.r*w.r-h*h));return BAY.X0+(east?dx:-dx);};
+const footX=(z,east)=>{const w=wallAt(z),h=w.cy-GY,dx=Math.sqrt(Math.max(0,w.r*w.r-h*h));return WXC+(east?dx:-dx);};
+const CLOFF=1.25;   // how far the climber stays off the ice (the blocks stick out, and so does your big head)
 // ---------- the sea ice at the bay's south end, the crack of open water, and the crate with the ice axes ----------
-const BAYICE=box(scene,24,0.6,37,0xe6f1fb,-189.5,GY-0.26,54.5,false);BAYICE.visible=false;
-function onBayIce(x,z){return BAYICE.visible&&x>-201.5&&x<-177.5&&z>36&&z<73;}
-const CRACKW=(()=>{const za=36,zb=71,xa=footX(za,true)+0.15,xb=footX(zb,true)+0.15,W=3.6,L=Math.hypot(xb-xa,zb-za);
-  const m=new THREE.Mesh(BOX,new THREE.MeshPhongMaterial({color:0x163f66,emissive:0x081a2c,shininess:80,specular:0x88bbe0}));m.scale.set(W,0.08,L);
-  m.position.set((xa+xb)/2+W/2,GY+0.06,(za+zb)/2);m.rotation.y=Math.atan2(xb-xa,zb-za);m.visible=false;scene.add(m);
-  // jagged ice along both edges of the crack
-  const ed=new THREE.Group();for(let z=za;z<zb;z+=0.9){const t=(z-za)/(zb-za),x=xa+(xb-xa)*t;for(const o of[0,W])if(hsh(z*3|0,o|0)>0.3){const b=box(ed,0.6+hsh(z|0,7)*0.5,0.35,0.7,0xf4faff,x+o+(o?0.25:-0.25),GY+0.12,z,false);b.rotation.y=hsh(z|0,o|0)*2;}}
-  ed.visible=false;scene.add(ed);return {m,ed,W,xa,xb,za,zb,east:z=>xa+(xb-xa)*clamp((z-za)/(zb-za),0,1)+W};})();
+const BAYICE=box(scene,28.5,0.6,37,0xe6f1fb,-191.75,GY-0.26,54.5,false);BAYICE.visible=false;
+function onBayIce(x,z){return BAYICE.visible&&x>-206&&x<-177.5&&z>36&&z<73;}
+// the strip of open water along the foot of the fallen icicle, on your side
+const CRACKW=(()=>{const za=34,zb=71,W=3.6,m=new THREE.Group(),segs=[],mat=new THREE.MeshPhongMaterial({color:0x163f66,emissive:0x081a2c,shininess:80,specular:0x88bbe0});
+  for(let z=za;z<zb;z+=1.5){const s=new THREE.Mesh(BOX,mat);s.scale.set(W,0.08,1.62);s.position.set(footX(z+0.75,true)+0.15+W/2,GY+0.06,z+0.75);m.add(s);segs.push(s);}
+  m.visible=false;scene.add(m);
+  const ed=new THREE.Group();for(let z=za;z<zb;z+=0.9){const x=footX(z,true)+0.15;for(const o of[0,W])if(hsh(z*3|0,o|0)>0.3){const b=box(ed,0.6+hsh(z|0,7)*0.5,0.35,0.7,0xf4faff,x+o+(o?0.25:-0.25),GY+0.12,z,false);b.rotation.y=hsh(z|0,o|0)*2;}}
+  ed.visible=false;scene.add(ed);
+  const C={m,ed,W,za,zb,east:z=>footX(clamp(z,za,zb),true)+0.15+W};
+  C.setOpen=k=>{segs.forEach(s=>{s.scale.x=Math.max(0.05,W*k);s.position.x=footX(s.position.z,true)+0.15+W*k/2;});};return C;})();
 const ZC=47.2;   // where you climb
-const LAKE={meet:new THREE.Vector3(-164.5,GY,ZC+2.5),axes:new THREE.Vector3(-166.8,GY,ZC-3.8),bank:()=>CRACKW.east(ZC)+0.6};
-const PARENTS=[blockPenguin(-169.2,ZC-0.8,-Math.PI/2,1.12),blockPenguin(-169.4,ZC+1.6,-Math.PI/2,1.2)];PARENTS.forEach(o=>o.g.visible=false);
+const LAKE={meet:new THREE.Vector3(CRACKW.east(ZC)+6.2,GY,ZC+2.5),axes:new THREE.Vector3(CRACKW.east(ZC-3.8)+3.6,GY,ZC-3.8),bank:()=>CRACKW.east(ZC)+0.6};
+const PARENTS=[blockPenguin(-168.8,ZC-0.8,-Math.PI/2,1.12),blockPenguin(-169.0,ZC+1.6,-Math.PI/2,1.2)];PARENTS.forEach(o=>o.g.visible=false);   // the mother, the father
 const AXSPOT=grp(scene,LAKE.axes.x,GY,LAKE.axes.z);AXSPOT.visible=false;box(AXSPOT,1.1,0.6,0.7,0x8a5a36,0,0.3,0);
 function axeMesh(){const g=new THREE.Group();box(g,0.07,0.75,0.07,0x6d4429,0,0,0);box(g,0.08,0.1,0.48,0x9aa3ad,0,0.36,0.12);box(g,0.06,0.06,0.16,0x5d6673,0,0.36,-0.14);return g;}
 {const a=axeMesh(),b=axeMesh();a.rotation.z=1.4;a.position.set(-0.2,0.66,0);b.rotation.z=1.6;b.position.set(0.25,0.66,0.12);AXSPOT.add(a,b);AXSPOT.userData.ax=[a,b];}
@@ -3364,103 +3377,181 @@ function holdAxes(on){if(HANDAX){HANDAX.forEach(m=>m.parent&&m.parent.remove(m))
 const ROPE=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3)),new THREE.LineBasicMaterial({color:0xd9a86a}));ROPE.visible=false;ROPE.frustumCulled=false;scene.add(ROPE);
 // the penguins who used to stand along this shore have moved up the coast (they would be in the glacier, the crack and the wall)
 for(const a of PG)if(a.x<-160&&a.z>36)a.gone=true;
+// Fin moves up the coast too, next to the other fishers, so the icicle doesn't land on her
+const FINHOME=(()=>{const g=NPC.fin.g.position;return {x:g.x,z:g.z,col:colliders.find(c=>Math.abs((c.x0+c.x1)/2-g.x)<0.01&&Math.abs((c.z0+c.z1)/2-g.z)<0.01)};})();
+function moveFin(away){const z=away?25.6:FINHOME.z,x=away?edgeX(25.6)+2.4:FINHOME.x,o=NPC.fin.g;o.position.set(x,away?groundY(x,z):o.position.y,z);if(FINHOME.col)Object.assign(FINHOME.col,{x0:x-0.6,x1:x+0.6,z0:z-0.6,z1:z+0.6});}
 // the shore stays clear: keep out of the glacier, and (after the crash) out of the crack and the chicks' side
 let BAYCOLS=0;
-function bayColliders(stage){if(stage<=BAYCOLS)return;if(stage>=1&&BAYCOLS<1)colliders.push({x0:-205,x1:-178.2,z0:36,z1:74});
-  if(stage>=2&&BAYCOLS<2){colliders.push({x0:-205,x1:CRACKW.east(50)-0.3,z0:36,z1:50},{x0:-205,x1:CRACKW.east(60)-0.3,z0:50,z1:60},{x0:-205,x1:CRACKW.east(71)-0.3,z0:60,z1:74});}BAYCOLS=stage;}
+function bayColliders(stage){if(stage<=BAYCOLS)return;if(stage>=1&&BAYCOLS<1)colliders.push({x0:-210,x1:-178.2,z0:36,z1:74});
+  if(stage>=2&&BAYCOLS<2)for(let z=34;z<74;z+=2)colliders.push({x0:-210,x1:Math.min(CRACKW.east(z),CRACKW.east(z+2))-0.3,z0:z,z1:z+2});BAYCOLS=stage;}
+// ---------- the melting: meltwater pouring off the glacier, pools on the sea ice, drips, and a sheet of ice that has cracked off ----------
+const MELT=(()=>{const M={on:false,t:0,falls:[],drips:[],ponds:new THREE.Group()};scene.add(M.ponds);M.ponds.visible=false;
+  const wmat=new THREE.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.72,depthWrite:false}),gmat=new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:0.22,depthWrite:false}),smat=new THREE.MeshBasicMaterial({color:0xf4fdff,transparent:true,opacity:0.92,depthWrite:false}),
+    pmat=new THREE.MeshPhongMaterial({color:0x58aee2,emissive:0x0c2a44,shininess:100,specular:0xcfeeff});
+  const pond=(par,x,y,z,r)=>{for(const [w,d,a] of [[2,1.4,0],[1.4,2,0.4],[1.6,1.6,0.8]]){const m=new THREE.Mesh(BOX,pmat);m.scale.set(w*r,0.03,d*r);m.position.set(x,y,z);m.rotation.y=a+hsh(x|0,z|0);par.add(m);}};
+  for(const dx of [-17,-23,-28,16,22,27]){const x=BAY.X0+dx,ax=Math.abs(dx),top=GY+BAY.TOPY-Math.max(0,ax-13)*2.3-0.8,lean=ax<15?15:Math.max(0,15-(ax-15)*2.5),z=BAY.CZ-lean-0.6,
+      onIce=x>-206&&x<-177.5&&z<73,yb=onIce?GY+0.05:Math.max(GY+0.05,groundY(x,z)+0.05),h=top-yb,g=new THREE.Group(),wd=ax>25?1.0:1.6;
+    const c=new THREE.Mesh(BOX,wmat);c.scale.set(wd,h,0.4);c.position.set(x,yb+h/2,z);g.add(c);const gl=new THREE.Mesh(BOX,gmat);gl.scale.set(wd*2.2,h,0.3);gl.position.set(x,yb+h/2,z+0.1);g.add(gl);
+    const st=[];for(let j=0;j<5;j++){const s=new THREE.Mesh(BOX,smat);s.scale.set(wd*0.7,2.2,0.46);s.position.set(x,top-j*h/5,z);g.add(s);st.push(s);}
+    g.visible=false;scene.add(g);pond(onIce?M.ponds:g,x,yb+0.02,z-0.4,1.3);M.falls.push({g,st,x,z,top,yb});}
+  [[-201,52,1.3],[-190,40,1.5],[-196,44,1.0],[-185,63,1.2],[-203,63,1.1]].forEach(([x,z,r])=>pond(M.ponds,x,GY+0.07,z,r));
+  // the outer sheet of sea ice: already cut off by a dark crack. The quake breaks it away and it drifts off into the bay
+  const F=new THREE.Group();box(F,15,0.6,10,0xe6f1fb,0,GY-0.26,0,false);pond(F,-3,GY+0.07,-1,1.4);pond(F,4,GY+0.07,2,1.0);
+  for(let x=-7;x<=7;x+=1.1)if(hsh(x*5|0,2)>0.35)box(F,0.6,0.3,0.6,0xf4faff,x,GY+0.12,4.8,false);
+  F.position.set(-192.5,0,31);F.visible=false;scene.add(F);M.floe=F;M.home=F.position.clone();M.away=new THREE.Vector3(-202.5,0,28.8);M.awayRot=0.18;
+  M.crack=box(scene,15.4,0.05,0.42,0x123553,-192.5,GY+0.07,36,false);M.crack.visible=false;
+  for(let i=0;i<14;i++){const d=new THREE.Mesh(BOX,smat);d.scale.set(0.12,0.32,0.12);d.visible=false;scene.add(d);M.drips.push(d);}
+  return M;})();
+function meltShow(on,drifted){MELT.on=on;MELT.ponds.visible=on;MELT.falls.forEach(f=>f.g.visible=on);MELT.floe.visible=on;
+  if(drifted){MELT.floe.position.copy(MELT.away);MELT.floe.rotation.y=MELT.awayRot;MELT.crack.visible=false;}else{MELT.floe.position.copy(MELT.home);MELT.floe.rotation.y=0;MELT.crack.visible=on;MELT.crack.scale.z=1;}}
+function drip(x,y,z,yb){const d=MELT.drips.find(d=>!d.visible);if(!d)return;d.position.set(x,y,z);d.userData.v=0;d.userData.yb=yb;d.visible=true;}
+function meltTick(dt){if(!MELT.on)return;const t=(MELT.t+=dt);
+  MELT.falls.forEach((f,i)=>{const h=f.top-f.yb;f.st.forEach(s=>{let y=s.position.y-dt*9;if(y<f.yb+0.9)y+=h-1.8;s.position.y=y;});if((t+i*0.13)%0.4<dt)puff(f.x,f.yb+0.3,f.z-0.5,2,0.6);});
+  if(ICL.hanging&&t%0.5<dt)drip(ICL.hang.x+(rnd()-.5)*0.8,ICL.hang.y-0.3,ICL.hang.z+(rnd()-.5)*0.8,GY+0.05);   // even the giant icicle is dripping
+  if(t%0.3<dt){const x=BAY.X0+(rnd()-.5)*24;drip(x,GY+BAY.TOPY-1,BAY.CZ-15.3,GY+0.05);}                       // and the lip of the glacier
+  MELT.drips.forEach(d=>{if(!d.visible)return;d.userData.v+=24*dt;d.position.y-=d.userData.v*dt;if(d.position.y<d.userData.yb){d.visible=false;puff(d.position.x,d.userData.yb+0.2,d.position.z,1,0.3);}});
+  MELT.floe.position.y=Math.sin(t*0.9)*0.035;}
+// ---------- broken lumps of ice along the top of the fallen icicle: each falling block breaks off one of these ----------
+const CHUNKMAT=new THREE.MeshLambertMaterial({color:0xeaf6ff,emissive:0x23507a}),CRACKMAT=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x5a9ee0});   // a lump that is cracking loose glows
+function makeChunk(){const m=new THREE.Group(),c=new THREE.Mesh(BOX,CHUNKMAT);c.scale.set(1.5,1.2,1.4);m.add(c);const c2=new THREE.Mesh(BOX,CHUNKMAT);c2.scale.set(0.8,0.7,0.8);c2.position.set(0.55,0.5,-0.35);m.add(c2);outline(m,0.06);return m;}
+const CROWN=[];for(let z=41.4;z<=55.2;z+=1.15){const g=makeChunk();g.visible=false;scene.add(g);CROWN.push({g,z,used:false});}
+function lumpMat(g,m){g.traverse(o=>{if(o.isMesh&&(o.material===CHUNKMAT||o.material===CRACKMAT))o.material=m;});}
+function placeCrown(on){CROWN.forEach(c=>{c.used=false;c.g.visible=on;lumpMat(c.g,CHUNKMAT);if(on){c.g.position.copy(facePt(c.z,Math.PI/2-0.02,0.55));c.g.rotation.set(hsh(c.z*7|0,3)*0.5,hsh(c.z*5|0,9)*3,0);}});}
 // ---------- where things are, before and after the crash ----------
-const CHICKSPOT=[new THREE.Vector3(-193.2,GY+0.05,ZC-0.9),new THREE.Vector3(-193.6,GY+0.05,ZC+1.1)];
-function setupLake(after){BAYICE.visible=true;PARENTS.forEach((o,i)=>{o.g.visible=true;o.g.rotation.set(0,-Math.PI/2,0);o.g.position.set(after?-166.8:-169.2-(i?0.2:0),GY,ZC+(i?1.6:-0.8));});
+const CHICKSPOT=[new THREE.Vector3(-201.4,GY+0.05,ZC-0.9),new THREE.Vector3(-201.8,GY+0.05,ZC+1.1)];
+function setupLake(after){BAYICE.visible=true;meltShow(true,after);moveFin(true);PARENTS.forEach((o,i)=>{o.g.visible=true;o.g.rotation.set(0,-Math.PI/2,0);o.g.position.set(after?-166.8:-168.8-(i?0.2:0),GY,ZC+(i?1.6:-0.8));});
   AXSPOT.visible=!after;AXSPOT.userData.ax.forEach(m=>m.visible=true);
-  if(after){icicleRest();CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.m.scale.x=CRACKW.W;bayColliders(2);
+  if(after){icicleRest();placeCrown(true);CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);bayColliders(2);
     cubs.forEach((c,i)=>{c.ownY=false;c.settled=true;c.seq=null;c.runIn=null;c.spot=new THREE.Vector3(-165.2,GY,ZC+(i?2.6:-1.8));c.g.position.copy(c.spot);});return;}
-  icicleHang();CRACKW.m.visible=CRACKW.ed.visible=false;bayColliders(1);
+  icicleHang();placeCrown(false);CRACKW.m.visible=CRACKW.ed.visible=false;bayColliders(1);
   cubs.forEach(c=>{c.settled=false;c.lead=c.trail=c.flee=c.slide=false;c.seq=null;c.runIn=null;c.ownY=true;c.mode='play';c.g.visible=true;c.b.rotation.x=0;});}
-// ---------- step 3: the chicks at the bay, the icicle falls, the plea ----------
+// ---------- step 3: at the bay. The parents talk about the melting ice, the sea ice breaks away (an icequake), the icicle falls, the plea ----------
 function parentWave(o,on,t){if(!o.flipR)return;o.flipR.rotation.z=on?1.9+Math.sin(t*11)*0.4:0;}
-function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);camMode='cut';const M=LAKE.meet,PA=PARENTS[0].g.position;
+function parentsFace(x,z,k){PARENTS.forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(x-o.g.position.x,z-o.g.position.z),k||0.08);});}
+function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);camMode='cut';const M=LAKE.meet,MO=PARENTS[0].g.position,FA=PARENTS[1].g.position;
+  const lookAtP=()=>parentsFace(player.position.x,player.position.z);
+  // side-on two-shot of you and the parents, with the bay behind; and a shot of one parent's face, from your side
+  const two=()=>{const p=player.position,m=MO.clone().lerp(p,0.5),d=new THREE.Vector3(p.x-MO.x,0,p.z-MO.z).normalize();camCut.pos.set(m.x+d.z*5.8,GY+2.5,m.z-d.x*5.8);camCut.look.set(m.x,GY+1.3,m.z);camCut.fov=46;};
+  const faceShot=o=>{const p=player.position,d=new THREE.Vector3(p.x-o.x,0,p.z-o.z).normalize();camCut.pos.set(o.x+d.x*4.4-d.z*1.2,GY+2.2,o.z+d.z*4.4+d.x*1.2);camCut.look.set(o.x,GY+1.3,o.z);camCut.fov=42;};
+  const glacierShot=t=>{camCut.pos.set(BAY.X0+8,GY+12+Math.min(t,3)*0.6,18);camCut.look.set(BAY.X0,GY+15,70);camCut.fov=62;};
+  const floeShot=()=>{camCut.pos.set(-176,GY+8.5,43);camCut.look.set(-192,GY+0.2,33);camCut.fov=50;};
+  const turnAll=(x,z)=>{parentsFace(x,z,0.06);player.rotation.y=lerpA(player.rotation.y,Math.atan2(x-player.position.x,z-player.position.z),0.08);};
   runCut([
-    {dur:0.5,start(){player.position.set(M.x,GY,M.z);player.rotation.y=Math.atan2(PA.x-M.x,PA.z-M.z);}},
+    {dur:0.5,start(){player.position.set(M.x,GY,M.z);player.rotation.y=Math.atan2(MO.x-M.x,MO.z-M.z);}},
     // you wave to the parents, they turn and wave back
-    {dur:2.6,start(){ownPose=wavePose;},update(t){PARENTS.forEach((o,i)=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(M.x-o.g.position.x,M.z-o.g.position.z),0.06);parentWave(o,t>0.9,time+i);});
-      camCut.pos.set(M.x+3.2,GY+3.0,M.z+4.6);camCut.look.set(PA.x-6,GY+1.8,PA.z-1);camCut.fov=50;}},
-    // a deep crack from the glacier: the giant icicle is breaking off
-    {dur:2.8,start(){ownPose=null;PARENTS.forEach(o=>{parentWave(o,false);o.g.rotation.y=Math.atan2(BAY.X0-o.g.position.x,ICL.hang.z-o.g.position.z);});player.rotation.y=Math.atan2(BAY.X0-M.x,ICL.hang.z-M.z);
+    {dur:2.6,start(){ownPose=wavePose;},update(t){lookAtP();PARENTS.forEach((o,i)=>parentWave(o,t>0.9,time+i));
+      camCut.pos.set(M.x+3.2,GY+3.0,M.z+4.6);camCut.look.set(MO.x-6,GY+1.8,MO.z-1);camCut.fov=50;}},
+    // a chat about the ice
+    {until:()=>!dOpen,start(){ownPose=null;PARENTS.forEach(o=>parentWave(o,false));talk('melt1');},update(){lookAtP();two();}},
+    {until:()=>!dOpen,start(){talk('melt2');},update(){lookAtP();faceShot(FA);}},
+    // everyone looks over at the glacier: meltwater pours off it
+    {dur:2.6,update(t){turnAll(BAY.X0,ICL.hang.z);glacierShot(t);}},
+    {until:()=>!dOpen,start(){talk('melt3');},update(t){turnAll(BAY.X0,ICL.hang.z);glacierShot(2.6+t);}},
+    // and at the sheet of sea ice that has already cracked
+    {dur:1.8,update(){turnAll(-192,33);floeShot();}},
+    {until:()=>!dOpen,start(){talk('melt4');},update(){turnAll(-192,33);floeShot();}},
+    // a first tremor
+    {dur:1.6,start(){rumbleSnd(1.6,0.08);shake=Math.max(shake,0.12);face='surprised';},update(t){lookAtP();two();PARENTS.forEach((o,i)=>{o.b.position.y=Math.abs(Math.sin(time*9+i))*0.06;});}},
+    {until:()=>!dOpen,start(){talk('melt5');},update(){lookAtP();two();shake=Math.max(shake,0.05);}},
+    // the icequake: the cracked sheet breaks away and drifts off, and the whole shore shakes
+    {dur:5.4,start(){face='frightened';rumbleSnd(5.2,0.34);shake=Math.max(shake,0.55);popSnd();MELT.crack.visible=true;PARENTS.forEach(o=>o.b.position.y=0);},
+      update(t){const F=MELT.floe,h=MELT.home,k1=ease(Math.min(1,t/1.3)),k2=ease(clamp((t-1.1)/4.3,0,1));shake=Math.max(shake,0.12+0.3*(1-t/5.4));
+        F.position.set(h.x+(MELT.away.x-h.x)*k2,0,h.z-1.6*k1+(MELT.away.z-h.z+1.6)*k2);F.rotation.y=MELT.awayRot*k2;MELT.crack.scale.z=1+k1*3;MELT.crack.visible=k1<0.35;
+        if(t%0.25<0.02)puff(-199.5+rnd()*14,GY+0.3,35.6-k1,3,1.0);if(t>1.2&&t%0.4<0.02)puff(F.position.x+(rnd()-.5)*14,GY+0.2,F.position.z+5.2,2,0.8);
+        PARENTS.forEach((o,i)=>{o.b.position.y=Math.abs(Math.sin(time*10+i))*0.12;});
+        camCut.pos.set(-171,GY+15,47);camCut.look.set(-195,GY+0.5,31);camCut.fov=54;}},
+    {start(){PARENTS.forEach(o=>o.b.position.y=0);youSay('st_quake');},until(){return this.tt>1.6&&!SAY.k;},
+      update(t){this.tt=t;shake=Math.max(shake,0.08);const p=player.position;player.rotation.y=lerpA(player.rotation.y,Math.atan2(-192-p.x,33-p.z),0.1);const d=fwdOf(player.rotation.y);
+        camCut.pos.set(p.x+d.x*3.6+d.z*1.3,p.y+2.5,p.z+d.z*3.6-d.x*1.3);camCut.look.set(p.x,p.y+2.0,p.z);camCut.fov=46;}},
+    // the shaking cracks the giant icicle off the glacier
+    {dur:2.8,start(){PARENTS.forEach(o=>{o.g.rotation.y=Math.atan2(BAY.X0-o.g.position.x,ICL.hang.z-o.g.position.z);});player.rotation.y=Math.atan2(BAY.X0-M.x,ICL.hang.z-M.z);
         face='surprised';rumbleSnd(2.6,0.2);popSnd();shake=Math.max(shake,0.18);},
-      update(t){if(t%0.35<0.03){const b=ICL.hang.clone().add(new THREE.Vector3((rnd()-.5)*12,ICL.L-0.5,(rnd()-.5)*8));puff(b.x,b.y,b.z,4,1.2);}ICL.g.rotation.z=Math.sin(t*40)*0.004*t;
-        const k=ease(Math.min(1,t/2.8));camCut.pos.set(BAY.X0+42-4*k,GY+30-3*k,18+4*k);camCut.look.set(BAY.X0,GY+15+t*1.5,ICL.hang.z);camCut.fov=55;}},
+      update(t){if(t%0.35<0.03){const b=ICL.hang.clone().add(new THREE.Vector3((rnd()-.5)*16,ICL.L-0.5,(rnd()-.5)*10));puff(b.x,b.y,b.z,4,1.2);}ICL.g.rotation.z=Math.sin(t*40)*0.004*t;
+        const k=ease(Math.min(1,t/2.8));camCut.pos.set(BAY.X0+44-4*k,GY+30-3*k,16+4*k);camCut.look.set(BAY.X0,GY+15+t*1.5,ICL.hang.z);camCut.fov=56;}},
     // it falls, tips over and lands across the ice like a wall, splitting the ice in two
-    {dur:2.4,start(){ICL.g.rotation.z=0;this.hit=false;},update(t){const g=ICL.g;
+    {dur:2.4,start(){ICL.g.rotation.z=0;ICL.hanging=false;this.hit=false;this.k=0;},update(t,dt){const g=ICL.g;
         if(t<0.35){g.position.lerpVectors(ICL.hang,ICL.rest,ease(t/0.35));g.rotation.x=0;}
         else{const k=Math.min(1,(t-0.35)/1.5);g.position.copy(ICL.rest);g.rotation.x=ICL.th*k*k;
-          if(k>=1&&!this.hit){this.hit=true;shake=Math.max(shake,0.9);rumbleSnd(2.2,0.32);popSnd();for(let z=36;z<70;z+=1.6){const w=wallAt(z);puff(footX(z,true)+0.5,GY+0.6,z,4,1.6);puff(footX(z,false)-0.5,GY+0.6,z,3,1.4);}
-            CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.m.scale.x=0.2;}}
-        if(this.hit)CRACKW.m.scale.x=Math.min(CRACKW.W,CRACKW.m.scale.x+0.06*60*0.016*3);
-        camCut.pos.set(BAY.X0+38,GY+26,22);camCut.look.set(BAY.X0-2,GY+8+Math.max(0,1-t)*6,58);camCut.fov=56;}},
-    // the chicks are stuck on the far side; their parents can't get across
-    {dur:2.6,start(){icicleRest();CRACKW.m.scale.x=CRACKW.W;bayColliders(2);face='frightened';cubs.forEach(c=>{c.mode='huddle';const m=emote('!','#e4572e');m.position.y=1.9;m.scale.set(0.7,0.7,1);c.g.add(m);c.alarm=m;});chirp(12);
-        PARENTS.forEach((o,i)=>{o.g.position.x=-170.6;o.g.position.z=ZC+(i?1.4:-0.6);o.g.rotation.y=-Math.PI/2;});},
-      update(t){PARENTS.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*15+i));o.flipL.rotation.z=-0.6-f*1.1;o.flipR.rotation.z=0.6+f*1.1;}o.b.position.y=Math.abs(Math.sin(time*8+i))*0.2;});
-        const k=ease(Math.min(1,t/2.6));camCut.pos.set(BAY.X0+4,GY+25-3*k,31+2*k);camCut.look.set(BAY.X0-8,GY+0,50);camCut.fov=54;}},
-    {until:()=>!dOpen,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.z=0;o.flipR.rotation.z=0;}o.b.position.y=0;});face=null;talk('mother_plea');},
-      update(){const m=PARENTS[0].g.position;camCut.pos.set(m.x+2.6,GY+1.9,m.z-3.2);camCut.look.set(m.x-0.5,GY+1.3,m.z);camCut.fov=40;}},
+          if(k>=1&&!this.hit){this.hit=true;shake=Math.max(shake,0.9);rumbleSnd(2.2,0.32);popSnd();for(let z=36;z<70;z+=1.6){puff(footX(z,true)+0.5,GY+0.6,z,4,1.6);puff(footX(z,false)-0.5,GY+0.6,z,3,1.4);}
+            CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(0.05);}}
+        if(this.hit){this.k=Math.min(1,this.k+dt*1.6);CRACKW.setOpen(Math.max(0.05,this.k));}
+        camCut.pos.set(BAY.X0+40,GY+28,20);camCut.look.set(BAY.X0-3,GY+9+Math.max(0,1-t)*6,58);camCut.fov=56;}},
+    // the dust settles: the chicks are stuck on the far side, and their parents can't get across
+    {dur:2.2,start(){icicleRest();placeCrown(true);CRACKW.setOpen(1);bayColliders(2);face='frightened';cubs.forEach(c=>{c.mode='huddle';const m=emote('!','#e4572e');m.position.y=1.9;m.scale.set(0.7,0.7,1);c.g.add(m);c.alarm=m;});chirp(12);
+        PARENTS.forEach((o,i)=>{const z=ZC+(i?1.4:-0.6);o.g.position.set(CRACKW.east(z)+1.3,GY,z);o.g.rotation.y=-Math.PI/2;});},
+      update(t){if(t<1.2&&t%0.3<0.02)puff(footX(ZC+(rnd()-.5)*10,true)+0.5,GY+0.5,ZC+(rnd()-.5)*10,2,1.0);
+        PARENTS.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*15+i));o.flipL.rotation.z=-0.6-f*1.1;o.flipR.rotation.z=0.6+f*1.1;}o.b.position.y=Math.abs(Math.sin(time*8+i))*0.2;});
+        const k=ease(Math.min(1,t/2.2));camCut.pos.set(WXC-16,GY+27-2*k,31+2*k);camCut.look.set(WXC+2,GY+1,50);camCut.fov=56;}},
+    // then they turn to you
+    {dur:1.1,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.z=0;o.flipR.rotation.z=0;}o.b.position.y=0;});face=null;},
+      update(){lookAtP();const p=player.position,d=new THREE.Vector3(MO.x-p.x,0,MO.z-p.z).normalize();camCut.pos.set(p.x-d.x*3.8+d.z*1.8,GY+3.1,p.z-d.z*3.8-d.x*1.8);camCut.look.set(MO.x,GY+1.3,MO.z);camCut.fov=42;}},
+    {until:()=>!dOpen,start(){talk('mother_plea');},
+      update(){parentsFace(player.position.x,player.position.z,0.2);const m=MO.clone().lerp(FA,0.5),p=player.position,d=new THREE.Vector3(p.x-m.x,0,p.z-m.z).normalize();camCut.pos.set(m.x+d.x*4.6+d.z*0.8,GY+2.1,m.z+d.z*4.6-d.x*0.8);camCut.look.set(m.x,GY+1.3,m.z);camCut.fov=44;}},   // both parents, looking at you
     // a pair of ice axes on a crate nearby
     {dur:1.9,start(){this.a=player.position.clone();this.b=LAKE.axes.clone().add(new THREE.Vector3(0.9,0,0.9));},update(t){const k=ease(Math.min(1,t/1.6));player.position.lerpVectors(this.a,this.b,k);
         player.rotation.y=Math.atan2(LAKE.axes.x-player.position.x,LAKE.axes.z-player.position.z);camCut.pos.set(LAKE.axes.x+3.4,GY+2.4,LAKE.axes.z-2.4);camCut.look.set(LAKE.axes.x,GY+0.8,LAKE.axes.z);camCut.fov=42;}},
     {dur:0.9,start(){AXSPOT.userData.ax.forEach(m=>m.visible=false);holdAxes(true);invAdd('axes');drawHotbar();actionbar('+1 Ice axes');popSnd();puff(LAKE.axes.x,GY+0.8,LAKE.axes.z,6,0.6);}},
     // a running jump across the crack, and the axes bite into the ice
-    {dur:2.4,start(){this.a=player.position.clone();this.b=new THREE.Vector3(LAKE.bank(),GY,ZC);this.c=facePt(ZC,phiFoot(ZC,true)+0.18,0.55);player.rotation.y=-Math.PI/2;
+    {dur:2.4,start(){this.a=player.position.clone();this.b=new THREE.Vector3(LAKE.bank(),GY,ZC);this.c=facePt(ZC,phiFoot(ZC,true)+0.2,CLOFF);player.rotation.y=-Math.PI/2;
         ownPose=()=>{const r=this.raise||0;P.armL.rotation.set(-2.7*r,0,-0.1);P.armR.rotation.set(-2.7*r,0,0.1);return null;};},
       update(t){if(t<1.0){const k=ease(t/1.0);player.position.lerpVectors(this.a,this.b,k);player.rotation.y=Math.atan2(this.b.x-this.a.x,this.b.z-this.a.z);}
         else if(t<1.7){const k=(t-1.0)/0.7;player.position.lerpVectors(this.b,this.c,k);player.position.y+=Math.sin(k*Math.PI)*2.2;player.rotation.y=-Math.PI/2;this.raise=k;}
-        else{player.position.copy(this.c);this.raise=1;if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-0.7,this.c.y+2.6,this.c.z,8,0.6);}}
-        camCut.pos.set(BAY.X0+17,GY+4.2,ZC+7.5);camCut.look.set(BAY.X0+5,GY+2.6,ZC);camCut.fov=52;}},
+        else{player.position.copy(this.c);this.raise=1;if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-1.2,this.c.y+2.6,this.c.z,8,0.6);}}
+        camCut.pos.set(LAKE.bank()+10,GY+4.6,ZC+8);camCut.look.set(LAKE.bank()-3,GY+3,ZC);camCut.fov=52;}},
     {dur:1.5,start(){face='squint';},update(){const p=player.position;camCut.pos.set(p.x+2.4,p.y+2.9,p.z+2.2);camCut.look.set(p.x-0.3,p.y+2.5,p.z);camCut.fov=36;}},
     {dur:1.3,start(){face=null;setPMood('determined');},update(){const p=player.position;camCut.pos.set(p.x+2.1,p.y+2.8,p.z+1.9);camCut.look.set(p.x-0.3,p.y+2.5,p.z);camCut.fov=34;}}
   ],()=>{bars(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();});}
-// ---------- step 4: the climb, dodging falling ice ----------
-// screen sides: the camera looks west at the wall, so screen-left is south (+z) and screen-right is north (-z)
-const CL={on:false,top:false,phi:0,z:ZC,evs:[],i:0,ev:null,ts:1,dz:0,dashT:0,slipT:0,first:true,climbT:0,ok:0,hits:0,lastKey:'',Z0:ZC-2.2,Z1:ZC+3.8,ZMIN:42.9,ZMAX:ZC+6.4};
+// ---------- step 4: the climb, dodging ice that breaks off the top ----------
+// screen sides: the camera looks west at the wall, so screen-left is south (+z) and screen-right is north (-z). Q dodges left, E dodges right.
+const CL={on:false,top:false,phi:0,z:ZC,evs:[],i:0,ev:null,ts:1,dz:0,dashT:0,slipT:0,first:true,climbT:0,ok:0,hits:0,Z0:ZC-2.2,Z1:ZC+3.8,ZMIN:42.9,ZMAX:ZC+6.4};
 function startClimb(){const sides=['L','L','L','L','L','R','R','R','R','R','R','R','R','R','R'];for(let i=sides.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sides[i],sides[j]]=[sides[j],sides[i]];}
-  const p0=phiFoot(ZC,true),a=p0+0.32,b=Math.PI/2-0.24,n=sides.length;CL.evs=sides.map((sd,i)=>({side:sd,phi:a+(b-a)*i/(n-1)}));
-  Object.assign(CL,{on:true,top:false,phi:p0+0.18,z:ZC,i:0,ev:null,ts:1,dashT:0,slipT:0,first:true,ok:0,hits:0});
-  PARENTS.forEach((o,i)=>{o.g.position.set(-169.6,GY,ZC+(i?5.2:-4.6));o.g.rotation.y=-Math.PI/2+(i?0.5:-0.5);});
+  const p0=phiFoot(ZC,true),a=p0+0.3,b=Math.PI/2-0.2,n=sides.length;CL.evs=sides.map((sd,i)=>({side:sd,phi:a+(b-a)*i/(n-1)}));
+  Object.assign(CL,{on:true,top:false,phi:p0+0.2,z:ZC,i:0,ev:null,ts:1,dashT:0,slipT:0,first:true,ok:0,hits:0});
+  PARENTS.forEach((o,i)=>{const z=ZC+(i?5.2:-4.6);o.g.position.set(CRACKW.east(z)+1.6,GY,z);o.g.rotation.y=-Math.PI/2+(i?0.5:-0.5);});
   inputLock=false;ownP=true;ownPose=climbPose;camMode='cut';player.rotation.order='YXZ';
-  tip(matchMedia('(pointer:coarse)').matches?'Push the joystick up to climb, sideways to move along the wall':'W and S to climb up and down, A and D to move along the wall');refreshObj();}
+  tip(matchMedia('(pointer:coarse)').matches?'Push the joystick up to climb. When ice breaks off the top, hold the round button to dodge':'W and S to climb, A and D to move along the wall. When ice breaks off the top, hold Q to dodge left or E to dodge right');refreshObj();}
 function climbPose(){const s=Math.sin(CL.climbT);P.armL.rotation.set(-2.75+s*0.35,0,-0.12);P.armR.rotation.set(-2.75-s*0.35,0,0.12);P.legL.rotation.set(0.3+s*0.4,0,0);P.legR.rotation.set(0.3-s*0.4,0,0);pb.rotation.set(0,0,0);P.head.rotation.set(-0.35,0,0);return 0;}
-function pickKey(){const pool='bfghklnoprtuvxyz'.split('').filter(k=>k!==CL.lastKey);const k=pool[Math.floor(Math.random()*pool.length)];CL.lastKey=k;return k;}
 function startDebris(ev){const toS=ev.side==='L'?1:-1;   // L: falls on your left (south side); you dodge right (north)
-  const m=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:0xeaf6ff,emissive:0x23507a}),c=new THREE.Mesh(BOX,mat);c.scale.set(1.5,1.2,1.4);m.add(c);
-  const c2=new THREE.Mesh(BOX,mat);c2.scale.set(0.8,0.7,0.8);c2.position.set(0.55,0.5,-0.35);m.add(c2);outline(m,0.06);scene.add(m);
+  const zf=CL.z+toS*0.55;let src=null,bd=1e9;for(const o of CROWN)if(!o.used&&Math.abs(o.z-zf)<bd){bd=Math.abs(o.z-zf);src=o;}
+  const m=makeChunk();m.visible=false;scene.add(m);if(src){src.used=true;lumpMat(src.g,CRACKMAT);}
   const zt=clamp(CL.z-toS*2.8,CL.ZMIN,CL.ZMAX);   // where the dodge takes you: always away from the ice
-  CL.ev={side:ev.side,z:CL.z+toS*0.55,phi:Math.min(Math.PI/2,CL.phi+0.9),m,state:'fall',zt};CL.ts=0.12;rumbleSnd(0.6,0.12);
-  if(CL.first){CL.first=false;youSay('st_dodge');}
-  holdPrompt({key:pickKey(),label:'HOLD TO DODGE',dur:0.45,timer:9.7,random:true,side:ev.side==='L'?'right':'left',onDone:dodge,onFail:hitByDebris});}
+  CL.ev={side:ev.side,z0:src?src.z:zf,z:zf,phi:Math.PI/2-0.02,m,src,state:'crack',t:0,zt};rumbleSnd(0.8,0.14);popSnd();}
+function debrisPrompt(e){e.state='fall';CL.ts=0.12;if(CL.first){CL.first=false;youSay('st_dodge');}
+  const side=e.side==='L'?'right':'left';holdPrompt({key:side==='left'?'q':'e',label:'HOLD TO DODGE',dur:0.45,timer:9.7,random:true,side,onDone:dodge,onFail:hitByDebris});}
 function dodge(){const e=CL.ev;if(!e||e.state!=='fall')return;e.state='pass';CL.ts=1;CL.dz=e.zt-CL.z;CL.dashT=0.32;CL.ok++;chirp(3+CL.ok);}
 function hitByDebris(){const e=CL.ev;if(!e||e.state!=='fall')return;e.state='hit';e.z=CL.z;CL.ts=1;CL.hits++;shake=Math.max(shake,0.35);CL.slipT=0.45;face='frightened';setTimeout(()=>{if(face==='frightened')face=null;},1100);}
 function climbUpdate(dt){const k=keys;let iy=0,ix=0;const w=wallAt(CL.z);
   if(!CL.ev&&!dOpen&&!CL.top){iy=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0)-jv.y;ix=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0)+jv.x;}
   iy=clamp(iy,-1,1);ix=clamp(ix,-1,1);const p0=phiFoot(CL.z,true);
-  CL.phi=clamp(CL.phi+iy*1.15/w.r*dt,p0+0.12,Math.PI/2-0.05);
+  CL.phi=clamp(CL.phi+iy*1.45/w.r*dt,p0+0.14,Math.PI/2-0.05);
   // A/D move along the wall: screen right is north (-z)
   if(!CL.dashT&&Math.abs(ix)>0.05)CL.z=clamp(CL.z-ix*1.5*dt,Math.min(CL.z,CL.Z0),Math.max(CL.z,CL.Z1));
   if(Math.abs(iy)>0.1||Math.abs(ix)>0.1)CL.climbT+=dt*7;
   if(CL.dashT>0){const st=Math.min(dt,CL.dashT);CL.z+=CL.dz*st/0.32;CL.dashT-=st;if(CL.dashT<=0)CL.dashT=0;}
   else if(!CL.ev&&(CL.z<CL.Z0||CL.z>CL.Z1))CL.z+=(clamp(CL.z,CL.Z0,CL.Z1)-CL.z)*Math.min(1,dt*0.6);   // after a dodge past the edge, ease back (never while ice is falling)
-  if(CL.slipT>0){CL.phi=Math.max(p0+0.12,CL.phi-1.8/w.r*dt/0.45);CL.slipT-=dt;}
-  const lean=CL.phi;player.position.copy(facePt(CL.z,CL.phi,0.55));player.rotation.set(lean,-Math.PI/2,0);
+  if(CL.slipT>0){CL.phi=Math.max(p0+0.14,CL.phi-1.8/w.r*dt/0.45);CL.slipT-=dt;}
+  const lean=CL.phi;player.position.copy(facePt(CL.z,CL.phi,CLOFF));player.rotation.set(lean,-Math.PI/2,0);
   if(!CL.ev&&CL.i<CL.evs.length&&CL.phi>=CL.evs[CL.i].phi)startDebris(CL.evs[CL.i++]);
-  const e=CL.ev;if(e){const we=wallAt(e.z);
-    if(e.state==='fall')e.phi=Math.max(CL.phi+2.3/we.r,e.phi-(5.5/we.r)*CL.ts*dt);else{e.phi-=(9/we.r)*dt;if(e.state==='hit'&&!e.boom&&e.phi<CL.phi+0.5/we.r){e.boom=1;const q=e.m.position;puff(q.x,q.y,q.z,8,0.9);}
+  const e=CL.ev;if(e){e.t+=dt;let zc=e.z;
+    if(e.state==='crack'){   // a lump on the top of the icicle shakes loose
+      const s=e.src;if(s){s.g.position.copy(facePt(s.z,Math.PI/2-0.02,0.55));s.g.position.x+=Math.sin(e.t*70)*0.07;s.g.rotation.z=Math.sin(e.t*50)*0.1;}
+      if(e.t%0.14<dt){const q=facePt(e.z0,Math.PI/2,0.5);puff(q.x,q.y,q.z,4,0.7);}
+      if(e.t>0.9){if(s)s.g.visible=false;e.m.visible=true;e.state='drop';e.t=0;const q=facePt(e.z0,Math.PI/2,0.6);puff(q.x,q.y,q.z,6,0.8);popSnd();}
+      zc=e.z0;}
+    else if(e.state==='drop'){   // it breaks off and tumbles down the ice toward you
+      const we=wallAt(e.z);zc=e.z0+(e.z-e.z0)*Math.min(1,e.t/0.6);e.phi-=(11/we.r)*dt;if(e.phi<=CL.phi+3.2/we.r){e.phi=CL.phi+3.2/we.r;debrisPrompt(e);}}
+    else if(e.state==='fall'){const we=wallAt(e.z);e.phi=Math.max(CL.phi+2.3/we.r,e.phi-(5.5/we.r)*CL.ts*dt);}
+    else{const we=wallAt(e.z);e.phi-=(9/we.r)*dt;if(e.state==='hit'&&!e.boom&&e.phi<CL.phi+0.5/we.r){e.boom=1;const q=e.m.position;puff(q.x,q.y,q.z,8,0.9);}
       if(e.phi<phiFoot(e.z,true)){const q=e.m.position;puff(q.x,q.y,q.z,7,1.1);scene.remove(e.m);CL.ev=null;}}
-    if(CL.ev){e.m.position.copy(facePt(e.z,e.phi,0.75));e.m.rotation.z+=dt*(e.state==='fall'?6*CL.ts:9);e.m.rotation.x+=dt*(e.state==='fall'?3*CL.ts:5);}}
-  // the camera hangs back from the wall, a little below you, looking up the ice
-  const cp=facePt(CL.z,CL.phi-0.2,8.2),cl=facePt(CL.z,CL.phi+0.32,0.3);cp.y=Math.max(cp.y,GY+2.2);camCut.pos.lerp(cp,Math.min(1,dt*4));camCut.look.lerp(cl,Math.min(1,dt*5));camCut.fov=56;
+    if(CL.ev&&e.state!=='crack'){e.m.position.copy(facePt(zc,e.phi,1.35));const sp=e.state==='fall'?CL.ts:e.state==='drop'?1.3:1.5;e.m.rotation.z+=dt*6*sp;e.m.rotation.x+=dt*3*sp;}}
+  // the camera hangs back from the wall, a little below you, looking up the ice (further up while a lump is breaking off)
+  // while a lump cracks loose the camera looks up at it, then follows it down toward you
+  const me=facePt(CL.z,CL.phi,1.2),cp=facePt(CL.z,CL.phi-0.2,9.6),cl=e&&e.state==='crack'?facePt(e.z0,Math.PI/2-0.02,0.6).lerp(me,0.3):e&&e.state==='drop'?e.m.position.clone().lerp(me,0.4):facePt(CL.z,CL.phi+0.34,0.3);cp.y=Math.max(cp.y,GY+2.2);camCut.pos.lerp(cp,Math.min(1,dt*4));camCut.look.lerp(cl,Math.min(1,dt*3));camCut.fov=58;
   if(!CL.top&&CL.phi>=Math.PI/2-0.07&&!CL.ev&&CL.i>=CL.evs.length){CL.top=true;topScene();}}
 // ---------- step 5: rest on top, climb down to the chicks, rope them, climb back up, and let them go ----------
 let CROWD=[];
-function onWall(z,phi,east){const p=facePt(z,phi,0.55);player.position.copy(p);player.rotation.order='YXZ';player.rotation.set(east?phi:Math.PI-phi,east?-Math.PI/2:Math.PI/2,0);}
-function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.cancel();const z=CL.z,w=wallAt(z),top=facePt(z,Math.PI/2,0.02),pW=phiFoot(z,false),side=new THREE.Vector3(BAY.X0+9,top.y+3,z+7);
+function onWall(z,phi,east){const p=facePt(z,phi,CLOFF);player.position.copy(p);player.rotation.order='YXZ';player.rotation.set(east?phi:Math.PI-phi,east?-Math.PI/2:Math.PI/2,0);}
+function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.cancel();const z=CL.z,w=wallAt(z),top=facePt(z,Math.PI/2,0.6),pW=phiFoot(z,false),side=new THREE.Vector3(top.x+14,top.y+4,z+8);
   const chickAt=i=>CHICKSPOT[i].clone();
   runCut([
     {dur:1.0,start(){this.a=player.position.clone();},update(t){const k=ease(Math.min(1,t/0.9));player.position.lerpVectors(this.a,top,k);player.rotation.set(CL.phi*(1-k),-Math.PI/2,0);camCut.pos.copy(side);camCut.look.copy(top);camCut.fov=50;}},
@@ -3474,24 +3565,24 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
       update(t){this.tt=t;if(t%0.6<0.02)chirp(9);const c=chickAt(0);camCut.pos.set(top.x+2.2,top.y+3.6,z+2.6);camCut.look.set(c.x+1,GY+0.6,c.z);camCut.fov=50;}},
     // climb down the far side
     {dur:2.6,start(){ownPose=climbPose;},update(t){const k=ease(Math.min(1,t/2.4));CL.climbT+=0.016*7;onWall(z,Math.PI/2+(pW-0.12-Math.PI/2)*k,false);
-        camCut.pos.set(BAY.X0-16,GY+6,z+7);camCut.look.set(BAY.X0-4,GY+4+(1-k)*4,z);camCut.fov=52;}},
-    {dur:0.8,start(){ownPose=null;this.a=player.position.clone();this.b=new THREE.Vector3(footX(z,false)-1.8,GY,z);player.rotation.order='XYZ';},update(t){const k=ease(Math.min(1,t/0.7));player.position.lerpVectors(this.a,this.b,k);player.rotation.set(0,-Math.PI/2,0);
-        camCut.pos.set(BAY.X0-15,GY+4.5,z+6);camCut.look.set(BAY.X0-9,GY+1.2,z);camCut.fov=48;}},
+        camCut.pos.set(WXC-27,GY+8,z+8);camCut.look.set(WXC-9,GY+4+(1-k)*7,z);camCut.fov=52;}},
+    {dur:0.8,start(){ownPose=null;this.a=player.position.clone();this.b=new THREE.Vector3(footX(z,false)-1.1,GY,z);player.rotation.order='XYZ';},update(t){const k=ease(Math.min(1,t/0.7));player.position.lerpVectors(this.a,this.b,k);player.rotation.set(0,-Math.PI/2,0);
+        camCut.pos.set(WXC-25,GY+5,z+7);camCut.look.set(WXC-15,GY+1.2,z);camCut.fov=48;}},
     // tie the ropes round the chicks
     {start(){this.done=false;cubs.forEach(c=>c.mode='huddle');holdPrompt({label:'HOLD TO TIE THE ROPES',dur:1.6,onDone:()=>{this.done=true;}});},until(){return this.done;},
-      update(t){const p=player.position;camCut.pos.set(p.x-5,GY+3.4,p.z+4.5);camCut.look.set(p.x-1.4,GY+0.8,p.z);camCut.fov=46;}},
+      update(t){const p=player.position;camCut.pos.set(p.x-6.2,GY+4.4,p.z+6.4);camCut.look.set(p.x-1.6,GY+0.9,p.z);camCut.fov=46;}},
     {dur:0.6,start(){ROPE.visible=true;popSnd();chirp(6);}},
     // climb back up, hauling the chicks up behind you
     {dur:3.0,start(){ownPose=climbPose;cubs.forEach(c=>c.mode='rope');player.rotation.order='YXZ';},update(t){const k=ease(Math.min(1,t/2.8)),ph=pW-0.12+(Math.PI/2-(pW-0.12))*k;CL.climbT+=0.016*7;onWall(z,ph,false);
-        cubs.forEach((c,i)=>{const cp=facePt(z+(i?0.8:-0.8),Math.min(pW,ph+0.55),0.35);if(k<0.12){c.g.position.lerp(cp,0.15);}else c.g.position.copy(cp);c.g.rotation.y=Math.PI/2;});
-        camCut.pos.set(BAY.X0-15,GY+5+k*6,z+8);camCut.look.set(BAY.X0-3,GY+3+k*5,z);camCut.fov=52;}},
+        cubs.forEach((c,i)=>{const cp=facePt(z+(i?0.8:-0.8),Math.min(pW,ph+0.45),0.9);if(k<0.12){c.g.position.lerp(cp,0.15);}else c.g.position.copy(cp);c.g.rotation.y=Math.PI/2;});
+        camCut.pos.set(WXC-27,GY+6+k*8,z+9);camCut.look.set(WXC-7,GY+3+k*8,z);camCut.fov=52;}},
     {dur:1.2,start(){ownPose=null;player.rotation.order='XYZ';player.position.copy(top);player.rotation.set(0,-Math.PI/2,0);cubs.forEach(c=>c.mode='top');},
-      update(t){cubs.forEach((c,i)=>{c.g.position.copy(facePt(z+(i?1.2:-1.2),Math.PI/2,0.02));c.g.rotation.y=Math.PI/2;});camCut.pos.set(top.x+8,top.y+3.2,z-6);camCut.look.set(top.x,top.y+0.8,z);camCut.fov=46;}},
+      update(t){cubs.forEach((c,i)=>{c.g.position.copy(facePt(z+(i?1.2:-1.2),Math.PI/2,0.6));c.g.rotation.y=Math.PI/2;});camCut.pos.set(top.x+8,top.y+3.2,z-6);camCut.look.set(top.x,top.y+0.8,z);camCut.fov=46;}},
     // loosen the rope: the chicks whoosh down the ice and dive into the water...
-    {dur:2.0,start(){ROPE.visible=false;popSnd();cubs.forEach(c=>{c.mode='dive';c.flopK=1.3;});chirp(12);PARENTS.forEach((o,i)=>{const zz=z+(i?2.4:-2.4);o.g.position.set(CRACKW.east(zz)+2.4,GY,zz);o.g.rotation.y=-Math.PI/2;});},   // the parents wait on the bank
+    {dur:2.0,start(){ROPE.visible=false;popSnd();cubs.forEach(c=>{c.mode='dive';c.flopK=1.3;});chirp(12);PARENTS.forEach((o,i)=>{const zz=z+(i?3.8:-3.4);o.g.position.set(CRACKW.east(zz)+2.2,GY,zz);o.g.rotation.y=-Math.PI/2;});},   // the parents wait on the bank, out of the way
       update(t){const k=Math.min(1,t/1.5);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),ph=Math.PI/2+(phiFoot(zz,true)-Math.PI/2)*ease(k);
-          if(k<1)c.g.position.copy(facePt(zz,ph,0.25));else{c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25,zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.g.rotation.y=-Math.PI/2;});
-        camCut.pos.set(BAY.X0+16,GY+6,z+5);camCut.look.set(BAY.X0+5,GY+2.5,z);camCut.fov=54;}},
+          if(k<1)c.g.position.copy(facePt(zz,ph,0.8));else{c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25,zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.g.rotation.y=-Math.PI/2;});
+        camCut.pos.set(CRACKW.east(z)+10,GY+9.5,z+4);camCut.look.set(footX(z,true)-2,GY+3,z);camCut.fov=54;}},
     // ...and swim across to their parents
     {dur:2.2,start(){cubs.forEach(c=>{c.flopK=0;c.splash=0;});},update(t){const k=Math.min(1,t/2.0);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),x0=CRACKW.east(zz)-CRACKW.W*0.75,x1=CRACKW.east(zz)+0.9;
           if(k<0.8){c.g.position.set(x0+(x1-0.9-x0)*(k/0.8),GY-0.25+Math.sin(time*9+i)*0.06,zz);if(time%0.3<0.02)puff(c.g.position.x,GY+0.1,zz,1,0.3);}
@@ -3499,9 +3590,9 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
         camCut.pos.set(CRACKW.east(z)+7,GY+4.2,z-6);camCut.look.set(CRACKW.east(z)-1,GY+0.4,z);camCut.fov=50;}},
     // you slide down the wall and jump the crack after them
     {dur:2.4,start(){slideP=true;pHappy=2;cubs.forEach(c=>{c.mode='safe';});},update(t){const k=Math.min(1,t/2.2);
-        if(k<0.55){const ph=Math.PI/2+(phiFoot(z,true)+0.2-Math.PI/2)*ease(k/0.55);player.position.copy(facePt(z,ph,0.5));player.rotation.set(0,Math.PI/2,0);}
-        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,0.5),b=new THREE.Vector3(LAKE.bank()+0.4,GY,z);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
-        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));});camCut.pos.set(BAY.X0+20,GY+5,z+9);camCut.look.set(BAY.X0+8,GY+2.4,z);camCut.fov=56;}},
+        if(k<0.55){const ph=Math.PI/2+(phiFoot(z,true)+0.2-Math.PI/2)*ease(k/0.55);player.position.copy(facePt(z,ph,1.0));player.rotation.set(0,Math.PI/2,0);}
+        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+0.4,GY,z);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
+        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));});camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(footX(z,true)-1,GY+3,z);camCut.fov=56;}},
     // the parents hug their chicks
     {dur:2.2,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.PI/2,0);},update(t){PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x+1.0,GY,c.z+(i?0.5:-0.5));o.g.position.lerp(tgt,0.06);
         o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{c.g.rotation.y=Math.PI/2;});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
@@ -3541,13 +3632,14 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
 function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
   inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);cubs.forEach(c=>{c.mode=null;c.flopK=0;});
   // if the scene was skipped part-way, put everything where it ends up
-  if(!CRACKW.m.visible){CRACKW.m.visible=CRACKW.ed.visible=true;}CRACKW.m.scale.x=CRACKW.W;icicleRest();
+  if(CL.ev){scene.remove(CL.ev.m);CL.ev=null;}CL.on=false;if(HLD.cur)HLD.cur.cancel();
+  CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);icicleRest();placeCrown(true);meltShow(true,true);
   if(player.position.x<CRACKW.east(player.position.z)+0.5||player.position.y>GY+1){player.position.set(CRACKW.east(ZC)+4.6,GY,ZC+3.2);}
   EPI.k=5;setupLake(true);refreshObj();toast('The TEF Station','has quests for you. Look for the ! by its stairs');chirp(10);saveGame();}
 // ---------- the chicks during this chapter (rescueTick calls this) ----------
-function rescueChicks(dt){if(EPI.k<3||EPI.k>=5)return;cubs.forEach((c,i)=>{if(c.ownY!==true)return;const t=time+i*1.7,home=CHICKSPOT[i];
+function rescueChicks(dt){meltTick(dt);if(EPI.k<3||EPI.k>=5)return;cubs.forEach((c,i)=>{if(c.ownY!==true)return;const t=time+i*1.7,home=CHICKSPOT[i];
   if(c.mode==='play'){c.g.position.set(home.x+Math.sin(t*0.7)*1.6,GY+0.05,home.z+Math.cos(t*0.9)*1.3);c.g.rotation.y=t*0.7;c.b.position.y=Math.abs(Math.sin(t*9))*0.12;}
-  else if(c.mode==='huddle'){c.g.position.lerp(new THREE.Vector3(-191.2+(i?0.1:-0.1),GY+0.05,ZC+(i?0.35:-0.35)),Math.min(1,dt*3));c.g.rotation.y=i?Math.PI:0;c.b.position.y=Math.abs(Math.sin(time*18+i))*0.05;c.l.rotation.z=-1.3;c.r.rotation.z=1.3;}
+  else if(c.mode==='huddle'){c.g.position.lerp(new THREE.Vector3(-201.6+(i?0.1:-0.1),GY+0.05,ZC+(i?0.45:-0.45)),Math.min(1,dt*3));c.g.rotation.y=i?Math.PI:0;c.b.position.y=Math.abs(Math.sin(time*18+i))*0.05;c.l.rotation.z=-1.3;c.r.rotation.z=1.3;}
   if(c.flopK)c.b.rotation.x=c.flopK;else if(c.mode!=='dive')c.b.rotation.x=0;});
   if(ROPE.visible){const a=player.position.clone().add(new THREE.Vector3(0,1.6,0)),arr=ROPE.geometry.attributes.position.array;cubs.forEach((c,i)=>{const b=c.g.position;arr.set([a.x,a.y,a.z,b.x,b.y+0.6,b.z],i*6);});ROPE.geometry.attributes.position.needsUpdate=true;}
   if(EPI.k===3&&!cut&&!dOpen&&stage==='play'&&chapter==='free'&&Math.hypot(player.position.x-LAKE.meet.x,player.position.z-LAKE.meet.z)<7)crackScene();
@@ -3774,7 +3866,7 @@ function frame(now){
   tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
-  if(stage==='play'&&chapter==='free'&&!inputLock){let bd=3.4;
+  if(stage==='play'&&chapter==='free'&&!inputLock&&!ownP&&!CL.on){let bd=3.4;   // nobody to talk to while you're climbing
     if(elder.visible){const d=Math.hypot(p.x-elder.position.x,p.z-elder.position.z);if(d<bd){bd=d;nearTalk='elder';}}
     for(const k in NPC){const o=NPC[k].g.position,d=Math.hypot(p.x-o.x,p.z-o.z);if(d<bd){bd=d;nearTalk=k;}}
     if(T('nora').state==='active'&&!invCount('fish')&&Math.hypot(p.x-FISHSTORE.x,p.z-FISHSTORE.z)<3.4)nearTalk='store';

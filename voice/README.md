@@ -16,7 +16,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 116 |
+| The voyager (girl) | 122 |
 | The Captain | 7 |
 | The Great Emperor | 2 |
 | The Elder | 9 |
@@ -26,7 +26,8 @@ Players can turn voices down or off in Options > Voices.
 | Logbook narrator (optional) | 3 |
 | TEF Station (quest terminal) | 12 |
 | TEF Headquarters (on the station radio) | 3 |
-| Penguin mother | 2 |
+| Penguin mother | 4 |
+| Penguin father | 3 |
 | The shadow (a dark polar bear) | 1 |
 | The strange bird | 1 |
 
@@ -53,11 +54,17 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `girl_rest_1.mp3` | (answering: "Go rest in that cabin.") | Great! I will rest in the cabin. Thanks, Elder! |
 | `girl_elder_morning_1.mp3` | (answering: "Good morning, young voyager! Did you sleep well? The little ...") | Morning, Elder! |
 | `girl_elder_day_1.mp3` | (answering: "You saved the little ones! The whole colony saw it. The TEF ...") | I'll go and see! |
+| `girl_melt1_1.mp3` | (answering: "Oh, hello! You're the voyager everyone is talking about. Ou...") | They look so happy out there! |
+| `girl_melt2_1.mp3` | (answering: "Enjoy it while it lasts. This ice isn't what it used to be.") | What do you mean? |
+| `girl_melt3_1.mp3` | (answering: "Look at the glacier. It never used to drip like that. Now th...") | The glacier is melting... |
+| `girl_melt4_1.mp3` | (answering: "And the sea ice gets thinner every year. Big sheets crack of...") | Because the planet keeps getting warmer... |
+| `girl_melt5_1.mp3` | (answering: "Did you feel that? It's happening again! Hold on, everyone!") | Whoa! The ice is moving! |
 | `girl_mother_plea_1.mp3` | (answering: "Please save our chicks! My children!") | Leave it to me! |
 | `girl_parents_thanks_1.mp3` | (answering: "Thank you so much!") | No worries! I did what I could to help you. |
 | `girl_st_morning_1.mp3` | (waking up in the cabin the next morning) | Ahh... what a great night's sleep. |
 | `girl_st_morning_2.mp3` | (right after) | After all that tiring adventure, I've finally rested. |
 | `girl_st_trust.mp3` | (after the Elder waves back) | Great, I have their trust now. Now I need to do more good deeds for the greater good of the planet. |
+| `girl_st_quake.mp3` | (the sheet of sea ice breaks away and the shore shakes) | An icequake! The melting ice broke away and shook the whole shore! |
 | `girl_st_dodge.mp3` | (when the first block of ice falls during the climb) | I need to dodge them quickly! |
 | `girl_st_top.mp3` | (reaching the top of the ice, out of breath) | Oh... Finally... |
 | `girl_st_kiddos.mp3` | (to the scared chicks at the top) | Don't worry, kiddos. I will save you. |
@@ -206,6 +213,11 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `rest.mp3` | The Elder | Go rest in that cabin. (pointing at the cabin) |
 | `elder_morning.mp3` | The Elder | Good morning, young voyager! Did you sleep well? The little ones are playing on the ice at the end of the bay. |
 | `elder_day.mp3` | The Elder | You saved the little ones! The whole colony saw it. The TEF Station up the hill may need your help next. |
+| `melt1.mp3` | Penguin mother | Oh, hello! You're the voyager everyone is talking about. Our little ones love playing out on the ice. (warm, proud) |
+| `melt2.mp3` | Penguin father | Enjoy it while it lasts. This ice isn't what it used to be. (quiet, worried) |
+| `melt3.mp3` | Penguin father | Look at the glacier. It never used to drip like that. Now the meltwater pours off it all day long. |
+| `melt4.mp3` | Penguin mother | And the sea ice gets thinner every year. Big sheets crack off and drift away, and when they break, the whole shore shakes. |
+| `melt5.mp3` | Penguin father | Did you feel that? It's happening again! Hold on, everyone! (alarmed) |
 | `mother_plea.mp3` | Penguin mother | Please save our chicks! My children! (crying) |
 | `parents_thanks.mp3` | Penguin mother | Thank you so much! |
 | `bear1.mp3` | The shadow (a dark polar bear) | I will make you humans regret what you have done. (angry, through gritted teeth) |
