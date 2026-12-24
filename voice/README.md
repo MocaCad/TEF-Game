@@ -154,7 +154,7 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `girl_look_bay.mp3` | Tap the bay while there is still trash in it | The bay. The mothers dive in here to catch fish. |
 | `girl_look_bay_clean.mp3` | Tap the bay after clearing it | No more trash in the bay. The mothers can fish in peace. |
 | `girl_look_fishstore.mp3` | Tap the mothers' fish store | The mothers' fish store. It smells very... fishy. |
-| `girl_look_recycle.mp3` | Tap the recycling barrel | The recycling barrel. Trash goes in here, not in the sea! |
+| `girl_look_recycle.mp3` | Tap the recycling bins | The recycling bins. Trash goes in here, not in the sea! |
 | `girl_look_windbreak.mp3` | Tap Bram's windbreak before it is fixed | Bram's windbreak still has gaps. It needs more wood. |
 | `girl_look_windbreak_fixed.mp3` | Tap Bram's windbreak after it is fixed | The windbreak's finished. No more icy wind for the fathers! |
 | `girl_look_slide.mp3` | Tap the chicks' slide | The chicks' slide! Made from an old lifeboat and planks. |
@@ -187,7 +187,7 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `girl_act_slipped.mp3` | A piece of trash slips off the hook | Oh no, it slipped back in! |
 | `girl_act_plank1.mp3` | Pick up the first plank | One plank. Two more to go. |
 | `girl_act_plank3.mp3` | Pick up the third plank | That's three! Back to Bram. |
-| `girl_act_recycle.mp3` | Drop trash in the recycling barrel | Into the recycling barrel it goes! |
+| `girl_act_recycle.mp3` | Drop trash in the recycling bins | Into the recycling bin it goes! |
 | `girl_act_takefish.mp3` | Take a fish from the fish store | Thank you, mothers! This one's for Pip. |
 | `girl_act_pet.mp3` | Pet a chick for the first time | Aww, so fluffy! |
 
@@ -220,7 +220,7 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `melt5.mp3` | Penguin father | Did you feel that? It's happening again! Hold on, everyone! (alarmed) |
 | `mother_plea.mp3` | Penguin mother | Please save our chicks! My children! (crying) |
 | `parents_thanks.mp3` | Penguin mother | Thank you so much! |
-| `bear1.mp3` | The shadow (a dark polar bear) | I will make you humans regret what you have done. (angry, through gritted teeth) |
+| `bear1.mp3` | The shadow (a dark polar bear) | These filthy humans are here. (angry, through gritted teeth) |
 | `bird1.mp3` | The strange bird | Master, wait. He will come to us soon. (quiet, sly) |
 | `fin_intro.mp3` | Fin | Oh! A two-legs. You're not here to scare my fish, are you? A ghost net is caught at the edge right next to me. If I dive in, I'll get tangled. |
 | `fin_what.mp3` | Fin | Fishing nets that got lost at sea. They drift for years and keep catching things. Fish. Seals. Penguins. |

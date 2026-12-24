@@ -185,6 +185,12 @@ const FISHG={x0:-246,x1:-215,z0:14,z1:40,M:20,
   fin:[-217.4,31.2,Math.PI/2],net:[-212.6,34.2],fishers:[[-226.2,38.3,0],[-222.6,38.6,0.1]],
   spots:[[-231,43.2],[-225,43.6],[-219.4,42.8],[-212.4,25.8],[-212.6,31.8],[-212.2,37.4]]};
 FISHG.wet=(x,z,into)=>{let n=0;while(gH(x,z)>-30.7&&n++<120)x+=0.25;return x+(into||2.4);};   // from a point on the east edge, out into the water
+// the road out of the valley: from the road's end by the little igloo, up through a pass in the hills to a closed gate
+// (the way to new lands, coming soon). It climbs gently, cut into the hillside.
+const ROADOUT=[[-194,-34,-30],[-207,-30.5,-30],[-224,-33,-29],[-240,-40,-25],[-255,-47,-20.5],[-269,-52,-16.5]];
+function roadOutAt(x,z){let best={d:1e9,h:-30,s:0},acc=0;for(let i=0;i<ROADOUT.length-1;i++){const [ax,az,ah]=ROADOUT[i],[bx,bz,bh]=ROADOUT[i+1],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),
+    u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(L*L))),d=Math.hypot(x-(ax+dx*u),z-(az+dz*u));if(d<best.d)best={d,h:ah+(bh-ah)*u,s:acc+L*u};acc+=L;}return best;}
+ROADOUT.gate=(()=>{const [ax,az]=ROADOUT[ROADOUT.length-2],[bx,bz,bh]=ROADOUT[ROADOUT.length-1],u=0.72;return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,ry:Math.atan2(bx-ax,bz-az)};})();
 function fishFlat(x,z){const dx=Math.max(FISHG.x0-x,0,x-FISHG.x1),dz=Math.max(FISHG.z0-z,0,z-FISHG.z1),w=Math.max(0,1-Math.hypot(dx,dz)/FISHG.M);return w*w*(3-2*w);}
 const FLAT=[[PLAZA.x,PLAZA.z,15],[CHOIR.x,CHOIR.z,6],[BALL.x,BALL.z,10],[BUILD.x,BUILD.z,7],...HOUSES.map(([x,z])=>[x,z,5.5]),...Object.values(NODES).map(([x,z])=>[x,z,3])];
 let mtn=0;
@@ -206,6 +212,7 @@ function terrainAt(x,z){
     for(const [rx,rz,rh] of [[-200,-40,3],[-196,-44,2],[-204,-36,1.5],[-150,24,1]]){if(Math.hypot(x-rx,z-rz)<2.4)h=Math.max(h,-30+rh);}
   }
   if(x<-18&&!(x>-235&&x<-197&&z>40)){const r=ringAt(x,z);if(r&&r.h>h){h=r.h;m=r.ice?3:0;if(r.ice)mtn=1;}}
+  if(x<-186&&x>-290&&z>-75&&z<-15){const t=roadOutAt(x,z);if(t.d<14){const hh=t.h+Math.max(0,t.d-3.4)*1.5;if(h>hh)h=hh;if(t.d<3.4){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h-t.h)<0.6)m=4;}}   // the road out of the valley
   if(x<-190&&x>-270&&z>-10&&z<64&&h>-30){const k=fishFlat(x,z);if(k>0){h=-30+(h+30)*(1-k);if(k>0.55){m=0;mtn=0;}}}   // Fin's fishing grounds
   return [h,m];
 }
@@ -347,7 +354,7 @@ const VALLEY_PROPS=[
   ['pallet',-118,-70,1.8,0.2,'x'],['textiles',-116,-73,1.1,0.9],['pallet',-121,-73,1.8,1.4,'x'] // Bram's windbreak
 ];
 // ---------- the chicks' slide: an old lifeboat, a ring buoy and planks turned into a chute down the snow hill ----------
-const CSL={top:{x:-106,z:62},bot:{x:-114,z:53}};
+const CSL={top:{x:-106,z:62},bot:{x:-114,z:53}};CSL.trackY=(x,z)=>{const dh=Math.hypot(x-HILL.x,z-HILL.z);return (dh<13?-30+5.5*(1-dh/13):-30)+0.4;};   // the top of the slide's chute
 {const A=CSL.top,Bp=CSL.bot,dx=Bp.x-A.x,dz=Bp.z-A.z,L=Math.hypot(dx,dz),ry=Math.atan2(-dz,dx),hy=(x,z)=>{const dh=Math.hypot(x-HILL.x,z-HILL.z);return dh<13?-30+5.5*(1-dh/13):-30;};
   const B=[],OR=0xf28c28,WH=0xf6f7fb,RD=0xc8342b,n=Math.ceil(L);
   for(let k=0;k<n;k++){const u=(k+0.5)/n,x=A.x+dx*u,z=A.z+dz*u,y=hy(x,z)+0.32,rz=Math.atan2(hy(A.x+dx*(u+0.02),A.z+dz*(u+0.02))-hy(A.x+dx*(u-0.02),A.z+dz*(u-0.02)),L*0.04);
@@ -646,6 +653,16 @@ const shipWrecks=[];
  const w3=prop('ship',-150,72,10,1.3,'z');w3.position.y+=GY-1.6;w3.rotation.z=0.35;shipWrecks.push(w3);}
 {const lb=prop('boat',48,zc(48)+7,4,2.2,'z');lb.rotation.z=Math.PI*0.92;lb.position.y+=1.0;}
 DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
+// the closed gate at the top of the road out of the valley, with a sign
+{const G=ROADOUT.gate,y=gH(G.x,G.z),g=grp(scene,G.x,y,G.z);g.rotation.y=G.ry+Math.PI;const W=0x7b4e2e,D=0x5e3b22;
+  for(const s of[-1,1]){box(g,0.3,2.6,0.3,D,s*2.5,1.3,0);box(g,0.42,0.2,0.42,0xf6f7fb,s*2.5,2.66,0);}
+  for(const [y2,rz] of[[0.7,0.05],[1.35,-0.04],[2.0,0.03]]){const b=box(g,5.2,0.22,0.14,W,0,y2,0);b.rotation.z=rz;}
+  {const b=box(g,5.4,0.2,0.14,W,0,1.35,0.02);b.rotation.z=0.42;}
+  const sp=box(g,0.18,1.9,0.18,D,-3.6,0.95,0.6);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.62,0.1),[0,0,0,0,signMat('COMING SOON','#8a5a36'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
+  sg.position.set(-3.6,1.95,0.7);g.add(sg);const s2=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.5,0.1),[0,0,0,0,signMat('TO NEW LANDS','#6d4429'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));s2.position.set(-3.6,1.35,0.7);g.add(s2);
+  // snow drifts against the gate
+  for(const [x2,s2v] of[[-1.4,1.2],[0.9,0.9],[2.1,1.1]])box(g,s2v*1.4,s2v*0.5,s2v,0xffffff,x2,s2v*0.22,-0.8);
+  ROADOUT.gateY=y;}
 VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax);g.position.y+=GY;});
 prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2);
 
@@ -654,6 +671,7 @@ const colliders=[
   {x0:HUT.x-2.4,x1:HUT.x+2.4,z0:HUT.z-2.2,z1:HUT.z+2.2},                                               // hut
   {x0:-80,x1:-78,z0:-16,z1:-14},{x0:-167.5,x1:-162,z0:20.6,z1:25.4},{x0:-122.6,x1:-114.6,z0:-76.2,z1:-69.6},
   {x0:-113.5,x1:-108.5,z0:54.6,z1:58.4},{x0:-199,x1:-197,z0:-42,z1:-40},
+  {x0:ROADOUT.gate.x-3,x1:ROADOUT.gate.x+3,z0:ROADOUT.gate.z-3,z1:ROADOUT.gate.z+3,gate:true},   // the closed gate (it spans the road; a box is enough)
   ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55})),...TOWNCOL
 ];
 // ---------- footprints ----------
@@ -1074,8 +1092,12 @@ function updateColony(dt){
       case 'commute':{const tx=a.leg?a.ax:a.bx,tz=a.leg?a.az:a.bz;a.fish=!a.leg;if(walkTo(a,tx,tz,1.35,dt)){a.leg=1-a.leg;}break;}
       case 'chick':{a.stT-=dt;if(a.stT<0){if(a.st==='idle'){a.st='go';const an=rnd()*6.28,r=rnd()*9;a.tx=CRE.x+Math.cos(an)*r;a.tz=CRE.z+Math.sin(an)*r;}else{a.st='idle';a.stT=1+rnd()*4;}}
         if(a.st==='go'&&walkTo(a,a.tx,a.tz,1.7,dt)){a.st='idle';a.stT=1+rnd()*4;}break;}
-      case 'slider':{if(a.st==='climb'){if(walkTo(a,HILL.x+(rnd()-.5)*0.2,HILL.z,1.5,dt)){a.st='slide';a.stT=0;}}
-        else if(a.st==='slide'){a.stT+=dt;const k=Math.min(1,a.stT/2.4);a.x=HILL.x+(-114-HILL.x)*k;a.z=HILL.z+(53-HILL.z)*k;a.yaw=Math.atan2(-114-HILL.x,53-HILL.z);a.pitch=-1.35;fzT=1.3;if(k>=1){a.st='rest';a.stT=1.5+rnd()*2;}}
+      // the chick slide: walk back up beside the chute (never through it), then toboggan down on your belly, head first, on top of the track
+      case 'slider':{const B=CSL.bot,T=CSL.top,dx=B.x-T.x,dz=B.z-T.z,L=Math.hypot(dx,dz),px=-dz/L*2.8,pz=dx/L*2.8;
+        if(a.st==='climb'){a.pitch=0;if(walkTo(a,B.x+px,B.z+pz,1.5,dt))a.st='climb2';}
+        else if(a.st==='climb2'){if(walkTo(a,T.x+px,T.z+pz,1.3,dt))a.st='climb3';}
+        else if(a.st==='climb3'){if(walkTo(a,T.x,T.z,1.2,dt)){a.st='slide';a.stT=0;}}
+        else if(a.st==='slide'){a.stT+=dt;const k=Math.min(1,a.stT/2.4);a.x=T.x+dx*k;a.z=T.z+dz*k;a.yaw=Math.atan2(dx,dz);a.pitch=1.3;fzT=1.3;if(k>=1){a.st='rest';a.stT=1.5+rnd()*2;a.pitch=0;}}
         else{a.stT-=dt;if(a.stT<0)a.st='climb';}break;}
       case 'nanny':{a.yaw=lerpA(a.yaw,Math.atan2(CRE.x-a.x,CRE.z-a.z)+Math.sin(a.t*0.3)*0.6,dt);break;}
       case 'trail':{if(trailGo){const ahead=a.ts-playerS;let spd=ahead>17?0:2.55;if(sightOn)spd=0.6;
@@ -1107,7 +1129,8 @@ function updateColony(dt){
     // keep out of the player's way, and out of the igloo
     {const dx=a.x-pp.x,dz=a.z-pp.z,d=Math.hypot(dx,dz);if(d<0.9&&d>1e-3&&a.role!=='huddle'&&stage==='play'){a.x=pp.x+dx/d*0.9;a.z=pp.z+dz/d*0.9;}
      const ix=a.x-IG.x,iz=a.z-IG.z,id=Math.hypot(ix,iz);if(id<IGR+0.8&&a.role!=='fisher'){a.x=IG.x+ix/id*(IGR+0.8);a.z=IG.z+iz/id*(IGR+0.8);}}
-    if(a.role!=='fisher'||a.st==='stand')a.y+=(groundY(a.x,a.z)-a.y)*Math.min(1,dt*10);
+    if(a.role==='slider'&&a.st==='slide')a.y=CSL.trackY(a.x,a.z);   // riding on the chute, not the ground under it
+    else if(a.role!=='fisher'||a.st==='stand')a.y+=(groundY(a.x,a.z)-a.y)*Math.min(1,dt*10);
     // noticing the visitor
     let hyT=Math.sin(a.t*0.4+i)*0.35;a.gl=Math.max(0,a.gl-dt);
     const pdx=pp.x-a.x,pdz=pp.z-a.z,pd=Math.hypot(pdx,pdz);
@@ -1118,7 +1141,7 @@ function updateColony(dt){
     const inParty=DISCO.k>0.4&&a.role!=='fisher'&&(a.x-DISCO.x)*(a.x-DISCO.x)+(a.z-DISCO.z)*(a.z-DISCO.z)<1600;if(inParty)fzT=1.1+Math.sin(time*7.7+i)*0.7;
     a.hy+=(hyT-a.hy)*Math.min(1,dt*5);a.fz+=(fzT-a.fz)*Math.min(1,dt*8);
     const mvng=a.mv>0;a.roll=mvng?Math.sin(a.t*(a.chick?13:9))*0.1:0;a.bob=mvng?Math.abs(Math.sin(a.t*(a.chick?13:9)))*0.06:0;
-    if(a.role==='slider'&&a.st==='slide'){a.roll=0;a.bob=-0.35;}
+    if(a.role==='slider'&&a.st==='slide'){a.roll=0;a.bob=0.3;}   // lying on its belly
     if(inParty){a.bob+=Math.abs(Math.sin(time*Math.PI*2+i*0.7))*0.3*DISCO.k;a.roll=Math.sin(time*Math.PI+i)*0.18*DISCO.k;}
     // write the instance matrices (skip far penguins on alternate frames)
     if(!a.hide&&(colonyFrame&1)&&camera.position.distanceToSquared(_v.set(a.x,a.y,a.z))>180*180)continue;
@@ -1460,10 +1483,10 @@ function toast(title,body,icon){if(QUIET)return;const t=document.createElement('
 
 const TASKS=[
   {id:'pond',title:'Clean the frozen pond',icon:'bottle',need:6,got:0,state:'locked',where:'The frozen pond, past the market (check the map)',
-    desc:'Trash is stuck in the hole in the pond ice. Walk up to it and reel each piece out with your fishing rod, then drop it all in the recycling barrel next to the igloo.',
+    desc:'Trash is stuck in the hole in the pond ice. Walk up to it and reel each piece out with your fishing rod, then drop it all in the recycling bin next to the igloo.',
     fact:'Scientists have found microplastics even in fresh Antarctic snow.'},
   {id:'shore',title:'Clear the shore',icon:'net',need:8,got:0,state:'locked',where:'The ice edge of the bay, far west',
-    desc:'Trash is bobbing in the bay where the mothers fish. Stand at the ice edge and reel each piece out with your fishing rod, then bring it to the recycling barrel.',
+    desc:'Trash is bobbing in the bay where the mothers fish. Stand at the ice edge and reel each piece out with your fishing rod, then bring it to the recycling bin.',
     fact:'Plastic drifts on ocean currents for thousands of kilometres, even to Antarctica.'},
   {id:'fin',title:"Fin's fishing spot",icon:'net',need:1,got:0,state:'locked',where:'Fin, at the ice edge',
     desc:'A ghost net is floating at the ice edge right next to Fin. It is heavy: reel hard! Then bring it to her.',
@@ -1505,18 +1528,31 @@ const farPiece=addPick('bag',POND.x+0.6,POND.z-0.4,'pond',true);farPiece.far=tru
 const ghostNet=addPick('net',FISHG.wet(FISHG.net[0],FISHG.net[1],1.2),FISHG.net[1],'fin',true);   // in the water right next to Fin
 [[-144,66],[-155,66.5],[-149,78.5]].forEach(([x,z])=>addPick('plank',x,z,'bram'));
 const FISHSTORE={x:-164.5,z:26.4};
-const RECYCLE={x:-79,z:-15};
+const RECYCLE={x:-76.8,z:-21.0};   // a proper recycling station: three sorting bins under a sign, on the snow beside the road
+{const cvT=(bg)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,128,128);
+    // the recycling symbol: three arrows chasing each other round a triangle
+    x.translate(64,70);x.strokeStyle=x.fillStyle='#ffffff';x.lineWidth=12;x.lineCap='round';const V=k=>[Math.sin(k*2.0944)*44,-Math.cos(k*2.0944)*44];
+    for(let k=0;k<3;k++){const [ax,ay]=V(k),[bx,by]=V(k+1),L=(u)=>[ax+(bx-ax)*u,ay+(by-ay)*u],[sx,sy]=L(0.2),[ex,ey]=L(0.66),[hx,hy]=L(0.9),nx=-(by-ay)/88*15,ny=(bx-ax)/88*15;
+      x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();x.beginPath();x.moveTo(hx,hy);x.lineTo(ex+nx,ey+ny);x.lineTo(ex-nx,ey-ny);x.closePath();x.fill();}
+    const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;};
+  const g=grp(scene,RECYCLE.x,groundY(RECYCLE.x,RECYCLE.z),RECYCLE.z);g.rotation.y=Math.atan2(-79-RECYCLE.x,-15-RECYCLE.z);
+  [[0x2e8b57,'#2e8b57',-1.45],[0x2f6fd6,'#2f6fd6',0],[0xe0a81c,'#e0a81c',1.45]].forEach(([c,cs,ox])=>{box(g,1.25,1.2,0.95,c,ox,0.62,0);const lid=box(g,1.36,0.14,1.06,0x24303f,ox,1.3,-0.06);lid.rotation.x=-0.12;
+    box(g,0.5,0.06,0.08,0x1b222c,ox,1.22,0.5);for(const s of[-1,1])box(g,0.16,0.22,0.22,0x1b222c,ox+s*0.45,0.1,-0.3);
+    const sym=new THREE.Mesh(new THREE.PlaneGeometry(0.74,0.74),new THREE.MeshLambertMaterial({map:cvT(cs)}));sym.position.set(ox,0.68,0.48);g.add(sym);});
+  for(const s of[-1,1])box(g,0.14,2.5,0.14,0x6d4429,s*2.3,1.25,-0.35);
+  const sg=new THREE.Mesh(new THREE.BoxGeometry(4.8,0.6,0.1),[0,0,0,0,signMat('RECYCLING','#2e8b57'),0].map(m=>m||new THREE.MeshLambertMaterial({color:0x6d4429})));sg.position.set(0,2.35,-0.35);g.add(sg);
+  colliders.push({x0:RECYCLE.x-2.2,x1:RECYCLE.x+2.2,z0:RECYCLE.z-1.2,z1:RECYCLE.z+1.2});}
 function updatePicks(dt){const p=player.position;const was=nearFish;nearFish=null;let fishBest=1e9;
   for(const o of PICK){if(o.taken)continue;o.t+=dt;if(o===FISH.o)continue;
     if(o.far){const ready=T('pond').got>=5;if(ready&&!o.g.visible){o.g.visible=true;toast('One last piece!','It drifted far out into the melted middle of the pond. Swim out to it, but get out fast: the water is freezing!','bag');}if(!ready)continue;}o.g.rotation.y+=dt*(o.float?0.4:1.2);o.g.position.y=o.y0+Math.sin(o.t*2)*0.06+(o.float?Math.sin(o.t*1.3)*0.05:0);
     const t=T(o.task),live=chapter==='free'&&t.state==='active';o.glow.visible=live&&Math.sin(o.t*5)>-0.4;
     if(live&&o.float){const d=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(d<FISHR&&d<fishBest&&!FISH.o){fishBest=d;nearFish=o;}continue;}
     if(live&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<1.7){o.taken=true;o.g.visible=false;invAdd(o.id);puff(o.g.position.x,o.g.position.y,o.g.position.z,3,0.5);popSnd();
-      actionbar('+1 '+ITEMS[o.id].name);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling barrel':'collect';}
+      actionbar('+1 '+ITEMS[o.id].name);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling bin':'collect';}
       if(o.task==='bram'){t.got=invCount('plank');t.stage=t.got>=3?'bring them to Bram':'collect';youSay(t.got===1?'act_plank1':t.got===3?'act_plank3':null);}if(o.task==='fin'){t.stage='bring it to Fin';}
       drawTasks();refreshObj();}}
   if(nearFish&&nearFish!==was&&!FISH.o&&!cut)actionbar(`${ITEMS[nearFish.id].name} in the water! Press E or tap Fish to reel it in`);
-  // the recycling barrel takes all your trash
+  // the recycling bin takes all your trash
   if(chapter==='free'&&Math.hypot(p.x-RECYCLE.x,p.z-RECYCLE.z)<3.2){let n=0;const kinds=['bottle','can','bag','net'].concat(T('pond').state==='active'||T('shore').state==='active'?['rope']:[]);   // rope only counts as trash during the clean-up tasks
     for(const k of kinds)n+=invCount(k),invTake(k,invCount(k));
     if(n){addPeb(n*RECYCLE_PAY,`recycled ${n} piece${n>1?'s':''} of trash`);chirp(4);youSay('act_recycle');for(const id of['pond','shore']){const t=T(id);if(t.state==='active'&&t.got>=t.need)taskDone(id);}}}}
@@ -1539,7 +1575,7 @@ function startFish(o){if(!o||FISH.o||!invCount('rod'))return;Object.assign(FISH,
 function endFish(won){const o=FISH.o;if(!o)return;$('reel').classList.remove('open');ROD.visible=LINE.visible=BOB.visible=false;inputLock=false;FISH.o=null;$('c').focus();
   if(!won){o.g.position.copy(o.home);actionbar('It slipped back into the water');youSay('act_slipped');return;}
   o.taken=true;o.g.visible=false;invAdd(o.id);popSnd();chirp(3);puff(player.position.x,player.position.y+1.2,player.position.z,6,0.8);actionbar('+1 '+ITEMS[o.id].name);
-  const t=T(o.task);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling barrel':'fish it out';}
+  const t=T(o.task);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling bin':'fish it out';}
   if(o.task==='fin')t.stage='bring it to Fin';drawTasks();refreshObj();
   youSay(o.task==='fin'?'act_net':T('pond').got+T('shore').got===1?'act_first_trash':null);}
 function tapReel(){if(!FISH.o||FISH.won)return;const heavy=FISH.o.id==='net';FISH.p=Math.min(1,FISH.p+(heavy?0.05:0.085)*(FISH.tug>0?0.55:1)*ecoReel());FISH.lastTap=0;reelSnd(FISH.p);
@@ -1605,7 +1641,7 @@ function mapMarks(){const t=id=>T(id),A=id=>t(id).state==='active',L=id=>t(id).s
     {n:'Penguin choir',p:[CHOIR.x,CHOIR.z],c:'#6a5acd',g:'\u266a'},
     {n:'Frozen pond',p:[POND.x,POND.z],c:'#3a86ff',g:'~',hi:A('pond')&&t('pond').got<t('pond').need},
     {n:'Ice edge (bay)',p:[edgeX(58)+2,58],c:'#2f6ea8',g:'~',hi:(A('shore')&&t('shore').got<t('shore').need)||(A('fin')&&!invCount('net'))},
-    {n:'Recycling barrel',p:[RECYCLE.x,RECYCLE.z],c:'#5a8f3a',g:'\u267b',hi:recycle},
+    {n:'Recycling bins',p:[RECYCLE.x,RECYCLE.z],c:'#5a8f3a',g:'\u267b',hi:recycle},
     {n:'Fish store',p:[FISHSTORE.x,FISHSTORE.z],c:'#9fb7c9',g:'F',hi:A('nora')&&!invCount('fish')},
     {n:"Fathers' huddle",p:[HUD.x,HUD.z],c:'#26324d',g:'\u25cf'},
     {n:'Crèche',p:[CRE.x,CRE.z],c:'#c9d2de',g:'\u25cf'},
@@ -2024,9 +2060,9 @@ function show(id){const n=D[id];$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkW
   $('dlgTag').textContent=n.name||WHO[n.who];voice(id);
   if(n.who==='giant'){giantTalk=true;}else if(n.who==='elder'){elderMood=n.e||'neutral';elderSad=elderMood==='sad'||elderMood==='worried';elderTalk=true;}else if(NPC[n.who]){NPC[n.who].talk=true;}
   drawPortrait(n.who,n.e);portPop('portE');$('portE').classList.remove('dim');$('portP').classList.add('hide');
-  dFin=typeText($('txt'),n.t,()=>{elderTalk=false;giantTalk=false;for(const k in NPC)NPC[k].talk=false;drawPlayerPortrait(face||'neutral');$('portP').classList.remove('hide');$('portE').classList.add('dim');portPop('portP');
+  dFin=typeText($('txt'),n.t,()=>{elderTalk=false;giantTalk=false;for(const k in NPC)NPC[k].talk=false;if(!n.noYou){drawPlayerPortrait(face||'neutral');$('portP').classList.remove('hide');$('portE').classList.add('dim');portPop('portP');}   // noYou: you aren't in this scene
     n.c.forEach(([label,next,pe,act],ci)=>{const b=document.createElement('button');b.type='button';b.textContent=label;
-      b.onpointerenter=b.onfocus=()=>drawPlayerPortrait(pe||'neutral');
+      b.onpointerenter=b.onfocus=()=>{if(!n.noYou)drawPlayerPortrait(pe||'neutral');};
       b.onclick=e=>{e.stopPropagation();setPMood(pe||'neutral');drawPlayerPortrait(pe||'neutral');portPop('portP');$('ch').innerHTML='';if(act)act();
         const go=()=>{next?show(next):closeTalk();};
         // the voyager says their line out loud (if a recording is in the voice folder), then the conversation carries on
@@ -2044,6 +2080,7 @@ function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const 
   if(k==='qfix'){doQuestFix();return;}
   if(k==='fishspot'){const f=fishSpotNear(player.position);if(f)castAt(f);return;}
   if(k==='market'){openMarket();return;}
+  if(k==='chest'){openChest();return;}
   if(k!=='elder'){swapMark(NPC[k],null);NPC[k].g.rotation.y=Math.atan2(player.position.x-NPC[k].g.position.x,player.position.z-NPC[k].g.position.z);}else eMark.visible=false;
   talk(questTalk(k)||npcNode(k));}
 function closeTalk(){stopVoice();dOpen=false;elderTalk=false;giantTalk=false;$('dlg').style.display='none';document.body.classList.remove('talking');elderSad=false;if(chapter==='free')elderMood='neutral';$('c').focus();}
@@ -2592,7 +2629,7 @@ const SAYS={
   look_bay:["The bay. The mothers dive in here to catch fish.",'happy'],
   look_bay_clean:["No more trash in the bay. The mothers can fish in peace.",'happy'],
   look_fishstore:["The mothers' fish store. It smells very... fishy.",'surprised'],
-  look_recycle:["The recycling barrel. Trash goes in here, not in the sea!",'determined'],
+  look_recycle:["The recycling bins. Trash goes in here, not in the sea!",'determined'],
   look_windbreak:["Bram's windbreak still has gaps. It needs more wood.",'determined'],
   look_windbreak_fixed:["The windbreak's finished. No more icy wind for the fathers!",'happy'],
   look_slide:["The chicks' slide! Made from an old lifeboat and planks.",'happy'],
@@ -2624,7 +2661,7 @@ const SAYS={
   act_slipped:["Oh no, it slipped back in!",'surprised'],
   act_plank1:["One plank. Two more to go.",'determined'],
   act_plank3:["That's three! Back to Bram.",'happy'],
-  act_recycle:["Into the recycling barrel it goes!",'happy'],
+  act_recycle:["Into the recycling bin it goes!",'happy'],
   act_takefish:["Thank you, mothers! This one's for Pip.",'happy'],
   act_pet:["Aww, so fluffy!",'happy']
 };
@@ -3011,12 +3048,15 @@ const PERCH=(()=>{const x=-45.5,z=15.5,y=groundY(x,z),g=grp(scene,x,y,z);   // b
   box(g,0.24,4.2,0.24,0x4a3020,0,2.1,0);box(g,0.42,0.14,0.42,0x3a2618,0,4.24,0);box(g,0.3,0.5,0.3,0x3a2618,0,0.25,0);
   colliders.push({x0:x-0.3,x1:x+0.3,z0:z-0.3,z1:z+0.3});return {x,y:y+4.3,z,cabin:new THREE.Vector3(REST.R.x,REST.R.y+1,REST.R.z)};})();
 function makeBear(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0),C=0x2a2f3c,C2=0x1d212b;
-  box(b,1.6,1.3,2.6,C,0,1.45,0);for(const [x,z] of[[-0.55,0.85],[0.55,0.85],[-0.55,-0.85],[0.55,-0.85]])box(b,0.5,1.0,0.55,C2,x,0.5,z);
+  box(b,1.6,1.3,2.6,C,0,1.45,0);const legs=[[-0.55,0.85],[0.55,0.85],[-0.55,-0.85],[0.55,-0.85]].map(([x,z])=>{const L=grp(b,x,1.0,z);box(L,0.5,1.0,0.55,C2,0,-0.5,0);box(L,0.54,0.14,0.66,0x141720,0,-0.94,0.05);return L;});
   const h=grp(b,0,1.95,1.5);box(h,1.0,0.9,0.95,C,0,0,0);box(h,0.55,0.45,0.5,C2,0,-0.15,0.6);box(h,0.25,0.2,0.1,0x07080b,0,-0.03,0.86);
   box(h,0.26,0.26,0.16,C2,-0.38,0.52,-0.1);box(h,0.26,0.26,0.16,C2,0.38,0.52,-0.1);
   const eyeM=new THREE.MeshBasicMaterial({color:0xff5a3c,toneMapped:false});for(const s of[-1,1]){const e=new THREE.Mesh(BOX,eyeM);e.scale.set(0.16,0.07,0.05);e.position.set(s*0.24,0.16,0.49);e.rotation.z=s*0.3;h.add(e);}
   const teeth=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xeeeeee,toneMapped:false}));teeth.scale.set(0.42,0.08,0.05);teeth.position.set(0,-0.3,0.86);h.add(teeth);
-  outline(b,0.05);return {g,b,h,teeth,shoulder:new THREE.Vector3(0.62,2.12,0.4)};}
+  outline(b,0.05);return {g,b,h,teeth,legs,shoulder:new THREE.Vector3(0.62,2.12,0.4)};}
+// a bear's walk: diagonal legs move together, the body rolls a little and the head nods with each step
+function bearWalk(ph,amp){const a=amp==null?1:amp,s=Math.sin(ph);BEAR.legs.forEach((L,i)=>{L.rotation.x=(i===0||i===3?s:-s)*0.5*a;});BEAR.b.position.y=Math.abs(Math.cos(ph))*0.07*a;BEAR.b.rotation.z=s*0.035*a;BEAR.h.rotation.x=Math.cos(ph*2)*0.06*a;}
+function bearStill(){BEAR.legs.forEach(L=>L.rotation.x=0);BEAR.b.position.y=0;BEAR.b.rotation.z=0;BEAR.h.rotation.x=0;}
 const BEAR=makeBear();BEAR.g.visible=false;
 // ---------- dialogue for this chapter ----------
 WHO.mother='Penguin mother';WHO.father='Penguin father';WHO.bear='???';WHO.bird='Strange bird';WHO.hq='TEF Headquarters';
@@ -3032,8 +3072,8 @@ D.melt4={who:'mother',e:'worried',t:"And the sea ice gets thinner every year. Bi
 D.melt5={who:'father',e:'worried',t:"Did you feel that? It's happening again! Hold on, everyone!",c:[["Whoa! The ice is moving!",null,'frightened']]};
 D.mother_plea={who:'mother',e:'sad',t:"Please save our chicks! My children!",c:[["Leave it to me!",null,'determined']]};
 D.parents_thanks={who:'mother',e:'happy',t:"Thank you so much!",c:[["No worries! I did what I could to help you.",null,'happy']]};
-D.bear1={who:'bear',e:'angry',t:"I will make you humans regret what you have done.",c:[["Next",null,'frightened']]};
-D.bird1={who:'bird',e:'neutral',t:"Master, wait. He will come to us soon.",c:[["Next",null,'frightened']]};
+D.bear1={who:'bear',e:'angry',noYou:true,t:"These filthy humans are here.",c:[["Next",null,'frightened']]};
+D.bird1={who:'bird',e:'neutral',noYou:true,t:"Master, wait. He will come to us soon.",c:[["Next",null,'frightened']]};
 // the voyager's own story lines (in the "You" box, like the tap lines)
 Object.assign(SAYS,{st_morning_1:["Ahh... what a great night's sleep.",'happy'],st_morning_2:["After all that tiring adventure, I've finally rested.",'happy'],
   st_trust:["Great, I have their trust now. Now I need to do more good deeds for the greater good of the planet.",'determined'],
@@ -3190,7 +3230,7 @@ QUESTS.forEach(questNodes);
 // value in pebbles. Trade at any market stall: sell what you carry, buy buffs (for a few minutes) and perks (for good).
 // ======================================================================
 // ---------- pebbles: the penguins' money ----------
-const ECO={peb:0,perks:{},buffs:{},earned:0};
+const ECO={peb:0,perks:{},buffs:{},earned:0,chests:[]};
 ICONS.pebble=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');const r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
   r('#5d6673',3,6,10,7);r('#8a95a3',4,5,8,7);r('#b5bfcb',5,6,4,2);r('#3e4550',3,12,10,1);r('#d6dde6',6,6,1,1);return cv.toDataURL();})();
 function addPeb(n,why){if(!n)return;ECO.peb=Math.max(0,ECO.peb+n);if(n>0)ECO.earned+=n;actionbar((n>0?'+':'')+n+' pebble'+(Math.abs(n)===1?'':'s')+(why?' · '+why:''));drawPeb();}
@@ -3238,7 +3278,7 @@ function itemUses(id){const U=[];const pen=()=>nearPenguin()?true:'Walk up to a 
     U.push(['Eat',()=>{invTake(id,1);coldness=Math.max(0,coldness-(id==='krill'?0.15:0.35));addBuff('belly');pHappy=1;actionbar('Yum! You feel warmer.');}]);
     U.push(['Feed a penguin',()=>{const a=nearPenguin();if(!a)return;invTake(id,1);happyPenguin(a,4);if(hasBuff('perfume')||rnd()<0.35)addPeb(1,'a thank-you pebble');else actionbar('The penguin gobbles it up!');},pen]);}
   if(TRASH.includes(id))U.push(['Recycle',()=>{let n=0;for(const t of TRASH){const c=invCount(t);if(c){invTake(t,c);n+=c;}}addPeb(n*RECYCLE_PAY,'recycled '+n+' piece'+(n===1?'':'s')+' of trash');puff(RECYCLE.x,GY+1.2,RECYCLE.z,6,0.6);popSnd();},
-    ()=>Math.hypot(player.position.x-RECYCLE.x,player.position.z-RECYCLE.z)<4.5?true:'Take it to the recycling barrel by the Great Emperor\'s igloo']);
+    ()=>Math.hypot(player.position.x-RECYCLE.x,player.position.z-RECYCLE.z)<4.5?true:'Take it to the recycling bins by the Great Emperor\'s igloo']);
   if(id==='rope'||id==='plank')U.push(['Craft a sled',()=>{invTake('rope',2);invTake('plank',4);invAdd('sled',1);toast('You made a sled!','Pick it in your hotbar and press Use to ride.','sled');},
     ()=>invCount('rope')>=2&&invCount('plank')>=4?true:'Needs 2 rope and 4 planks (you have '+invCount('rope')+' and '+invCount('plank')+')']);
   if(id==='sled')U.push([SLED.on?'Get off the sled':'Ride the sled',()=>sledToggle(),()=>SLED.on||(!curRoom&&!swimming)?true:'Go outside onto the snow first']);
@@ -3263,7 +3303,7 @@ const RADIOFACTS=["Emperor penguins can dive deeper than 500 metres and hold the
   "Penguins huddle together and take turns on the cold outside edge, so everyone stays warm."];
 // ---------- the bag's info panel: what it is, what it's worth, and buttons to use it ----------
 function bagInfo(s,i){const t=$('invInfo');if(!s){t.innerHTML='<i>Tap an item to pick it up, then tap another slot to move it. You can also drag it.</i>';return;}
-  const it=ITEMS[s.id],v=VALUE[s.id],val=TRASH.includes(s.id)?`Recycle it at the barrel for ${RECYCLE_PAY} pebbles`:v?`Market value: ${v} pebble${v===1?'':'s'} each`:s.id==='medal'?'A keepsake (not for sale)':'';
+  const it=ITEMS[s.id],v=VALUE[s.id],val=TRASH.includes(s.id)?`Recycle it at the recycling bins for ${RECYCLE_PAY} pebbles`:v?`Market value: ${v} pebble${v===1?'':'s'} each`:s.id==='medal'?'A keepsake (not for sale)':'';
   t.innerHTML=`<b>${it.name}</b><span class="k">${it.kind}</span><span>${it.tip}</span>${val?`<span class="val"><img src="${ICONS.pebble}" alt="">${val}</span>`:''}<div class="uses"></div>`;
   const ub=t.querySelector('.uses');for(const [label,run,ready] of itemUses(s.id)){const ok=ready?ready():true,b=document.createElement('button');b.type='button';b.className='mcb';b.textContent=label;
     if(ok!==true){b.classList.add('off');b.title=ok;}b.onclick=e=>{e.stopPropagation();const r=ready?ready():true;if(r!==true){actionbar(r);return;}run();drawInv();bagInfo(INV[i],i);};ub.appendChild(b);}}
@@ -3283,7 +3323,7 @@ function drawMarket(){const L=$('mkList');$('mkName').textContent=MK.stall?MK.st
   if(MK.tab==='sell'){const seen={};let any=false;
     for(let i=0;i<BAGCAP;i++){const s=INV[i];if(!s||seen[s.id])continue;seen[s.id]=1;const v=VALUE[s.id],n=invCount(s.id);
       if(v>0){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`${v} pebble${v===1?'':'s'} each`,[['Sell 1',()=>{invTake(s.id,1);addPeb(v,'sold '+ITEMS[s.id].name.toLowerCase());}],['Sell all',()=>{invTake(s.id,n);addPeb(v*n,'sold '+n+' × '+ITEMS[s.id].name.toLowerCase());}]]);}
-      else if(TRASH.includes(s.id)){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`The market doesn't buy trash. Recycle it at the barrel for ${RECYCLE_PAY} pebbles each.`,[]);}}
+      else if(TRASH.includes(s.id)){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`The market doesn't buy trash. Recycle it at the recycling bins for ${RECYCLE_PAY} pebbles each.`,[]);}}
     if(!any)L.innerHTML='<p class="mkEmpty">Nothing to sell yet. Catch fish, find shells and feathers, or fish things out of the water.</p>';}
   else{const h=t=>{const e=document.createElement('h4');e.textContent=t;L.appendChild(e);};
     h('Buffs (last a few minutes)');for(const id of['soup','grip','lure','perfume']){const b=BUFFS[id];row(ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);toast(b.name,b.tip,'pebble');},ECO.peb>=b.price]]);}
@@ -3328,7 +3368,8 @@ function nightLamps(k){const glow=sstep(0.42,0.8,k);if(LAMPGLOW){LAMPGLOW.g.visi
   for(const l of LANTS)l.h.material.opacity=0.35+0.65*glow;
   const lamp=ECO.perks.lamp&&glow>0.02&&stage==='play'&&!curRoom;HEADLAMP.intensity=lamp?0.9*glow:0;if(lamp){const d=fwdOf(player.rotation.y);HEADLAMP.position.set(player.position.x+d.x*2.2,player.position.y+2.6,player.position.z+d.z*2.2);}}
 // ---------- every frame ----------
-function ecoTick(dt){let ch=false;for(const id in ECO.buffs)if(ECO.buffs[id]>0){ECO.buffs[id]-=dt;if(ECO.buffs[id]<=0){delete ECO.buffs[id];ch=true;if(BUFFS[id])actionbar(BUFFS[id].name+' wore off');}}drawBuffs(ch);
+function ecoTick(dt){let ch=false;
+  {const G=ROADOUT.gate,d=Math.hypot(player.position.x-G.x,player.position.z-G.z);if(stage==='play'&&!cut&&d<6.5&&!ROADOUT.told){ROADOUT.told=true;actionbar('The road out of the valley is closed for now. New lands are coming soon!');}else if(d>11)ROADOUT.told=false;}   // the closed gate at the top of the roadfor(const id in ECO.buffs)if(ECO.buffs[id]>0){ECO.buffs[id]-=dt;if(ECO.buffs[id]<=0){delete ECO.buffs[id];ch=true;if(BUFFS[id])actionbar(BUFFS[id].name+' wore off');}}drawBuffs(ch);
   for(let i=HOLES.length-1;i>=0;i--){const h=HOLES[i];h.t-=dt;h.ring.scale.setScalar(1+Math.sin(time*2.4+i)*0.12);if(h.t<=0){scene.remove(h.g);HOLES.splice(i,1);}}
   for(let i=LANTS.length-1;i>=0;i--){const l=LANTS[i];l.t-=dt;if(l.t<=0){scene.remove(l.g);LANTS.splice(i,1);}}
   if(SLED.on&&(cut||dOpen||curRoom||swimming||chapter!=='free'))sledToggle();
@@ -3336,9 +3377,24 @@ function ecoTick(dt){let ch=false;for(const id in ECO.buffs)if(ECO.buffs[id]>0){
   const u=$('use');if(u){const x=stage==='play'&&!dOpen&&!inputLock&&!cut&&!ownP&&!CL.on&&!FISH.o&&chapter==='free'?selUse():null;const show=!!x&&!(nearTalk&&x[0].indexOf('penguin')<0);
     u.style.display=show?'block':'none';if(show&&u.textContent!==x[0])u.textContent=x[0];}}
 // ---------- saving ----------
-function ecoSave(){return {peb:ECO.peb,perks:{...ECO.perks},buffs:{...ECO.buffs},earned:ECO.earned,day:Math.round(DAY.t)};}
+function ecoSave(){return {peb:ECO.peb,perks:{...ECO.perks},buffs:{...ECO.buffs},earned:ECO.earned,day:Math.round(DAY.t),chests:[...ECO.chests]};}
 function ecoLoad(o){o=o||{};ECO.peb=Math.max(0,o.peb|0);ECO.perks=Object.assign({},o.perks||{});ECO.buffs={};for(const k in(o.buffs||{}))if(BUFFS[k]&&o.buffs[k]>0)ECO.buffs[k]=+o.buffs[k];ECO.earned=o.earned|0;
-  if(o.day!=null)DAY.t=+o.day||0;applyPerks();drawBuffs(true);drawPeb();}
+  if(o.day!=null)DAY.t=+o.day||0;ECO.chests=Array.isArray(o.chests)?o.chests.slice():[];CHESTS.forEach(c=>chestLid(c,ECO.chests.includes(c.id)?1:0));applyPerks();drawBuffs(true);drawPeb();}
+// ---------- treasure chests in the ice cave's crystal chamber: each opens once and gives you its loot ----------
+const CHESTS=(()=>{const R=WX.cave.R,W=0x8a5a36,D=0x5e3b22,GOLD=0xf2c94c;
+  const spots=[{id:'cave1',l:[-4.4,-1.4],loot:{peb:12,squid:2}},{id:'cave2',l:[4.4,-2.0],loot:{peb:8,rope:2,plank:2}},{id:'cave3',l:[1.6,-5.3],loot:{peb:20,tefpin:1}}];
+  return spots.map(s=>{const [x,z]=toWorld(R,s.l[0],s.l[1]),g=grp(scene,x,R.y,z);g.rotation.y=Math.atan2(R.x-x,R.z-z);
+    box(g,1.1,0.6,0.72,W,0,0.3,0);for(const y of[0.08,0.54])box(g,1.14,0.08,0.76,D,0,y,0);for(const sx of[-0.45,0.45])box(g,0.08,0.62,0.76,D,sx,0.31,0);
+    const lid=grp(g,0,0.6,-0.36);box(lid,1.1,0.24,0.72,W,0,0.12,0.36);box(lid,1.14,0.07,0.76,D,0,0.22,0.36);for(const sx of[-0.45,0.45])box(lid,0.08,0.26,0.76,D,sx,0.12,0.36);
+    box(g,0.18,0.22,0.06,GOLD,0,0.52,0.39);const glow=box(g,0.9,0.05,0.5,0xfff1a8,0,0.58,0);glow.visible=false;outline(g,0.04);
+    colliders.push({x0:x-0.6,x1:x+0.6,z0:z-0.6,z1:z+0.6});return {...s,x,z,g,lid,glow,k:0};});})();
+function chestLid(c,k){c.k=k;c.lid.rotation.x=-1.75*k;c.glow.visible=k>0.05;}
+function chestNear(p){if(curRoom!==WX.cave.R)return null;for(const c of CHESTS)if(!ECO.chests.includes(c.id)&&Math.hypot(p.x-c.x,p.z-c.z)<2.1)return c;return null;}
+function openChest(){const c=chestNear(player.position);if(!c)return;ECO.chests.push(c.id);popSnd();chirp(3);const parts=[];
+  for(const [id,n] of Object.entries(c.loot)){if(id==='peb'){addPeb(n,'from a treasure chest');parts.push(n+' pebbles');}else{invAdd(id,n);parts.push((n>1?n+' ':'')+ITEMS[id].name);}}
+  drawHotbar();toast('Treasure chest!',parts.join(', '),'shell');let t=0;const iv=setInterval(()=>{t+=0.05;chestLid(c,Math.min(1,t/0.6));if(t%0.2<0.05)puff(c.x,R0y(c)+0.9,c.z,3,0.5);if(t>=0.6)clearInterval(iv);},50);
+  if(typeof saveGame==='function')saveGame();}
+function R0y(c){return c.g.position.y;}
 // ---------- buttons and keys ----------
 $('use').addEventListener('click',e=>{e.stopPropagation();useSelected();});
 $('mkClose').addEventListener('click',e=>{e.stopPropagation();closeMarket();});
@@ -3448,9 +3504,9 @@ const CHICKSPOT=[new THREE.Vector3(-201.4,GY+0.05,ZC-0.9),new THREE.Vector3(-201
 function setupLake(after){BAYICE.visible=true;meltShow(true,after);PARENTS.forEach((o,i)=>{o.g.visible=true;o.g.rotation.set(0,-Math.PI/2,0);o.g.position.set(after?-166.8:-168.8-(i?0.2:0),GY,ZC+(i?1.6:-0.8));});
   AXSPOT.visible=!after;AXSPOT.userData.ax.forEach(m=>m.visible=true);
   if(after){icicleRest();placeCrown(true);CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);bayColliders(2);
-    cubs.forEach((c,i)=>{c.ownY=false;c.settled=true;c.seq=null;c.runIn=null;c.spot=new THREE.Vector3(-165.2,GY,ZC+(i?2.6:-1.8));c.g.position.copy(c.spot);});return;}
+    cubs.forEach((c,i)=>{c.lookP=false;c.ownY=false;c.settled=true;c.seq=null;c.runIn=null;c.spot=new THREE.Vector3(-165.2,GY,ZC+(i?2.6:-1.8));c.g.position.copy(c.spot);});return;}
   icicleHang();placeCrown(false);CRACKW.m.visible=CRACKW.ed.visible=false;bayColliders(1);
-  cubs.forEach(c=>{c.settled=false;c.lead=c.trail=c.flee=c.slide=false;c.seq=null;c.runIn=null;c.ownY=true;c.mode='play';c.g.visible=true;c.b.rotation.x=0;});}
+  cubs.forEach(c=>{c.lookP=false;c.settled=false;c.lead=c.trail=c.flee=c.slide=false;c.seq=null;c.runIn=null;c.ownY=true;c.mode='play';c.g.visible=true;c.b.rotation.x=0;});}
 // ---------- step 3: at the bay. The parents talk about the melting ice, the sea ice breaks away (an icequake), the icicle falls, the plea ----------
 function parentWave(o,on,t){if(!o.flipR)return;o.flipR.rotation.z=on?1.9+Math.sin(t*11)*0.4:0;}
 function parentsFace(x,z,k){PARENTS.forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(x-o.g.position.x,z-o.g.position.z),k||0.08);});}
@@ -3531,7 +3587,8 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
 // screen sides: the camera looks west at the wall, so screen-left is south (+z) and screen-right is north (-z). Q dodges left, E dodges right.
 const CL={on:false,top:false,phi:0,z:ZC,evs:[],i:0,ev:null,ts:1,dz:0,dashT:0,slipT:0,first:true,climbT:0,ok:0,hits:0,Z0:ZC-2.2,Z1:ZC+3.8,ZMIN:42.9,ZMAX:ZC+6.4};
 function startClimb(){const sides=['L','L','L','L','L','R','R','R','R','R','R','R','R','R','R'];for(let i=sides.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sides[i],sides[j]]=[sides[j],sides[i]];}
-  const p0=phiFoot(ZC,true),a=p0+0.3,b=Math.PI/2-0.2,n=sides.length;CL.evs=sides.map((sd,i)=>({side:sd,phi:a+(b-a)*i/(n-1)}));
+  const p0=phiFoot(ZC,true),a=p0+0.3,b=Math.PI/2-7.5/wallAt(ZC).r,n=sides.length;   // the last lump falls while the top is still 7.5 blocks above you
+  CL.evs=sides.map((sd,i)=>({side:sd,phi:a+(b-a)*i/(n-1)}));
   Object.assign(CL,{on:true,top:false,phi:p0+0.2,z:ZC,i:0,ev:null,ts:1,dashT:0,slipT:0,first:true,ok:0,hits:0});
   PARENTS.forEach((o,i)=>{const z=ZC+(i?5.2:-4.6);o.g.position.set(CRACKW.east(z)+1.6,GY,z);o.g.rotation.y=-Math.PI/2+(i?0.5:-0.5);});
   inputLock=false;ownP=true;ownPose=climbPose;camMode='cut';player.rotation.order='YXZ';
@@ -3565,8 +3622,8 @@ function climbUpdate(dt){const k=keys;let iy=0,ix=0;const w=wallAt(CL.z);
       if(e.t>0.9){if(s)s.g.visible=false;e.m.visible=true;e.state='drop';e.t=0;const q=facePt(e.z0,Math.PI/2,0.6);puff(q.x,q.y,q.z,6,0.8);popSnd();}
       zc=e.z0;}
     else if(e.state==='drop'){   // it breaks off and tumbles down the ice toward you
-      const we=wallAt(e.z);zc=e.z0+(e.z-e.z0)*Math.min(1,e.t/0.6);e.phi-=(11/we.r)*dt;if(e.phi<=CL.phi+3.2/we.r){e.phi=CL.phi+3.2/we.r;debrisPrompt(e);}}
-    else if(e.state==='fall'){const we=wallAt(e.z);e.phi=Math.max(CL.phi+2.3/we.r,e.phi-(5.5/we.r)*CL.ts*dt);}
+      const we=wallAt(e.z);zc=e.z0+(e.z-e.z0)*Math.min(1,e.t/0.6);e.phi-=(11/we.r)*dt;if(e.phi<=CL.phi+6.2/we.r){e.phi=CL.phi+6.2/we.r;debrisPrompt(e);}}
+    else if(e.state==='fall'){const we=wallAt(e.z);e.phi=Math.max(CL.phi+4.6/we.r,e.phi-(5.5/we.r)*CL.ts*dt);}   // it hangs just above your head, never on it
     else{const we=wallAt(e.z);e.phi-=(9/we.r)*dt;if(e.state==='hit'&&!e.boom&&e.phi<CL.phi+0.5/we.r){e.boom=1;const q=e.m.position;puff(q.x,q.y,q.z,8,0.9);}
       if(e.phi<phiFoot(e.z,true)){const q=e.m.position;puff(q.x,q.y,q.z,7,1.1);scene.remove(e.m);CL.ev=null;}}
     if(CL.ev&&e.state!=='crack'){e.m.position.copy(facePt(zc,e.phi,1.35));const sp=e.state==='fall'?CL.ts:e.state==='drop'?1.3:1.5;e.m.rotation.z+=dt*6*sp;e.m.rotation.x+=dt*3*sp;}}
@@ -3587,7 +3644,7 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
       until(){return this.tt>1.6&&!SAY.k;},update(t){this.tt=t;camCut.pos.set(top.x+5.5,top.y+4.2,z+3.5);camCut.look.set(top.x,top.y+0.3,z);camCut.fov=46;}},
     {dur:0.9,start(){pb.scale.set(1,1,1);player.rotation.set(0,Math.PI/2,0);player.position.copy(top);ownPose=null;face=null;}},
     // the chicks below, huddled and squeaking
-    {start(){player.rotation.set(0,-Math.PI/2,0);youSay('st_kiddos');},until(){return this.tt>1.4&&!SAY.k;},
+    {start(){player.rotation.set(0,-Math.PI/2,0);cubs.forEach(c=>c.lookP=true);youSay('st_kiddos');},until(){return this.tt>1.4&&!SAY.k;},
       update(t){this.tt=t;if(t%0.6<0.02)chirp(9);const c=chickAt(0);camCut.pos.set(top.x+2.2,top.y+3.6,z+2.6);camCut.look.set(c.x+1,GY+0.6,c.z);camCut.fov=50;}},
     // climb down the far side
     {dur:2.6,start(){ownPose=climbPose;},update(t){const k=ease(Math.min(1,t/2.4));CL.climbT+=0.016*7;onWall(z,Math.PI/2+(pW-0.12-Math.PI/2)*k,false);
@@ -3596,7 +3653,7 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
         camCut.pos.set(WXC-25,GY+5,z+7);camCut.look.set(WXC-15,GY+1.2,z);camCut.fov=48;}},
     // tie the ropes round the chicks
     {start(){this.done=false;cubs.forEach(c=>c.mode='huddle');holdPrompt({label:'HOLD TO TIE THE ROPES',dur:1.6,onDone:()=>{this.done=true;}});},until(){return this.done;},
-      update(t){const p=player.position;camCut.pos.set(p.x-6.2,GY+4.4,p.z+6.4);camCut.look.set(p.x-1.6,GY+0.9,p.z);camCut.fov=46;}},
+      update(t){const p=player.position,cx=-201.6,mx=cx+(p.x-cx)*0.4;camCut.pos.set(p.x+1.4,GY+3.4,p.z+5.6);camCut.look.set(cx+0.4,GY+0.7,p.z-0.6);camCut.fov=48;}},   // over your shoulder: the chicks look up at you
     {dur:0.6,start(){ROPE.visible=true;popSnd();chirp(6);}},
     // climb back up, hauling the chicks up behind you
     {dur:3.0,start(){ownPose=climbPose;cubs.forEach(c=>c.mode='rope');player.rotation.order='YXZ';},update(t){const k=ease(Math.min(1,t/2.8)),ph=pW-0.12+(Math.PI/2-(pW-0.12))*k;CL.climbT+=0.016*7;onWall(z,ph,false);
@@ -3607,57 +3664,63 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
     // loosen the rope: the chicks whoosh down the ice and dive into the water...
     {dur:2.0,start(){ROPE.visible=false;popSnd();cubs.forEach(c=>{c.mode='dive';c.flopK=1.3;});chirp(12);PARENTS.forEach((o,i)=>{const zz=z+(i?3.8:-3.4);o.g.position.set(CRACKW.east(zz)+2.2,GY,zz);o.g.rotation.y=-Math.PI/2;});},   // the parents wait on the bank, out of the way
       update(t){const k=Math.min(1,t/1.5);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),ph=Math.PI/2+(phiFoot(zz,true)-Math.PI/2)*ease(k);
-          if(k<1)c.g.position.copy(facePt(zz,ph,0.8));else{c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25,zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.g.rotation.y=-Math.PI/2;});
+          if(k<1)c.g.position.copy(facePt(zz,ph,0.8));else{c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25,zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.g.rotation.y=Math.PI/2;c.lookP=false;});
         camCut.pos.set(CRACKW.east(z)+10,GY+9.5,z+4);camCut.look.set(footX(z,true)-2,GY+3,z);camCut.fov=54;}},
     // ...and swim across to their parents
     {dur:2.2,start(){cubs.forEach(c=>{c.flopK=0;c.splash=0;});},update(t){const k=Math.min(1,t/2.0);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),x0=CRACKW.east(zz)-CRACKW.W*0.75,x1=CRACKW.east(zz)+0.9;
           if(k<0.8){c.g.position.set(x0+(x1-0.9-x0)*(k/0.8),GY-0.25+Math.sin(time*9+i)*0.06,zz);if(time%0.3<0.02)puff(c.g.position.x,GY+0.1,zz,1,0.3);}
-          else{const h=(k-0.8)/0.2;c.g.position.set(x1-0.9+0.9*h,GY-0.25+Math.sin(h*Math.PI)*0.8+0.25*h,zz);}c.g.rotation.y=-Math.PI/2;c.l.rotation.z=-0.6-Math.abs(Math.sin(time*12))*0.6;c.r.rotation.z=0.6+Math.abs(Math.sin(time*12))*0.6;});
+          else{const h=(k-0.8)/0.2;c.g.position.set(x1-0.9+0.9*h,GY-0.25+Math.sin(h*Math.PI)*0.8+0.25*h,zz);}const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);c.l.rotation.z=-0.6-Math.abs(Math.sin(time*12))*0.6;c.r.rotation.z=0.6+Math.abs(Math.sin(time*12))*0.6;});
+        PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.12);});   // the parents watch their chicks swim to them
         camCut.pos.set(CRACKW.east(z)+7,GY+4.2,z-6);camCut.look.set(CRACKW.east(z)-1,GY+0.4,z);camCut.fov=50;}},
     // you slide down the wall and jump the crack after them
     {dur:2.4,start(){slideP=true;pHappy=2;cubs.forEach(c=>{c.mode='safe';});},update(t){const k=Math.min(1,t/2.2);
         if(k<0.55){const ph=Math.PI/2+(phiFoot(z,true)+0.2-Math.PI/2)*ease(k/0.55);player.position.copy(facePt(z,ph,1.0));player.rotation.set(0,Math.PI/2,0);}
-        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+0.4,GY,z);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
-        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));});camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(footX(z,true)-1,GY+3,z);camCut.fov=56;}},
+        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+1.0,GY,z+4.1);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
+        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.15);});camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(footX(z,true)-1,GY+3,z);camCut.fov=56;}},
     // the parents hug their chicks
-    {dur:2.2,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.PI/2,0);},update(t){PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x+1.0,GY,c.z+(i?0.5:-0.5));o.g.position.lerp(tgt,0.06);
-        o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{c.g.rotation.y=Math.PI/2;});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
-      camCut.pos.set(CRACKW.east(z)+9,GY+3,z-5);camCut.look.set(CRACKW.east(z)+2,GY+1,z);camCut.fov=46;}},
-    {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+4.6,GY,z+3.2);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
-      update(){const m=PARENTS[0].g.position.clone().lerp(player.position,0.5);camCut.pos.set(m.x+7.5,GY+3.4,m.z+1.5);camCut.look.set(m.x,GY+1.6,m.z);camCut.fov=46;}},
+    {dur:2.6,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
+        o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
+      camCut.pos.set(CRACKW.east(z)+8.4,GY+2.7,z+0.8);camCut.look.set(CRACKW.east(z)+1.4,GY+0.8,z+0.4);camCut.fov=48;}},
+    {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
+      update(){const pp=player.position;PARENTS.concat(cubs).forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(pp.x-o.g.position.x,pp.z-o.g.position.z),0.08);});const m=new THREE.Vector3(CRACKW.east(z)+1.5,GY,z+0.9);camCut.pos.set(m.x+8.6,GY+3.0,m.z+0.4);camCut.look.set(m.x,GY+1.1,m.z);camCut.fov=48;}},
     // the penguins nearby clap their flippers
     {dur:3.2,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.set(0,0,0);o.flipR.rotation.set(0,0,0);}});CROWD=[];const cx=CRACKW.east(z)+7;for(let i=0;i<7;i++){const a=-1.1+i*0.37,x=cx+Math.cos(a)*5,zz=z+Math.sin(a)*6;CROWD.push(blockPenguin(x,zz,Math.atan2(cx-2-x,z-zz),1+(i%3)*0.08));}chirp(14);},
       update(t){CROWD.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*14+i));o.flipL.rotation.z=-0.4-f*1.2;o.flipR.rotation.z=0.4+f*1.2;}o.b.position.y=Math.abs(Math.sin(time*7+i))*0.15;});if(t%0.4<0.02)heart(player.position,6);
         camCut.pos.set(CRACKW.east(z)+15,GY+6,z+3);camCut.look.set(CRACKW.east(z)+3,GY+1,z);camCut.fov=54;}}
   ],()=>{CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bearScene(finishRescue);});}
-// ---------- the shadow at the valley entrance: on the cliff top where the ice slide begins ----------
-const BEARAT=(()=>{const q=trailPt(3.2),y=groundY(q.x,q.z);return {p:new THREE.Vector3(q.x,y,q.z),yaw:q.a};})();
-function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT.p,yaw=BEARAT.yaw,f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),sd=new THREE.Vector3(f.z,0,-f.x);
+// ---------- the shadow on the plateau, by the junk the shipwreck left behind (just outside the ice arch into the valley) ----------
+const BEARAT=(()=>{const x=16.5,z=zc(16.5)+1.0,tx=12.4,tz=zc(12.4)+3.2;return {p:new THREE.Vector3(x,groundY(x,z),z),yaw:Math.atan2(tx-x,tz-z),from:new THREE.Vector3(27,0,zc(27)-0.6),junk:new THREE.Vector3(tx,groundY(tx,tz),tz)};})();
+function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT.p,yaw=BEARAT.yaw,f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),sd=new THREE.Vector3(f.z,0,-f.x),J=BEARAT.junk;
   const shoulder=()=>BEAR.g.position.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));
+  const walkTo=(goal,sp,dt,st)=>{const g=BEAR.g,want=Math.atan2(goal.x-g.position.x,goal.z-g.position.z);g.rotation.y=lerpA(g.rotation.y,want,Math.min(1,dt*5));
+    const d=Math.hypot(goal.x-g.position.x,goal.z-g.position.z);if(d>0.05){const k=Math.min(d,sp*dt),v=fwdOf(g.rotation.y);g.position.addScaledVector(v,k);g.position.y=groundY(g.position.x,g.position.z);st.ph=(st.ph||0)+dt*sp*3.2;bearWalk(st.ph,1);}return d;};
   runCut([
     {dur:0.7,start(){fade(1,600);}},
-    // on the cliff top, looking down at the valley and its lights
-    {dur:2.8,start(){BEAR.g.visible=true;BEAR.g.position.copy(B0);BEAR.g.rotation.y=yaw;NIGHT.force=Math.max(cycleK(),0.6);fade(0,800);rumbleSnd(1.8,0.1);},
-      update(t){const c=B0.clone().addScaledVector(f,-5.5).addScaledVector(sd,3);camCut.pos.set(c.x,B0.y+3.4,c.z);camCut.look.copy(B0).addScaledVector(f,14).add(new THREE.Vector3(0,-6,0));camCut.fov=52;BEAR.teeth.visible=(t*3|0)%2===0;}},
-    {until:()=>!dOpen,start(){BEAR.teeth.visible=true;talk('bear1');},update(){const c=B0.clone().addScaledVector(f,7).addScaledVector(sd,1.2);camCut.pos.set(c.x,B0.y+2.2,c.z);camCut.look.copy(B0).addScaledVector(f,1.2).add(new THREE.Vector3(0,1.2,0));camCut.fov=40;}},
-    // the bird from last night lands on his shoulder
-    {dur:1.9,start(){BIRD.g.visible=true;BIRD.b.scale.setScalar(0.9);BIRD.h.rotation.set(0,0,0);this.a=B0.clone().addScaledVector(f,6).add(new THREE.Vector3(0,8,0)).addScaledVector(sd,-4);},
+    // night on the plateau: the shadow lumbers up the path to the junk from the wreck
+    {dur:4.2,start(){BEAR.g.visible=true;BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
+        NIGHT.force=Math.max(cycleK(),0.6);fade(0,800);rumbleSnd(1.8,0.1);},
+      update(t,dt){if(walkTo(B0,2.4,dt,this)<0.06){BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*4));bearStill();}
+        const c=J.clone().addScaledVector(sd,-6.5).addScaledVector(f,-2.5);camCut.pos.set(c.x,J.y+2.6,c.z);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(0,1.3,0));camCut.fov=50;BEAR.teeth.visible=(t*3|0)%2===0;}},
+    // he stares at the barrels and planks the humans left behind
+    {until:()=>!dOpen,start(){BEAR.g.position.copy(B0);BEAR.g.rotation.y=yaw;bearStill();BEAR.teeth.visible=true;talk('bear1');},
+      update(){const c=B0.clone().addScaledVector(f,5.8).addScaledVector(sd,2.6);camCut.pos.set(c.x,B0.y+2.3,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,1.8,0));camCut.fov=46;}},
+    // the bird from last night flies in, head first, and lands on his shoulder
+    {dur:1.9,start(){BIRD.g.visible=true;BIRD.b.scale.setScalar(0.9);BIRD.h.rotation.set(0,0,0);this.a=B0.clone().addScaledVector(f,7).add(new THREE.Vector3(0,7,0)).addScaledVector(sd,-4);},
       update(t,dt){const k=ease(Math.min(1,t/1.5)),to=shoulder();BIRD.g.position.lerpVectors(this.a,to,k);this.ph=(this.ph||0)+dt*(k<0.6?17:25);
         if(k<0.85){const v=to.clone().sub(this.a);BIRD.g.rotation.y=Math.atan2(v.x,v.z);birdFlap(this.ph,0.85);BIRD.b.rotation.x=0.12;}   // head first, gliding down toward him
         else if(k<1){BIRD.g.rotation.y=lerpA(BIRD.g.rotation.y,BEAR.g.rotation.y,0.25);birdFlap(this.ph,0.7);BIRD.b.rotation.x=-0.35;}    // flares its wings to land
         else{BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;}
-        const c=B0.clone().addScaledVector(f,6).addScaledVector(sd,1.6);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.2,0));camCut.fov=42;}},
-    {until:()=>!dOpen,start(){foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const c=B0.clone().addScaledVector(f,5.5).addScaledVector(sd,1.4);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.4,0));camCut.fov=40;}},
-    // they turn their backs on the valley and walk off into the dark, away from the cliff
-    {dur:4.6,start(){this.goal=[new THREE.Vector3(-10.5,0,AZ),new THREE.Vector3(3,0,AZ)];this.gi=0;this.y0=yaw;},update(t,dt){const g=BEAR.g,gl=this.goal[this.gi],want=Math.atan2(gl.x-g.position.x,gl.z-g.position.z);
-        if(t<1.0)g.rotation.y=lerpA(this.y0,want,ease(t/1.0));else{g.rotation.y=lerpA(g.rotation.y,want,0.15);const d=fwdOf(g.rotation.y);g.position.addScaledVector(d,0.05);g.position.y=groundY(g.position.x,g.position.z);
-          BEAR.b.position.y=Math.abs(Math.sin(t*6))*0.08;if(Math.hypot(gl.x-g.position.x,gl.z-g.position.z)<0.8&&this.gi<this.goal.length-1)this.gi++;}
-        BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=g.rotation.y;foldWings(true);
-        camCut.pos.set(-22,B0.y+4.2,AZ-9);camCut.look.set(-9,B0.y+2.4,AZ);camCut.fov=46;}},
+        const c=B0.clone().addScaledVector(f,6).addScaledVector(sd,1.6);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.2,0));camCut.fov=46;}},
+    {until:()=>!dOpen,start(){foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const c=B0.clone().addScaledVector(f,5.2).addScaledVector(sd,1.4);camCut.pos.set(c.x,B0.y+2.6,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.4,0));camCut.fov=42;}},
+    // they turn toward the ice arch, the way into the valley, and walk into the dark
+    {dur:5.4,start(){this.goal=[new THREE.Vector3(4,0,AZ),new THREE.Vector3(-12,0,AZ)];this.gi=0;},update(t,dt){const gl=this.goal[this.gi];
+        if(walkTo(gl,t<0.8?1.0:2.0,dt,this)<0.8&&this.gi<this.goal.length-1)this.gi++;
+        BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);
+        camCut.pos.set(B0.x+5,B0.y+3.6,AZ+9);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(-2,1.4,0));camCut.fov=50;}},
     {dur:0.7,start(){fade(1,600);}},
-    {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;BEAR.b.position.y=0;NIGHT.force=null;fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
+    {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;bearStill();NIGHT.force=null;fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
   ],done);}
-function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
+function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;bearStill();BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
   inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);cubs.forEach(c=>{c.mode=null;c.flopK=0;});
   // if the scene was skipped part-way, put everything where it ends up
   if(CL.ev){scene.remove(CL.ev.m);CL.ev=null;}CL.on=false;if(HLD.cur)HLD.cur.cancel();
@@ -3667,7 +3730,7 @@ function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;BIRD.g.visible=fal
 // ---------- the chicks during this chapter (rescueTick calls this) ----------
 function rescueChicks(dt){meltTick(dt);if(EPI.k<3||EPI.k>=5)return;cubs.forEach((c,i)=>{if(c.ownY!==true)return;const t=time+i*1.7,home=CHICKSPOT[i];
   if(c.mode==='play'){c.g.position.set(home.x+Math.sin(t*0.7)*1.6,GY+0.05,home.z+Math.cos(t*0.9)*1.3);c.g.rotation.y=t*0.7;c.b.position.y=Math.abs(Math.sin(t*9))*0.12;}
-  else if(c.mode==='huddle'){c.g.position.lerp(new THREE.Vector3(-201.6+(i?0.1:-0.1),GY+0.05,ZC+(i?0.45:-0.45)),Math.min(1,dt*3));c.g.rotation.y=i?Math.PI:0;c.b.position.y=Math.abs(Math.sin(time*18+i))*0.05;c.l.rotation.z=-1.3;c.r.rotation.z=1.3;}
+  else if(c.mode==='huddle'){c.g.position.lerp(new THREE.Vector3(-201.6+(i?0.1:-0.1),GY+0.05,ZC+(i?0.45:-0.45)),Math.min(1,dt*3));c.g.rotation.y=c.lookP?lerpA(c.g.rotation.y,Math.atan2(player.position.x-c.g.position.x,player.position.z-c.g.position.z),Math.min(1,dt*6)):(i?Math.PI:0);c.b.position.y=Math.abs(Math.sin(time*18+i))*0.05;c.l.rotation.z=-1.3;c.r.rotation.z=1.3;}
   if(c.flopK)c.b.rotation.x=c.flopK;else if(c.mode!=='dive')c.b.rotation.x=0;});
   if(ROPE.visible){const a=player.position.clone().add(new THREE.Vector3(0,1.6,0)),arr=ROPE.geometry.attributes.position.array;cubs.forEach((c,i)=>{const b=c.g.position;arr.set([a.x,a.y,a.z,b.x,b.y+0.6,b.z],i*6);});ROPE.geometry.attributes.position.needsUpdate=true;}
   if(EPI.k===3&&!cut&&!dOpen&&stage==='play'&&chapter==='free'&&Math.hypot(player.position.x-LAKE.meet.x,player.position.z-LAKE.meet.z)<7)crackScene();
@@ -3921,7 +3984,8 @@ function frame(now){
     if(EPI.k===1&&curRoom===REST.R&&REST.bed&&Math.hypot(p.x-REST.bed.x,p.z-REST.bed.z)<2.6)nearTalk='sleep';
     if(questFixNear(p))nearTalk='qfix';
     if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';
-    if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';}
+    if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';
+    if(!nearTalk&&chestNear(p))nearTalk='chest';}
   // ----- pet hand -----
   if(!petHand)petHand=makePetHand();
   {const hc2=(stage==='play'&&!dOpen&&!inputLock)?(comboT>0&&handCub&&(handCub.settled||handCub.isPip)?handCub:nearCub):null;
@@ -3929,7 +3993,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
