@@ -66,7 +66,7 @@ Penguins pay in pebbles. You earn them by recycling trash at the recycling bins 
 | Antenna | Listen to TEF radio for facts about Antarctica |
 | Battery | Light a little lantern on the snow |
 | Wire | Make your fishing line stronger for a few minutes |
-| Ice axes | Cut a fishing hole in the ice (the frozen pond or the sea ice by the bay) |
+| Ice axes | Cut a fishing hole at the edge of any water: the frozen pond, the sea ice or any shore |
 | TEF pin | Worth 10 pebbles, and the Thermal jacket needs one |
 
 At the market you can buy buffs that last a few minutes (Hot krill soup, Snow grippers, Lucky lure, Fishy perfume), perks you keep for good (Thermal jacket, Headlamp, Pro reel, Big pockets) and a few basic things.
@@ -81,11 +81,11 @@ At the west end of the valley, past the small igloo, a road climbs through the h
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut up the slope with the green flag. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the green flag, on the hill on the north side of the colony. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 | Quest | Kind | What you do |
 |---|---|---|
-| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay, then lay them out on the table by the market |
+| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the table by the market |
 | The penguins' problems | Side | Pump up the buoy at the chicks' slide, patch three igloos, feed two hungry fishers, and send five lost chicks back to the crèche |
 | Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, then fix the radio inside the station to hear from TEF Headquarters |
 
