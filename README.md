@@ -38,7 +38,8 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | Go into a house | Walk through its door | Same, with the joystick |
 | Pause / main menu | Menu button, top right | Menu button, top right |
 | Climb the ice (in the rescue) | W and S to climb, A and D to move sideways | Joystick |
-| Dodge falling ice, tighten a rope, fix things | Hold the letter on the round button (Space or E when it shows no letter) | Press and hold the round button |
+| Dodge falling ice | Hold Q to dodge left, E to dodge right | Press and hold the round button |
+| Tie a rope, fix things | Hold Space or E | Press and hold the round button |
 | Use the item in your hand (eat, feed, ride, cut a hole...) | Q | Use button |
 | Move things in the bag | Drag an item to another slot, or click it and then click where it goes | Tap an item, then tap where it goes (or drag it) |
 | Trade | E at any market stall | Trade button at a stall |
@@ -72,7 +73,7 @@ At the market you can buy buffs that last a few minutes (Hot krill soup, Snow gr
 
 ## After the Elder's story
 
-When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. A giant icicle breaks off the glacier and falls across the ice like a wall, cutting the chicks off behind it, with a strip of open water in front. Grab the ice axes, jump the water and climb the wall. Blocks of ice fall from the top: time slows down and a round button pops up for about ten seconds, each time with a different letter, on the side you should dodge to. Hold it and you jump clear. Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens on the cliff top by the ice arch.
+When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. The glacier is melting: meltwater pours off it, there are pools on the sea ice, and a sheet of sea ice has already cracked. While the chicks' parents tell you about it, the sheet breaks away and drifts off: an icequake. The shaking breaks a giant icicle off the glacier, and it falls across the ice like a wall, cutting the chicks off behind it, with a strip of open water in front. Two seconds later the parents turn to you for help. Grab the ice axes, jump the water and climb the wall. Lumps of ice break off the top of the icicle and tumble down at you: time slows down and a round button pops up for about ten seconds on the side you should dodge to. Hold Q to dodge left or E to dodge right (on a tablet, hold the button). Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens on the cliff top by the ice arch.
 
 The valley also has a cave inside a rocky, snow-capped mountain (on the map), and the path where you chase the chicks runs through a canyon of icicles.
 
