@@ -26,6 +26,9 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | | Keyboard | Touch |
 |---|---|---|
 | Move | W A S D or arrow keys | Joystick, bottom left (only shows on touch screens) |
+| Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too | Drag on the screen |
+| Change the camera: behind you, first person, free cam | V, or the View button | View button, top right |
+| Fly the free cam | W A S D to fly where you look, Space up, Shift down | Joystick, and the ▲ ▼ buttons |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
 | Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |
@@ -100,7 +103,7 @@ The valley also has a cave inside a rocky, snow-capped mountain (on the map). Th
 
 At the west end of the valley, past the small igloo, a road climbs through the hills to a closed gate. It leads to the next lands, which are coming soon.
 
-The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes. The hill from the ice arch down into the valley has swells, gullies and boulders now, and the old shipwrecks are full size: one is jammed against the icicle canyon by the arch, one lies on the open ice near the dock, and one ran aground by the crèche.
+The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes. The hill from the ice arch down into the valley has swells, gullies and boulders now, the hills beside the top of the slide come down to it instead of standing over it as sheer walls, and the old shipwrecks are full size: one is jammed against the icicle canyon by the arch, one lies on the open ice near the dock, and one ran aground by the crèche.
 
 ## The TEF Station and its quests
 
