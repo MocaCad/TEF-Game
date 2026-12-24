@@ -195,6 +195,10 @@ function roadOutAt(x,z){let best={d:1e9,h:-30,s:0},acc=0;for(let i=0;i<ROADOUT.l
 ROADOUT.gate=(()=>{const [ax,az]=ROADOUT[ROADOUT.length-2],[bx,bz,bh]=ROADOUT[ROADOUT.length-1],u=0.72;return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,ry:Math.atan2(bx-ax,bz-az)};})();
 // the bigger bay: the old fishing shore west of the bay and the land north of it are open water now. On the west the water
 // stops short of the hills, leaving a strip of shore for the path to Fin's fishing grounds; on the east it stops at the colony.
+// the long arm of the bay south of the fishing grounds: a straight channel past the glacier that widens into a mouth on the sea
+const sst01=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
+const armW=z=>-235-Math.max(0,z-95)*0.45-(z>95?(fbm(z*0.08,21)-0.5)*3:0),armE=z=>-197+Math.max(0,z-100)*0.45+(z>100?(fbm(z*0.08,23)-0.5)*3:0);
+function armIn(x,z){return z>40&&x>armW(z)&&x<armE(z);}
 function bayMore(x,z){const nW=-243.6+(fbm(z*0.13,11)-0.5)*1.6,nN=5+(fbm(x*0.12,7)-0.5)*3,nT=-10+(fbm(x*0.14,13)-0.5)*2.4,nE=-182+(fbm(z*0.12,9)-0.5)*2.2;
   if(x>nW&&x<-204&&z>nN&&z<50.5)return true;            // the old fishing shore and the ridge south of it
   if(x>=-206&&x<nE&&z>nT&&z<24)return true;               // the land north of the bay, up to the shore in front of the cabin
@@ -221,10 +225,17 @@ function terrainAt(x,z){
     const dh=Math.hypot(x-HILL.x,z-HILL.z);if(dh<13)h=Math.max(h,-30+5.5*(1-dh/13));
     const dp=Math.hypot(x-POND.x,z-POND.z);if(dp<POND.r){h=dp<POND.hole?-32:-30.5;m=1;}
     const ee=Math.hypot((x-VC.x)/VC.rx,(z-VC.z)/VC.rz);
-    if((x<BAYX+(fbm(z*0.1,1)-0.5)*4&&z>BAYZ+(fbm(x*0.1,2)-0.5)*4&&ee<0.97)||(x>-235&&x<-197&&z>40))h=-34;
+    if((x<BAYX+(fbm(z*0.1,1)-0.5)*4&&z>BAYZ+(fbm(x*0.1,2)-0.5)*4&&ee<0.97)||armIn(x,z))h=-34;
     for(const [rx,rz,rh] of [[-200,-40,3],[-196,-44,2],[-204,-36,1.5],[-150,24,1]]){if(Math.hypot(x-rx,z-rz)<2.4)h=Math.max(h,-30+rh);}
   }
-  if(x<-18&&!(x>-235&&x<-197&&z>40)){const r=ringAt(x,z);if(r&&r.h>h){h=r.h;m=r.ice?3:0;if(r.ice)mtn=1;}}
+  if(x<-18&&!armIn(x,z)){const r=ringAt(x,z);if(r&&r.h>h){h=r.h;m=r.ice?3:0;if(r.ice)mtn=1;}}
+  // past the glacier the long arm of the bay runs out to the open sea: its sides are slopes now, not sheer walls,
+  // and the hills slope down to the sea at the south edge of the world
+  if(x<-118&&z>74&&!armIn(x,z)){const n=(fbm(x*0.09,z*0.09)-0.5)*3,dW=armW(z)-x,dE=x-armE(z),h0=h;
+    if(dW>0)h=h-(h-Math.min(h,-33.4+dW*0.85+n))*sst01((z-78)/12);
+    if(dE>0)h=h-(h-Math.min(h,-33.4+dE*0.85+n))*sst01((z-94)/10);
+    if(z>104)h=h-(h-Math.min(h,-33.4+(149-z)*0.9+n))*sst01((-118-x)/22);
+    if(h<h0-2){if(m===3)m=0;}}
   if(x<-186&&x>-290&&z>-75&&z<-15){const t=roadOutAt(x,z);if(t.d<14){const hh=t.h+Math.max(0,t.d-3.4)*1.5;if(h>hh)h=hh;if(t.d<3.4){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h-t.h)<0.6)m=4;}}   // the road out of the valley
   if(x<-190&&x>-280&&z>-10&&z<92&&h>-30){const k=fishFlat(x,z);if(k>0){h=-30+(h+30)*(1-k);if(k>0.55){m=0;mtn=0;}}}   // Fin's fishing grounds
   if(x<-196&&x>-262&&z>-40&&z<60){const t=fpathAt(x,z);if(t.d<12){const hh=-30+Math.max(0,t.d-3.2)*1.4;if(h>hh)h=hh;if(t.d<3.2){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h+30)<0.6)m=4;}}   // the path to the fishing grounds
@@ -386,7 +397,7 @@ const CSL={top:{x:-106,z:62},bot:{x:-114,z:53}};CSL.trackY=(x,z)=>{const dh=Math
   const bt=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#d7322b';x.fillRect(i*8,0,8,8);}const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return t;})();
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.2,8,24),new THREE.MeshLambertMaterial({map:bt}));ring.position.set(A.x-0.4,ty+2.0,A.z+2.0);ring.rotation.y=ry;ring.castShadow=true;scene.add(ring);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.7),nameMat('CHICK SLIDE','#2f8f83','#ffffff'));sg.position.set(A.x-0.4,ty+2.85,A.z+2.0);sg.rotation.y=ry+Math.PI/2;scene.add(sg);
-  const sg2=sg.clone();sg2.rotation.y=ry-Math.PI/2;scene.add(sg2);}
+  const sg2=sg.clone();sg2.rotation.set(0,ry-Math.PI/2,0);scene.add(sg2);}   // set all three: a clone of a sign turned past 90 degrees comes back flipped on x and z
 // lookout mast from the wreck
 sb(0.4,10,0.4,0x6d4429,-198,GY+6,-41);sb(1.6,0.9,1.6,0x7b4e2e,-198,GY+10.6,-41);sb(2.2,0.1,1.6,0xe9e2cf,-197.4,GY+8.6,-41);
 // windbreak sail cloth and plank pile
@@ -584,7 +595,7 @@ buildWorldExtras();   // the icicle canyon and the ice cave (p71_world)
 // ---------- life on the hills: rock outcrops, ice spires, cairns, penguin flags ----------
 const hillAt=(th,e)=>{const x=VC.x+Math.cos(th)*VC.rx*e,z=VC.z+Math.sin(th)*VC.rz*e;return [x,z];};
 const hillOK=(th)=>Math.cos(th)<0.5&&!(Math.cos(th)<-0.7&&Math.sin(th)>0.35);   // not the open east side, not the sea channel
-const ST_TH=-1.05,ST_E=0.88;   // where the TEF Station stands: on the hill on the north side of the colony
+const ST_TH=-1.1,ST_E=0.8;   // where the TEF Station stands: at the foot of the hill on the north side of the colony, where the ground is nearly flat (a short stair, like before)
 const STX=hillAt(ST_TH,ST_E);   // keep the field station's spot clear
 {let placed=0;for(let k=0;k<160&&placed<46;k++){const th=rnd()*Math.PI*2-Math.PI;if(!hillOK(th))continue;const e=0.9+rnd()*0.17,[x,z]=hillAt(th,e),gy=gH(x,z);if(gy<-28||gy>-4||Math.hypot(x-STX[0],z-STX[1])<13)continue;placed++;
   // a dark rock poking through the snow, with snow on top
@@ -598,9 +609,9 @@ const STX=hillAt(ST_TH,ST_E);   // keep the field station's spot clear
     for(let i=0;i<4;i++)sb(0.9-i*0.18,0.32,0.9-i*0.18,i%2?0x6b6f7d:0x8a8f99,x,gy+0.16+i*0.3,z,false);}
   else{// a penguin flag made from a plank and a scrap of sail
     sb(0.14,3.2,0.14,0x6d4429,x,gy+1.6,z,true);const f=sb(1.2,0.7,0.05,[0xe4572e,0x3a86ff,0xf2b134,0x2f8f83][placed%4],x+0.62,gy+2.85,z,false);f.rotation.y=rnd()*3;}}}
-// the TEF Field Station: a research hut on stilts on the north hill, with stairs down to the door facing the colony
+// the TEF Field Station: a research hut on stilts at the foot of the north hill, with stairs down from the door, facing the colony
 const TEFST=(()=>{const [x,z]=hillAt(ST_TH,ST_E);return {x,z,y:gH(x,z)};})();
-const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
+const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};   // moved below, once the stairs are built: beside the quest terminal at the foot of the stairs
 {const {x,z}=TEFST,y=Math.max(...[[-3.6,-3],[3.6,-3],[-3.6,3],[3.6,3],[0,0]].map(([a,b])=>gH(x+a,z+b)))+1.5;
   const R=addRoom({x,z,rot:0,kind:'station',shape:'rect',hw:2.92,hd:2.22,bound:9,camY:2.95,ceil:3.4,y,light:[0,2.8,0]});
   const B=(w,h,d,c,lx,yy,lz,cast=true)=>{const [px,pz]=toWorld(R,lx,lz);const e=sb(w,h,d,c,px,yy,pz,cast);e.rotation.y=R.rot;return e;};
@@ -623,10 +634,11 @@ const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
   {const [mx,mz]=toWorld(R,-2.6,-1.8);sb(0.12,4.5,0.12,0x8a8f99,mx,y+5.9,mz,true);sb(1.4,0.8,0.05,0xffffff,mx-0.75,y+7.7,mz,false);
    const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),logoMat('img/globe-turquoise.png',256,146,'#ffffff',0.07));fl.position.set(mx-0.75,y+7.7,mz+0.03);scene.add(fl);const fl2=fl.clone();fl2.rotation.y=Math.PI;fl2.position.z=mz-0.03;scene.add(fl2);}
   {const [px,pz]=toWorld(R,-1.0,2.53);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.75),nameMat('TEF STATION','#ffffff','#1f2d4f'));sg.position.set(px,y+2.95,pz);sg.rotation.y=R.rot;scene.add(sg);}
-  // the noticeboard by the stairs (its logbook can be read)
+  // the noticeboard by the stairs (its logbook can be read): beside the quest terminal at the foot of the stairs, facing the colony
+  {const [bx,bz]=toWorld(R,-3.6,3.9+R.stairs.len+0.7);TEFBOARD.x=bx;TEFBOARD.z=bz;}
   {const Bd=TEFBOARD,by=gH(Bd.x,Bd.z);sb(0.14,1.6,0.14,0x6d4429,Bd.x-0.9,by+0.8,Bd.z,true);sb(0.14,1.6,0.14,0x6d4429,Bd.x+0.9,by+0.8,Bd.z,true);sb(2.2,1.3,0.12,0x8a5a36,Bd.x,by+1.7,Bd.z,true);
-   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/globe-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.07);bd.rotation.y=Math.PI;scene.add(bd);
-   const bd2=bd.clone();bd2.rotation.y=0;bd2.position.z=Bd.z+0.07;scene.add(bd2);}
+   const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.1),logoMat('img/globe-turquoise.png',512,282,'#ffffff',0.07));bd.position.set(Bd.x,by+1.7,Bd.z-0.1);bd.rotation.y=Math.PI;scene.add(bd);
+   const bd2=new THREE.Mesh(bd.geometry,bd.material);bd2.position.set(Bd.x,by+1.7,Bd.z+0.1);scene.add(bd2);bd2.updateMatrix();bd2.updateMatrixWorld(true);}   // its own mesh (a clone kept the back one's turn, so this side looked blank)
   // inside: a bunk bed, a desk with a laptop and the radio, a heater, a shelf of sample jars, a map on the wall
   furn(R,-1.45,-1.5,1.57,BUNK(0x2f8f53),[1.5,2.5]);furn(R,1.6,-1.75,0,DESK(),[1.7,0.9]);furn(R,1.6,-0.75,0,STOOL());
   furn(R,2.45,0.95,-1.57,STOVE(),[1.3,1.1]);furn(R,-2.7,1.2,1.57,SHELF(),[0.5,1.6]);furn(R,0,0.6,0,RUG(0x1f3b6f,0x7fc8f8));
@@ -1105,9 +1117,19 @@ let epi=0;function pEmote(a,kind){const e=EP[epi++%EP.length];e.s.material.map=E
 let trailGo=false,playerS=0,glanceOn=false,colonyFrame=0,smokeT=0,smi=0;
 const SMK=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex0(),transparent:true,depthWrite:false,opacity:0,color:0xdfe4ea}));s.visible=false;scene.add(s);SMK.push({s,life:0});}
 function cloudTex0(){if(cloudTex0.t)return cloudTex0.t;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return cloudTex0.t=new THREE.CanvasTexture(cv);}
-function walkTo(a,tx,tz,spd,dt){const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d<0.25)return true;const st=Math.min(d,spd*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.yaw=lerpA(a.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));a.mv=spd;return false;}
+// walkTo: a penguin that stops getting closer (stuck against something) for 1.8 s counts as there
+function walkTo(a,tx,tz,spd,dt){const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d<0.25){a.stk=0;a.lastD=null;return true;}
+  if(a.lastD!=null&&d>a.lastD-spd*dt*0.3){a.stk=(a.stk||0)+dt;if(a.stk>1.8){a.stk=0;a.lastD=null;return true;}}else a.stk=0;a.lastD=d;const st=Math.min(d,spd*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.yaw=lerpA(a.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));a.mv=spd;return false;}
+// penguins step round each other instead of walking through: walking ones are pushed off any penguin they overlap
+const SEPH=new Map();
+function sepPenguins(){SEPH.clear();for(const a of PG){if(a.hide||a.role==='huddle'||a.role==='slider')continue;const k=Math.floor(a.x)*10007+Math.floor(a.z);let l=SEPH.get(k);if(!l)SEPH.set(k,l=[]);l.push(a);}
+  for(const a of PG){if(!(a.mv>0)||a.hide||a.role==='huddle'||a.role==='slider'||a.role==='fisher')continue;const cx=Math.floor(a.x),cz=Math.floor(a.z);let moved=false;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=SEPH.get((cx+i)*10007+cz+j);if(!l)continue;for(const o of l){if(o===a)continue;const dx=a.x-o.x,dz=a.z-o.z,d=Math.hypot(dx,dz);if(d>=0.8)continue;
+      const ux=d>1e-3?dx/d:Math.cos(a.t),uz=d>1e-3?dz/d:Math.sin(a.t),k=o.mv>0?0.5:1;a.x+=ux*(0.8-d)*k;a.z+=uz*(0.8-d)*k;moved=true;}}
+    if(moved)bumpP(a,0.42);}}
 function updateColony(dt){
   const pp=player.position;colonyFrame++;
+  sepPenguins();
   for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
     switch(a.role){
       case 'huddle':{a.ha+=dt*0.014;const r=a.hr+Math.sin(a.t*0.35+i)*0.07;a.x=HUD.x+Math.cos(a.ha)*r;a.z=HUD.z+Math.sin(a.ha)*r;a.yaw=2.3+Math.sin(a.t*0.2+i)*0.12;
@@ -1156,7 +1178,8 @@ function updateColony(dt){
         if(a.st==='go'&&walkTo(a,a.tx,a.tz,1.1,dt)){a.st='idle';a.stT=2+rnd()*6;}break;}
     }
     // keep out of the player's way, and out of the igloo
-    {const dx=a.x-pp.x,dz=a.z-pp.z,d=Math.hypot(dx,dz);if(d<0.9&&d>1e-3&&a.role!=='huddle'&&stage==='play'){a.x=pp.x+dx/d*0.9;a.z=pp.z+dz/d*0.9;}
+    if(a.mv>0&&!a.hide&&a.role!=='huddle'&&a.role!=='fisher'&&a.role!=='slider')bumpP(a,0.42);
+    {const dx=a.x-pp.x,dz=a.z-pp.z,d=Math.hypot(dx,dz);if(d<0.95&&d>1e-3&&a.role!=='huddle'&&stage==='play'){a.x=pp.x+dx/d*0.95;a.z=pp.z+dz/d*0.95;}
      const ix=a.x-IG.x,iz=a.z-IG.z,id=Math.hypot(ix,iz);if(id<IGR+0.8&&a.role!=='fisher'){a.x=IG.x+ix/id*(IGR+0.8);a.z=IG.z+iz/id*(IGR+0.8);}}
     if(a.role==='slider'&&a.st==='slide')a.y=CSL.trackY(a.x,a.z);   // riding on the chute, not the ground under it
     else if(a.role!=='fisher'||a.st==='stand')a.y+=(groundY(a.x,a.z)-a.y)*Math.min(1,dt*10);
@@ -1413,6 +1436,22 @@ function resolve(p,r){
   if(elder.visible)circ(elder.position.x,elder.position.z,r+1.05);
   p.x=Math.max(GX0+2,Math.min(GX0+NX-2,p.x));p.z=Math.max(GZ0+2,Math.min(GZ0+NZ-2,p.z));
 }
+
+// ---------- the colony penguins bump into things too: boxes (looked up in a grid, there are lots of them) and houses ----------
+let COLG=null,COLGN=-1;const COLC=6;
+function colGrid(){if(COLG&&COLGN===colliders.length)return COLG;COLG=new Map();COLGN=colliders.length;
+  for(const c of colliders){if(c.gate)continue;for(let gx=Math.floor((c.x0-1)/COLC);gx<=Math.floor((c.x1+1)/COLC);gx++)for(let gz=Math.floor((c.z0-1)/COLC);gz<=Math.floor((c.z1+1)/COLC);gz++){const k=gx*10007+gz;let l=COLG.get(k);if(!l)COLG.set(k,l=[]);l.push(c);}}return COLG;}
+function bumpP(p,r){const l=colGrid().get(Math.floor(p.x/COLC)*10007+Math.floor(p.z/COLC));
+  if(l)for(const c of l){const nx=Math.max(c.x0,Math.min(p.x,c.x1)),nz=Math.max(c.z0,Math.min(p.z,c.z1)),dx=p.x-nx,dz=p.z-nz,d=Math.hypot(dx,dz);
+    if(d<r){if(d>1e-4){p.x=nx+dx/d*r;p.z=nz+dz/d*r;}else{const o=[p.x-c.x0,c.x1-p.x,p.z-c.z0,c.z1-p.z],m=Math.min(...o);if(m===o[0])p.x=c.x0-r;else if(m===o[1])p.x=c.x1+r;else if(m===o[2])p.z=c.z0-r;else p.z=c.z1+r;}}}
+  for(const R of ROOMS){if(R.kind==='station'||Math.abs(p.x-R.x)>R.bound+r||Math.abs(p.z-R.z)>R.bound+r)continue;let [lx,lz]=toLocal(R,p.x,p.z);
+    if(R.shape==='circle'){const d=Math.hypot(lx,lz);if(d<R.ring+r&&d>1e-4){lx*=(R.ring+r)/d;lz*=(R.ring+r)/d;}}   // round igloos: keep outside
+    else for(const c of R.walls){const nx=Math.max(c.x0,Math.min(lx,c.x1)),nz=Math.max(c.z0,Math.min(lz,c.z1)),dx=lx-nx,dz=lz-nz,d=Math.hypot(dx,dz);
+      if(d<r){if(d>1e-4){lx=nx+dx/d*r;lz=nz+dz/d*r;}else{const o=[lx-c.x0,c.x1-lx,lz-c.z0,c.z1-lz],m=Math.min(...o);if(m===o[0])lx=c.x0-r;else if(m===o[1])lx=c.x1+r;else if(m===o[2])lz=c.z0-r;else lz=c.z1+r;}}}
+    [p.x,p.z]=toWorld(R,lx,lz);}}
+// and you bump into them: you can't walk straight through a penguin
+function bumpPenguins(p,r){for(const a of PG){if(a.hide||a.role==='huddle')continue;const dx=p.x-a.x,dz=p.z-a.z;if(Math.abs(dx)>1.2||Math.abs(dz)>1.2)continue;const d=Math.hypot(dx,dz),R2=r+0.45;
+  if(d<R2&&d>1e-4){p.x=a.x+dx/d*R2;p.z=a.z+dz/d*R2;}}}
 
 // ---------- physics: ice chunks you can kick, and snow puffs ----------
 const CHUNKS=[];
@@ -2920,7 +2959,7 @@ function buildWorldExtras(){WX={spikes:[],cols:[],crystals:[],cave:null};
     const X0=B.X0,XA=X0-30,XB=X0+30,Z0=58,Z1=100,NX=XB-XA+1,NZ=Z1-Z0+1,NY=40;
     const GR=new Float32Array(NX*NZ),TP=new Float32Array(NX*NZ),FR=new Float32Array(NX*NY);
     for(let x=XA;x<=XB;x++){const ax=Math.abs(x-X0);
-      for(let z=Z0;z<=Z1;z++){const c=(x-XA)*NZ+(z-Z0);GR[c]=groundY(x,z)-GY;TP[c]=B.TOPY-Math.max(0,ax-13)*2.3+Math.floor((fbm(x*0.21,z*0.19)-0.5)*3);}
+      for(let z=Z0;z<=Z1;z++){const c=(x-XA)*NZ+(z-Z0);GR[c]=groundY(x,z)-GY;TP[c]=Math.min(B.TOPY-Math.max(0,ax-13)*2.3+Math.floor((fbm(x*0.21,z*0.19)-0.5)*3),Math.max(0,GR[c])+(100.5-z)*2.6);}   // the back of the glacier slopes down to the land behind it
       for(let y=0;y<NY;y++){const lean=ax<15?15:Math.max(0,15-(ax-15)*2.5);FR[(x-XA)*NY+y]=B.CZ-lean*Math.pow(y/B.TOPY,2)+(hsh(x,y)-0.5)*0.9;}}
     const SG=new Int8Array(NX*NZ*NY).fill(-1);
     const solid=(x,y,z)=>{if(y<0)return true;if(x<XA||x>XB||z<Z0||z>Z1||y>=NY)return false;const c=(x-XA)*NZ+(z-Z0),k=c*NY+y;let v=SG[k];if(v>=0)return v===1;
@@ -3864,7 +3903,7 @@ function frame(now){
     else if(ok(nx,nz)){p.x=nx;p.z=nz;}else if(ok(nx,p.z))p.x=nx;else if(ok(p.x,nz))p.z=nz;
     player.rotation.y=lerpA(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));}
   if(autoWalk){autoWalk.t+=dt;const k=Math.min(1,autoWalk.t/autoWalk.dur),a=autoWalk.a,b=autoWalk.b;p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;player.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);}
-  if(stage==='play'&&chapter!=='dock'&&!cut&&!ownP&&!DEV.noclip&&!(DEV.fly&&p.y>groundY(p.x,p.z)+3))resolve(p,0.5);
+  if(stage==='play'&&chapter!=='dock'&&!cut&&!ownP&&!DEV.noclip&&!(DEV.fly&&p.y>groundY(p.x,p.z)+3)){resolve(p,0.5);bumpPenguins(p,0.5);}
   if(stage==='play'&&DEV.fly){const up=(keys[' ']||keys.r||DEV.vy>0?1:0)-(keys.shift||keys.c||DEV.vy<0?1:0);p.y+=up*(DEV.fast?16:8)*dt;p.y=Math.max(p.y,standY(p.x,p.z));}
   else if(stage==='play'&&!ownP){if(chapter==='dock')p.y=0.2;else{const gy=standY(p.x,p.z)+(isWater(p.x,p.z)?Math.sin(time*2.4)*0.06:0);p.y+=(gy-p.y)*Math.min(1,dt*(isWater(p.x,p.z)?6:14));if(Math.abs(gy-p.y)>3)p.y=gy;}}
   if(!DEV.fly)tickCold(dt,p,moving);if(stage==='play')devTick(dt);tickSave(dt);
