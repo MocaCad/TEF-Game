@@ -16,7 +16,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 122 |
+| The voyager (girl) | 127 |
 | The Captain | 7 |
 | The Great Emperor | 2 |
 | The Elder | 9 |
@@ -190,6 +190,11 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `girl_act_recycle.mp3` | Drop trash in the recycling bins | Into the recycling bin it goes! |
 | `girl_act_takefish.mp3` | Take a fish from the fish store | Thank you, mothers! This one's for Pip. |
 | `girl_act_pet.mp3` | Pet a chick for the first time | Aww, so fluffy! |
+| `girl_bed_night.mp3` | Night falls in the valley | The penguins are going to bed. I should find a bed too. |
+| `girl_bed_morning.mp3` | Wake up after sleeping in a bed | Good morning! What a cosy sleep. |
+| `girl_act_hatch.mp3` | A chick hatches in the fathers' huddle nearby | Aww, a new chick just hatched! |
+| `girl_act_dig.mp3` | Dig something up with the shovel | Ooh, something was buried here! |
+| `girl_act_whistle.mp3` | Penguins follow your whistle | Come on, everyone, follow me! |
 
 ## Everyone else
 

@@ -51,6 +51,10 @@ In the captain's cabin, tap the captain to make him laugh.
 
 A day lasts 10 real minutes, then night falls for 10 more, with a sunset and a sunrise in between. At night the lantern posts glow and stars come out. Buy a headlamp at the market to light your way.
 
+At dusk the colony goes to bed. The townsfolk walk home and sleep in a little huddle beside their house, the crèche chicks pile up together with their mothers round them, and everyone else nods off where they stand, heads bowed. You get sleepy too: go into any cabin or igloo, walk up to the bed and press **Sleep** to rest till morning.
+
+In the fathers' huddle, every few minutes an egg cracks open and a chick pops out on its father's feet. Hatched chicks stay hatched in your save.
+
 ## The market, pebbles and item uses
 
 Penguins pay in pebbles. You earn them by recycling trash at the recycling bins (2 each), selling things at any market stall, feeding or tickling penguins, giving them shells, and finishing quests. Everything in your bag does something:
@@ -69,7 +73,24 @@ Penguins pay in pebbles. You earn them by recycling trash at the recycling bins 
 | Ice axes | Cut a fishing hole at the edge of any water: the frozen pond, the sea ice or any shore |
 | TEF pin | Worth 10 pebbles, and the Thermal jacket needs one |
 
-At the market you can buy buffs that last a few minutes (Hot krill soup, Snow grippers, Lucky lure, Fishy perfume), perks you keep for good (Thermal jacket, Headlamp, Pro reel, Big pockets) and a few basic things.
+| Binoculars | Look far across the valley; steer the view with the joystick |
+| Snow shovel | Dig where the snow sparkles: pebbles, shells, rope and more are buried there |
+| Ice skates | Glide fast on ice (the frozen pond, the sea ice, the slide path), slow on soft snow |
+| Whistle | Penguins and chicks nearby follow you for half a minute |
+| Ice sculpture | Put it down on the snow and the penguins come to admire it |
+
+Every stall sells its own goods:
+
+| Stall | Sells |
+|---|---|
+| Fresh Fish | Fish, silverfish, squid, the Lucky lure and the Pro reel |
+| Krill Soup | Krill and Hot krill soup |
+| Pebbles | Big pockets and the Thermal jacket |
+| Wreck Finds | Rope, planks, batteries, wire, ice axes, the headlamp, and the new tools: binoculars, shovel, ice skates and whistle |
+| Ice Art | Ice sculptures and Snow grippers |
+| Shells | Glacier shells and Fishy perfume |
+
+Buffs (soup, grippers, lure, perfume) last a few minutes; perks (jacket, headlamp, reel, pockets) are yours for good. You can sell things at any stall.
 
 ## After the Elder's story
 
@@ -79,7 +100,7 @@ The valley also has a cave inside a rocky, snow-capped mountain (on the map). Th
 
 At the west end of the valley, past the small igloo, a road climbs through the hills to a closed gate. It leads to the next lands, which are coming soon.
 
-The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes.
+The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes. The hill from the ice arch down into the valley has swells, gullies and boulders now, and the old shipwrecks are full size: one is jammed against the icicle canyon by the arch, one lies on the open ice near the dock, and one ran aground by the crèche.
 
 ## The TEF Station and its quests
 
