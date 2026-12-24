@@ -179,6 +179,13 @@ const EDGES=[['T','P'],['T','R'],['R','G'],['P','R'],['P','Pd'],['Pd','H13'],['P
 // every road bends a little, like a path that was walked into being
 const ROADS=EDGES.map(([a,b],i)=>{const A=NODES[a],B=NODES[b],mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,L=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=-(B[1]-A[1])/L,nz=(B[0]-A[0])/L,o=(hsh(i,7)-0.5)*Math.min(8,L*0.18);
   return {a,b,pts:[A,[mx+nx*o,mz+nz*o],B],L};});
+// Fin's fishing grounds: the lump of hill that stuck out into the bay's west side (with a sheer wall where the bay cut into it)
+// is a wide, flat shore now, with water along its east and south edges. The hills around it slope down to it gently.
+const FISHG={x0:-246,x1:-215,z0:14,z1:40,M:20,
+  fin:[-217.4,31.2,Math.PI/2],net:[-212.6,34.2],fishers:[[-226.2,38.3,0],[-222.6,38.6,0.1]],
+  spots:[[-231,43.2],[-225,43.6],[-219.4,42.8],[-212.4,25.8],[-212.6,31.8],[-212.2,37.4]]};
+FISHG.wet=(x,z,into)=>{let n=0;while(gH(x,z)>-30.7&&n++<120)x+=0.25;return x+(into||2.4);};   // from a point on the east edge, out into the water
+function fishFlat(x,z){const dx=Math.max(FISHG.x0-x,0,x-FISHG.x1),dz=Math.max(FISHG.z0-z,0,z-FISHG.z1),w=Math.max(0,1-Math.hypot(dx,dz)/FISHG.M);return w*w*(3-2*w);}
 const FLAT=[[PLAZA.x,PLAZA.z,15],[CHOIR.x,CHOIR.z,6],[BALL.x,BALL.z,10],[BUILD.x,BUILD.z,7],...HOUSES.map(([x,z])=>[x,z,5.5]),...Object.values(NODES).map(([x,z])=>[x,z,3])];
 let mtn=0;
 function terrainAt(x,z){
@@ -199,6 +206,7 @@ function terrainAt(x,z){
     for(const [rx,rz,rh] of [[-200,-40,3],[-196,-44,2],[-204,-36,1.5],[-150,24,1]]){if(Math.hypot(x-rx,z-rz)<2.4)h=Math.max(h,-30+rh);}
   }
   if(x<-18&&!(x>-235&&x<-197&&z>40)){const r=ringAt(x,z);if(r&&r.h>h){h=r.h;m=r.ice?3:0;if(r.ice)mtn=1;}}
+  if(x<-190&&x>-270&&z>-10&&z<64&&h>-30){const k=fishFlat(x,z);if(k>0){h=-30+(h+30)*(1-k);if(k>0.55){m=0;mtn=0;}}}   // Fin's fishing grounds
   return [h,m];
 }
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX0+i+0.5,z=GZ0+j+0.5;let [h,m]=terrainAt(x,z),onT=false;
@@ -1144,7 +1152,7 @@ function blockPenguin(x,z,yaw,sc,extra){const g=grp(scene,x,groundY(x,z),z),b=gr
 const GUARDS=[-1,1].map(q=>blockPenguin(IG.x+IGR+2.2,IG.z+q*2.9,Math.PI/2,1.2));
 GUARDS.forEach((o,i)=>colliders.push({x0:o.g.position.x-0.5,x1:o.g.position.x+0.5,z0:o.g.position.z-0.5,z1:o.g.position.z+0.5}));
 const NPC={
-  fin:blockPenguin(edgeX(52)+2.2,52,-Math.PI/2+0.4,1.05,(b)=>{box(b,0.76,0.1,0.68,0x3a86ff,0,1.86,0.02);box(b,0.1,0.3,0.1,0x3a86ff,-0.3,1.78,-0.38);}),
+  fin:blockPenguin(FISHG.fin[0],FISHG.fin[1],FISHG.fin[2],1.05,(b)=>{box(b,0.76,0.1,0.68,0x3a86ff,0,1.86,0.02);box(b,0.1,0.3,0.1,0x3a86ff,-0.3,1.78,-0.38);}),
   bram:blockPenguin(-121.5,-67.5,2.6,1.12,(b)=>{box(b,0.8,0.22,0.72,0xf2b134,0,1.98,0.02);box(b,0.86,0.06,0.78,0xd99a22,0,1.88,0.04);box(b,0.94,0.1,0.86,0x8a5a36,0,0.98,0);}),
   nora:blockPenguin(-116.5,39.5,-2.2,1.0,(b)=>{box(b,0.8,0.16,0.74,0xf28cb1,0,1.33,0.02);box(b,0.18,0.45,0.08,0xf28cb1,0.2,1.12,0.4);})
 };
@@ -1494,7 +1502,7 @@ const farPiece=addPick('bag',POND.x+0.6,POND.z-0.4,'pond',true);farPiece.far=tru
 // the shore: junk bobbing in the bay just off the ice edge
 // only where there really is open water next to the ice (further north the bay is frozen solid)
 {const ids=['bottle','rope','bag','bottle','can','rope','bag','bottle'];let k=0;for(let z=26;z<=64&&k<ids.length;z+=2.5){if(Math.abs(z-54)<3)continue;const x=waterX(z);if(x==null)continue;addPick(ids[k++],x,z,'shore',true);z+=2.5;}}
-const ghostNet=addPick('net',waterX(54,1.0)??edgeX(54)-2,54,'fin',true);
+const ghostNet=addPick('net',FISHG.wet(FISHG.net[0],FISHG.net[1],1.2),FISHG.net[1],'fin',true);   // in the water right next to Fin
 [[-144,66],[-155,66.5],[-149,78.5]].forEach(([x,z])=>addPick('plank',x,z,'bram'));
 const FISHSTORE={x:-164.5,z:26.4};
 const RECYCLE={x:-79,z:-15};
@@ -3109,7 +3117,7 @@ function rescueTick(dt){
   rescueChicks(dt);
   tickFishSpots(dt);}
 // ---------- fishing spots along the ice edge (for the feast and the hungry fishers) ----------
-const FSPOTS=[22,29,35].map(z=>{const x=edgeX(z)-3.2;const g=grp(scene,x,GY-0.45,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.9,0.06,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.7}));ring.rotation.x=Math.PI/2;g.add(ring);
+const FSPOTS=FISHG.spots.map(([x,z])=>{if(gH(x,z)>-30.7)x=FISHG.wet(x,z,2.6);const g=grp(scene,x,GY-0.45,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.9,0.06,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.7}));ring.rotation.x=Math.PI/2;g.add(ring);
   const bub=[];for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),new THREE.MeshBasicMaterial({color:0xffffff}));g.add(b);bub.push(b);}g.visible=false;return {x,z,g,ring,bub};});
 function tickFishSpots(dt){const on=EPI.k>=5;for(const f of FSPOTS){f.g.visible=on;if(!on)continue;f.ring.scale.setScalar(1+Math.sin(time*2+f.z)*0.15);f.bub.forEach((b,i)=>{const t=(time*0.8+i*0.2)%1;b.position.set(Math.sin(i*2.4)*0.5,t*0.6,Math.cos(i*2.4)*0.5);b.scale.setScalar(1-t);});}
   for(let i=CATCHES.length-1;i>=0;i--){const o=CATCHES[i];if(FISH.o!==o&&(o.taken||!FISH.o)){scene.remove(o.g);CATCHES.splice(i,1);}}}
@@ -3121,7 +3129,15 @@ function castAt(f){const need=[];for(const a of QST.act){const q=qById(a.id),s=q
   const o={g,home:g.position.clone(),id,task:undefined};CATCHES.push(o);startFish(o);}
 // ---------- the TEF Station's quests (from the script) ----------
 const FEAST={x:PLAZA.x+9,z:PLAZA.z+11};
-const FISHERS=(()=>{const z=31,x=edgeX(z)+3.6;const ps=[blockPenguin(x,z-1,-Math.PI/2,1.05),blockPenguin(x+0.3,z+1.2,-Math.PI/2,1.0)];return {x,z,ps};})();
+const FISHERS=(()=>{const F=FISHG.fishers,ps=F.map(([x,z,ry],i)=>blockPenguin(x,z,ry,i?1.0:1.05));return {x:(F[0][0]+F[1][0])/2,z:(F[0][1]+F[1][1])/2,ps};})();
+// the fishing grounds' gear: a rack of drying fish, barrels, a crate and a stand of rods
+{const fish=0xb8c4cf,wood=0x8a5a36,dark=0x5e3b22;
+  const rack=grp(scene,-233,GY,29.5);rack.rotation.y=0.25;for(const s of[-1.5,1.5])box(rack,0.18,2.3,0.18,dark,s,1.15,0);box(rack,3.4,0.14,0.14,wood,0,2.2,0);
+  for(let i=0;i<5;i++){const f=box(rack,0.14,0.55,0.3,fish,-1.15+i*0.58,1.75,0);f.rotation.z=(hsh(i,4)-0.5)*0.3;box(rack,0.04,0.2,0.04,0xd9a86a,-1.15+i*0.58,2.05,0);}
+  for(const [x,z] of[[-237.5,33.2],[-236.4,34.6],[-238.2,35.2]]){const b=grp(scene,x,GY,z);box(b,0.9,1.1,0.9,wood,0,0.55,0);box(b,0.94,0.1,0.94,0x3d3d44,0,0.28,0);box(b,0.94,0.1,0.94,0x3d3d44,0,0.86,0);}
+  {const c=grp(scene,-229.4,GY,35.6);c.rotation.y=0.4;box(c,1.1,0.8,1.0,wood,0,0.4,0);box(c,1.0,0.12,0.9,fish,0,0.85,0);}
+  {const r=grp(scene,-218.6,GY,36.4);box(r,1.4,0.2,0.4,dark,0,0.1,0);for(let i=0;i<3;i++){const p=box(r,0.06,2.4,0.06,0x6d4429,-0.45+i*0.45,1.1,0.05);p.rotation.x=-0.25;}}
+  colliders.push({x0:-235,x1:-231,z0:28.6,z1:30.6},{x0:-238.8,x1:-235.8,z0:32.6,z1:35.8},{x0:-230.1,x1:-228.7,z0:34.9,z1:36.3});}
 const STATION_R=ROOMS.find(r=>r.kind==='station'),RDESK=LOOKF.find(f=>f.k==='desk'&&f.R===STATION_R);
 const IGLOO_HOLES=ROOMS.filter(R=>R.kind==='igloo').sort((a,b)=>Math.hypot(a.x-PLAZA.x,a.z-PLAZA.z)-Math.hypot(b.x-PLAZA.x,b.z-PLAZA.z)).slice(0,3).map((R,i)=>{
   const [hx,hz]=toWorld(R,-3.9,-2.2),[sx,sz]=toWorld(R,-5.6,-3.2);const m=box(scene,0.95,0.95,0.4,0x0c1424,hx,R.y+1.3,hz,false);m.rotation.y=R.rot-0.95;m.visible=false;return {x:sx,z:sz,R:null,hole:m,my:2.6};});
@@ -3389,9 +3405,6 @@ function holdAxes(on){if(HANDAX){HANDAX.forEach(m=>m.parent&&m.parent.remove(m))
 const ROPE=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3)),new THREE.LineBasicMaterial({color:0xd9a86a}));ROPE.visible=false;ROPE.frustumCulled=false;scene.add(ROPE);
 // the penguins who used to stand along this shore have moved up the coast (they would be in the glacier, the crack and the wall)
 for(const a of PG)if(a.x<-160&&a.z>36)a.gone=true;
-// Fin moves up the coast too, next to the other fishers, so the icicle doesn't land on her
-const FINHOME=(()=>{const g=NPC.fin.g.position;return {x:g.x,z:g.z,col:colliders.find(c=>Math.abs((c.x0+c.x1)/2-g.x)<0.01&&Math.abs((c.z0+c.z1)/2-g.z)<0.01)};})();
-function moveFin(away){const z=away?25.6:FINHOME.z,x=away?edgeX(25.6)+2.4:FINHOME.x,o=NPC.fin.g;o.position.set(x,away?groundY(x,z):o.position.y,z);if(FINHOME.col)Object.assign(FINHOME.col,{x0:x-0.6,x1:x+0.6,z0:z-0.6,z1:z+0.6});}
 // the shore stays clear: keep out of the glacier, and (after the crash) out of the crack and the chicks' side
 let BAYCOLS=0;
 function bayColliders(stage){if(stage<=BAYCOLS)return;if(stage>=1&&BAYCOLS<1)colliders.push({x0:-210,x1:-178.2,z0:36,z1:74});
@@ -3410,7 +3423,7 @@ const MELT=(()=>{const M={on:false,t:0,falls:[],drips:[],ponds:new THREE.Group()
   // the outer sheet of sea ice: already cut off by a dark crack. The quake breaks it away and it drifts off into the bay
   const F=new THREE.Group();box(F,15,0.6,10,0xe6f1fb,0,GY-0.26,0,false);pond(F,-3,GY+0.07,-1,1.4);pond(F,4,GY+0.07,2,1.0);
   for(let x=-7;x<=7;x+=1.1)if(hsh(x*5|0,2)>0.35)box(F,0.6,0.3,0.6,0xf4faff,x,GY+0.12,4.8,false);
-  F.position.set(-192.5,0,31);F.visible=false;scene.add(F);M.floe=F;M.home=F.position.clone();M.away=new THREE.Vector3(-202.5,0,28.8);M.awayRot=0.18;
+  F.position.set(-192.5,0,31);F.visible=false;scene.add(F);M.floe=F;M.home=F.position.clone();M.away=new THREE.Vector3(-199,0,27.6);M.awayRot=0.18;
   M.crack=box(scene,15.4,0.05,0.42,0x123553,-192.5,GY+0.07,36,false);M.crack.visible=false;
   for(let i=0;i<14;i++){const d=new THREE.Mesh(BOX,smat);d.scale.set(0.12,0.32,0.12);d.visible=false;scene.add(d);M.drips.push(d);}
   return M;})();
@@ -3432,7 +3445,7 @@ function lumpMat(g,m){g.traverse(o=>{if(o.isMesh&&(o.material===CHUNKMAT||o.mate
 function placeCrown(on){CROWN.forEach(c=>{c.used=false;c.g.visible=on;lumpMat(c.g,CHUNKMAT);if(on){c.g.position.copy(facePt(c.z,Math.PI/2-0.02,0.55));c.g.rotation.set(hsh(c.z*7|0,3)*0.5,hsh(c.z*5|0,9)*3,0);}});}
 // ---------- where things are, before and after the crash ----------
 const CHICKSPOT=[new THREE.Vector3(-201.4,GY+0.05,ZC-0.9),new THREE.Vector3(-201.8,GY+0.05,ZC+1.1)];
-function setupLake(after){BAYICE.visible=true;meltShow(true,after);moveFin(true);PARENTS.forEach((o,i)=>{o.g.visible=true;o.g.rotation.set(0,-Math.PI/2,0);o.g.position.set(after?-166.8:-168.8-(i?0.2:0),GY,ZC+(i?1.6:-0.8));});
+function setupLake(after){BAYICE.visible=true;meltShow(true,after);PARENTS.forEach((o,i)=>{o.g.visible=true;o.g.rotation.set(0,-Math.PI/2,0);o.g.position.set(after?-166.8:-168.8-(i?0.2:0),GY,ZC+(i?1.6:-0.8));});
   AXSPOT.visible=!after;AXSPOT.userData.ax.forEach(m=>m.visible=true);
   if(after){icicleRest();placeCrown(true);CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);bayColliders(2);
     cubs.forEach((c,i)=>{c.ownY=false;c.settled=true;c.seq=null;c.runIn=null;c.spot=new THREE.Vector3(-165.2,GY,ZC+(i?2.6:-1.8));c.g.position.copy(c.spot);});return;}

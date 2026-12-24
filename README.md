@@ -83,7 +83,7 @@ The TEF Station is the orange hut up the slope with the green flag. At the foot 
 
 | Quest | Kind | What you do |
 |---|---|---|
-| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots along the ice edge, then lay them out on the table by the market |
+| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds on the west side of the bay, then lay them out on the table by the market |
 | The penguins' problems | Side | Pump up the buoy at the chicks' slide, patch three igloos, feed two hungry fishers, and send five lost chicks back to the crèche |
 | Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, then fix the radio inside the station to hear from TEF Headquarters |
 
