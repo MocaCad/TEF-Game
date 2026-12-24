@@ -1850,7 +1850,7 @@ function shipCalls(){setTimeout(()=>{hornSnd();caption('Far away, a ship\u2019s 
   setTimeout(()=>capSay("Captain here, on the radio! Word travels fast: the whole ship heard what you did for the penguins. Rest up, voyager. When I'm back, we sail on. The world is big, and plenty of places need a hand!",5200,'Captain (radio)','captain_radio'),4300);
   setTimeout(()=>{const qo=questObj();setObj(qo||'To be continued: the Earth Voyager is coming back for you');if(qo)toast('The TEF Station','has a quest for you. Look for the ! by its stairs');},9000);}
 // ---------- start at a later part (for testing, and for replaying a favourite bit) ----------
-function jumpTo(k){MENU.started=true;
+function jumpTo(k){const ch2=CH2[k];if(ch2){k='free';QUIET=true;setTimeout(()=>{QUIET=false;document.querySelectorAll('.toast').forEach(t=>t.remove());},2600);}MENU.started=true;   // chapter 2 parts start from free play, then set their scene
   setStage('play');bars(false);fade(1,0);setTimeout(()=>fade(0,600),60);$('white').classList.remove('on');tumble=-1;face=null;inputLock=false;hideSelf=false;shipV=0;camMode='chase';
   BLZ.visible=false;blzOn=false;storm=0;VOY.forEach(v=>v.g.visible=false);ship.visible=false;cap3.visible=false;bubble.visible=false;
   wakeT=1;wakePhase='up';povT=0;dizzyT=0;setEyes(1,1);
@@ -1860,7 +1860,7 @@ function jumpTo(k){MENU.started=true;
   if(k==='igloo'){chapter='valley';p.set(IG.x+IGR+9,GY,IG.z+1);player.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camPos.set(p.x+5,p.y+4,p.z);
     cubs.forEach((c,i)=>{c.lead=true;c.wp=LEADP.length-1;c.g.position.set(IG.x+IGR+3.4,GY,IG.z+(i?1.6:-1.6));});return;}
   if(k==='free'){p.set(IG.x+IGR+5,GY,IG.z+1.5);player.rotation.y=-Math.PI/2;camYaw=-Math.PI/2;camPos.set(p.x+5,p.y+4,p.z);
-    elder.visible=true;elder.position.set(IG.x+8.6,GY,IG.z-5.9);elderHome=elder.position.clone();startFree();if(!invCount('rod'))invAdd('rod');}}
+    elder.visible=true;elder.position.set(IG.x+8.6,GY,IG.z-5.9);elderHome=elder.position.clone();startFree();if(!invCount('rod'))invAdd('rod');if(ch2)ch2();}}
 // ---------- chapter 2: through the ice arch, into the light ----------
 function archCine(){
   chapter='arch';inputLock=true;bars(true);camMode='cut';const W=-Math.PI/2;
@@ -2417,8 +2417,10 @@ const saveLayout=()=>store.set('ev_layout',JSON.stringify(DEV.layout));
 const PLACES=()=>{const st=ROOMS.find(R=>R.kind==='station'),q=trailPt(0);return [
   ['Cruise dock',102,DOCK.z],['Voyagers\' hut',HUT.x+5,HUT.z],['Ice arch',13,AZ],['Top of the ice slide',q.x,q.z],['The Great Emperor\'s igloo',IG.x+IGR+5,IG.z],
   ['Town market',PLAZA.x+4,PLAZA.z+4],['Frozen pond',POND.x+POND.r+2,POND.z],['The huddle',HUD.x+13,HUD.z],['Crèche',CRE.x+3,CRE.z],['Chick slide',CSL.top.x+2,CSL.top.z+2],
-  ['TEF Field Station',st.door[0],st.door[1]]];};
+  ['TEF Field Station',st.door[0],st.door[1]],['The big blue bay',LAKE.meet.x+4,LAKE.meet.z],['Mountain cave',WX.cave.mouth[0],WX.cave.mouth[1]]];};
 function devTeleport(x,z){const p=player.position;p.set(x,standY(x,z)+(DEV.fly?2:0),z);lastLand.copy(p);camPos.set(p.x-Math.sin(camYaw)*5.4,p.y+4.3,p.z-Math.cos(camYaw)*5.4);toast('Teleported','You are at '+x.toFixed(0)+', '+z.toFixed(0),'feather');}
+const DEVCH1=[['start','The beginning'],['slide','The ice slide'],['igloo',"The Emperor's igloo"],['free','Free play']],
+  DEVCH2=[['night','Night in the cabin'],['morning','The next morning'],['bay','The bay: the melting ice'],['quake','The icequake'],['climb','Climbing the icicle'],['top','Top of the icicle'],['bear','The shadow on the cliff'],['station','TEF Station quests']];
 function devJump(k){if(!MENU.started&&stage!=='play'){MENU.started=true;toggleDev(false);if(k==='start')startIntro();else jumpTo(k);return;}
   const u=new URL(location.href);u.searchParams.set('start',k);location.href=u.toString();}
 function drawDev(){const t=(k,l)=>`<button type="button" class="chip" data-dt="${k}" aria-pressed="${!!DEV[k]}">${l}</button>`;
@@ -2428,7 +2430,8 @@ function drawDev(){const t=(k,l)=>`<button type="button" class="chip" data-dt="$
    <button type="button" class="chip" data-da="copy">Copy my layout</button><button type="button" class="chip" data-da="resetall">Undo all moves</button></div>
   <p class="sub" id="devPickHint">${DEV.held?'Carrying it: walk to move it, then Drop.':DEV.pick?'Now tap or click the thing you want to move.':'Tap "Pick up a thing", then tap a prop in the world.'}</p>
   <h4>Teleport</h4><div class="row">${PLACES().map(([n],i)=>`<button type="button" class="chip" data-tp="${i}">${esc(n)}</button>`).join('')}</div>
-  <h4>Jump to a chapter</h4><div class="row"><button type="button" class="chip" data-ch="start">The beginning</button><button type="button" class="chip" data-ch="slide">The ice slide</button><button type="button" class="chip" data-ch="igloo">The Emperor's igloo</button><button type="button" class="chip" data-ch="free">Free play</button></div>
+  <h4>Jump to a chapter</h4><p class="sub">Part 1: arriving</p><div class="row">${DEVCH1.map(([k,l])=>`<button type="button" class="chip" data-ch="${k}">${l}</button>`).join('')}</div>
+  <p class="sub">Part 2: the melting ice</p><div class="row">${DEVCH2.map(([k,l])=>`<button type="button" class="chip" data-ch="${k}">${l}</button>`).join('')}</div>
   <div id="devLive"></div><div id="devRelay"></div>
   <h4>View</h4><div class="row">${t('coords','Show position')}<button type="button" class="chip" data-da="hud" aria-pressed="${document.body.classList.contains('nohud')}">Hide the HUD</button></div>
   <h4>Dev tools</h4><div class="row"><button type="button" class="chip" data-da="lock">Lock dev tools</button></div>
@@ -2994,6 +2997,8 @@ function makeBird(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0);box(b,0.5,0.5,0.8
   outline(b,0.035);return {g,b,h,wl,wr};}
 const BIRD=makeBird();BIRD.g.visible=false;
 function foldWings(on){BIRD.wl.rotation.set(0,0,on?1.45:0);BIRD.wr.rotation.set(0,0,on?-1.45:0);BIRD.wl.scale.x=BIRD.wr.scale.x=on?0.55:1;}   // folded: hanging flat against its sides
+// one wing beat: a quick, strong downstroke and a slower upstroke; the body lifts a little on each downstroke
+function birdFlap(ph,amp){const S=Math.sin(ph+0.45*Math.sin(ph)),a=0.1-(amp||0.85)*S;BIRD.wl.rotation.set(0,0,a);BIRD.wr.rotation.set(0,0,-a);BIRD.wl.scale.x=BIRD.wr.scale.x=1;BIRD.b.position.y=-0.07*S;}
 const PERCH=(()=>{const x=-45.5,z=15.5,y=groundY(x,z),g=grp(scene,x,y,z);   // by the foot of the ice slide from the cliff: the way into the village
   box(g,0.24,4.2,0.24,0x4a3020,0,2.1,0);box(g,0.42,0.14,0.42,0x3a2618,0,4.24,0);box(g,0.3,0.5,0.3,0x3a2618,0,0.25,0);
   colliders.push({x0:x-0.3,x1:x+0.3,z0:z-0.3,z1:z+0.3});return {x,y:y+4.3,z,cabin:new THREE.Vector3(REST.R.x,REST.R.y+1,REST.R.z)};})();
@@ -3064,10 +3069,17 @@ function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=t
         const P0=BIRD.g.position,c=P0.clone().addScaledVector(this.d||new THREE.Vector3(0,0,1),2.3);const sd=new THREE.Vector3(BIRD.g.rotation.y,0,0);
         const d=new THREE.Vector3(Math.sin(BIRD.g.rotation.y),0,Math.cos(BIRD.g.rotation.y)),side=new THREE.Vector3(d.z,0,-d.x);
         const cc=P0.clone().addScaledVector(d,2.4).addScaledVector(side,0.9);camCut.pos.set(cc.x,P0.y+1.15,cc.z);camCut.look.set(P0.x,P0.y+0.95,P0.z);camCut.fov=42;}},
-    {dur:2.2,start(){foldWings(false);BIRD.h.rotation.z=0;chirp(1);},update(t){const f=Math.sin(t*26);BIRD.wl.rotation.z=0.9*f;BIRD.wr.rotation.z=-0.9*f;
-        const g=BIRD.g.position,d=new THREE.Vector3(Math.sin(BIRD.g.rotation.y),0,Math.cos(BIRD.g.rotation.y));g.y+=0.03+t*0.05;g.addScaledVector(d,-0.05-t*0.08);BIRD.g.rotation.y+=0.012;
-        const P0=new THREE.Vector3(PERCH.x,PERCH.y,PERCH.z),side=new THREE.Vector3(d.z,0,-d.x),c=P0.clone().addScaledVector(d,3.5).addScaledVector(side,2.5);camCut.pos.set(c.x,P0.y+1.6,c.z);camCut.look.copy(g);camCut.fov=50;}},
-    {dur:1.4,start(){BIRD.g.visible=false;foldWings(true);fade(1,200);setTimeout(()=>fade(0,400),220);},update(){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=46;}},
+    // it turns round on the pole with two little hops, to face the cliff where its master waits
+    {dur:0.9,start(){BIRD.h.rotation.z=0;this.y0=BIRD.g.rotation.y;this.y1=Math.atan2(BEARAT.p.x-PERCH.x,BEARAT.p.z-PERCH.z);this.c0=BIRD.g.position.clone();},
+      update(t){const k=Math.min(1,t/0.8);BIRD.g.rotation.y=lerpA(this.y0,this.y1,ease(k));BIRD.g.position.y=PERCH.y+Math.abs(Math.sin(k*Math.PI*2))*0.16;
+        const d=fwdOf(this.y1),side=new THREE.Vector3(d.z,0,-d.x),c=this.c0.clone().addScaledVector(side,3.8).addScaledVector(d,-1.4);camCut.pos.set(c.x,PERCH.y+1.6,c.z);camCut.look.set(this.c0.x,PERCH.y+0.8,this.c0.z);camCut.fov=46;}},
+    // it crouches with its wings raised, then takes off head first and climbs away into the night
+    {dur:2.6,start(){foldWings(false);chirp(1);this.p0=BIRD.g.position.clone();this.p0.y=PERCH.y;this.d=fwdOf(BIRD.g.rotation.y);this.ph=-Math.PI/2;},
+      update(t,dt){const g=BIRD.g.position,side=new THREE.Vector3(this.d.z,0,-this.d.x);
+        if(t<0.3){const k=t/0.3;BIRD.b.position.y=-0.12*Math.sin(k*Math.PI/2);BIRD.wl.rotation.set(0,0,-0.95*k);BIRD.wr.rotation.set(0,0,0.95*k);BIRD.b.rotation.x=-0.15*k;}
+        else{const u=t-0.3,s=1.4*u+2.6*u*u,h=0.5*u+1.1*u*u;this.ph+=dt*19;g.copy(this.p0).addScaledVector(this.d,s);g.y+=h;birdFlap(this.ph,0.95);BIRD.b.rotation.x=-0.3+0.12*Math.min(1,u/1.5);}
+        const c=this.p0.clone().addScaledVector(side,3.8).addScaledVector(this.d,-1.4);camCut.pos.set(c.x,this.p0.y+1.6,c.z);camCut.look.lerp(g.clone().addScaledVector(this.d,1.2),Math.min(1,dt*6));camCut.fov=50;}},
+    {dur:1.4,start(){BIRD.g.visible=false;foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;fade(1,200);setTimeout(()=>fade(0,400),220);},update(){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=46;}},
     {dur:0.9,start(){fade(1,800);}},
     {dur:0.3,start(){BIRD.g.visible=false;NIGHT.force=null;DAY.t=40;NIGHT.k=cycleK();EPI.k=2;cutRoom=R;caption('Next morning...',2600);fade(0,1000);pBlink=1;pHappy=1.5;}},
     {start(){youSay('st_morning_1');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=48;}},
@@ -3414,7 +3426,8 @@ function meltTick(dt){if(!MELT.on)return;const t=(MELT.t+=dt);
 // ---------- broken lumps of ice along the top of the fallen icicle: each falling block breaks off one of these ----------
 const CHUNKMAT=new THREE.MeshLambertMaterial({color:0xeaf6ff,emissive:0x23507a}),CRACKMAT=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x5a9ee0});   // a lump that is cracking loose glows
 function makeChunk(){const m=new THREE.Group(),c=new THREE.Mesh(BOX,CHUNKMAT);c.scale.set(1.5,1.2,1.4);m.add(c);const c2=new THREE.Mesh(BOX,CHUNKMAT);c2.scale.set(0.8,0.7,0.8);c2.position.set(0.55,0.5,-0.35);m.add(c2);outline(m,0.06);return m;}
-const CROWN=[];for(let z=41.4;z<=55.2;z+=1.15){const g=makeChunk();g.visible=false;scene.add(g);CROWN.push({g,z,used:false});}
+const CROWN=[];for(let z=41.2;z<=55.4;z+=0.75){   // more lumps than falling blocks, so every block has one to break off from
+  const g=makeChunk();g.visible=false;scene.add(g);CROWN.push({g,z,used:false});}
 function lumpMat(g,m){g.traverse(o=>{if(o.isMesh&&(o.material===CHUNKMAT||o.material===CRACKMAT))o.material=m;});}
 function placeCrown(on){CROWN.forEach(c=>{c.used=false;c.g.visible=on;lumpMat(c.g,CHUNKMAT);if(on){c.g.position.copy(facePt(c.z,Math.PI/2-0.02,0.55));c.g.rotation.set(hsh(c.z*7|0,3)*0.5,hsh(c.z*5|0,9)*3,0);}});}
 // ---------- where things are, before and after the crash ----------
@@ -3616,10 +3629,12 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
     {until:()=>!dOpen,start(){BEAR.teeth.visible=true;talk('bear1');},update(){const c=B0.clone().addScaledVector(f,7).addScaledVector(sd,1.2);camCut.pos.set(c.x,B0.y+2.2,c.z);camCut.look.copy(B0).addScaledVector(f,1.2).add(new THREE.Vector3(0,1.2,0));camCut.fov=40;}},
     // the bird from last night lands on his shoulder
     {dur:1.9,start(){BIRD.g.visible=true;BIRD.b.scale.setScalar(0.9);BIRD.h.rotation.set(0,0,0);this.a=B0.clone().addScaledVector(f,6).add(new THREE.Vector3(0,8,0)).addScaledVector(sd,-4);},
-      update(t){const k=ease(Math.min(1,t/1.5));BIRD.g.position.lerpVectors(this.a,shoulder(),k);BIRD.g.rotation.y=BEAR.g.rotation.y;
-        if(k<1){foldWings(false);const fl=Math.sin(t*28);BIRD.wl.rotation.z=0.9*fl;BIRD.wr.rotation.z=-0.9*fl;}else foldWings(true);
+      update(t,dt){const k=ease(Math.min(1,t/1.5)),to=shoulder();BIRD.g.position.lerpVectors(this.a,to,k);this.ph=(this.ph||0)+dt*(k<0.6?17:25);
+        if(k<0.85){const v=to.clone().sub(this.a);BIRD.g.rotation.y=Math.atan2(v.x,v.z);birdFlap(this.ph,0.85);BIRD.b.rotation.x=0.12;}   // head first, gliding down toward him
+        else if(k<1){BIRD.g.rotation.y=lerpA(BIRD.g.rotation.y,BEAR.g.rotation.y,0.25);birdFlap(this.ph,0.7);BIRD.b.rotation.x=-0.35;}    // flares its wings to land
+        else{BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;}
         const c=B0.clone().addScaledVector(f,6).addScaledVector(sd,1.6);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.2,0));camCut.fov=42;}},
-    {until:()=>!dOpen,start(){foldWings(true);talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const c=B0.clone().addScaledVector(f,5.5).addScaledVector(sd,1.4);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.4,0));camCut.fov=40;}},
+    {until:()=>!dOpen,start(){foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const c=B0.clone().addScaledVector(f,5.5).addScaledVector(sd,1.4);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.4,0));camCut.fov=40;}},
     // they turn their backs on the valley and walk off into the dark, away from the cliff
     {dur:4.6,start(){this.goal=[new THREE.Vector3(-10.5,0,AZ),new THREE.Vector3(3,0,AZ)];this.gi=0;this.y0=yaw;},update(t,dt){const g=BEAR.g,gl=this.goal[this.gi],want=Math.atan2(gl.x-g.position.x,gl.z-g.position.z);
         if(t<1.0)g.rotation.y=lerpA(this.y0,want,ease(t/1.0));else{g.rotation.y=lerpA(g.rotation.y,want,0.15);const d=fwdOf(g.rotation.y);g.position.addScaledVector(d,0.05);g.position.y=groundY(g.position.x,g.position.z);
@@ -3644,6 +3659,24 @@ function rescueChicks(dt){meltTick(dt);if(EPI.k<3||EPI.k>=5)return;cubs.forEach(
   if(ROPE.visible){const a=player.position.clone().add(new THREE.Vector3(0,1.6,0)),arr=ROPE.geometry.attributes.position.array;cubs.forEach((c,i)=>{const b=c.g.position;arr.set([a.x,a.y,a.z,b.x,b.y+0.6,b.z],i*6);});ROPE.geometry.attributes.position.needsUpdate=true;}
   if(EPI.k===3&&!cut&&!dOpen&&stage==='play'&&chapter==='free'&&Math.hypot(player.position.x-LAKE.meet.x,player.position.z-LAKE.meet.z)<7)crackScene();
   if(CL.on)climbUpdate(dt);}
+
+// ---------- dev tools: start straight at a part of chapter 2 (after free play is done) ----------
+function cutJump(frag){if(!cut)return;const i=cut.steps.findIndex(s=>String(s.start||'').includes(frag));if(i<0)return;cut.i=i;cut.t=0;const st=cut.steps[i];st.start&&st.start.call(st);}
+function ch2Base(k){storyDone=true;eMark.visible=false;TASKS.forEach(t=>{t.state='done';t.got=t.need;});EPI.k=k;REST.mk.visible=k===1;REST.inside=false;
+  elder.visible=true;NIGHT.force=null;DAY.t=150;if(k>=3)setupLake(k>=5);drawTasks();refreshObj();}
+// the icicle is down, the chicks are stuck behind it and you're holding the ice axes
+function ch2AfterFall(){setupLake(false);icicleRest();placeCrown(true);CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);bayColliders(2);meltShow(true,true);
+  cubs.forEach(c=>{c.mode='huddle';});AXSPOT.visible=false;holdAxes(true);if(!invCount('axes'))invAdd('axes');drawHotbar();EPI.k=4;}
+const CH2={
+  night(){ch2Base(1);const R=REST.R;player.position.set(R.x,R.y,R.z);setTimeout(()=>nightScene(),500);},
+  morning(){ch2Base(2);const R=REST.R;player.position.set(R.x,R.y,R.z);REST.inside=true;toast('Good morning!','Head outside');},
+  bay(){ch2Base(3);const M=LAKE.meet;player.position.set(M.x+10,GY,M.z+1);player.rotation.y=-Math.PI/2;camYaw=player.rotation.y;camPos.set(M.x+15,GY+4,M.z+1);},
+  quake(){ch2Base(3);const M=LAKE.meet;player.position.set(M.x,GY,M.z);crackScene();cutJump('MELT.crack.visible=true');},
+  climb(){ch2Base(3);ch2AfterFall();startClimb();player.position.copy(facePt(ZC,CL.phi,CLOFF));},
+  top(){ch2Base(3);ch2AfterFall();CROWN.forEach(c=>{if(Math.abs(c.z-ZC)<4){c.used=true;c.g.visible=false;}});startClimb();CL.i=CL.evs.length;CL.phi=Math.PI/2-0.06;player.position.copy(facePt(ZC,CL.phi,CLOFF));},   // the climb hands over to the top scene by itself
+  bear(){ch2Base(3);ch2AfterFall();holdAxes(false);player.position.set(CRACKW.east(ZC)+4.6,GY,ZC+3.2);bearScene(finishRescue);},
+  station(){ch2Base(5);player.position.set(QK.x+2.2,standY(QK.x+2.2,QK.z+2.2),QK.z+2.2);player.rotation.y=Math.atan2(QK.x-player.position.x,QK.z-player.position.z);camYaw=player.rotation.y;}
+};
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
@@ -3951,7 +3984,7 @@ const boot=d=>{$('loading').style.display='none';$('c').style.filter=BASEF;if(d&
   // dev tools can open the game straight at a chapter (?start=slide), everyone else gets the main menu
   // dev tools can open the game at a chapter; "Start again" opens the intro; a reload carries on from the save; otherwise the main menu
   const sq=DEVQ.get('start'),sv=loadSave();
-  if(DEV.on&&['start','slide','igloo','free'].includes(sq)){if(sq==='start')startIntro();else jumpTo(sq);}
+  if(DEV.on&&(['start','slide','igloo','free'].includes(sq)||CH2[sq])){if(sq==='start')startIntro();else jumpTo(sq);}
   else if(ss.get('ev_new')){ss.del('ev_new');startGame();}
   else if(ss.get('ev_live')==='1'&&sv)resumeSave(sv);
   else openMenu();
