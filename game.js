@@ -143,6 +143,10 @@ function vnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx
 const fbm=(x,z)=>vnoise(x,z)*0.55+vnoise(x*2.07,z*2.07)*0.28+vnoise(x*4.3,z*4.3)*0.17;
 const zc=x=>4+Math.sin(x*0.045)*5;               // centre line of the plateau corridor
 const cliffY=x=>(x+18)*30/22;                     // the cliff drops 30 blocks into the valley
+// the hill down from the ice arch is not a flat ramp: big swells, gullies running downhill and small lumps, fading out at the
+// top and the bottom so it still meets the plateau and the valley floor (the slide's ice path keeps its own heights)
+const cliffNat=(x,z)=>{const u=Math.max(0,Math.min(1,(x+40)/22)),tp=Math.sin(Math.PI*u),tb=Math.sin(Math.PI*Math.min(1,u*1.25));
+  return cliffY(x)+tp*((fbm(x*0.05+3,z*0.05+9)-0.5)*8+(fbm(x*0.03+11,z*0.13+2)-0.5)*9)+tb*(fbm(x*0.17+5,z*0.17+1)-0.5)*1.6;};
 const GY=-30;                                      // valley floor
 const IG={x:-92,z:-26},IGR=7.0;                    // the Great Emperor's igloo
 const POND={x:-70,z:36,r:12.5,hole:9},HUD={x:-150,z:-18},CRE={x:-125,z:45},HILL={x:-106,z:62},BAYX=-178,BAYZ=22;
@@ -218,7 +222,7 @@ function terrainAt(x,z){
     if(x>97)h=-4;
     else if(d>0){h=Math.min(42,d*1.6)+fbm(x*0.05,z*0.05)*18*Math.min(1,d/8);if(d>2.5)mtn=1;}
     else if(!(x>85||(x>-14&&x<10)||Math.hypot(x-WAKE.x,z-WAKE.z)<8))h=(fbm(x*0.11+3,z*0.11)-0.5)*1.1*Math.min(1,Math.max(0,(-d-3)/6));
-  }else if(x>-40){h=cliffY(x);}
+  }else if(x>-40){h=cliffNat(x,z);}
   else{h=-30+(fbm(x*0.035,z*0.035)-0.5)*1.4;
     if(Math.hypot(x-IG.x,z-IG.z)<18||Math.hypot(x-HUD.x,z-HUD.z)<20||Math.hypot(x-CRE.x,z-CRE.z)<14||x>-60)h=-30;
     for(const [fx,fz,fr] of FLAT)if(Math.abs(x-fx)<fr&&Math.abs(z-fz)<fr&&Math.hypot(x-fx,z-fz)<fr){h=-30;break;}
@@ -244,13 +248,17 @@ function terrainAt(x,z){
 }
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX0+i+0.5,z=GZ0+j+0.5;let [h,m]=terrainAt(x,z),onT=false;
   // the path down the cliff is polished ice now: the chicks (and you) slide down it
-  if(x>-42&&x<-10){const t=trailNear(x,z);if(t.d<1.9){h=t.h;m=1;onT=true;}}
+  if(x>-42&&x<-10){const t=trailNear(x,z);if(t.d<1.9){h=t.h;m=1;onT=true;}else if(t.d<6&&x>-40)h=t.h+(h-t.h)*sst01((t.d-1.9)/4.1);}   // soft banks beside the path
   H2[j*NX+i]=Math.round(h*2);MAT[j*NX+i]=m;MTN[j*NX+i]=mtn&&!onT?1:0;}
 // paint the penguins' roads onto the valley floor
 for(const rd of ROADS)for(let s=0;s<2;s++){const [ax,az]=rd.pts[s],[bx,bz]=rd.pts[s+1],L=Math.hypot(bx-ax,bz-az);
   for(let x=Math.floor(Math.min(ax,bx)-2);x<=Math.max(ax,bx)+2;x++)for(let z=Math.floor(Math.min(az,bz)-2);z<=Math.max(az,bz)+2;z++){
     let t=((x+0.5-ax)*(bx-ax)+(z+0.5-az)*(bz-az))/(L*L);t=t<0?0:t>1?1:t;if(Math.hypot(x+0.5-ax-(bx-ax)*t,z+0.5-az-(bz-az)*t)>1.6)continue;
     const i=x-GX0,j=z-GZ0;if(i<0||j<0||i>=NX||j>=NZ)continue;const k=j*NX+i;if(MAT[k]===0&&H2[k]>=-61&&H2[k]<=-59)MAT[k]=4;}}
+// boulders poking out of the snow on the hill below the ice arch, kept clear of the slide's path
+for(let k=0;k<70;k++){const x=-38.5+hsh(k,31)*19,z=-62+hsh(k,37)*130;if(trailNear(x,z).d<4.5)continue;const g=gH(x,z);if(Math.abs(g-cliffNat(x,z))>1.2)continue;
+  const n=1+((hsh(k,41)*3)|0);for(let q=0;q<n;q++){const sz=0.8+hsh(k*5+q,43)*0.8,ox=(hsh(k*7+q,47)-0.5)*1.6,oz=(hsh(k*11+q,53)-0.5)*1.6;
+    blk('grav',x+ox,gH(x+ox,z+oz)+sz*0.3,z+oz,sz,hsh(k+q,59)*3);if(q===0&&hsh(k,61)>0.5)blk('snow',x+ox,gH(x+ox,z+oz)+sz*0.8+0.12,z+oz,sz*0.7);}}
 // far-off mountain slopes are built from 2x2 blocks: same look from the trail, far less geometry
 for(let j=0;j+1<NZ;j+=2)for(let i=0;i+1<NX;i+=2){const k=j*NX+i,ks=[k,k+1,k+NX,k+NX+1];if(!ks.every(q=>MTN[q]))continue;
   let h=-1e9;for(const q of ks)h=Math.max(h,H2[q]);h=Math.round(h/2)*2;for(const q of ks)H2[q]=h;}
@@ -365,8 +373,8 @@ const HUT={x:36,z:-11};
 const DEBRIS=[];
 const zcA=x=>zc(x);
 [[50,4],[41,-6],[22,-7],[13,6],[12,-9]].forEach(([x,o],i)=>DEBRIS.push(['barrels',x,zcA(x)+o,1.1,rnd()*3]));
-[[45,-3],[19,9],[31,8]].forEach(([x,o])=>DEBRIS.push(['pallet',x,zcA(x)+o,1.6,rnd()*3,'x']));
-[[27,6],[10,-6],[36,-9]].forEach(([x,o])=>DEBRIS.push(['textiles',x,zcA(x)+o,1.0,rnd()*3]));
+[[45,-3],[19,3],[31,8]].forEach(([x,o])=>DEBRIS.push(['pallet',x,zcA(x)+o,1.6,rnd()*3,'x']));
+[[27,1.5],[10,-6],[36,-9]].forEach(([x,o])=>DEBRIS.push(['textiles',x,zcA(x)+o,1.0,rnd()*3]));
 for(let i=0;i<26;i++){const x=9+rnd()*45,z=zc(x)+(rnd()-.5)*24;if(Math.abs(z-zc(x))<2.2)continue;const m=sb(0.25+rnd()*0.2,0.12,1.4+rnd()*1.6,i%2?0x8a5a36:0x6d4429,x,0.08,z);m.rotation.y=rnd()*3;}
 // broken masts
 [[30,-4,0.3],[16,-10,1.4],[47,9,2.1]].forEach(([x,o,r])=>{const m=sb(0.36,0.36,7.5,0x6d4429,x,0.3,zc(x)+o);m.rotation.y=r;m.rotation.x=0.05;});
@@ -686,11 +694,15 @@ function buildCruise(){const g=new THREE.Group(),B=[],W=0xf7f9fc,NV=0x1f2d4f,RD=
 const ship=buildCruise();scene.add(ship);ship.position.set(114,-0.6,DOCK.z-6.6);const SHIPY=-0.6,SHIP0=ship.position.clone();
 // icebergs out at sea, seen from the cruise ship on the way in
 [[230,40,9,6],[268,-30,13,9],[312,60,7,5],[340,-12,15,10],[390,30,10,7],[300,-70,8,6]].forEach(([x,z,w,h])=>{const g=mergeBoxes([[w,h,w*0.8,0xeef6fc,0,h/2-1,0],[w*0.7,h*0.5,w*0.6,0xdcecf8,w*0.1,h+h*0.25-1,0.2],[w*1.05,1.2,w*0.85,0x9ccdf0,0,-0.4,0]]);g.position.set(x,-0.6,z);g.rotation.y=x*0.3;scene.add(g);});
-const shipWrecks=[];
-{const w=prop('ship',38,zc(38)-11,9,0.9,'z');w.position.y-=1.4;w.rotation.z=0.42;w.rotation.x=0.1;shipWrecks.push(w);
- const w2=prop('ship',13,zc(13)+12,7,2.6,'z');w2.position.y-=1.2;w2.rotation.z=-0.5;shipWrecks.push(w2);
- const w3=prop('ship',-150,72,10,1.3,'z');w3.position.y+=GY-1.6;w3.rotation.z=0.35;shipWrecks.push(w3);}
-{const lb=prop('boat',48,zc(48)+7,4,2.2,'z');lb.rotation.z=Math.PI*0.92;lb.position.y+=1.0;}
+const shipWrecks=[],WRECKCOL=[];
+// old sailing ships at full size (L = length in blocks): run aground long ago, listing over and half sunk in the snow,
+// lying lengthways at the edges of the open ground so the paths stay clear. Each hull gets a bump box.
+{const wreck=(x,y0,z,L,ry,heel,sink)=>{const w=prop('ship',x,z,L,ry,'z');w.position.y+=y0-L*sink;w.rotation.z=heel;w.userData.L=L;shipWrecks.push(w);
+    const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),hl=L*0.42,hb=L*0.1;WRECKCOL.push({x0:x-hl*sn-hb*c,x1:x+hl*sn+hb*c,z0:z-hl*c-hb*sn,z1:z+hl*c+hb*sn});return w;};
+  wreck(72,0,-12,28,Math.PI/2+0.12,0.36,0.1);                // on the open ice east of the icicle canyon, well off the path from the dock
+  wreck(19,0,15.6,22,Math.PI/2+0.04,0.2,0.1);              // jammed against the icicle canyon's south wall by the arch: the bear's junk came from her
+  wreck(-151,GY,76,26,Math.PI/2-0.27,0.32,0.12);}            // run aground at the foot of the hills by the crèche
+{const lb=prop('boat',48,zc(48)+7,7,2.2,'z');lb.rotation.z=Math.PI*0.92;lb.position.y+=1.6;}   // a full-size lifeboat, upside down
 DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
 // the closed gate at the top of the road out of the valley, with a sign
 {const G=ROADOUT.gate,y=gH(G.x,G.z),g=grp(scene,G.x,y,G.z);g.rotation.y=G.ry+Math.PI;const W=0x7b4e2e,D=0x5e3b22;
@@ -712,11 +724,11 @@ prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2
 const colliders=[
   {x0:-10.2,x1:7.2,z0:-40,z1:AZ-3.3},{x0:-10.2,x1:7.2,z0:AZ+3.3,z1:40},         // the ice ridge around the arch
   {x0:HUT.x-2.4,x1:HUT.x+2.4,z0:HUT.z-2.2,z1:HUT.z+2.2},                                               // hut
-  {x0:-80,x1:-78,z0:-16,z1:-14},{x0:-167.5,x1:-162,z0:20.6,z1:25.4},{x0:-122.6,x1:-114.6,z0:-76.2,z1:-69.6},
+  {x0:-79.6,x1:-77.5,z0:-8.2,z1:-6.0},{x0:-167.5,x1:-162,z0:20.6,z1:25.4},{x0:-122.6,x1:-114.6,z0:-76.2,z1:-69.6},
   {x0:-113.5,x1:-108.5,z0:54.6,z1:58.4},{x0:-199,x1:-197,z0:-42,z1:-40},
   {x0:ROADOUT.gate.x-3,x1:ROADOUT.gate.x+3,z0:ROADOUT.gate.z-3,z1:ROADOUT.gate.z+3,gate:true},   // the closed gate (it spans the road; a box is enough)
   {x0:PLANKPILE.x-1.6,x1:PLANKPILE.x+1.6,z0:PLANKPILE.z-1.6,z1:PLANKPILE.z+1.6},   // the builders' plank pile
-  ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55})),...TOWNCOL
+  ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55})),...TOWNCOL,...WRECKCOL   // the debris, the town, the wrecks' hulls
 ];
 // ---------- footprints ----------
 const FP=[];let fpi=0;
@@ -1105,6 +1117,8 @@ for(let k=0;k<Math.round(7*NS+1);k++){const a=rnd()*6.28;addP('ball',BALL.x+Math
 for(let k=0;k<4;k++){const a=k/4*Math.PI*2+0.4;addP('icefish',POND.x+Math.cos(a)*(POND.hole+0.9),POND.z+Math.sin(a)*(POND.hole+0.9),{yaw:Math.atan2(-Math.cos(a),-Math.sin(a)),stT:3+rnd()*8,temper:'cautious'});}
 // builders cutting ice blocks for a new igloo
 for(let k=0;k<4;k++)addP('icebuild',ICEPILE.x+rnd()*2,ICEPILE.z+rnd()*2,{leg:k%2,stT:k*1.5,iceB:true});
+// chicks waiting to hatch from the fathers' eggs: hidden until their egg cracks (p74_life)
+for(let k=0;k<Math.round(24*NS);k++)addP('hatch',HUD.x,HUD.z,{chick:true,s:0.42,gone:true,fa:-1,temper:'curious'});
 const SNOWBALL={x:BALL.x,z:BALL.z,vx:0,vz:0,m:null};
 const NP=PG.length,IM={};
 PARTS.forEach(([k])=>{const ol=k.startsWith('ol');const m=new THREE.InstancedMesh(BOX,ol?OL:new THREE.MeshLambertMaterial({color:0xffffff}),NP);m.castShadow=!LITE&&(k==='body'||k==='head');m.receiveShadow=!ol;m.frustumCulled=false;scene.add(m);IM[k]=m;});
@@ -1132,9 +1146,10 @@ function sepPenguins(){SEPH.clear();for(const a of PG){if(a.hide||a.role==='hudd
     if(moved)bumpP(a,0.42);}}
 function updateColony(dt){
   const pp=player.position;colonyFrame++;
-  sepPenguins();
+  sleepFrame();sepPenguins();
   for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
-    switch(a.role){
+    if(nightP(a,dt,i))fzT=0.05;else if(a.fol>0&&followP(a,dt))fzT=0.5;else switch(a.role){
+      case 'hatch':hatchP(a,dt);break;   // a chick that hatched on its father's feet (p74_life)
       case 'huddle':{a.ha+=dt*0.014;const r=a.hr+Math.sin(a.t*0.35+i)*0.07;a.x=HUD.x+Math.cos(a.ha)*r;a.z=HUD.z+Math.sin(a.ha)*r;a.yaw=2.3+Math.sin(a.t*0.2+i)*0.12;
         if(Math.sin(a.t*0.5+i*1.7)>0.97)fzT=0.9;break;}
       case 'fisher':{a.stT-=dt;
@@ -1189,7 +1204,7 @@ function updateColony(dt){
     // noticing the visitor
     let hyT=Math.sin(a.t*0.4+i)*0.35;a.gl=Math.max(0,a.gl-dt);
     const pdx=pp.x-a.x,pdz=pp.z-a.z,pd=Math.hypot(pdx,pdz);
-    if(glanceOn&&pd<8.5&&a.role!=='huddle'&&!a.hide&&a.role!=='fisher'){let rel=Math.atan2(pdx,pdz)-a.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));hyT=Math.max(-1.3,Math.min(1.3,rel));
+    if(glanceOn&&pd<8.5&&a.role!=='huddle'&&!a.hide&&a.role!=='fisher'&&!a.slp){let rel=Math.atan2(pdx,pdz)-a.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));hyT=Math.max(-1.3,Math.min(1.3,rel));
       if(a.mv===0&&Math.abs(rel)>1.2)a.yaw=lerpA(a.yaw,Math.atan2(pdx,pdz),dt*(a.temper==='grumpy'?3:1.2));
       a.cd-=dt;if(a.cd<0){a.cd=14+rnd()*12;pEmote(a,a.temper);a.gl=1.4;}
       if(a.temper==='grumpy'&&a.gl>0)fzT=0.9+Math.abs(Math.sin(a.t*14))*0.5;}
@@ -1201,7 +1216,8 @@ function updateColony(dt){
     // write the instance matrices (skip far penguins on alternate frames)
     if(!a.hide&&(colonyFrame&1)&&camera.position.distanceToSquared(_v.set(a.x,a.y,a.z))>180*180)continue;
     const sc=a.s;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
-    _H.copy(_M).multiply(_T.makeTranslation(0,1.32,0)).multiply(_R.makeRotationY(a.hy)).multiply(_T.makeTranslation(0,-1.32,0));
+    a.hpv=(a.hpv||0)+((a.hpT||0)-(a.hpv||0))*Math.min(1,dt*3);a.hpT=0;   // the head bows when asleep
+    _H.copy(_M).multiply(_T.makeTranslation(0,1.32,0)).multiply(_R.makeRotationY(a.hy)).multiply(_R.makeRotationX(a.hpv)).multiply(_T.makeTranslation(0,-1.32,0));
     _FL.copy(_M).multiply(_T.makeTranslation(-0.49,1.55,0)).multiply(_R.makeRotationZ(-a.fz)).multiply(_T.makeTranslation(0.49,-1.55,0));
     _FR.copy(_M).multiply(_T.makeTranslation(0.49,1.55,0)).multiply(_R.makeRotationZ(a.fz)).multiply(_T.makeTranslation(-0.49,-1.55,0));
     for(const [k] of PARTS){let m;
@@ -2148,6 +2164,7 @@ function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const 
   if(k==='board'){talk('tef1');return;}
   if(k==='quest'){openQuests();return;}
   if(k==='sleep'){nightScene();return;}
+  if(k==='bedsleep'){bedSleep();return;}
   if(k==='qfix'){doQuestFix();return;}
   if(k==='fishspot'){const f=fishSpotNear(player.position);if(f)castAt(f);return;}
   if(k==='market'){openMarket();return;}
@@ -2742,7 +2759,7 @@ const SAYS={
 const LOOKS=[];
 {const add=(k,x,y,z,s,R=null,alt=null)=>LOOKS.push({k,x,y,z,s,R,alt});
   for(const d of DEBRIS)add('debris',d[1],groundY(d[1],d[2])+0.6,d[2],1.3);
-  for(const w of shipWrecks)add('wreck',w.position.x,w.position.y+2.4,w.position.z,4.5);
+  for(const w of shipWrecks)add('wreck',w.position.x,w.position.y+(w.userData.L||10)*0.22,w.position.z,(w.userData.L||10)*0.3);
   add('hut',HUT.x,groundY(HUT.x,HUT.z)+2,HUT.z,3.4);
   add('arch',-2,4,AZ,6.5);
   add('bigigloo',IG.x,GY+3.6,IG.z,IGR);
@@ -3333,7 +3350,7 @@ const SHOP=[['fish',4],['rope',5],['plank',5],['battery',8]];
 function hasBuff(id){return (ECO.buffs[id]||0)>0;}
 function addBuff(id,mins){ECO.buffs[id]=Math.max(ECO.buffs[id]||0,0)+(mins||BUFFS[id].mins)*60;drawBuffs(true);}
 function ecoCold(){return (ECO.perks.jacket?0.6:1)*(hasBuff('soup')?0.4:1)*(hasBuff('belly')?0.6:1);}
-function ecoSpeed(){return (hasBuff('grip')?1.3:1)*(SLED.on?1.6:1);}
+function ecoSpeed(){return (hasBuff('grip')?1.3:1)*(SLED.on?1.6:1)*skateSpeed();}
 function ecoReel(){return (ECO.perks.reel?1.3:1)*(hasBuff('lure')?1.7:1)*(hasBuff('line')?1.5:1);}
 function applyPerks(){BAGCAP=ECO.perks.pockets?45:36;}
 // ---------- the buff chips on screen ----------
@@ -3364,7 +3381,7 @@ function itemUses(id){const U=[];const pen=()=>nearPenguin()?true:'Walk up to a 
   if(id==='axes')U.push(['Cut a fishing hole',()=>cutHole(),()=>holeSpotOk()]);
   if(id==='rod')U.push(['How to fish',()=>actionbar('Walk up to trash in the water, a bubbling fishing spot or a hole you cut, then press Fish.')]);
   if(id==='tefpin')U.push(['Spend it at the market',()=>actionbar('TEF pins are worth 10 pebbles, and the Thermal jacket needs one.')]);
-  if(['silverfish','squid','krill','fish'].includes(id)||['antenna','battery','wire','plank','rope'].includes(id)){}
+  toolUses(id,U);   // binoculars, shovel, skates, whistle, ice sculpture (p74_life)
   return U;}
 const RADIOFACTS=["Emperor penguins can dive deeper than 500 metres and hold their breath for over 20 minutes.",
   "In winter, emperor penguin dads balance the egg on their feet for about two months, without eating.",
@@ -3398,11 +3415,7 @@ function drawMarket(){const L=$('mkList');$('mkName').textContent=MK.stall?MK.st
       if(v>0){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`${v} pebble${v===1?'':'s'} each`,[['Sell 1',()=>{invTake(s.id,1);addPeb(v,'sold '+ITEMS[s.id].name.toLowerCase());}],['Sell all',()=>{invTake(s.id,n);addPeb(v*n,'sold '+n+' × '+ITEMS[s.id].name.toLowerCase());}]]);}
       else if(TRASH.includes(s.id)){any=true;row(ICONS[s.id],`${ITEMS[s.id].name} ×${n}`,`The market doesn't buy trash. Recycle it at the recycling bins for ${RECYCLE_PAY} pebbles each.`,[]);}}
     if(!any)L.innerHTML='<p class="mkEmpty">Nothing to sell yet. Catch fish, find shells and feathers, or fish things out of the water.</p>';}
-  else{const h=t=>{const e=document.createElement('h4');e.textContent=t;L.appendChild(e);};
-    h('Buffs (last a few minutes)');for(const id of['soup','grip','lure','perfume']){const b=BUFFS[id];row(ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);toast(b.name,b.tip,'pebble');},ECO.peb>=b.price]]);}
-    h('Perks (yours for good)');for(const id in PERKS){const k=PERKS[id],own=!!ECO.perks[id],can=ECO.peb>=k.price&&(!k.pins||invCount('tefpin')>=k.pins);
-      row(ICONS.pebble,`${k.name} · ${k.price} pebbles${k.pins?' + '+k.pins+' TEF pin':''}`,own?'You have it!':k.tip,own?[]:[['Buy',()=>{ECO.peb-=k.price;if(k.pins)invTake('tefpin',k.pins);ECO.perks[id]=true;applyPerks();toast('New perk: '+k.name,k.tip,'pebble');chirp(10);},can]]);}
-    h('Things');for(const [id,p] of SHOP)row(ICONS[id],`${ITEMS[id].name} · ${p} pebbles`,ITEMS[id].tip,[['Buy',()=>{ECO.peb-=p;invAdd(id,1);actionbar('+1 '+ITEMS[id].name);},ECO.peb>=p]]);}}
+  else{const h=t=>{const e=document.createElement('h4');e.textContent=t;L.appendChild(e);};drawStock(h,row);}}   // each stall's own goods (p74_life)
 // ---------- the sled ----------
 const SLED={on:false,g:null};
 function sledToggle(){SLED.on=!SLED.on;if(SLED.on){if(!SLED.g){const g=new THREE.Group();box(g,1.1,0.12,2.0,0x8a5a36,0,0.32,0);box(g,1.0,0.04,1.8,0xa8744a,0,0.39,0);
@@ -3453,9 +3466,9 @@ function ecoTick(dt){let ch=false;
   const u=$('use');if(u){const x=stage==='play'&&!dOpen&&!inputLock&&!cut&&!ownP&&!CL.on&&!FISH.o&&chapter==='free'?selUse():null;const show=!!x&&!(nearTalk&&x[0].indexOf('penguin')<0);
     u.style.display=show?'block':'none';if(show&&u.textContent!==x[0])u.textContent=x[0];}}
 // ---------- saving ----------
-function ecoSave(){return {peb:ECO.peb,perks:{...ECO.perks},buffs:{...ECO.buffs},earned:ECO.earned,day:Math.round(DAY.t),chests:[...ECO.chests]};}
+function ecoSave(){return {peb:ECO.peb,perks:{...ECO.perks},buffs:{...ECO.buffs},earned:ECO.earned,day:Math.round(DAY.t),chests:[...ECO.chests],hatch:HATCH.n};}
 function ecoLoad(o){o=o||{};ECO.peb=Math.max(0,o.peb|0);ECO.perks=Object.assign({},o.perks||{});ECO.buffs={};for(const k in(o.buffs||{}))if(BUFFS[k]&&o.buffs[k]>0)ECO.buffs[k]=+o.buffs[k];ECO.earned=o.earned|0;
-  if(o.day!=null)DAY.t=+o.day||0;ECO.chests=Array.isArray(o.chests)?o.chests.slice():[];CHESTS.forEach(c=>chestLid(c,ECO.chests.includes(c.id)?1:0));applyPerks();drawBuffs(true);drawPeb();}
+  if(o.day!=null)DAY.t=+o.day||0;hatchLoad(o.hatch|0);ECO.chests=Array.isArray(o.chests)?o.chests.slice():[];CHESTS.forEach(c=>chestLid(c,ECO.chests.includes(c.id)?1:0));applyPerks();drawBuffs(true);drawPeb();}
 // ---------- treasure chests in the ice cave's crystal chamber: each opens once and gives you its loot ----------
 const CHESTS=(()=>{const R=WX.cave.R,W=0x8a5a36,D=0x5e3b22,GOLD=0xf2c94c;
   const spots=[{id:'cave1',l:[-4.4,-1.4],loot:{peb:12,squid:2}},{id:'cave2',l:[4.4,-2.0],loot:{peb:8,rope:2,plank:2}},{id:'cave3',l:[1.6,-5.3],loot:{peb:20,tefpin:1}}];
@@ -3863,6 +3876,198 @@ const CH2={
   bear(){ch2Base(3);ch2AfterFall();holdAxes(false);player.position.set(CRACKW.east(ZC)+4.6,GY,ZC+3.2);bearScene(finishRescue);},
   station(){ch2Base(5);player.position.set(QK.x+2.2,standY(QK.x+2.2,QK.z+2.2),QK.z+2.2);player.rotation.y=Math.atan2(QK.x-player.position.x,QK.z-player.position.z);camYaw=player.rotation.y;}
 };
+// ======================================================================
+// LIFE IN THE VALLEY: the colony sleeps at night (and so do you, in a bed), chicks hatch in the fathers'
+// huddle, every stall sells its own goods, and four new tools: binoculars, a shovel, ice skates and a whistle.
+// ======================================================================
+
+// ---------- icons for the new things (16x16 pixel art, like the rest) ----------
+function drawIcon3(id){const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');const r=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+  if(id==='binoculars'){r('#2f3138',2,5,5,8);r('#2f3138',9,5,5,8);r('#5d6673',6,6,4,3);r('#9fd3ff',3,11,3,2);r('#9fd3ff',10,11,3,2);r('#5d6673',3,4,3,1);r('#5d6673',10,4,3,1);r('#ffffff',3,11,1,1);r('#ffffff',10,11,1,1);}
+  else if(id==='shovel'){for(let i=0;i<8;i++)r('#8a5a36',4+i,3+i,2,1);r('#6d4429',3,2,3,2);r('#9aa3ad',10,10,4,4);r('#c9d2dc',11,10,2,2);r('#5d6673',13,13,1,1);}
+  else if(id==='skates'){r('#e4572e',3,3,7,6);r('#ff8a65',4,4,3,2);r('#ffffff',3,9,8,1);r('#c9d2dc',2,12,11,1);r('#5d6673',3,10,1,2);r('#5d6673',9,10,1,2);r('#9aa3ad',12,11,1,1);}
+  else if(id==='whistle'){r('#f2c14e',3,6,8,5);r('#ffe08a',4,7,3,1);r('#c8962b',3,10,8,1);r('#f2c14e',11,7,3,2);r('#15161c',6,8,2,2);r('#e4572e',2,4,2,2);r('#e4572e',1,2,1,2);}
+  else if(id==='icesculpt'){r('#bfe6fb',5,6,6,8);r('#e6f6ff',6,7,2,4);r('#bfe6fb',6,2,4,4);r('#e6f6ff',7,3,1,1);r('#7fc4ec',10,4,2,1);r('#7fc4ec',4,13,8,1);r('#ffffff',9,8,1,1);}
+  else if(id==='moon'){r('#f6e7a8',5,3,6,10);r('#f6e7a8',4,5,1,6);r('#0b1430',8,3,4,7);r('#ffffff',3,2,1,1);r('#ffffff',13,12,1,1);}
+  return cv.toDataURL();}
+for(const k of['binoculars','shovel','skates','whistle','icesculpt','moon'])ICONS[k]=drawIcon3(k);
+Object.assign(ITEMS,{
+  binoculars:{name:'Binoculars',kind:'Tool',tip:'Look far across the valley. Steer the view with the joystick.'},
+  shovel:{name:'Snow shovel',kind:'Tool',tip:'Dig where the snow sparkles: something is buried there.'},
+  skates:{name:'Ice skates',kind:'Tool',tip:'Glide fast on ice: the frozen pond, the sea ice and the slide path. Slow on soft snow.'},
+  whistle:{name:'Whistle',kind:'Tool',tip:'Blow it and the penguins and chicks nearby follow you for a while.'},
+  icesculpt:{name:'Ice sculpture',kind:'Decoration',tip:'A little ice penguin. Put it down and the penguins come to admire it.'}});
+Object.assign(VALUE,{binoculars:10,shovel:8,skates:9,whistle:5,icesculpt:4});
+Object.assign(SAYS,{bed_night:["The penguins are going to bed. I should find a bed too.",'neutral'],bed_morning:["Good morning! What a cosy sleep.",'happy'],
+  act_hatch:["Aww, a new chick just hatched!",'happy'],act_dig:["Ooh, something was buried here!",'happy'],act_whistle:["Come on, everyone, follow me!",'happy']});
+
+// ---------- each stall sells its own goods ----------
+// things: [item, price]; buffs and perks by id (see p72_market)
+const STOCK={
+  fish:{things:[['fish',4],['silverfish',3],['squid',5]],buffs:['lure'],perks:['reel']},
+  soup:{things:[['krill',2]],buffs:['soup']},
+  pebble:{perks:['pockets','jacket']},
+  crate:{things:[['rope',5],['plank',5],['battery',8],['wire',6],['axes',20],['binoculars',15],['shovel',12],['skates',14],['whistle',8]],perks:['lamp']},
+  ice:{things:[['icesculpt',6]],buffs:['grip']},
+  shell:{things:[['shell',6]],buffs:['perfume']}};
+const STOCKHINT='Fresh Fish: fish and fishing gear · Krill Soup: krill and hot soup · Pebbles: big perks · Wreck Finds: parts and tools · Ice Art: ice sculptures and grippers · Shells: shells and perfume';
+function drawStock(h,row){const S=STOCK[MK.stall&&MK.stall.goods]||{things:SHOP,buffs:Object.keys(BUFFS).filter(k=>BUFFS[k].price),perks:Object.keys(PERKS)};
+  if(S.things&&S.things.length){h('For sale');for(const [id,p] of S.things)row(ICONS[id],`${ITEMS[id].name} · ${p} pebbles`,ITEMS[id].tip,[['Buy',()=>{ECO.peb-=p;invAdd(id,1);actionbar('+1 '+ITEMS[id].name);},ECO.peb>=p]]);}
+  if(S.buffs&&S.buffs.length){h('Buffs (last a few minutes)');for(const id of S.buffs){const b=BUFFS[id];row(ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);toast(b.name,b.tip,'pebble');},ECO.peb>=b.price]]);}}
+  if(S.perks&&S.perks.length){h('Perks (yours for good)');for(const id of S.perks){const k=PERKS[id],own=!!ECO.perks[id],can=ECO.peb>=k.price&&(!k.pins||invCount('tefpin')>=k.pins);
+    row(ICONS.pebble,`${k.name} · ${k.price} pebbles${k.pins?' + '+k.pins+' TEF pin':''}`,own?'You have it!':k.tip,own?[]:[['Buy',()=>{ECO.peb-=k.price;if(k.pins)invTake('tefpin',k.pins);ECO.perks[id]=true;applyPerks();toast('New perk: '+k.name,k.tip,'pebble');chirp(10);},can]]);}}
+  const p=document.createElement('p');p.className='mkEmpty';p.textContent=STOCKHINT;$('mkList').appendChild(p);}
+
+// ---------- night: the colony goes to sleep ----------
+// From dusk to dawn the townsfolk walk home and sleep in a little huddle beside their house, the crèche chicks pile up
+// together with the mothers round them, and everyone else nods off where they stand, heads bowed.
+EMO.zzz=glyph('z','#9db8ff',true);
+const SLEEP={on:false,hk:{},ck:0,mk:0,told:false,yawn:40};
+function sleepTime(){return stage==='play'&&chapter==='free'&&(NIGHT.force===1||(NIGHT.force==null&&cycleOn()&&DAY.t>=585&&DAY.t<1150));}
+const HOMEROOMS=ROOMS.filter(R=>R.kind==='cabin'||R.kind==='igloo'||R.kind==='block');
+const SL_HOME=new Set(['wander','shopper','builder','icebuild']),SL_CHICK=new Set(['chick','slider','ball']);
+// beside the house (its local +x side, so the door stays free), packed in a sunflower spiral
+function homeSpot(a){let best=null,bd=1e9;for(const R of HOMEROOMS){const d=Math.hypot(R.x-a.x,R.z-a.z);if(d<bd){bd=d;best=R;}}if(!best||bd>60)return [a.x,a.z,null,null];
+  const key=best.x+','+best.z,k=SLEEP.hk[key]=(SLEEP.hk[key]||0)+1,side=best.shape==='circle'?best.ring+2.3:best.hw+2.6,[cx,cz]=toWorld(best,side,0),r=0.62*Math.sqrt(k-0.5),an=k*2.39996;
+  return [cx+Math.cos(an)*r,cz+Math.sin(an)*r,cx,cz];}
+function sleepFrame(){const on=sleepTime();if(on===SLEEP.on)return;SLEEP.on=on;SLEEP.hk={};SLEEP.ck=0;SLEEP.mk=0;
+  for(const a of PG){a.slx=null;a.slA=false;a.slp=false;a.stk=0;a.lastD=null;if(on)a.fol=0;}}
+// nightP: true while the penguin is going to bed or asleep (its daytime job waits till morning)
+function nightP(a,dt,i){if(!SLEEP.on||a.hide)return false;const r=a.role;
+  if(r==='hatch'||(r==='fisher'&&a.st!=='stand')||(r==='slider'&&a.st==='slide'))return false;
+  if(a.slx==null){
+    if(SL_HOME.has(r)){const s=homeSpot(a);a.slx=s[0];a.slz=s[1];a.slcx=s[2];a.slcz=s[3];}
+    else if(SL_CHICK.has(r)){const k=SLEEP.ck++,rr=0.5*Math.sqrt(k+0.5),an=k*2.39996;a.slx=CRE.x+Math.cos(an)*rr;a.slz=CRE.z+Math.sin(an)*rr;a.slcx=CRE.x;a.slcz=CRE.z;}
+    else if(r==='commute'){const k=SLEEP.mk++,an=k*0.78,rr=4.7+(k%2)*0.9;a.slx=CRE.x+Math.cos(an)*rr;a.slz=CRE.z+Math.sin(an)*rr;a.slcx=CRE.x;a.slcz=CRE.z;}
+    else{a.slx=a.x;a.slz=a.z;a.slcx=null;a.slA=true;}}
+  if(!a.slA){if(walkTo(a,a.slx,a.slz,a.chick?1.3:1.0,dt))a.slA=true;return true;}
+  a.slp=true;if(a.slcx!=null&&Math.hypot(a.slcx-a.x,a.slcz-a.z)>0.3)a.yaw=lerpA(a.yaw,Math.atan2(a.slcx-a.x,a.slcz-a.z),Math.min(1,dt*2));
+  a.pitch=0.07;a.hpT=0.55+Math.sin(a.t*1.1+i)*0.06;
+  a.cd-=dt;if(a.cd<0){a.cd=5+rnd()*9;if(rnd()<0.5&&Math.hypot(player.position.x-a.x,player.position.z-a.z)<22)pEmote(a,'zzz');}
+  return true;}
+
+// ---------- you sleep too: press Sleep at any bed at night ----------
+function nearBed(){if(!curRoom)return null;const p=player.position;for(const f of LOOKF)if(f.k==='bed'&&f.R===curRoom&&Math.hypot(p.x-f.x,p.z-f.z)<2.6)return f;return null;}
+function bedTime(){return chapter==='free'&&EPI.k!==1&&NIGHT.force==null&&!cut&&DAY.t>=560&&DAY.t<1150;}
+function bedSleep(){const B=nearBed();if(!B||cut||dOpen)return;const R=B.R;inputLock=true;bars(true);camMode='cut';cutRoom=R;
+  const ry=B.ry!=null?B.ry:R.rot,hdir=new THREE.Vector3(-Math.sin(ry),0,-Math.cos(ry)),bedC=new THREE.Vector3(B.x,R.y,B.z),SL=0.74;
+  const feet=bedC.clone().addScaledVector(hdir,-1.28);feet.y=R.y+0.98;const bedPos=bedC.clone().addScaledVector(hdir,0.3);bedPos.y=R.y+1.0;
+  const toMid=new THREE.Vector3(R.x-bedC.x,0,R.z-bedC.z).normalize(),getUp=bedC.clone().addScaledVector(toMid,1.5);
+  const camIn=bedC.clone().addScaledVector(toMid,2.1).addScaledVector(hdir,-1.0);camIn.y=R.y+3.1;
+  const sleepPose=()=>{P.armL.rotation.set(0,0,-0.12);P.armR.rotation.set(0,0,0.12);P.legL.rotation.set(0,0,0);P.legR.rotation.set(0,0,0);pb.rotation.set(0,0,0);P.head.rotation.set(0,0,0);pBlink=-1;return 0;};
+  const look=()=>{camCut.pos.copy(camIn);camCut.look.copy(bedPos);};
+  if(BINO.on)binoToggle();if(SKATE.on)skateToggle();if(SLED.on)sledToggle();
+  runCut([
+    {dur:0.7,start(){fade(1,600);}},
+    {dur:0.2,start(){lieOn(feet,ry,SL);ownPose=sleepPose;QUILT.visible=true;QUILT.position.copy(bedC).addScaledVector(hdir,-0.86);QUILT.position.y=R.y+0.86;QUILT.rotation.set(0,ry,0);
+      caption('Good night...',2200);look();camCut.fov=52;fade(0,900);}},
+    {dur:3.6,update(t){look();camCut.fov=52-t*1.6;if(t%0.8<0.03){const z=emote('z','#9db8ff');z.scale.set(0.4,0.4,1);z.position.copy(bedPos).add(new THREE.Vector3(0,0.9,0));scene.add(z);setTimeout(()=>scene.remove(z),900);}}},
+    {dur:0.9,start(){fade(1,800);}},
+    {dur:1.8,start(){DAY.t=1160;NIGHT.k=cycleK();SLEEP.told=false;caption('The next morning...',2400);fade(0,1000);pBlink=1;pHappy=1.5;},update(){look();camCut.fov=48;}},
+    {start(){standUp();QUILT.visible=false;player.position.copy(getUp);player.rotation.y=Math.atan2(toMid.x,toMid.z);youSay('bed_morning');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.2,0.4,0.2);camCut.fov=46;}}
+  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;refreshObj();});}
+// at dusk: a reminder, and now and then a yawn while you stay up
+function bedTick(dt){if(stage!=='play'||chapter!=='free'||EPI.k===1||NIGHT.force!=null)return;const t=DAY.t;
+  if(t>=585&&t<1150){if(!SLEEP.told&&!cut&&!dOpen){SLEEP.told=true;SLEEP.yawn=45;youSay('bed_night');toast('Night is falling','The penguins are going to sleep. Find a bed in any cabin or igloo and press Sleep to rest till morning.','moon');}
+    if(!cut&&!dOpen&&!curRoom){SLEEP.yawn-=dt;if(SLEEP.yawn<0){SLEEP.yawn=50+rnd()*30;actionbar('*Yaaawn*... time to find a bed.');}}}
+  else if(t<560)SLEEP.told=false;}
+
+// ---------- chicks hatch from the fathers' eggs ----------
+// Hidden chick slots wait in the huddle (see p4_colony). Every few minutes of free play an egg on a father's feet cracks,
+// a chick pops out and stays on his feet. How many have hatched is kept in your save.
+const HATCH={n:0,t:0,next:150,order:null};
+const SHELLS=[];for(let k=0;k<4;k++){const g=new THREE.Group();box(g,0.22,0.14,0.22,0xf6f1e4,-0.16,0.07,0);box(g,0.2,0.12,0.2,0xf6f1e4,0.15,0.06,0.04).rotation.z=0.6;g.visible=false;scene.add(g);SHELLS.push({g,t:0});}
+// the fathers on the outside of the huddle, all the way round, so the chicks can be seen
+function hatchOrder(){if(HATCH.order)return HATCH.order;let mx=0;for(const a of PG)if(a.role==='huddle')mx=Math.max(mx,a.hr);
+  const F=[];PG.forEach((a,i)=>{if(a.role==='huddle'&&a.egg&&a.hr>=mx*0.78)F.push(i);});F.sort((i,j)=>Math.atan2(PG[i].z-HUD.z,PG[i].x-HUD.x)-Math.atan2(PG[j].z-HUD.z,PG[j].x-HUD.x));
+  HATCH.order=F.filter((_,k)=>k%2===0).concat(F.filter((_,k)=>k%2!==0));return HATCH.order;}
+const outOf=f=>{const dx=f.x-HUD.x,dz=f.z-HUD.z,L=Math.hypot(dx,dz)||1;return [dx/L,dz/L];};
+function hatchOne(show){const slots=PG.filter(a=>a.role==='hatch'&&a.gone);const F=hatchOrder();if(!slots.length||HATCH.n>=F.length)return false;
+  const fi=F[HATCH.n],f=PG[fi],a=slots[0];HATCH.n++;f.egg=false;a.gone=false;a.fa=fi;a.pop=show?0:1;a.x=f.x;a.z=f.z;
+  if(show){const [ox,oz]=outOf(f),fx=f.x+ox*0.6,fz=f.z+oz*0.6,s=SHELLS[HATCH.n%SHELLS.length];s.g.position.set(fx+0.35,groundY(fx,fz),fz);s.g.rotation.y=rnd()*6;s.g.visible=true;s.t=40;
+    puff(fx,GY+0.5,fz,6,0.4);const near=Math.hypot(player.position.x-fx,player.position.z-fz)<30;if(near){chirp(8);for(let k=0;k<3;k++)heart(new THREE.Vector3(fx,GY,fz),4);youSay('act_hatch');}
+    toast('A chick hatched!',`An egg in the fathers' huddle just cracked open. ${HATCH.n} chick${HATCH.n===1?' has':'s have'} hatched so far.`,'feather');}
+  return true;}
+function hatchP(a,dt){const f=PG[a.fa];if(!f){a.gone=true;return;}a.pop=Math.min(1,(a.pop==null?1:a.pop)+dt*1.4);
+  const [ox,oz]=outOf(f);a.x=f.x+ox*0.6;a.z=f.z+oz*0.6;a.yaw=Math.atan2(ox,oz)+Math.sin(a.t*0.6)*0.5;   // on the outside of its father's feet, peeking outa.s=0.42*(0.35+0.65*a.pop);a.bob=0;
+  if(SLEEP.on){a.hpT=0.5;a.slp=true;}else{a.slp=false;if(a.pop<1)a.pitch=-0.2*(1-a.pop);}}
+function hatchTick(dt){for(const s of SHELLS)if(s.t>0){s.t-=dt;if(s.t<=0)s.g.visible=false;}
+  if(stage!=='play'||chapter!=='free'||cut||dOpen)return;HATCH.t+=dt;if(HATCH.t>=HATCH.next){HATCH.t=0;HATCH.next=120+rnd()*90;hatchOne(true);if(rnd()<0.35)setTimeout(()=>{if(!cut)hatchOne(true);},9000);}}
+function hatchLoad(n){n=Math.max(0,n|0);for(const a of PG)if(a.role==='hatch'){a.gone=true;a.fa=-1;}const F=hatchOrder();for(const i of F)PG[i].egg=true;HATCH.n=0;for(let k=0;k<n;k++)if(!hatchOne(false))break;}
+
+// ---------- the tools ----------
+// binoculars: look out from your own eyes, the joystick steers, Use again to put them away
+const BINO={on:false,yaw:0,pitch:0,fov:16,el:null};
+function binoToggle(){BINO.on=!BINO.on;if(BINO.on){BINO.yaw=camYaw;BINO.pitch=0.05;player.visible=false;
+    if(!BINO.el){const d=document.createElement('div');d.id='bino';d.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;display:none';
+      d.innerHTML='<svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 60"><defs><mask id="bmask"><rect width="100" height="60" fill="#fff"/><circle cx="37" cy="30" r="21" fill="#000"/><circle cx="63" cy="30" r="21" fill="#000"/></mask></defs><rect width="100" height="60" fill="#05070d" mask="url(#bmask)"/></svg>';document.body.appendChild(d);BINO.el=d;}
+    BINO.el.style.display='block';actionbar('Steer the view with the joystick. Press Use again to put the binoculars away.');}
+  else{player.visible=true;if(BINO.el)BINO.el.style.display='none';}drawHotbar();}
+function binoSteer(ix,iz,dt){BINO.yaw-=ix*dt*0.9;BINO.pitch=Math.max(-0.6,Math.min(0.5,BINO.pitch-iz*dt*0.6));}
+function binoCam(){const p=player.position,e=new THREE.Vector3(p.x,p.y+1.95,p.z),cp=Math.cos(BINO.pitch);camera.position.copy(e);camera.lookAt(e.x+Math.sin(BINO.yaw)*cp*10,e.y+Math.sin(BINO.pitch)*10,e.z+Math.cos(BINO.yaw)*cp*10);}
+// the shovel: sparkly spots in the snow hide things; a few are out at a time and new ones turn up after you dig
+const DIGS=(()=>{const out=[];for(let k=0;k<400&&out.length<16;k++){const x=-185+hsh(k,71)*130,z=-68+hsh(k,73)*145;
+    const i=Math.floor(x-GX0),j=Math.floor(z-GZ0),m=MAT[j*NX+i];if(m!==0||Math.abs(gH(x,z)-GY)>0.3||roomAt(x,z)||isWater(x,z))continue;
+    if(colliders.some(c=>x>c.x0-1.5&&x<c.x1+1.5&&z>c.z0-1.5&&z<c.z1+1.5))continue;if(Math.hypot(x-HUD.x,z-HUD.z)<18||Math.hypot(x-POND.x,z-POND.z)<POND.r+2||Math.hypot(x-IG.x,z-IG.z)<IGR+4)continue;
+    if(out.some(o=>Math.hypot(o.x-x,o.z-z)<14))continue;out.push({x,z,on:false,t:0,g:null});}
+  const tex=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=32;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(15,4,2,24);c.fillRect(4,15,24,2);c.fillRect(13,13,6,6);return new THREE.CanvasTexture(cv);})();
+  for(const o of out){const g=new THREE.Group();g.position.set(o.x,GY,o.z);const mound=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,6,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xf4f8fc}));mound.scale.y=0.45;g.add(mound);
+    o.sp=[];for(let s=0;s<3;s++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,color:0xdff3ff}));sp.scale.set(0.35,0.35,1);sp.position.set((s-1)*0.32,0.35+s*0.08,(s%2)*0.2-0.1);g.add(sp);o.sp.push(sp);}
+    g.visible=false;scene.add(g);o.g=g;}
+  out.forEach((o,k)=>{if(k%3===0){o.on=true;o.g.visible=true;}});return out;})();
+const LOOT=[['pebbles',40],['shell',18],['rope',14],['silverfish',10],['plank',9],['battery',6],['tefpin',3]];
+function digNear(){const p=player.position;let best=null,bd=1.9;for(const o of DIGS){if(!o.on)continue;const d=Math.hypot(o.x-p.x,o.z-p.z);if(d<bd){bd=d;best=o;}}return best;}
+function dig(){const o=digNear(),p=player.position,d=fwdOf(player.rotation.y);P.armR.rotation.set(-2.6,0,0);popSnd();
+  if(!o){puff(p.x+d.x*1.1,GY+0.3,p.z+d.z*1.1,5,0.4);actionbar('Just snow here. Look for a little mound where the snow sparkles.');return;}
+  puff(o.x,GY+0.5,o.z,10,0.7);o.on=false;o.g.visible=false;o.t=40+rnd()*30;let w=rnd()*100,pick='pebbles';for(const [id,c] of LOOT){if(w<c){pick=id;break;}w-=c;}
+  if(pick==='pebbles'){const n=2+((rnd()*3)|0);addPeb(n,'dug up from the snow');}else{invAdd(pick,1);toast('You dug something up!','A '+ITEMS[pick].name.toLowerCase()+', buried in the snow.',pick);}youSay('act_dig');}
+function digTick(dt){for(const o of DIGS){if(o.on){if(o.g.visible)o.sp.forEach((s,k)=>{s.material.opacity=0.35+0.65*Math.abs(Math.sin(time*2.2+k*1.7+o.x));});continue;}
+    if(o.t>0){o.t-=dt;if(o.t<=0){const free=DIGS.filter(q=>!q.on&&q!==o&&q.t<=0);const n=free.length?free[(rnd()*free.length)|0]:o;n.on=true;n.g.visible=true;n.t=0;}}}}
+// ice skates: fast on ice, slow on soft snow, and you keep gliding for a moment when you let go on the ice
+const SKATE={on:false,vx:0,vz:0,bl:[]};
+function onIce(p){const i=Math.floor(p.x-GX0),j=Math.floor(p.z-GZ0),m=MAT[j*NX+i];if(m===1||m===3)return true;if(Math.hypot(p.x-POND.x,p.z-POND.z)<POND.r)return true;
+  return p.x<-160&&p.z>18&&p.z<80&&p.x-edgeX(p.z)<10;}
+function skateBlades(){for(const [k,leg] of[[0,P.legL],[1,P.legR]]){let b=SKATE.bl[k];if(!b){b=new THREE.Group();box(b,0.08,0.1,0.56,0xc9d2dc,0,-0.04,0.04);box(b,0.05,0.12,0.05,0x5d6673,0,0.05,0.22);box(b,0.05,0.12,0.05,0x5d6673,0,0.05,-0.14);SKATE.bl[k]=b;}
+  if(b.parent!==leg){if(b.parent)b.parent.remove(b);leg.add(b);b.position.set(0,-0.66,0.04);}}}
+function skateToggle(){SKATE.on=!SKATE.on;SKATE.vx=SKATE.vz=0;if(SKATE.on){skateBlades();actionbar('Skates on! Glide across the ice. Press Use again to take them off.');}
+  else for(const b of SKATE.bl)if(b&&b.parent)b.parent.remove(b);drawHotbar();}
+function skateSpeed(){if(!SKATE.on)return 1;return onIce(player.position)?1.9:0.6;}
+function skateGlide(p,moving,dt){if(!SKATE.on)return;if(SKATE.bl[0]&&SKATE.bl[0].parent!==P.legL)skateBlades();
+  if(moving){SKATE.vx=(p.x-lastP.x)/Math.max(dt,1e-4);SKATE.vz=(p.z-lastP.z)/Math.max(dt,1e-4);return;}
+  if(!onIce(p)){SKATE.vx=SKATE.vz=0;return;}const v=Math.hypot(SKATE.vx,SKATE.vz);if(v<0.25)return;
+  const nx=p.x+SKATE.vx*dt,nz=p.z+SKATE.vz*dt;if(canStep(p,nx,nz)){p.x=nx;p.z=nz;}else{SKATE.vx=SKATE.vz=0;}const k=Math.exp(-dt*1.1);SKATE.vx*=k;SKATE.vz*=k;}
+// the whistle: penguins and chicks nearby follow you for half a minute
+function whistleSnd(){if(!ac)return;try{const t=ac.currentTime;for(const [f0,f1,d,o0] of[[1900,2500,0.16,0],[2500,1900,0.32,0.2]]){const o=ac.createOscillator(),g=ac.createGain(),v=ac.createOscillator(),vg=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(f0,t+o0);o.frequency.linearRampToValueAtTime(f1,t+o0+d);v.frequency.value=28;vg.gain.value=60;v.connect(vg);vg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001,t+o0);g.gain.exponentialRampToValueAtTime(0.12,t+o0+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+o0+d);o.connect(g);g.connect(acOut());o.start(t+o0);o.stop(t+o0+d+0.05);v.start(t+o0);v.stop(t+o0+d+0.05);}}catch(e){}}
+const FOLLOWERS=new Set(['wander','shopper','chick','ball','builder','icebuild','commute']);
+function blowWhistle(){whistleSnd();const p=player.position;P.armR.rotation.set(-1.9,0,0.3);
+  if(SLEEP.on){actionbar('Shh! The penguins are fast asleep.');return;}
+  const near=PG.filter(a=>!a.hide&&FOLLOWERS.has(a.role)&&Math.hypot(a.x-p.x,a.z-p.z)<14).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,8);
+  near.forEach((a,k)=>{a.fol=30;a.fk=k;a.stk=0;a.lastD=null;if(k<4)pEmote(a,'note');});
+  if(near.length){actionbar(near.length+' penguin'+(near.length===1?' is':'s are')+' following you!');youSay('act_whistle');}else actionbar('Tweeet! No penguins close enough to hear. Walk up to some first.');}
+// followP: walks after you in a loose fan, a step or two behind
+function followP(a,dt){a.fol-=dt;if(a.fol<=0){a.fol=0;a.stk=0;a.lastD=null;return false;}const p=player.position,back=fwdOf(player.rotation.y),k=a.fk||0,side=(k%2?1:-1)*(0.9+Math.floor(k/2)*0.7),dist=1.9+Math.floor(k/2)*0.9;
+  const tx=p.x-back.x*dist+back.z*side,tz=p.z-back.z*dist-back.x*side;if(Math.hypot(tx-a.x,tz-a.z)>0.5)walkTo(a,tx,tz,a.chick?3.8:4.2,dt);else a.yaw=lerpA(a.yaw,Math.atan2(p.x-a.x,p.z-a.z),Math.min(1,dt*4));return true;}
+// the ice sculpture: put it down on the snow and the penguins nearby come over all hearts
+const SCULPTS=[];
+function placeSculpt(){const p=player.position,d=fwdOf(player.rotation.y),x=p.x+d.x*1.6,z=p.z+d.z*1.6,y=standY(x,z);if(SCULPTS.length>=3){const o=SCULPTS.shift();scene.remove(o);}
+  const g=grp(scene,x,y,z),IC=0xbfe6fb;box(g,0.7,0.12,0.7,0xe6f6ff,0,0.06,0);box(g,0.5,0.62,0.42,IC,0,0.43,0);box(g,0.36,0.08,0.06,0xe6f6ff,0,0.45,0.22);box(g,0.38,0.32,0.36,IC,0,0.9,0.02);box(g,0.1,0.07,0.18,0x7fc4ec,0,0.9,0.26);
+  for(const s of[-1,1])box(g,0.06,0.4,0.24,IC,s*0.28,0.5,0);g.rotation.y=player.rotation.y+Math.PI;g.traverse(o=>{if(o.material)o.material=new THREE.MeshPhongMaterial({color:o.material.color,shininess:90,specular:0xcfe8ff,emissive:0x163a5c,emissiveIntensity:0.35,transparent:true,opacity:0.9});});SCULPTS.push(g);
+  invTake('icesculpt',1);puff(x,y+0.5,z,6,0.5);let n=0;for(const a of PG){if(a.hide||a.slp||n>=8)continue;if(Math.hypot(a.x-x,a.z-z)<10){n++;a.yaw=Math.atan2(x-a.x,z-a.z);heart(pPos(a),5);if(n<4)pEmote(a,'love');}}
+  actionbar(n?'The penguins love your ice sculpture!':'Your ice sculpture sparkles on the snow.');}
+// what each new thing does (added to the item uses in p72_market)
+function toolUses(id,U){const out=()=>!curRoom&&!swimming?true:'Go outside first';
+  if(id==='binoculars')U.push([BINO.on?'Put them away':'Look through them',()=>binoToggle(),()=>BINO.on||out()]);
+  if(id==='shovel')U.push(['Dig',()=>dig(),()=>!curRoom&&!swimming&&!SKATE.on?true:SKATE.on?'Take your skates off first':'Go outside onto the snow first']);
+  if(id==='skates')U.push([SKATE.on?'Take off the skates':'Put on the skates',()=>skateToggle(),()=>SKATE.on||(!curRoom&&!swimming&&!SLED.on)?true:SLED.on?'Get off the sled first':'Go outside first']);
+  if(id==='whistle')U.push(['Blow the whistle',()=>blowWhistle(),out]);
+  if(id==='icesculpt')U.push(['Put it down',()=>placeSculpt(),out]);}
+
+// ---------- every frame ----------
+function lifeTick(dt){bedTick(dt);hatchTick(dt);digTick(dt);
+  if(BINO.on&&(cut||dOpen||curRoom||swimming||chapter!=='free'||!invCount('binoculars')))binoToggle();
+  if(SKATE.on&&(cut||swimming||chapter!=='free'||!invCount('skates')))skateToggle();}
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
@@ -3898,7 +4103,7 @@ function frame(now){
   let mx=0,mz=0,fwdIn=0;
   if(stage==='play'&&!dOpen&&!inputLock&&!ownP&&wakePhase==='up'&&dizzyT<=0){
     const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jv.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jv.y;
-    if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
+    if(BINO.on)binoSteer(ix,iz,dt);else if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
   const moving=len>0.1;lastP.copy(p);
   if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
@@ -3907,6 +4112,7 @@ function frame(now){
     if(DEV.fly||DEV.noclip){p.x=Math.max(GX0+3,Math.min(GX0+NX-3,nx));p.z=Math.max(GZ0+3,Math.min(GZ0+NZ-3,nz));}   // dev tools: fly over everything, or walk through walls
     else if(ok(nx,nz)){p.x=nx;p.z=nz;}else if(ok(nx,p.z))p.x=nx;else if(ok(p.x,nz))p.z=nz;
     player.rotation.y=lerpA(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));}
+  if(stage==='play'&&!cut&&!ownP)skateGlide(p,moving,dt);
   if(autoWalk){autoWalk.t+=dt;const k=Math.min(1,autoWalk.t/autoWalk.dur),a=autoWalk.a,b=autoWalk.b;p.x=a.x+(b.x-a.x)*k;p.z=a.z+(b.z-a.z)*k;player.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);}
   if(stage==='play'&&chapter!=='dock'&&!cut&&!ownP&&!DEV.noclip&&!(DEV.fly&&p.y>groundY(p.x,p.z)+3)){resolve(p,0.5);bumpPenguins(p,0.5);}
   if(stage==='play'&&DEV.fly){const up=(keys[' ']||keys.r||DEV.vy>0?1:0)-(keys.shift||keys.c||DEV.vy<0?1:0);p.y+=up*(DEV.fast?16:8)*dt;p.y=Math.max(p.y,standY(p.x,p.z));}
@@ -4082,7 +4288,7 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);updateBirds(dt);updateSeals(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);
+  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);lifeTick(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock&&!ownP&&!CL.on){let bd=3.4;   // nobody to talk to while you're climbing
@@ -4092,6 +4298,7 @@ function frame(now){
     if(Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)<3.2)nearTalk='board';
     {const dq=Math.hypot(p.x-QK.x,p.z-QK.z);if(dq<2.9&&(nearTalk!=='board'||dq<Math.hypot(p.x-TEFBOARD.x,p.z-TEFBOARD.z)))nearTalk='quest';}
     if(EPI.k===1&&curRoom===REST.R&&REST.bed&&Math.hypot(p.x-REST.bed.x,p.z-REST.bed.z)<2.6)nearTalk='sleep';
+    else if(!nearTalk&&bedTime()&&nearBed())nearTalk='bedsleep';   // any bed, at night (p74_life)
     if(questFixNear(p))nearTalk='qfix';
     if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';
     if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';
@@ -4103,7 +4310,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Quests':nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
@@ -4154,7 +4361,7 @@ function frame(now){
     // keep the camera out of cliffs and mountains: walk back along the line and stop before solid ground
     for(let k=1;k<=10;k++){const u=k/10,x=p.x+(wp.x-p.x)*u,z=p.z+(wp.z-p.z)*u,y=p.y+1.4+(wp.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y))){if(k<7)camYaw=lerpA(camYaw,player.rotation.y,Math.min(1,dt*2.5));const v=Math.max(0.25,(k-1)/10);wp.set(p.x+(wp.x-p.x)*v,p.y+1.4+(wp.y-p.y-1.4)*v+0.6,p.z+(wp.z-p.z)*v);break;}}
     if(camPos.distanceTo(wp)>9||roomSnap){camPos.copy(wp);roomSnap=false;}
-    camPos.lerp(wp,Math.min(1,dt*6));camera.position.copy(camPos);camera.lookAt(p.x+f.x*1.6,p.y+1.3,p.z+f.z*1.6);fov=54;}
+    camPos.lerp(wp,Math.min(1,dt*6));camera.position.copy(camPos);camera.lookAt(p.x+f.x*1.6,p.y+1.3,p.z+f.z*1.6);fov=54;if(BINO.on){binoCam();fov=BINO.fov;}}
   if(shake>0){shake=Math.max(0,shake-dt*0.12);camera.position.x+=(rnd()-.5)*shake;camera.position.y+=(rnd()-.5)*shake;}
   if(Math.abs(camera.fov-fov)>0.01){camera.fov=fov;camera.updateProjectionMatrix();}
   const focus=stage==='intro'?(INT.ph==='in'?CABIN.position:ship.position):camMode==='cut'?camCut.look:p;snow.visible=!(stage==='intro'&&INT.ph==='in')&&!curRoom;
