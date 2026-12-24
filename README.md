@@ -79,9 +79,11 @@ The valley also has a cave inside a rocky, snow-capped mountain (on the map). Th
 
 At the west end of the valley, past the small igloo, a road climbs through the hills to a closed gate. It leads to the next lands, which are coming soon.
 
+The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes.
+
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the green flag, on the hill on the north side of the colony. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 | Quest | Kind | What you do |
 |---|---|---|
