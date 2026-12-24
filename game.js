@@ -690,7 +690,7 @@ DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
 // a signpost where the path to Fin's fishing grounds leaves the road out of the valley (the sign faces people coming up the road)
 {const [ax,az]=FPATH[0],[bx,bz]=FPATH[1],x=ax-1.6,z=az+2.4,y=gH(x,z),g=grp(scene,x,y,z);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;const W=0x7b4e2e,D=0x5e3b22;
   box(g,0.2,2.2,0.2,D,0,1.1,0);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.6,0.1),[0,0,0,0,signMat('FISHING GROUNDS','#2f6ea8'),signMat('FISHING GROUNDS','#2f6ea8')].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
-  sg.position.set(1.15,1.85,0);g.add(sg);box(g,0.3,0.3,0.12,W,2.55,1.85,0).rotation.z=Math.PI/4;}
+  sg.position.set(1.5,1.85,0);g.add(sg);box(g,0.3,0.3,0.12,W,2.9,1.85,0).rotation.z=Math.PI/4;}
 VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax);g.position.y+=GY;});
 prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2);
 
