@@ -168,12 +168,12 @@ function ringAt(x,z){const dx=(x-VC.x)/VC.rx,dz=(z-VC.z)/VC.rz,e=Math.hypot(dx,d
 // ---- the penguin town ----
 const PLAZA={x:-92,z:8};
 const HOUSES=[[-74,-40,'igloo',2.2],[-86,-54,'igloo',0.4],[-101,-50,'igloo',1.4],[-60,-28,'cabin',0.3],[-110,-34,'block',0],[-168,-44,'cabin',1.2],[-182,-56,'igloo',0.9],
-  [-190,-22,'cabin',1.6],[-192,4,'block',0],[-158,44,'igloo',3.6],[-146,62,'cabin',2.6],[-128,72,'igloo',3.0],[-86,52,'cabin',2.2],[-100,30,'igloo',2.9]];
+  [-190,-22,'cabin',1.6],[-172,-5,'block',0],[-158,44,'igloo',3.6],[-146,62,'cabin',2.6],[-128,72,'igloo',3.0],[-86,52,'cabin',2.2],[-100,30,'igloo',2.9]];
 const STALLS=[['FRESH FISH',0xe4572e,0xfff3e0,'fish'],['KRILL SOUP',0x3a86ff,0xffffff,'soup'],['PEBBLES',0x5a8f3a,0xf3f0e0,'pebble'],['WRECK FINDS',0x8a5a36,0xf2b134,'crate'],['ICE ART',0x2f8f83,0xe0f7ff,'ice'],['SHELLS',0xf28cb1,0xffffff,'shell']]
   .map((d,k)=>{const a=k/6*Math.PI*2+0.5,x=PLAZA.x+Math.cos(a)*10.5,z=PLAZA.z+Math.sin(a)*10.5;return {name:d[0],c1:d[1],c2:d[2],goods:d[3],x,z,rot:Math.atan2(PLAZA.x-x,PLAZA.z-z)};});
 const CHOIR={x:-112,z:-8},BALL={x:-138,z:24},BUILD={x:-120,z:-48},ICEPILE={x:-128,z:-55};
 const NODES={T:[-50,13],P:[-92,8],R:[-79,-15],G:[IG.x+IGR+3.2,IG.z],Pd:[-82,30],C:[-116,38],Hd:[-130,-12],F:[-160,22],B:[-172,52],W:[-114,-64],I1:[-88,-44],L:[-194,-34],
-  Wk:[-150,64],Cs:[-118,-42],H8:[-186,-16],H9:[-188,6],H10:[-158,38],H12:[-128,66],H13:[-86,46],H14:[-100,24],H4:[-64,-26],H6:[-166,-38],H7:[-178,-50],S:[-136,20],Ch:[-110,-4]};
+  Wk:[-150,64],Cs:[-118,-42],H8:[-186,-16],H9:[-168,-3],H10:[-158,38],H12:[-128,66],H13:[-86,46],H14:[-100,24],H4:[-64,-26],H6:[-166,-38],H7:[-178,-50],S:[-136,20],Ch:[-110,-4]};
 const EDGES=[['T','P'],['T','R'],['R','G'],['P','R'],['P','Pd'],['Pd','H13'],['P','H14'],['P','C'],['C','H12'],['C','S'],['S','F'],['F','H10'],['F','B'],['P','Ch'],['Ch','Hd'],['Hd','F'],
   ['Hd','H6'],['H6','H7'],['H6','L'],['L','H8'],['H8','H9'],['H9','F'],['Hd','Cs'],['Cs','W'],['Cs','I1'],['I1','G'],['R','H4'],['Wk','H12'],['C','Wk']];
 // every road bends a little, like a path that was walked into being
@@ -193,6 +193,16 @@ const ROADOUT=[[-194,-34,-30],[-207,-30.5,-30],[-224,-33,-29],[-240,-40,-25],[-2
 function roadOutAt(x,z){let best={d:1e9,h:-30,s:0},acc=0;for(let i=0;i<ROADOUT.length-1;i++){const [ax,az,ah]=ROADOUT[i],[bx,bz,bh]=ROADOUT[i+1],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),
     u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(L*L))),d=Math.hypot(x-(ax+dx*u),z-(az+dz*u));if(d<best.d)best={d,h:ah+(bh-ah)*u,s:acc+L*u};acc+=L;}return best;}
 ROADOUT.gate=(()=>{const [ax,az]=ROADOUT[ROADOUT.length-2],[bx,bz,bh]=ROADOUT[ROADOUT.length-1],u=0.72;return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,ry:Math.atan2(bx-ax,bz-az)};})();
+// the bigger bay: the old fishing shore west of the bay and the land north of it are open water now. On the west the water
+// stops short of the hills, leaving a strip of shore for the path to Fin's fishing grounds; on the east it stops at the colony.
+function bayMore(x,z){const nW=-243.6+(fbm(z*0.13,11)-0.5)*1.6,nN=5+(fbm(x*0.12,7)-0.5)*3,nT=-10+(fbm(x*0.14,13)-0.5)*2.4,nE=-182+(fbm(z*0.12,9)-0.5)*2.2;
+  if(x>nW&&x<-204&&z>nN&&z<50.5)return true;            // the old fishing shore and the ridge south of it
+  if(x>=-206&&x<nE&&z>nT&&z<24)return true;               // the land north of the bay, up to the shore in front of the cabin
+  return false;}
+// the path to Fin's fishing grounds: it leaves the road out of the valley and runs along the foot of the west hills to the shelf
+const FPATH=[[-205,-31],[-221,-20],[-236,-8],[-246.6,4],[-248,20],[-247.6,36],[-246.6,47],[-244,55.5]];
+function fpathAt(x,z){let best={d:1e9,s:0},acc=0;for(let i=0;i<FPATH.length-1;i++){const [ax,az]=FPATH[i],[bx,bz]=FPATH[i+1],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),
+    u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(L*L))),d=Math.hypot(x-(ax+dx*u),z-(az+dz*u));if(d<best.d)best={d,s:acc+L*u};acc+=L;}return best;}
 function flatK(F,x,z){const dx=Math.max(F.x0-x,0,x-F.x1),dz=Math.max(F.z0-z,0,z-F.z1),w=Math.max(0,1-Math.hypot(dx,dz)/F.M);return w*w*(3-2*w);}
 function fishFlat(x,z){return Math.max(flatK(FISHG,x,z),flatK(OLDFLAT,x,z));}
 const FLAT=[[PLAZA.x,PLAZA.z,15],[CHOIR.x,CHOIR.z,6],[BALL.x,BALL.z,10],[BUILD.x,BUILD.z,7],...HOUSES.map(([x,z])=>[x,z,5.5]),...Object.values(NODES).map(([x,z])=>[x,z,3])];
@@ -217,6 +227,8 @@ function terrainAt(x,z){
   if(x<-18&&!(x>-235&&x<-197&&z>40)){const r=ringAt(x,z);if(r&&r.h>h){h=r.h;m=r.ice?3:0;if(r.ice)mtn=1;}}
   if(x<-186&&x>-290&&z>-75&&z<-15){const t=roadOutAt(x,z);if(t.d<14){const hh=t.h+Math.max(0,t.d-3.4)*1.5;if(h>hh)h=hh;if(t.d<3.4){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h-t.h)<0.6)m=4;}}   // the road out of the valley
   if(x<-190&&x>-280&&z>-10&&z<92&&h>-30){const k=fishFlat(x,z);if(k>0){h=-30+(h+30)*(1-k);if(k>0.55){m=0;mtn=0;}}}   // Fin's fishing grounds
+  if(x<-196&&x>-262&&z>-40&&z<60){const t=fpathAt(x,z);if(t.d<12){const hh=-30+Math.max(0,t.d-3.2)*1.4;if(h>hh)h=hh;if(t.d<3.2){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h+30)<0.6)m=4;}}   // the path to the fishing grounds
+  if(x<-178&&x>-252&&z>-16&&z<52&&bayMore(x,z)){h=-34;m=0;mtn=0;}   // the bigger bay
   return [h,m];
 }
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX0+i+0.5,z=GZ0+j+0.5;let [h,m]=terrainAt(x,z),onT=false;
@@ -378,7 +390,15 @@ const CSL={top:{x:-106,z:62},bot:{x:-114,z:53}};CSL.trackY=(x,z)=>{const dh=Math
 // lookout mast from the wreck
 sb(0.4,10,0.4,0x6d4429,-198,GY+6,-41);sb(1.6,0.9,1.6,0x7b4e2e,-198,GY+10.6,-41);sb(2.2,0.1,1.6,0xe9e2cf,-197.4,GY+8.6,-41);
 // windbreak sail cloth and plank pile
-{const m=sb(6.5,2.4,0.12,0xe9e2cf,-118,GY+1.2,-75.6);m.rotation.y=0.15;for(let i=0;i<4;i++){const p=sb(0.3,0.14,2.2,0x8a5a36,-130.6+i*0.35,GY+0.08+(i%2)*0.14,-80);p.rotation.y=0.1*i;}}
+{const m=sb(6.5,2.4,0.12,0xe9e2cf,-118,GY+1.2,-75.6);m.rotation.y=0.15;}
+// the builders' pile of planks salvaged from the wreck: they fetch planks from here for the windbreak
+const PLANKPILE={x:-127.6,z:-77.2};
+{const g=grp(scene,PLANKPILE.x,GY,PLANKPILE.z),W1=0x8a5a36,W2=0x6d4429,W3=0x9c6b40;g.rotation.y=0.35;
+  for(let l=0;l<4;l++)for(let i=0;i<5;i++){const b=box(g,l%2?2.6:0.34,0.16,l%2?0.34:2.6,[W1,W2,W3][(i+l)%3],l%2?0:-0.84+i*0.42,0.08+l*0.17,l%2?-0.84+i*0.42:0,true);b.rotation.y=(hsh(i,l)-0.5)*0.12;}
+  for(const [x,z,r] of[[1.9,0.6,0.5],[1.7,-0.9,-0.4]]){const b=box(g,0.34,0.14,2.6,W2,x,0.75,z,true);b.rotation.set(0.9,r,0);}   // a few leaning against the pile
+  const br=grp(g,-1.9,0,0.9);box(br,0.8,1.0,0.8,W1,0,0.5,0);box(br,0.84,0.08,0.84,0x3d3d44,0,0.25,0);box(br,0.84,0.08,0.84,0x3d3d44,0,0.75,0);   // a barrel
+  const rp=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.12,6,14),new THREE.MeshLambertMaterial({color:0xd9a86a}));rp.rotation.x=Math.PI/2;rp.position.set(-1.6,0.14,-1.1);g.add(rp);
+}
 // recycling sign
 const recycleSign={x:-79,z:-15};
 // fish piles on the store
@@ -536,7 +556,7 @@ const STRIPE={};function stripeMat(c1,c2){const k=c1+'_'+c2;if(STRIPE[k])return 
   for(let i=0;i<8;i++){x.fillStyle='#'+(i%2?c2:c1).toString(16).padStart(6,'0');x.fillRect(i*8,0,8,32);}x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,26,64,6);
   const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;return STRIPE[k]=new THREE.MeshLambertMaterial({map:t});}
 function signMat(text,bg){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle=bg||'#7b4e2e';x.fillRect(0,0,256,64);x.strokeStyle='#3e2715';x.lineWidth=6;x.strokeRect(3,3,250,58);
-  x.fillStyle='#3e2715';x.font='700 34px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(text,130,35);x.fillStyle='#fff6e0';x.fillText(text,128,33);
+  x.fillStyle='#3e2715';x.font='700 34px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(text,130,35,232);x.fillStyle='#fff6e0';x.fillText(text,128,33,232);
   const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return new THREE.MeshLambertMaterial({map:t});}
 const GOODS={fish:[[0.5,0.14,0.16,0x9fb7c9],[0.5,0.14,0.16,0xb7cad8],[0.5,0.14,0.16,0x8ea7bb]],soup:[[0.7,0.5,0.7,0x3b3f58],[0.6,0.06,0.6,0xe4572e]],pebble:[[0.22,0.16,0.22,0x8d97a5],[0.2,0.14,0.2,0x6d7783],[0.18,0.14,0.18,0xa5afbb]],
   crate:[[0.5,0.5,0.5,0x8a5a36],[0.4,0.4,0.4,0xb98b52]],ice:[[0.3,0.7,0.3,0xbfe6fb],[0.4,0.4,0.4,0xcfeefc]],shell:[[0.22,0.1,0.18,0xf28cb1],[0.2,0.1,0.16,0xffc4d8],[0.2,0.1,0.16,0xf3ead6]]};
@@ -564,7 +584,8 @@ buildWorldExtras();   // the icicle canyon and the ice cave (p71_world)
 // ---------- life on the hills: rock outcrops, ice spires, cairns, penguin flags ----------
 const hillAt=(th,e)=>{const x=VC.x+Math.cos(th)*VC.rx*e,z=VC.z+Math.sin(th)*VC.rz*e;return [x,z];};
 const hillOK=(th)=>Math.cos(th)<0.5&&!(Math.cos(th)<-0.7&&Math.sin(th)>0.35);   // not the open east side, not the sea channel
-const STX=hillAt(1.45,0.92);   // keep the field station's spot clear
+const ST_TH=-1.05,ST_E=0.88;   // where the TEF Station stands: on the hill on the north side of the colony
+const STX=hillAt(ST_TH,ST_E);   // keep the field station's spot clear
 {let placed=0;for(let k=0;k<160&&placed<46;k++){const th=rnd()*Math.PI*2-Math.PI;if(!hillOK(th))continue;const e=0.9+rnd()*0.17,[x,z]=hillAt(th,e),gy=gH(x,z);if(gy<-28||gy>-4||Math.hypot(x-STX[0],z-STX[1])<13)continue;placed++;
   // a dark rock poking through the snow, with snow on top
   const n=2+Math.floor(rnd()*3),w=1.6+rnd()*2.2;for(let i=0;i<n;i++){const a=rnd()*6.28,r=rnd()*1.4,bx=x+Math.cos(a)*r,bz=z+Math.sin(a)*r,h=1+rnd()*2.4,ww=w*(0.6+rnd()*0.6);
@@ -577,8 +598,8 @@ const STX=hillAt(1.45,0.92);   // keep the field station's spot clear
     for(let i=0;i<4;i++)sb(0.9-i*0.18,0.32,0.9-i*0.18,i%2?0x6b6f7d:0x8a8f99,x,gy+0.16+i*0.3,z,false);}
   else{// a penguin flag made from a plank and a scrap of sail
     sb(0.14,3.2,0.14,0x6d4429,x,gy+1.6,z,true);const f=sb(1.2,0.7,0.05,[0xe4572e,0x3a86ff,0xf2b134,0x2f8f83][placed%4],x+0.62,gy+2.85,z,false);f.rotation.y=rnd()*3;}}}
-// the TEF Field Station: a research hut on stilts on the south hill, with stairs up to the door
-const TEFST=(()=>{const [x,z]=hillAt(1.45,0.92);return {x,z,y:gH(x,z)};})();
+// the TEF Field Station: a research hut on stilts on the north hill, with stairs down to the door facing the colony
+const TEFST=(()=>{const [x,z]=hillAt(ST_TH,ST_E);return {x,z,y:gH(x,z)};})();
 const TEFBOARD={x:TEFST.x-3.6,z:TEFST.z+5.4};
 {const {x,z}=TEFST,y=Math.max(...[[-3.6,-3],[3.6,-3],[-3.6,3],[3.6,3],[0,0]].map(([a,b])=>gH(x+a,z+b)))+1.5;
   const R=addRoom({x,z,rot:0,kind:'station',shape:'rect',hw:2.92,hd:2.22,bound:9,camY:2.95,ceil:3.4,y,light:[0,2.8,0]});
@@ -666,6 +687,10 @@ DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
   // snow drifts against the gate
   for(const [x2,s2v] of[[-1.4,1.2],[0.9,0.9],[2.1,1.1]])box(g,s2v*1.4,s2v*0.5,s2v,0xffffff,x2,s2v*0.22,-0.8);
   ROADOUT.gateY=y;}
+// a signpost where the path to Fin's fishing grounds leaves the road out of the valley (the sign faces people coming up the road)
+{const [ax,az]=FPATH[0],[bx,bz]=FPATH[1],x=ax-1.6,z=az+2.4,y=gH(x,z),g=grp(scene,x,y,z);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;const W=0x7b4e2e,D=0x5e3b22;
+  box(g,0.2,2.2,0.2,D,0,1.1,0);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.7,0.6,0.1),[0,0,0,0,signMat('FISHING GROUNDS','#2f6ea8'),signMat('FISHING GROUNDS','#2f6ea8')].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
+  sg.position.set(1.15,1.85,0);g.add(sg);box(g,0.3,0.3,0.12,W,2.55,1.85,0).rotation.z=Math.PI/4;}
 VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax);g.position.y+=GY;});
 prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2);
 
@@ -675,6 +700,7 @@ const colliders=[
   {x0:-80,x1:-78,z0:-16,z1:-14},{x0:-167.5,x1:-162,z0:20.6,z1:25.4},{x0:-122.6,x1:-114.6,z0:-76.2,z1:-69.6},
   {x0:-113.5,x1:-108.5,z0:54.6,z1:58.4},{x0:-199,x1:-197,z0:-42,z1:-40},
   {x0:ROADOUT.gate.x-3,x1:ROADOUT.gate.x+3,z0:ROADOUT.gate.z-3,z1:ROADOUT.gate.z+3,gate:true},   // the closed gate (it spans the road; a box is enough)
+  {x0:PLANKPILE.x-1.6,x1:PLANKPILE.x+1.6,z0:PLANKPILE.z-1.6,z1:PLANKPILE.z+1.6},   // the builders' plank pile
   ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55})),...TOWNCOL
 ];
 // ---------- footprints ----------
@@ -1038,7 +1064,7 @@ for(let k=0;k<12;k++){const s=10+k*3.4,q=trailPt(s);addP('trail',q.x,q.z,{ts:s,y
 [18,44,62,97,112,150,168,196].forEach((s,k)=>{const q=trailPt(s),g=TSEG.find(g=>s<=g.s0+g.L)||TSEG[TSEG.length-1];let nx=g.bz-g.az,nz=-(g.bx-g.ax);const L=Math.hypot(nx,nz);nx/=L;nz/=L;if(nx>0){nx=-nx;nz=-nz;}
   addP('watch',q.x+nx*1.0,q.z+nz*1.0,{yaw:Math.atan2(-nx,-nz),temper:['curious','grumpy','cautious','curious','cautious','grumpy','curious','cautious'][k]});});
 // builders hauling planks from the wreck to the windbreak
-for(let k=0;k<6;k++)addP('builder',-130+rnd()*3,-80+rnd()*2,{leg:k%2,stT:k*2});
+for(let k=0;k<6;k++)addP('builder',PLANKPILE.x+1+rnd()*3,PLANKPILE.z+2+rnd()*2,{leg:k%2,stT:k*2});
 // a family on a trip to the sea
 const FAM=[[-140,-4],[-150,18],[-160,38],[-171,58]];
 ['adult','chick','adult'].forEach((t,k)=>addP('family',FAM[0][0],FAM[0][1],{chick:t==='chick',s:t==='chick'?0.66:1.0,fs:-k*1.7,temper:'curious'}));
@@ -1107,7 +1133,7 @@ function updateColony(dt){
           if(spd>0){a.ts+=spd*dt;a.mv=spd;}const q=trailPt(a.ts);a.x=q.x;a.z=q.z;a.yaw=lerpA(a.yaw,spd>0?q.a:Math.atan2(pp.x-a.x,pp.z-a.z),dt*5);
           if(a.ts>TLEN+2){a.role='wander';Object.assign(a,{zx:-62,zz:8,zr:8});}}break;}
       case 'watch':break;
-      case 'builder':{a.stT-=dt;if(a.stT>0)break;const tx=a.leg?-118.5:-130,tz=a.leg?-71.5:-80;a.plank=!!a.leg;if(walkTo(a,tx,tz,1.2,dt)){a.leg=1-a.leg;a.stT=1.2;}break;}
+      case 'builder':{a.stT-=dt;if(a.stT>0)break;const tx=a.leg?-118.5:PLANKPILE.x+1.4+(i%3)*0.5,tz=a.leg?-71.5:PLANKPILE.z+1.9;a.plank=!!a.leg;if(walkTo(a,tx,tz,1.2,dt)){a.leg=1-a.leg;a.stT=1.2;}break;}
       case 'family':{a.fs+=dt*1.0;const L=60,u=((a.fs%(2*L))+2*L)%(2*L),d=u<L?u:2*L-u;let k=d/L*(FAM.length-1);const n=Math.min(FAM.length-2,Math.floor(k)),f=k-n;
         const tx=FAM[n][0]+(FAM[n+1][0]-FAM[n][0])*f,tz=FAM[n][1]+(FAM[n+1][1]-FAM[n][1])*f;a.yaw=lerpA(a.yaw,Math.atan2(tx-a.x,tz-a.z),dt*6);a.x=tx;a.z=tz;a.mv=1;break;}
       case 'lookout':{a.yaw=2.4+Math.sin(a.t*0.25+i)*0.9;break;}
@@ -3344,8 +3370,11 @@ function sledPose(){P.legL.rotation.set(-1.45,0,-0.08);P.legR.rotation.set(-1.45
 const HOLES=[];
 function holeSpotOk(){const p=player.position;if(chapter!=='free')return 'Not here';if(curRoom||swimming)return 'Go out onto the ice first';
   const onPond=Math.hypot(p.x-POND.x,p.z-POND.z)<POND.r+1.5,onSea=p.x<-160&&p.z>18&&p.z<80&&p.x-edgeX(p.z)<10;
-  return onPond||onSea?true:'Cut holes on the ice: the frozen pond, or the sea ice by the bay';}
-function cutHole(){const p=player.position,d=fwdOf(player.rotation.y),x=p.x+d.x*1.8,z=p.z+d.z*1.8;if(HOLES.length>=2){const o=HOLES.shift();scene.remove(o.g);}
+  return onPond||onSea||holeEdge()?true:'Stand at the edge of any water to cut a hole: the frozen pond, the sea ice, or any shore';}
+// anywhere at the water's edge: if there is open water just ahead, the hole is cut in the ice at the very edge of the shore
+function holeEdge(){const p=player.position,d=fwdOf(player.rotation.y);if(gH(p.x,p.z)<-30.7)return null;
+  for(let k=0.6;k<=3.4;k+=0.4){const x=p.x+d.x*k,z=p.z+d.z*k;if(gH(x,z)<-30.7){const kk=Math.max(0.9,k-0.7);return {x:p.x+d.x*kk,z:p.z+d.z*kk};}}return null;}
+function cutHole(){const p=player.position,d=fwdOf(player.rotation.y),e=holeEdge(),x=e?e.x:p.x+d.x*1.8,z=e?e.z:p.z+d.z*1.8;if(HOLES.length>=2){const o=HOLES.shift();scene.remove(o.g);}
   const g=grp(scene,x,GY+0.03,z),disk=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.85,0.06,16),new THREE.MeshLambertMaterial({color:0x0c2a48,emissive:0x061626}));g.add(disk);
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(g,0.36,0.18,0.36,0xe8f6ff,Math.cos(a)*1.05,0.06,Math.sin(a)*1.05);}
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.7,0.05,6,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));ring.rotation.x=Math.PI/2;ring.position.y=0.05;g.add(ring);
