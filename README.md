@@ -72,9 +72,9 @@ At the market you can buy buffs that last a few minutes (Hot krill soup, Snow gr
 
 ## After the Elder's story
 
-When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the frozen lake, just east of the pond. The ice cracks and tilts up with the chicks on it, so you climb it with a pair of ice axes. Blocks of ice fall from the top: time slows down and a round button pops up for about ten seconds, each time with a different letter (on a tablet, somewhere different on the screen). Hold it to dodge. At the top, tie the chicks with rope, slide back down together, and watch what happens at the valley entrance.
+When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. A giant icicle breaks off the glacier and falls across the ice like a wall, cutting the chicks off behind it, with a strip of open water in front. Grab the ice axes, jump the water and climb the wall. Blocks of ice fall from the top: time slows down and a round button pops up for about ten seconds, each time with a different letter, on the side you should dodge to. Hold it and you jump clear. Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens on the cliff top by the ice arch.
 
-The valley also has an ice cave now (on the map), and the path where you chase the chicks runs through a canyon of icicles.
+The valley also has a cave inside a rocky, snow-capped mountain (on the map), and the path where you chase the chicks runs through a canyon of icicles.
 
 ## The TEF Station and its quests
 
