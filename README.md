@@ -26,9 +26,8 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | | Keyboard | Touch |
 |---|---|---|
 | Move | W A S D or arrow keys | Joystick, bottom left (only shows on touch screens) |
-| Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too | Drag on the screen |
-| Change the camera: behind you, first person, free cam | V, or the View button | View button, top right |
-| Fly the free cam | W A S D to fly where you look, Space up, Shift down | Joystick, and the ▲ ▼ buttons |
+| Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too. Leave it for a few seconds and the camera goes back behind you | Drag on the screen |
+| Change the camera: behind you or first person | V, or the View button | View button, top right |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
 | Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |

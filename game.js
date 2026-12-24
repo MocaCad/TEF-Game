@@ -4071,11 +4071,13 @@ function lifeTick(dt){bedTick(dt);hatchTick(dt);digTick(dt);
   if(SKATE.on&&(cut||swimming||chapter!=='free'||!invCount('skates')))skateToggle();}
 // ======================================================================
 // THE CAMERA: look anywhere with the mouse (click to grab it, like Minecraft; Esc lets go) or by dragging on the
-// screen, and three views, changed with the View button or V: behind you, first person, and a free camera that flies.
+// screen. Two views, changed with the View button or V: behind you and first person (plus a free camera that flies, with
+// the dev tools only). Leave the view alone for a few seconds and it eases back behind you (or level, in first person).
 // ======================================================================
-const VIEW={mode:'back',pitch:0.493,fp:0.08,lookT:-99,vy:0,hid:false,fc:{pos:new THREE.Vector3(),yaw:0,pitch:0.2},told:{}};
+const VIEW={mode:'back',pitch:0.493,fp:0.08,lookT:-99,vy:0,hid:false,ret:false,walk:false,fc:{pos:new THREE.Vector3(),yaw:0,pitch:0.2},told:{}};
+const VIEWIDLE=5;   // seconds without looking before the camera goes back
 const VIEWNAME={back:'Behind',first:'First person',free:'Free cam'};
-const lookedLately=()=>document.pointerLockElement===$('c')||time-VIEW.lookT<8;
+const lookedLately=()=>time-VIEW.lookT<VIEWIDLE||VIEW.ret;
 function canLook(){return stage==='play'&&!cut&&!dOpen&&camMode==='chase'&&!FISH.o&&!DEV.pick&&!anyPanel();}
 function anyPanel(){return !!document.querySelector('#inv.open,#market.open,#map.open,#tasks.open,#quests.open,#dev.open');}
 // turn the view: dx, dy in pixels (or mouse counts), s = radians per pixel
@@ -4083,7 +4085,7 @@ function lookBy(dx,dy,s){if(BINO.on){BINO.yaw-=dx*s*0.35;BINO.pitch=Math.max(-0.
   if(VIEW.mode==='free'){const f=VIEW.fc;f.yaw-=dx*s;f.pitch=Math.max(-1.45,Math.min(1.45,f.pitch+dy*s));}
   else if(VIEW.mode==='first'){camYaw-=dx*s;VIEW.fp=Math.max(-1.4,Math.min(1.4,VIEW.fp+dy*s));}
   else{camYaw-=dx*s;VIEW.pitch=Math.max(-0.7,Math.min(1.25,VIEW.pitch+dy*s*0.8));}
-  VIEW.lookT=time;}
+  VIEW.lookT=time;VIEW.ret=true;}
 // the screen point a tap or click acts on: the middle of the screen while the mouse is grabbed
 function ptrXY(e){return document.pointerLockElement===$('c')?[innerWidth/2,innerHeight/2]:[e.clientX,e.clientY];}
 
@@ -4118,7 +4120,7 @@ function setView(m){if(m===VIEW.mode)return;if(m==='free'){const f=VIEW.fc,d=new
   if(m==='first')VIEW.fp=0.08;VIEW.mode=m;VIEW.vy=0;drawViewBtn();roomSnap=true;
   const touch=!document.body.classList.contains('desk'),how=touch?'Drag on the screen to look around.':'Move the mouse to look around (click the game first).';
   actionbar(VIEWNAME[m]+(m==='free'?': fly with the joystick'+(touch?' and the arrow buttons. ':', Space and Shift. ')+how:'. '+how));}
-function cycleView(){if(stage!=='play'||cut||dOpen)return;setView({back:'first',first:'free',free:'back'}[VIEW.mode]);clickSnd&&clickSnd();}
+function cycleView(){if(stage!=='play'||cut||dOpen)return;setView(VIEW.mode==='back'?'first':VIEW.mode==='first'&&DEV.on?'free':'back');clickSnd&&clickSnd();}   // the free cam is for the dev tools only
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='v'&&!e.repeat&&stage==='play'&&!dOpen&&!anyPanel())cycleView();});
 
 // ---------- the free camera flies; the first-person camera sits in your head ----------
@@ -4134,7 +4136,13 @@ function backLook(p,f,th){const c=backCamPos(p,f,th),ph=th-0.088-(th<0.1?(0.1-th
 const firstOn=()=>VIEW.mode==='first'&&camMode==='chase'&&stage==='play'&&!curRoom&&!cut&&!FISH.o;
 
 // ---------- every frame ----------
-function viewTick(){const fp=firstOn();if(fp&&player.visible&&!BINO.on){player.visible=false;VIEW.hid=true;}else if(!fp&&VIEW.hid){VIEW.hid=false;if(!BINO.on)player.visible=true;}
+// after a few seconds without looking, ease back: behind you, or looking straight ahead in first person
+function viewReturn(dt){if(!VIEW.ret||time-VIEW.lookT<VIEWIDLE||camMode!=='chase'||stage!=='play'||cut)return;const k=Math.min(1,dt*2.2);
+  if(VIEW.mode==='first'){VIEW.fp+=(0.08-VIEW.fp)*k;if(Math.abs(VIEW.fp-0.08)<0.01)VIEW.ret=false;return;}
+  if(VIEW.mode!=='back')return;const walking=VIEW.walk;
+  VIEW.pitch+=(0.493-VIEW.pitch)*k;if(!curRoom&&!walking)camYaw=lerpA(camYaw,player.rotation.y,k);   // (while you walk, the usual follow takes over)
+  let d=camYaw-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(VIEW.pitch-0.493)<0.01&&(curRoom||walking||Math.abs(d)<0.02))VIEW.ret=false;}
+function viewTick(dt){viewReturn(dt);if(VIEW.mode==='free'&&!DEV.on)setView('back');const fp=firstOn();if(fp&&player.visible&&!BINO.on){player.visible=false;VIEW.hid=true;}else if(!fp&&VIEW.hid){VIEW.hid=false;if(!BINO.on)player.visible=true;}
   if(VIEW.mode==='free'&&(cut||stage!=='play'||FISH.o))setView('back');
   if(document.pointerLockElement===$('c')&&(stage!=='play'||dOpen||cut||anyPanel()||inputLock))document.exitPointerLock();
   if(stage==='play'&&chapter==='free'&&!cut&&!dOpen&&!VIEW.told.hint){VIEW.told.hint=true;if(!store.get('ev_viewtip')){store.set('ev_viewtip','1');
@@ -4176,7 +4184,7 @@ function frame(now){
     const ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jv.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jv.y;
     if(BINO.on)binoSteer(ix,iz,dt);else if(VIEW.mode==='free'&&camMode==='chase')freeMove(ix,iz,dt);else if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
-  const moving=len>0.1;lastP.copy(p);
+  const moving=len>0.1;lastP.copy(p);VIEW.walk=moving;
   if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
     if(swimming)spd*=0.52;
     const nx=p.x+mx*spd*dt,nz=p.z+mz*spd*dt,ok=(x,z)=>canStep(p,x,z);
@@ -4360,7 +4368,7 @@ function frame(now){
   // ----- colony, physics, pickups -----
   updateColony(dt);updateBirds(dt);updateSeals(dt);
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);lifeTick(dt);viewTick();
+  tickMini(dt);tickQuests(dt);rescueTick(dt);ecoTick(dt);lifeTick(dt);viewTick(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock&&!ownP&&!CL.on){let bd=3.4;   // nobody to talk to while you're climbing
