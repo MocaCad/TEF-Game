@@ -2949,11 +2949,12 @@ $('rgStage').addEventListener('pointerup',e=>{if(RG.sx===null)return;const dx=e.
 // keep the main menu tidy at any screen size: the list fits between the title and the logo at the bottom
 let fitSig='';
 function fitMenu(){const L=$('mList');if(!L||stage!=='menu')return;const B=[...L.querySelectorAll('button')].filter(b=>!b.hidden);
+  const rs=$('menu').classList.contains('rise');if(rs)$('menu').classList.remove('rise');   // measure it at rest, not half-way through its slide
   const hb=$('mHead').getBoundingClientRect(),tf=parseFloat(getComputedStyle($('mTitle')).fontSize)||60,top=hb.bottom+tf*0.16+8;
   const bb=$('mBrand').getBoundingClientRect(),bottom=Math.min(innerHeight-12,bb.top-8),avail=Math.max(120,bottom-top);
   L.style.top=top+'px';L.style.height=avail+'px';let fs=Math.min(44,innerWidth*(innerHeight>innerWidth?0.068:0.04),avail/(B.length*1.55));fs=Math.max(15,fs);
   L.style.fontSize=fs+'px';for(let n=0;n<16&&(L.scrollHeight>avail+1||L.scrollWidth>innerWidth*0.94)&&fs>15;n++){fs-=2;L.style.fontSize=fs+'px';}
-  L.style.overflowY=L.scrollHeight>avail+1?'auto':'';}
+  L.style.overflowY=L.scrollHeight>avail+1?'auto':'';if(rs){void L.offsetWidth;$('menu').classList.add('rise');}}
 function fitTick(){if(stage!=='menu'||RG.open)return;const sig=[innerWidth,innerHeight,MI().length,$('mTitle').offsetHeight,$('mBrand').offsetHeight].join();if(sig!==fitSig){fitSig=sig;fitMenu();}}
 {const mf=MENU.frame;MENU.frame=dt=>{mf(dt);fitTick();};}
 addEventListener('resize',()=>{fitSig='';if(RG.open){rgFur();rgFit();}});
@@ -4978,7 +4979,8 @@ function batchTick(dt){if(DEV.pick||DEV.held){batchOff();BATCH.phase=0;BATCH.t=0
 // ---------- 3. characters and props too small to see ----------
 const FARG=[];{const b=new THREE.Box3(),s=new THREE.Vector3();for(const o of scene.children){if(!o.isGroup||o===player||o===ship||o===CABIN||o===COAST||o===DGRP||o===BLZ)continue;let n=0;o.traverse(q=>{if(q.isMesh)n++;});if(n<4)continue;b.setFromObject(o);if(b.isEmpty())continue;b.getSize(s);let room=null;for(const R of ROOMS)if(Math.hypot(o.position.x-R.x,o.position.z-R.z)<(R.shape==='circle'?R.ring:Math.min(R.hw,R.hd))&&Math.abs(o.position.y-R.y)<4)room=R;FARG.push({o,r:Math.max(s.x,s.y,s.z)/2,off:false,room});}}
 function farSet(F,off){F.off=off;F.o.traverse(q=>{if(q.userData.batch)return;if(off)q.layers.set(BLAYER);else q.layers.set(0);});}
-let farI=0;function farTick(){const c=camera.position,px=innerHeight/2/Math.tan(camera.fov*Math.PI/360);for(let k=0;k<6;k++){const F=FARG[farI++%FARG.length];if(!F)return;const p=F.o.position,d=Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z),off=(d>30&&(F.r*2*px/d<(LITE?13:8)||d-F.r>scene.fog.far+6))||(!!F.room&&F.room!==curRoom&&F.room!==cutRoom&&!cut&&d>F.r+9);   // (behind the walls of a house you aren't in)
+let farI=0;const _farP=new THREE.Vector3(1e9,0,0);function farTick(){const c=camera.position,px=innerHeight/2/Math.tan(camera.fov*Math.PI/360),all=_farP.distanceTo(c)>5;_farP.copy(c);   // (after a cut to another place, check everyone at once so nobody pops in late)
+ for(let k=0;k<(all?FARG.length:6);k++){const F=FARG[farI++%FARG.length];if(!F)return;if(F.o.parent!==scene){if(F.off)farSet(F,false);continue;}const p=F.o.position,d=Math.hypot(p.x-c.x,p.y-c.y,p.z-c.z),off=(d>30&&(F.r*2*px/d<(LITE?13:8)||d-F.r>scene.fog.far+6))||(!!F.room&&F.room!==curRoom&&F.room!==cutRoom&&!cut&&d>F.r+9);   // (behind the walls of a house you aren't in)
   if(off!==F.off)farSet(F,off);}}
 
 // ---------- 4. the resolution follows the device's speed ----------
