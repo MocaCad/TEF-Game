@@ -10,13 +10,13 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 ## The main menu
 
-The game opens on a little blocky Earth turning in space.
+The game opens on a little blocky Earth turning in space. Press **Start** and the camera dives down to Antarctica.
 
 - **Start** begins a new game on the region screen: one card per region (The Snow Areas, The Forest Areas, The Tropical Areas, The Desert Areas), with the next region peeking in from the side. Swipe, tap the arrows or use the arrow keys to look around, and press **Play** to set sail (the first time, you make your voyager first). Only The Snow Areas (Antarctica) is playable so far. Once you have played, **Continue** carries straight on from your save, and **Start again** opens the region screen for a brand-new voyage (it asks before wiping your save). While you play, the **Menu** button pauses the game.
 
   To add a region, add an entry to `REGIONS` at the top of the regions code in `game.js` (title, place, blurb, theme) and set `ready: true` with a `play` function once it can be played.
 
-Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pins and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
+Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
 - **Options** has graphics, sound effects, music, voices and the film look (grain and vignette).
 - **Credits** lists everyone who made the game, including the voice cast.
@@ -27,27 +27,44 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 |---|---|---|
 | Move | W A S D or arrow keys | Joystick, bottom left (only shows on touch screens) |
 | Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too. Leave it for a few seconds and the camera goes back behind you | Drag on the screen |
-| Change the camera: behind you or first person | V, or the View button | View button, top right |
+| Change the camera: behind you or first person | V, or the View button | Page button, top right, then View |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
 | Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |
 | Fish (reel in trash) | E or F near trash in the water, then tap Space or E fast | Fish button, then tap REEL fast |
-| Map (after the igloo) | M | Tap the minimap |
-| Pin a place on the map | Click it on the big map | Tap it on the big map |
-| Inventory | I or Tab | ≡ button, then Bag |
-| Task list | J | ≡ button, then Tasks |
-| Pick hotbar slot | 1 to 9 | Tap the slot |
+| Map (after the igloo) | M. Drag to move, scroll or + and - to zoom | Tap the minimap. Drag to move, pinch to zoom |
+| Place your pointer | Click the big map | Tap the big map |
+| Bag | I or Tab | Tap the item wheel, bottom right |
+| Task board | J | Tap TASKS, top middle |
+| Pick an item on the wheel | 1 to 9, or scroll the mouse | Swipe the wheel, or tap an item |
 | Go into a house | Walk through its door | Same, with the joystick |
-| Pause / main menu | Menu button, top right | Menu button, top right |
+| Pause / main menu | Page button, top right, then Menu | Same |
 | Climb the ice (in the rescue) | W and S to climb, A and D to move sideways | Joystick |
 | Dodge falling ice | Hold Q to dodge left, E to dodge right | Press and hold the round button |
 | Tie a rope, fix things | Hold Space or E | Press and hold the round button |
 | Use the item in your hand (eat, feed, ride, cut a hole...) | Q | Use button |
 | Move things in the bag | Drag an item to another slot, or click it and then click where it goes | Tap an item, then tap where it goes (or drag it) |
 | Trade | E at any market stall | Trade button at a stall |
-| Skip a cutscene | Esc | Skip button |
+| Skip a cutscene | Esc | Skip button (the storm, the valley and the chick rescue can only be skipped after you have seen them once) |
 
 In the captain's cabin, tap the captain to make him laugh.
+
+## The screen
+
+| Where | What it is |
+|---|---|
+| Top left | A tilted square minimap that turns with you. Tap it and it opens into the full map, with your tasks beside it |
+| Top middle | The task board. It drops down on its chains when your task changes and goes back up after five seconds. Pop-ups show here too |
+| Top right | A clock board with the time, sunrise and sunset, and a page button that holds View and Menu |
+| Bottom right | The item wheel. Tap it and it grows into the whole bag |
+
+A gold **!** over someone means a new quest, and a gold **?** means you have what they asked for. The yellow badge on the map is where to go next.
+
+## Weather and the southern lights
+
+The weather changes by itself: clear skies, clouds, snowfall, mist, rain and blizzards. In a blizzard the colony crowds together and you should look for shelter. In the rain the chicks press up against their mothers, because their down isn't waterproof. On clear nights the southern lights ripple over the bay and shine back from the water.
+
+On **Low** graphics the game draws less detail far away, so it stays smooth on a tablet. **High** adds more glow, shadows and reflections.
 
 ## Day and night
 
@@ -106,7 +123,7 @@ The colony is busy, but nobody walks through anybody: penguins step round each o
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. At the foot of its stairs stands the quest terminal. After the ice rescue, a **!** floats over the terminal whenever it has a quest for you; walk up and press **Quests**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a voice of its own. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 | Quest | Kind | What you do |
 |---|---|---|
