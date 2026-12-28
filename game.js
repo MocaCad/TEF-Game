@@ -5862,7 +5862,7 @@ class Client{
   // CLOCK SYNC: ask the server for its time. Half the trip there and back is the delay. The quickest answers are the most exact, so only those count
   get server(){return this.now()+(this.off||0);}
   ping(){const n=this.now();if(n-this.lastPing<(this.pings<6?160:2000))return;this.lastPing=n;this.pings++;this.send({t:'ping',c:n});}
-  pong(m){const n=this.now(),rtt=n-m.c;if(rtt<0||rtt>10000)return;this.S.push({rtt,off:m.n+rtt/2-n});if(this.S.length>12)this.S.shift();const b=[...this.S].sort((a,b)=>a.rtt-b.rtt).slice(0,Math.ceil(this.S.length/3)),o=b.reduce((s,q)=>s+q.off,0)/b.length;this.rtt+=(rtt-this.rtt)*(this.S.length<3?1:.2);if(this.off==null||abs(o-this.off)>250)this.off=o;else this.off+=(o-this.off)*.25;}   // small corrections are spread out, so time never jumps
+  pong(m){const n=this.now(),rtt=n-m.c;if(rtt<0||rtt>10000)return;this.S.push({rtt,off:m.n+rtt/2-n});if(this.S.length>12)this.S.shift();const b=[...this.S].sort((a,b)=>a.rtt-b.rtt).slice(0,Math.ceil(this.S.length/3)),o=b.reduce((s,q)=>s+q.off,0)/b.length;this.rtt+=(rtt-this.rtt)*(this.S.length<3?1:.2);if(this.off==null||this.pings<=6||abs(o-this.off)>250)this.off=o;else this.off+=(o-this.off)*.25;}   // small corrections are spread out, so time never jumps
   msg(m){switch(m.t){
     case 'pong':this.pong(m);break;
     case 'hi':{this.id=m.id;this.tok=m.tok;this.code=m.code;this.room=m.room;this.map=MAPS[m.map];this.go=m.go;this.need=m.need;this.O.clear();for(const p of m.ps)this.add(p);this.seq=0;this.pend=[];this.out=[];this.set(m.m);this.pr={...this.st};this.err={x:0,y:0,z:0};if(this.off==null)this.off=m.n-this.now();this.on('hi',m);break;}
