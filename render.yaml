@@ -1,0 +1,17 @@
+# Tells Render how to run the multiplayer server (see server/README.md)
+services:
+  - type: web
+    name: earth-voyagers-server
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    buildFilter:
+      paths:
+        - server/**
+    envVars:
+      - key: ORIGINS
+        value: https://mocacad.github.io

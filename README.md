@@ -96,7 +96,7 @@ Penguins pay in pebbles. You earn them by recycling trash at the recycling bins 
 
 | Binoculars | Look far across the valley; steer the view with the joystick |
 | Snow shovel | Dig where the snow sparkles: pebbles, shells, rope and more are buried there |
-| Ice skates | Glide fast on ice (the frozen pond, the sea ice, the slide path), slow on soft snow |
+| Ice skates | Glide fast on ice and along the laid paths: let go and you flow round the bends. Slow on soft snow |
 | Whistle | Penguins and chicks nearby follow you for half a minute |
 | Ice sculpture | Put it down on the snow and the penguins come to admire it |
 
@@ -125,7 +125,7 @@ The colony is busy, but nobody walks through anybody: penguins step round each o
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
@@ -165,6 +165,22 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 
 `c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music fades from one tune to the next, gets quieter while somebody speaks, and takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
 
+### The sounds of the valley
+
+The other sounds are worked out from functions too, and each one comes from the place where it happens: softer and duller when it is far away, left or right of you, and muffled through a wall.
+
+- **Penguins** say hello as you pass. Now and then one calls for its chicks, and a chick answers. A grown emperor penguin really has two voices at once, and so do these.
+- **Chicks** cheep, whistle when they are happy, and call when they are lost. In the quest with the lost chicks, follow the sound.
+- **Weather:** the wind comes in gusts that pass from one side to the other, louder in a storm and higher up. Falling snow is a very soft patter.
+- **Footsteps** are quiet and muffled, and different on snow, the paths, ice, wood and stone.
+- **Water** laps at the edge of the bay, penguins splash when they dive, and the stoves crackle.
+
+## Playing together (getting ready)
+
+The new valley behind the closed gate will be a place to play with others. Its map and story are still to come, so the gate stays shut, but what is needed underneath is done: a server that decides where everybody is, movement that feels instant and looks smooth on slow connections, rooms, and a chat with quick phrases or up to 12 words. How it works, and how to put the server online, is in [server/README.md](server/README.md).
+
+Options has a setting for the chat: everyone's messages, quick phrases only, or off.
+
 ## Run it yourself
 
 The game loads its 3D models with web requests, so opening `index.html` straight from your files won't work. It has to come from a web server:
@@ -193,6 +209,8 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
 | `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
 | `voice/` | Voice recordings for the dialogue (see `voice/README.md`). The TEF computer's lines are already in there |
+| `server/`, `render.yaml` | The multiplayer server and how to put it online |
+| `online.json` | The address of the multiplayer server. Empty means there is none yet |
 | `audio/` | Recorded music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits
