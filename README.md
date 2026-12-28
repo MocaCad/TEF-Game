@@ -150,6 +150,8 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 |---|---|---|
 | Little Blue World | Main menu | `y = c(x) + p(abs(mod(2x, 8) - 4))` |
 | The Captain's Waltz | On the ship | `mod(x, 3) = 0`: bass, else chord |
+| Small Footprints | Walking in the valley | `y = c(x) + q(mod(2x, 8))`, each note `0.02(1 + sin(7x))` beats late |
+| Count the Stars | Night | `y1 = c(mod(4x, 5))` and `y2 = c(mod(2x, 3))` |
 | Valley Morning | Walking in the valley | `y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))` |
 | Southern Lights | Night, and the Emperor's igloo | `y = a + (b - a)(1 + tanh(1.6(x - 6.4)))/2` |
 | Market Day | The market | `y = chord(mod(floor(24x), 3))` |
@@ -161,7 +163,7 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 | Dinner Is Ready! | The feast | three steps to every beat |
 | Home Again | The valley comes into view, and the end of the rescue | `y = c(x) + p(3 - abs(mod(3x, 6) - 3))` |
 
-`c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music fades from one tune to the next, gets quieter while somebody speaks, and takes a rest now and then so you can hear the wind.
+`c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music fades from one tune to the next, gets quieter while somebody speaks, and takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
 
 ## Run it yourself
 
