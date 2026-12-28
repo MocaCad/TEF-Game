@@ -18,7 +18,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
