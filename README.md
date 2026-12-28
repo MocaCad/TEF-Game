@@ -153,7 +153,9 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 | Small Footprints | Walking in the valley | `y = c(x) + q(mod(2x, 8))`, each note `0.02(1 + sin(7x))` beats late |
 | Count the Stars | Night | `y1 = c(mod(4x, 5))` and `y2 = c(mod(2x, 3))` |
 | Valley Morning | Walking in the valley | `y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))` |
-| Southern Lights | Night, and the Emperor's igloo | `y = a + (b - a)(1 + tanh(1.6(x - 6.4)))/2` |
+| Wait for Me! | Running after the chicks | a push where `mod(3k, 8) < 3` |
+| One More Wave | The Emperor's igloo, and the southern lights | `y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...`, one wave more every bar. The bells ring only on prime numbers |
+| Southern Lights | Night | `y = a + (b - a)(1 + tanh(1.6(x - 6.4)))/2` |
 | Market Day | The market | `y = chord(mod(floor(24x), 3))` |
 | Icequake | Storms and the cracking ice | `y = 62 + 5tanh(tan((0.38x)^3/20))` |
 | The Climb | The rescue | `y = c(x) + 2abs(mod(4x, 6) - 3)` |

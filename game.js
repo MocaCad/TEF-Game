@@ -5399,14 +5399,14 @@ function adminTick(dt){if(ADM.fog>0&&!curRoom){const [n,f]=FOGD[ADM.fog];scene.f
 function mathsSound(kind,name,SR){
   const PI2=Math.PI*2,{sin,cos,tan,exp,abs,floor,round,tanh,sqrt,pow,min,max,log}=Math,mod=(a,b)=>a-b*floor(a/b),hz=m=>440*pow(2,(m-69)/12);
   let seed=0;const rnd=()=>{const v=sin(++seed*12.9898)*43758.5453;return (v-floor(v))*2-1;};   // the maths "random": the fraction part of a huge sine
-  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],pent:[0,2,4,7,9],mpent:[0,3,5,7,10]};
+  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],pent:[0,2,4,7,9],mpent:[0,3,5,7,10]};
   let N=1,L,R,SL,SRv,B=1,TR=[];   // loop length in samples, left and right, what goes to the room, seconds in a beat
   const add=(i,v,l,r,w)=>{i%=N;L[i]+=v*l;R[i]+=v*r;SL[i]+=v*l*w;SRv[i]+=v*r*w;};
   const pan=p=>[cos((p+1)*Math.PI/4)*1.3,sin((p+1)*Math.PI/4)*1.3];
   // a struck note: each overtone is one line of maths that rings and dies by itself, s = 2r*cos(w)*s1 - r*r*s2
   function struck(P,beat,dur,m,g,p,w,tail=0.35,atk=0.004){const i0=round(beat*B*SR),[l,r]=pan(p),hold=dur*B,n=floor((hold+tail)*SR),k=pow(hz(m)/262,0.45),rel=exp(-1/(SR*tail/4)),n0=floor(hold*SR),at=floor(SR*atk);const S=P.filter(q=>q[0]*hz(m)<SR*0.45).map(([o,a,d])=>{const W=PI2*o*hz(m)/SR,rr=exp(-d*k/SR);return [2*rr*cos(W),rr*rr,sin(W)*a*rr,0];});
     let e=1;for(let i=0;i<n;i++){let v=0;for(const s of S){const y=s[2];v+=y;s[2]=s[0]*y-s[1]*s[3];s[3]=y;}if(i>n0)e*=rel;add(i0+i,v*g*e*(i<at?i/at:1)*(i>n-200?(n-i)/200:1),l,r,w);}}
-  const PIANO=[[1,1,1.5],[2,.42,2.4],[3,.17,3.9],[4,.08,5.6],[5.02,.04,8]],KALIMBA=[[1,1,4.2],[3,.16,9],[4.2,.10,15],[2,.12,6]],FELT=[[1,.62,1.15],[1.0022,.42,.8],[2,.30,2.1],[3,.10,3.6],[4,.035,5.5]],GLASS=[[1,1,2.4],[2.003,.16,3.6],[4,.07,8]],BELL=[[1,1,1.0],[2.76,.34,2.1],[5.4,.13,3.6],[2,.14,1.6]],BASS=[[1,1,1.1],[2,.4,2.2],[3,.16,4]];
+  const PIANO=[[1,1,1.5],[2,.42,2.4],[3,.17,3.9],[4,.08,5.6],[5.02,.04,8]],KALIMBA=[[1,1,4.2],[3,.16,9],[4.2,.10,15],[2,.12,6]],FELT=[[1,.62,1.15],[1.0022,.42,.8],[2,.30,2.1],[3,.10,3.6],[4,.035,5.5]],GLASS=[[1,1,2.4],[2.003,.16,3.6],[4,.07,8]],SNAP=[[1,1,6],[2,.46,8],[3,.30,10],[4,.17,13],[5,.09,16]],BELL=[[1,1,1.0],[2.76,.34,2.1],[5.4,.13,3.6],[2,.14,1.6]],BASS=[[1,1,1.1],[2,.4,2.2],[3,.16,4]];
   // a sung or chip note: the pitch falls onto the note from 2.5 semitones above, 2.5*exp(-18t), then a slow vibrato
   function tone(beat,dur,m,g,p,w,o={}){const i0=round(beat*B*SR),[l,r]=pan(p),n=floor((dur*B+0.09)*SR),n0=dur*B*SR,sc=o.scoop??2.5,vb=o.vib??0.16,dr=o.drive??2.2,fl=o.flute;let th=0,e=0;const a=1/(SR*(o.at||0.005)),rl=exp(-1/(SR*0.02));
     for(let i=0;i<n;i++){const t=i/SR,y=m+sc*exp(-18*t)+vb*sin(PI2*5.4*t)*min(1,max(0,t*3-0.5));th+=PI2*hz(y)/SR;e=i<n0?min(1,e+a)*(1-(o.fade||0.35)/SR):e*rl;const s=sin(th);add(i0+i,(fl?s+0.2*sin(2*th)+0.05*sin(3*th):tanh(dr*s)*0.8)*g*e*(i>n-60?(n-i)/60:1),l,r,w);}}
@@ -5416,6 +5416,8 @@ function mathsSound(kind,name,SR){
   function flick(beat,dur,ms,g,p,w,rate=24){const i0=round(beat*B*SR),[l,r]=pan(p),n=floor(dur*B*SR);let th=0,f=0;for(let i=0;i<n;i++){const t=i/SR,m=ms[floor(t/B*rate)%ms.length];f+=(hz(m)-f)*(i?0.02:1);th+=PI2*f/SR;add(i0+i,tanh(1.7*sin(th))*g*min(1,i/(SR*0.004))*min(1,(n-i)/(SR*0.012))*exp(-t*1.6),l,r,w);}}
   function curve(beat,dur,fy,g,p,w,o={}){const i0=round(beat*B*SR),[l,r]=pan(p),n=floor(dur*B*SR);let th=0,f=0;for(let i=0;i<n;i++){const u=i/n;if(i%16===0){const y=fy(u*dur);f=y===null?0:hz(max(24,min(100,y)));}th+=PI2*f/SR;const s=sin(th);add(i0+i,f?(o.drive?tanh(o.drive*s)*0.8:s+0.22*sin(2*th))*g*min(1,u*(o.a||12))*min(1,(1-u)*(o.r||8)):0,l,r,w);}}
   // drums: y = -16 + 24*exp(-6u), and the random function for the skins
+  // a held sound made of n waves on top of each other: sin(x) + sin(2x)/2 + sin(3x)/3 + ... n = 1 is a pure hum, and every wave more makes it brighter
+  function waves(beat,dur,m,n,g,p,w){const i0=round(beat*B*SR),[l,r]=pan(p),A=min(.7,dur*B*.25),E=.8,len=floor((dur*B+E)*SR),f=hz(m)/SR,k=min(n,floor(.42/f)),W=Array.from({length:k+1},(_,h)=>1/pow(h+1,1.15));let th=sin(m)*.5;for(let i=0;i<len;i++){const t=i/SR;th+=f*(1+.0016*sin(PI2*4.7*t+m));const s1=sin(PI2*th),c2=2*cos(PI2*th);let v=s1,a=s1,q=0;for(let h=1;h<k;h++){const y=c2*a-q;q=a;a=y;v+=y*W[h];}const e=t<A?t/A:t>dur*B?1-(t-dur*B)/E:1;add(i0+i,v*g*e*e*(3-2*e),l,r,w);}}
   function kick(beat,g=0.5){const i0=round(beat*B*SR),n=floor(0.3*SR);let th=0;for(let i=0;i<n;i++){const t=i/SR;th+=PI2*(46+170*exp(-t*32))/SR;add(i0+i,sin(th)*g*exp(-t*12)*min(1,i/40),.92,.92,0.04);}}
   function snare(beat,g=0.2){const i0=round(beat*B*SR),n=floor(0.18*SR);let lp=0;for(let i=0;i<n;i++){const t=i/SR,x=rnd();lp+=(x-lp)*0.45;add(i0+i,((x-lp)*0.75*exp(-t*24)+sin(PI2*185*t)*0.5*exp(-t*32))*g,.95,.85,0.2);}}
   function hat(beat,g=0.07,op=0){const i0=round(beat*B*SR),n=floor((op?0.14:0.045)*SR);let a=0,b=0;for(let i=0;i<n;i++){const x=rnd(),y=x-a;a=x;const z=y-b;b=y;add(i0+i,z*0.4*g*exp(-i/SR*(op?22:80)),.6,1,0.05);}}
@@ -5480,6 +5482,20 @@ function mathsSound(kind,name,SR){
       line('- - - - 7 . 4 . | 5 . . . . . - - | - - - - 9 . 7 . | 7 . . . . . - - | - - - - 8 . 6 . | 10 . . . . . - - | - - - - 8 . 6 . | 6 . . . 8 . - -',2,(b,l,d)=>{struck(BELL,b,l+1,D(d,1),.11,.25,.8,1.6,.006);G(1,b,l,D(d,1));},32);
       for(const [b,a,e] of[[96,7,9],[104,9,10],[112,8,6]])curve(b,8,x=>D(a,1)+(D(e,1)-D(a,1))*(.5+.5*tanh((x-5)*1.4))+.2*sin(x*4.4),.045,.2*cos(b),.9,{a:3,r:4});
       for(let k=0;k<384;k++){const x=32+k/4,w=up(x,48,112,6);if(!w)continue;if(k%16===0||k%16===10)kick(x,.30*w);if(k%16===8)snare(x,.07*w);if(mod(5*k,16)<6)hat(x,.045*w);}}},
+    // running after the chicks. The beat is uneven on purpose: 3 + 3 + 2, a push wherever mod(3k, 8) < 3
+    run:{bpm:126,beats:96,root:51,room:[.8,.36],echo:.2,vol:.95,ch:[0,0,4,4,1,1,3,3,0,0,4,4,5,5,3,4,5,5,2,2,3,3,1,4],play({D,G,c,tri}){
+      const T=[0,4,2,7,4,9,7];for(let k=0;k<384;k++){const x=k/4,g=.6+.4*sin(Math.PI*x/96);if(mod(5*k,8)>4)continue;const d=c(x)+T[mod(k,7)],a=mod(3*mod(k,8),8)<3;struck(SNAP,x,.3,D(d,0),(a?.17:.10)*g,-.4+.8*mod(k,2),.3,.12,.003);if(x>=32)struck(SNAP,x,.3,D(d,1),(a?.075:.045)*g,.4-.8*mod(k,2),.4,.12,.003);G(0,x,.2,D(d,0));}
+      for(let b=0;b<96;b+=4){const r=c(b),lo=D(r,-1)<41?D(r,0)-(D(r,0)>52?12:0):D(r,-1),q=.55+.45*sin(Math.PI*(b+6)/108);for(const [o,l] of[[0,1.4],[1.5,1.4],[3,.9]]){struck(BASS,b+o,l,lo,.30*q,0,.08,.2,.005);G(2,b+o,l,lo);}pad(b,4,[...tri(r).map(d=>D(d,0)),D(r+4,1)],.050*q,.5,.3);
+        if(b>=16){kick(b,.36*q);kick(b+1.5,.24*q);kick(b+3,.28*q);}if(b>=32){tom(b+2,45,.22*q);tom(b+3.5,42,.16*q);}if(b%32===28)for(let i=0;i<8;i++)tom(b+2+i/4,40+i,.07+.022*i);}
+      for(let k=0;k<384;k++)if(k>=128&&k%2)hat(k/4,k%4===3?.05:.03);
+      line('- - - - - - - - | - - - - 4 . 5 . | 6 . . . 8 . . . | 6 . 5 . 4 . . . | 5 . . . 3 . . . | 5 . 6 . 8 . . . | 7 . . . . . 5 . | 7 . . . . . - - | 9 . . . 7 . . . | 9 . 8 . 7 . 4 . | 8 . . . 6 . . . | 8 . 9 . 11 . . . | 12 . . . 9 . . . | 12 . 11 . 9 . 7 . | 10 . . . 9 . 7 . | 8 . . . . . . . | 9 . . . . . 11 . | 12 . . . 9 . . . | 11 . . . . . 9 . | 8 . . . 6 . . . | 7 . . . 9 . 10 . | 12 . . . 10 . . . | 10 . 8 . 7 . 5 . | 6 . . . 4 . - -',2,(b,l,d)=>{const q=b<32?.8:1;tone(b,l*.97,D(d,0),.13*q,-.12,.45,{drive:1.3,scoop:1,vib:.18,at:.03});tone(b,l*.97,D(d,1),(b<32?.03:.075),.15,.5,{flute:1,scoop:1,vib:.18,at:.03});G(1,b,l,D(d,0));});}},
+    // one hum, and then one wave more every bar until the sound shines. The bells only ring on prime numbers: 2, 3, 5, 7, 11, 13 ...
+    prime:{bpm:80,beats:96,root:48,sc:'lyd',room:[.9,.7],echo:.38,vol:.95,ch:[0,1,0,1,5,2,0,1,0,1,5,1,2,2,0,1,5,5,2,2,0,0,1,1],play({D,G,c,tri}){
+      const isP=n=>{if(n<2)return false;for(let q=2;q*q<=n;q++)if(n%q===0)return false;return true;},N=[1,1,2,2,3,3,4,4,5,5,6,6,7,8,9,10,12,12,12,10,7,4,2,1];
+      for(let i=0;i<24;i++){const b=i*4,r=c(b),n=N[i],q=.034+.0016*n;tri(r).forEach((d,j)=>waves(b,4,D(d,j===0?0:1),n,q*(j?0.75:1),-.5+.5*j,.6));const lo=D(r,-1)<38?D(r,0)-12+(D(r,0)-12<36?12:0):D(r,-1);waves(b,4,lo,min(n,4),.085,0,.25);G(2,b,3.8,lo);G(3,b,3.8,D(r,0));}
+      for(let k=0;k<384;k++){const x=k/4,n=mod(k,96)+2;if(!isP(n))continue;const d=c(x)+2*mod(n,5),v=.085+.05*sin(Math.PI*x/96);struck(BELL,x,2,D(d,1),v,.65*sin(n*1.7),.8,1.5,.004);struck(GLASS,x,1.4,D(d,1),v*.7,-.65*sin(n*1.7),.6,1,.004);G(0,x,.5,D(d,1));}
+      for(let b=32;b<88;b+=2){const q=min(1,(b-28)/20)*min(1,(90-b)/10);kick(b,.26*q);kick(b+.5,.14*q);}
+      line('4 . . . 9 . 7 . | 8 . . . . . 5 . | 7 . . . 9 . 12 . | 10 . . . 8 . . . | 11 . . . 9 . 8 . | 9 . . . 6 . . . | 7 . . . 4 . 2 . | 3 . . . 5 . - - | 9 . . . . . 12 . | 14 . . . 12 . . . | 13 . . . 11 . 9 . | 11 . . . . . - - | 11 . . . 9 . 7 . | 4 . . . . . 5 . | 8 . . . 5 . 3 . | 1 . . . . . - -',2,(b,l,d)=>{const n=N[floor(b/4)];waves(b,l*.96,D(d,1),min(n,6),.062,.1,.7);struck(FELT,b,l+1,D(d,1),.15,-.1,.6,1.6,.008);G(1,b,l,D(d,1));},32);}},
     storm:{bpm:120,beats:64,root:50,sc:'min',room:[.84,.4],echo:.2,ch:[0,0,5,5,3,3,4,4,0,0,5,5,3,1,4,4],play({D,G,c,tri}){
       for(let k=0;k<128;k++){const x=k/2,r=c(x),lo=D(r,-1),m=(lo<36?lo+12:lo)+(mod(3*k,8)<3&&k%4===3?12:0);struck(BASS,x,.45,m,k%2?.18:.27,0,.06,.12);G(2,x,.4,m);}
       for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*mod(3*k,4)+(mod(k,16)>11?7:0);struck(KALIMBA,x,.4,D(d,1)-(c(x)===4&&mod(d,7)===6?-1:0),.085+.05*sin(Math.PI*x/16)**2,.5*sin(k*.8),.4,.25);G(0,x,.22,D(d,1));}                          // y = c(x) + 2 mod(3k, 4)
@@ -5557,7 +5573,7 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(DISCO.on||DISCO.k>.3||TUNE.on)return null;                                       // the secret party and the radio dial have their own sound
   if(stage==='menu')return ['menu',.85,0];if(stage==='creator')return ['menu',.6,0];
   if(stage==='net')return ['steps',.5,0];if(stage==='intro')return ['sea',.62,0];if(stage!=='play')return null;
-  if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['cave',.8,0];if(chapter==='arch')return ['home',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['night',.8,0];
+  if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['cave',.8,0];if(chapter==='arch')return ['home',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['prime',.8,0];if(chapter==='flee')return ['run',.7,0];
   if(chapter!=='free')return ['valley',.6,0];
   if(EPI.k===4)return CL.on?['climb',.72,0]:CL.top?['home',.85,0]:['storm',.68,0];
   if(NIGHT.force!=null)return ['night',.8,0];
@@ -5566,8 +5582,10 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(curRoom&&curRoom.kind==='cave')return ['cave',.8,1];
   if(WEA.k==='storm'&&WEA.cur.snow>.3&&!curRoom)return ['storm',.55,0];
   if(!curRoom&&Math.hypot(player.position.x-PLAZA.x,player.position.z-PLAZA.z)<MKR&&NIGHT.k<.6)return ['market',.52,1];
+  if(NIGHT.k>.5&&WEA.aur>.35)return ['prime',.8,1];   // the southern lights
   if(NIGHT.k>.5)return [MUS.turn%2?'night':'stars',.75,1];
   return [MUS.turn%2?'valley':'steps',.66,1];}
+const MNEXT={dock:'cave',wake:'run',flee:'home',arch:'slide',valley:'prime'};
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
 const musTalk=()=>VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended||ROBO.u||ROBO.nodes.length||CRT.say>0;
 function musVol(slow){if(!ac)return;const t=musTalk();musOut().gain.setTargetAtTime(SET.music*(t?.36:1)*1.15,ac.currentTime,slow||(t?.12:.5));}   // quieter while somebody speaks
@@ -5579,6 +5597,7 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   if(!w){if(MUS.cur)musStop(1);return;}
   if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(4);return;}const m=MUS.cur;if(m&&m.n===key&&ac.currentTime-m.t0>m.len*Math.ceil(MQUIET/m.len)-3.5){musStop(4);MUS.pos={};MUS.rest=MREST;MUS.turn++;MUS.want=(musPick()||[''])[0];return;}}
   if(!musNeed(key))return;
+  if(MUS.cur&&MUS.cur.n===key&&MNEXT[chapter]&&stage==='play')musNeed(MNEXT[chapter]);   // have the next tune ready before its scene starts
   if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
   if(!MUS.force&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
   musPlay(key,w[1],MUS.force?.5:2);}
@@ -5593,7 +5612,7 @@ for(const e of['pointerup','click','keydown','touchend'])addEventListener(e,musW
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{});});
 
 // ---------- Options > Hear the maths: every tune and sound, its graph and its formula ----------
-const TUNEINFO={steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
+const TUNEINFO={run:['Wait for Me!','Running after the chicks','a push where mod(3k, 8) < 3','Eight steps, split into 3 + 3 + 2. The uneven beat keeps pulling you forward.'],prime:['One More Wave','The Emperor, and the southern lights','y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...','It starts as one plain wave and gets one more at a time. The bells ring only on prime numbers.'],steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
   valley:['Valley Morning','Walking in the valley','y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))','Three waves added up, then rounded to the nearest note. It only plays where mod(20x, 16) < 5.'],night:['Southern Lights','Night','y = a + (b − a)(1 + tanh(1.6(x − 6.4)))/2','The high voice slides like the lights in the sky. Bells ring where mod(6x, 8) < 3.'],
   market:['Market Day','The market','y = chord(mod(⌊24x⌋, 3))','One line that jumps between three notes 24 times a beat. Your ear hears a chord.'],storm:['Icequake','Storms and the cracking ice','y = 62 + 5tanh(tan((0.38x)³ / 20))','The siren. The drums are a pitch that drops: 46 + 170e^(−32t).'],
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
