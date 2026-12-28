@@ -1256,7 +1256,8 @@ const cubs=[makeCub(WAKE.x-1,WAKE.z-4),makeCub(WAKE.x+1,WAKE.z-4)];cubs.forEach(
 let ac=null;
 function audioOn(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;}}
 // every sound effect goes through one volume knob (Options > Sound effects)
-let acMaster=null;function acOut(){if(!acMaster||acMaster.context!==ac){acMaster=ac.createGain();acMaster.gain.value=SET.sfx;acMaster.connect(ac.destination);}return acMaster;}
+const SFXV=.6;   // all sound effects together: Full in Options is this loud
+let acMaster=null;function acOut(){if(!acMaster||acMaster.context!==ac){acMaster=ac.createGain();acMaster.gain.value=SET.sfx*SFXV;acMaster.connect(ac.destination);}return acMaster;}
 function chirp(n){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=620+Math.min(n,30)*22;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.6,t+0.07);o.frequency.exponentialRampToValueAtTime(f*1.1,t+0.14);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.2);}catch(e){}}
 
 // ---------- creator ----------
@@ -2834,7 +2835,7 @@ $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function animChoose(v){const go=()=>{saveGame();store.set('ev_anim',v);location.reload();};if(MENU.started)askBox('Changing this reloads the game. You will carry on from your last save.',go,'Change it');else go();}
 // the device has animations switched off: say so once on the menu, and offer to turn them on for this game only
 function animNote(){let n=$('animNote');if(!devCalm||animSet||n)return;n=document.createElement('div');n.id='animNote';n.innerHTML='<span>Your device has animations switched off.</span><button type="button">Turn them on here</button><button type="button">Keep off</button>';$('menu').appendChild(n);const B=n.querySelectorAll('button');B[0].addEventListener('click',()=>animChoose('on'));B[1].addEventListener('click',()=>{store.set('ev_anim','off');n.remove();});}
-function applySet(){if(acMaster)acMaster.gain.value=SET.sfx;if(typeof DSONG!=='undefined')DSONG.volume=Math.min(1,0.85*SET.music);if(VOICE.a)VOICE.a.volume=Math.min(1,SET.voice);document.body.classList.toggle('nofilm',!SET.film);}
+function applySet(){if(acMaster)acMaster.gain.value=SET.sfx*SFXV;if(typeof DSONG!=='undefined')DSONG.volume=Math.min(1,0.85*SET.music);if(VOICE.a)VOICE.a.volume=Math.min(1,SET.voice);document.body.classList.toggle('nofilm',!SET.film);}
 applySet();
 // a little picture in front of every menu line
 {const I={start:'play',new:'again',ward:'shirt',opts:'gear',credits:'heart',dev:'wrench'};document.querySelectorAll('#mList button').forEach(b=>b.querySelector('b').insertAdjacentHTML('beforebegin',uiIcon(I[b.dataset.m])));$('menuBtn').innerHTML=uiIcon('home')+'<span>Menu</span>';}
@@ -4866,7 +4867,7 @@ function ambOn(){if(AMB.on||!ac)return;try{const len=3,b=ac.createBuffer(1,ac.sa
     AMB.hf=fl('bandpass',760,7);AMB.hg=gn();src().connect(AMB.hf).connect(AMB.hg).connect(acOut());   // the howl
     AMB.rf=fl('highpass',1900,.4);AMB.rg=gn();src().connect(AMB.rf).connect(AMB.rg).connect(acOut());AMB.buf=b;AMB.on=true;}catch(e){}}
 function ambTick(){if(!ac)return;if(!AMB.on){if(stage==='play'&&(WEA.cur.wind>.2||WEA.cur.rain>.05))ambOn();return;}const t=ac.currentTime,play=stage==='play'?1:0,ind=curRoom?.28:1,c=WEA.cur,gust=.7+.3*Math.sin(time*.7)+.25*Math.sin(time*1.9+1);
-  AMB.wg.gain.setTargetAtTime(Math.max(0,c.wind-.04)*.20*gust*ind*play,t,.4);AMB.wf.frequency.setTargetAtTime(230+c.wind*330*gust,t,.4);AMB.hg.gain.setTargetAtTime(Math.max(0,c.wind-.5)*.11*gust*ind*play,t,.5);AMB.hf.frequency.setTargetAtTime(520+320*gust,t,.6);
+  AMB.wg.gain.setTargetAtTime(Math.max(0,c.wind-.04)*.15*gust*ind*play,t,.4);AMB.wf.frequency.setTargetAtTime(230+c.wind*330*gust,t,.4);AMB.hg.gain.setTargetAtTime(Math.max(0,c.wind-.5)*.11*gust*ind*play,t,.5);AMB.hf.frequency.setTargetAtTime(520+320*gust,t,.6);
   AMB.rg.gain.setTargetAtTime(c.rain*.085*(curRoom?.45:1)*play,t,.4);AMB.rf.frequency.setTargetAtTime(curRoom?500:1900,t,.3);}
 function thunder(dist){if(!ac||!AMB.on)return;try{const t=ac.currentTime+dist/340,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),v=Math.min(.5,34/dist);s.buffer=AMB.buf;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(70,t+2.6);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.exponentialRampToValueAtTime(v*.35,t+.5);g.gain.exponentialRampToValueAtTime(v*.6,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+3.4);s.connect(f).connect(g).connect(acOut());s.start(t);s.stop(t+3.6);}catch(e){}}
@@ -5418,6 +5419,9 @@ function mathsSound(kind,name,SR){
   // drums: y = -16 + 24*exp(-6u), and the random function for the skins
   // a held sound made of n waves on top of each other: sin(x) + sin(2x)/2 + sin(3x)/3 + ... n = 1 is a pure hum, and every wave more makes it brighter
   function waves(beat,dur,m,n,g,p,w){const i0=round(beat*B*SR),[l,r]=pan(p),A=min(.7,dur*B*.25),E=.8,len=floor((dur*B+E)*SR),f=hz(m)/SR,k=min(n,floor(.42/f)),W=Array.from({length:k+1},(_,h)=>1/pow(h+1,1.15));let th=sin(m)*.5;for(let i=0;i<len;i++){const t=i/SR;th+=f*(1+.0016*sin(PI2*4.7*t+m));const s1=sin(PI2*th),c2=2*cos(PI2*th);let v=s1,a=s1,q=0;for(let h=1;h<k;h++){const y=c2*a-q;q=a;a=y;v+=y*W[h];}const e=t<A?t/A:t>dur*B?1-(t-dur*B)/E:1;add(i0+i,v*g*e*e*(3-2*e),l,r,w);}}
+  // fat chords for dancing: two voices a little apart, n waves each, that duck away on every beat: 1 - exp(-6 mod(x, 1))
+  function pump(beat,dur,ms,n,g,w,depth=1){const i0=round(beat*B*SR),len=floor(dur*B*SR),W=Array.from({length:n+1},(_,h)=>1/pow(h+1,1.05));ms.forEach((m,q)=>{for(const [dt,p] of[[1.0042,-.7],[.9958,.7]]){const [l,r]=pan(p),f=hz(m)*dt/SR,k=min(n,floor(.42/f));let th=sin(q*2.1+dt*900);for(let i=0;i<len;i++){th+=f;const s1=sin(PI2*th),c2=2*cos(PI2*th);let v=s1,a=s1,z=0;for(let h=1;h<k;h++){const y=c2*a-z;z=a;a=y;v+=y*W[h];}const x=mod(beat+i/SR/B,1);add(i0+i,v*g*(1-depth*exp(-6*x))*min(1,i/200)*min(1,(len-i)/400),l,r,w);}}});}
+  function clap(beat,g=.3){const i0=round(beat*B*SR),n=floor(.2*SR);let a=0,b=0;for(let i=0;i<n;i++){const t=i/SR,x=rnd();a+=(x-a)*.5;b+=(a-b)*.12;const e=t<.024?(mod(t,.012)<.006?1:.35):exp(-(t-.024)*21);add(i0+i,(a-b)*e*g,1,.9,.22);}}
   function kick(beat,g=0.5){const i0=round(beat*B*SR),n=floor(0.3*SR);let th=0;for(let i=0;i<n;i++){const t=i/SR;th+=PI2*(46+170*exp(-t*32))/SR;add(i0+i,sin(th)*g*exp(-t*12)*min(1,i/40),.92,.92,0.04);}}
   function snare(beat,g=0.2){const i0=round(beat*B*SR),n=floor(0.18*SR);let lp=0;for(let i=0;i<n;i++){const t=i/SR,x=rnd();lp+=(x-lp)*0.45;add(i0+i,((x-lp)*0.75*exp(-t*24)+sin(PI2*185*t)*0.5*exp(-t*32))*g,.95,.85,0.2);}}
   function hat(beat,g=0.07,op=0){const i0=round(beat*B*SR),n=floor((op?0.14:0.045)*SR);let a=0,b=0;for(let i=0;i<n;i++){const x=rnd(),y=x-a;a=x;const z=y-b;b=y;add(i0+i,z*0.4*g*exp(-i/SR*(op?22:80)),.6,1,0.05);}}
@@ -5496,6 +5500,21 @@ function mathsSound(kind,name,SR){
       for(let k=0;k<384;k++){const x=k/4,n=mod(k,96)+2;if(!isP(n))continue;const d=c(x)+2*mod(n,5),v=.085+.05*sin(Math.PI*x/96);struck(BELL,x,2,D(d,1),v,.65*sin(n*1.7),.8,1.5,.004);struck(GLASS,x,1.4,D(d,1),v*.7,-.65*sin(n*1.7),.6,1,.004);G(0,x,.5,D(d,1));}
       for(let b=32;b<88;b+=2){const q=min(1,(b-28)/20)*min(1,(90-b)/10);kick(b,.26*q);kick(b+.5,.14*q);}
       line('4 . . . 9 . 7 . | 8 . . . . . 5 . | 7 . . . 9 . 12 . | 10 . . . 8 . . . | 11 . . . 9 . 8 . | 9 . . . 6 . . . | 7 . . . 4 . 2 . | 3 . . . 5 . - - | 9 . . . . . 12 . | 14 . . . 12 . . . | 13 . . . 11 . 9 . | 11 . . . . . - - | 11 . . . 9 . 7 . | 4 . . . . . 5 . | 8 . . . 5 . 3 . | 1 . . . . . - -',2,(b,l,d)=>{const n=N[floor(b/4)];waves(b,l*.96,D(d,1),min(n,6),.062,.1,.7);struck(FELT,b,l+1,D(d,1),.15,-.1,.6,1.6,.008);G(1,b,l,D(d,1));},32);}},
+    // the bangers: what plays when you stand still for a while
+    dance:{bpm:128,beats:128,root:53,sc:'min',room:[.74,.2],echo:.24,vol:1.25,ch:[0,5,2,6,0,5,2,6,0,5,2,6,0,5,2,6,5,6,0,0,5,6,2,4,0,5,2,6,0,5,2,6],play({D,G,c,tri}){
+      const H='7 - 7 . 9 - 7 - 4 . - 5 . - 4 - | 5 - 5 . 7 - 5 - 4 . - 2 . - 4 - | 6 - 6 . 8 - 6 - 4 . - 6 . - 8 - | 8 . . 6 . . 8 . 10 . 9 . 8 . 6 . |',U='11 - 11 . 9 - 7 - 9 . - 7 . - 4 - | 9 - 9 . 7 - 5 - 7 . - 5 . - 4 - | 11 - 11 . 9 - 6 - 8 . - 6 . - 4 - | 10 . . 8 . . 10 . 13 . 12 . 10 . 8 .';
+      const lead=(b,l,d)=>{tone(b,l*.85,D(d,0),.20,.05,.35,{drive:2.8,scoop:1.5,vib:.1});tone(b,l*.85,D(d,1),.06,-.3,.4,{drive:1.6,scoop:1.5});G(1,b,l*.85,D(d,0));};line(H+H,4,lead,0);line(H+U,4,lead,32);line(H+U,4,lead,96);
+      line('9 . . . . . 7 . | 8 . . . . . 6 . | 7 . . . 4 . 5 . | 7 . . . . . - - | 9 . . . . . 11 . | 10 . . . 8 . 10 . | 11 . . . 13 . . . | 13 . 11 . 9 . 8 .',2,(b,l,d)=>{tone(b,l*.95,D(d,0),.15,0,.6,{flute:1,scoop:1,at:.03});G(1,b,l,D(d,0));},64);
+      for(let b=0;b<128;b+=4){const r=c(b),br=b>=64&&b<96;pump(b,4,tri(r).map(d=>D(d,0)-(D(d,0)>69?12:0)),br?6:9,br?.030:.040,.3,br?.5:1);G(3,b,3.9,D(r,0)-(D(r,0)>69?12:0));}
+      for(let b=0;b<128;b++){const r=c(b),lo=D(r,-1)>45?D(r,-2):D(r,-1),br=b>=64&&b<96;if(!br||b>=80&&b<92)kick(b,.80);if(!br&&b%2)clap(b,.42);if(!br){hat(b+.5,.17,1);for(const q of[.25,.75])hat(b+q,.06);}
+        if(!br)for(const q of[.5,.75]){tone(b+q,.21,lo,.30,0,.03,{drive:3,scoop:0,vib:0});tone(b+q,.21,lo+12,.10,0,.05,{drive:3.4,scoop:0,vib:0});G(2,b+q,.21,lo);}}
+      for(let k=0;k<32;k++)snare(88+k*(k<16?.25:.125)+(k<16?0:2),.05+.010*k);curve(80,16,x=>58+26*pow(x/16,2)+1.5*sin(x*20),.07,0,.6,{drive:1.6,a:2,r:40});G(3,80,16,58,84);}},          // the climb before the drop: y = x^2
+    // the main theme again, but at 174 beats a minute, with a broken drum beat
+    rush:{bpm:174,beats:128,root:50,room:[.78,.3],echo:.22,vol:1.25,ch:[0,4,5,3,0,4,3,0,5,2,3,4,5,2,3,4],play({D,G,c,tri}){
+      const all=A1+A2+'|'+B1;for(const o of[0,64])line(all,2,(b,l,d)=>{tone(b,l*.94,D(d,1),.17,.05,.4,{drive:2.4,scoop:1.6,vib:.2});if(o)tone(b,l*.94,D(d+2,1),.07,-.4,.45,{drive:1.6,scoop:1.6,vib:.2});tone(b,l*.94,D(d,0),.06,.3,.3,{drive:1.5,scoop:1.2});G(1,b,l*.94,D(d,1));},o);
+      for(let b=0;b<128;b+=4){const r=c(b);pump(b,4,tri(r).map(d=>D(d,0)),7,.028,.4,.35);const lo=D(r,-1)>47?D(r,-2):D(r,-1);for(const [o,l] of[[0,1.4],[1.5,.9],[2.5,1.4]]){const i0=lo<33?lo+12:lo;tone(b+o,l,i0,.26,0,.04,{drive:2.6,scoop:0,vib:0});tone(b+o,l,i0+.16,.16,0,.05,{drive:3,scoop:0,vib:0});G(2,b+o,l,i0);}   // two basses 1.01 apart: they growl
+        kick(b,.78);kick(b+2.5,.70);if(b%8===4)kick(b+1.75,.45);clap(b+1,.36);snare(b+1,.30);clap(b+3,.36);snare(b+3,.30);snare(b+1.75,.07);snare(b+2.25,.09);for(let q=0;q<8;q++)hat(b+q/2,q%2?.13:.08,q===7);}
+      for(let k=0;k<256;k++){const x=k/2;if(mod(5*k,8)<5){const d=c(x)+[0,2,4,7][mod(k,4)];struck(SNAP,x,.3,D(d,1),.10,.6*cos(k),.35,.15,.003);G(0,x,.25,D(d,1));}}for(let i=0;i<8;i++){tom(62+i/4,52-i,.2);tom(126+i/4,52-i,.2);}}},
     storm:{bpm:120,beats:64,root:50,sc:'min',room:[.84,.4],echo:.2,ch:[0,0,5,5,3,3,4,4,0,0,5,5,3,1,4,4],play({D,G,c,tri}){
       for(let k=0;k<128;k++){const x=k/2,r=c(x),lo=D(r,-1),m=(lo<36?lo+12:lo)+(mod(3*k,8)<3&&k%4===3?12:0);struck(BASS,x,.45,m,k%2?.18:.27,0,.06,.12);G(2,x,.4,m);}
       for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*mod(3*k,4)+(mod(k,16)>11?7:0);struck(KALIMBA,x,.4,D(d,1)-(c(x)===4&&mod(d,7)===6?-1:0),.085+.05*sin(Math.PI*x/16)**2,.5*sin(k*.8),.4,.25);G(0,x,.22,D(d,1));}                          // y = c(x) + 2 mod(3k, 4)
@@ -5553,7 +5572,7 @@ function mathsSound(kind,name,SR){
 
 // ---------- the player: which tune, when ----------
 // Tunes are worked out once in a worker, kept as sound (three at a time), and looped. Two tunes swap over by fading.
-var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,turn:0,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
+var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,turn:0,bang:null,bi:0,act:0,hold:false,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
 const MSR=24000;
 function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[s.L.buffer,s.R.buffer]);};';
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>musGot(e.data);w.onerror=()=>{MUS.dead=true;MUS.w=null;};MUS.w=w;}catch(e){MUS.dead=true;}return MUS.w;}
@@ -5564,12 +5583,27 @@ function musGot({k,n,s}){if(!ac)return;const b=ac.createBuffer(2,s.L.length,MSR)
 function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage(['tune',n,MSR]);}return false;}
 function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}return MUS.g;}
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
-function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
+function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
 function musStop(fadeS=1.2){const c=MUS.cur;if(!c)return;MUS.cur=null;MUS.pos[c.n]=[((ac.currentTime-c.t0)%c.len+c.len)%c.len,performance.now()];try{const t=ac.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,fadeS/4);c.s.stop(t+fadeS*1.6);}catch(e){}}
 function musPlay(n,level,fadeS=2){const B=MUS.buf[n];if(!B)return;musStop(fadeS);const t=ac.currentTime+0.05,s=ac.createBufferSource(),g=ac.createGain(),old=MUS.pos[n],off=old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from there
   s.buffer=B.b;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(level,t,fadeS/4);s.connect(g).connect(musOut());s.start(t,off);MUS.cur={n,s,g,level,t0:t-off,len:B.b.duration};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
+// how loud the music is, compared with the slider: silent in scenes and while people talk, quiet while you are busy, loud when you stand still
+const MIX={bg:.42,climb:.62,menu:.55,loud:1.6},IDLE=10000,BANG=['dance','rush','run','climb'];
+const climbed=()=>EPI.k>4||EPI.k===4&&(CL.on||CL.top);
+function musTalking(){return dOpen||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0||$('capSay').classList.contains('on')||!!cut&&(voiceOn()||!!SAY.k||$('caption').style.opacity==='1'&&!!$('caption').textContent);}
+// anything you do counts as being busy
+const musBusy=()=>{MUS.act=performance.now();};
+for(const e of['keydown','pointerdown','pointerup','touchmove','wheel'])addEventListener(e,musBusy,{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)musBusy();},{capture:true,passive:true});
+addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
+function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
+  if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
+function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
+  return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
+  if(MUS.bang&&stage==='play')return [MUS.bang,1,0];
+  if(cut&&stage==='play'&&!climbed())return null;                                      // from the dock until the ice climb, every scene is without music
   if(DISCO.on||DISCO.k>.3||TUNE.on)return null;                                       // the secret party and the radio dial have their own sound
   if(stage==='menu')return ['menu',.85,0];if(stage==='creator')return ['menu',.6,0];
   if(stage==='net')return ['steps',.5,0];if(stage==='intro')return ['sea',.62,0];if(stage!=='play')return null;
@@ -5587,10 +5621,16 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   return [MUS.turn%2?'valley':'steps',.66,1];}
 const MNEXT={dock:'cave',wake:'run',flee:'home',arch:'slide',valley:'prime'};
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
-const musTalk=()=>VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended||ROBO.u||ROBO.nodes.length||CRT.say>0;
-function musVol(slow){if(!ac)return;const t=musTalk();musOut().gain.setTargetAtTime(SET.music*(t?.36:1)*1.15,ac.currentTime,slow||(t?.12:.5));}   // quieter while somebody speaks
+const voiceOn=()=>{const a=VOICE.a;return !!a&&!a.paused&&!a.ended&&!a.error&&a.currentTime>0;};   // a recording that can really be heard (most lines have none yet)
+const musTalk=()=>voiceOn()||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0;
+function musVol(slow){if(!ac)return;const m=musMix(),v=Math.min(1.7,SET.music*m*1.15),up=v>(MUS.v||0);MUS.v=v;musOut().gain.setTargetAtTime(v,ac.currentTime,slow||(m===0?.15:up?.7:.3));}
 function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performance.now(),dt=Math.min(1,(now-(MUS.last||now))/1000);MUS.last=now;if(ac.state!=='running')return;
   if(!MUS.on.asked){MUS.on.asked=1;if(musWorker())for(const n of mathsSound('names').fx)MUS.w.postMessage(['fx',n,MSR]);}
+  // ten seconds without doing anything: a banger. The first move brings the quiet music back
+  const idle=musIdle();if(idle>IDLE*.4&&!MUS.bang)musNeed(BANG[MUS.bi%BANG.length]);
+  if(idle>IDLE&&!MUS.bang&&MUS.buf[BANG[MUS.bi%BANG.length]]&&SET.music>0){MUS.bang=BANG[MUS.bi++%BANG.length];MUS.pos={};}
+  else if(MUS.bang&&idle<IDLE){MUS.bang=null;if(MUS.cur)musStop(1);}
+  else if(MUS.bang&&MUS.cur&&MUS.cur.n===MUS.bang&&ac.currentTime-MUS.cur.t0>MUS.cur.len*(MUS.cur.len<50?2:1)-2){const n=BANG[MUS.bi%BANG.length];if(musNeed(n)){MUS.bang=n;MUS.bi++;}}   // still there? then the next one
   musVol();
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
   const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
@@ -5599,8 +5639,8 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   if(!musNeed(key))return;
   if(MUS.cur&&MUS.cur.n===key&&MNEXT[chapter]&&stage==='play')musNeed(MNEXT[chapter]);   // have the next tune ready before its scene starts
   if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
-  if(!MUS.force&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
-  musPlay(key,w[1],MUS.force?.5:2);}
+  if(!MUS.force&&!MUS.bang&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
+  musPlay(key,w[1],MUS.force?.5:MUS.bang?1.2:2);}
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
 function musFrame(){if(!ac||stage!=='play')return;const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
@@ -5612,7 +5652,7 @@ for(const e of['pointerup','click','keydown','touchend'])addEventListener(e,musW
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{});});
 
 // ---------- Options > Hear the maths: every tune and sound, its graph and its formula ----------
-const TUNEINFO={run:['Wait for Me!','Running after the chicks','a push where mod(3k, 8) < 3','Eight steps, split into 3 + 3 + 2. The uneven beat keeps pulling you forward.'],prime:['One More Wave','The Emperor, and the southern lights','y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...','It starts as one plain wave and gets one more at a time. The bells ring only on prime numbers.'],steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
+const TUNEINFO={dance:['Ice Breaker','When you stand still','chords · (1 − e^(−6mod(x, 1)))','A dance beat. The chords duck away on every beat and jump back, so everything bounces.'],rush:['Little Blue Rush','When you stand still','the main theme at 174 beats a minute','Two basses play almost the same note, s(ft) + s(1.01ft), and that makes them growl.'],run:['Wait for Me!','Running after the chicks','a push where mod(3k, 8) < 3','Eight steps, split into 3 + 3 + 2. The uneven beat keeps pulling you forward.'],prime:['One More Wave','Under the southern lights','y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...','It starts as one plain wave and gets one more at a time. The bells ring only on prime numbers.'],steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
   valley:['Valley Morning','Walking in the valley','y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))','Three waves added up, then rounded to the nearest note. It only plays where mod(20x, 16) < 5.'],night:['Southern Lights','Night','y = a + (b − a)(1 + tanh(1.6(x − 6.4)))/2','The high voice slides like the lights in the sky. Bells ring where mod(6x, 8) < 3.'],
   market:['Market Day','The market','y = chord(mod(⌊24x⌋, 3))','One line that jumps between three notes 24 times a beat. Your ear hears a chord.'],storm:['Icequake','Storms and the cracking ice','y = 62 + 5tanh(tan((0.38x)³ / 20))','The siren. The drums are a pitch that drops: 46 + 170e^(−32t).'],
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
@@ -5676,7 +5716,7 @@ function crunch(len,grains,spread,lp,thump){const n=len*SSR|0,a=new Float32Array
 function ring(len,parts,noise,lp){const n=len*SSR|0,a=new Float32Array(n);let l=0;for(let i=0;i<n;i++){const t=i/SSR;let v=0;for(const [f,d,g] of parts)v+=g*Math.sin(2*Math.PI*f*t)*Math.exp(-d*t);l+=((Math.random()*2-1)*Math.exp(-t*160)*noise*6-l)*lp;a[i]=(v+l)*Math.min(1,i/30)*Math.min(1,(n-i)/200);}return a;}
 // the sound as a buffer: made once, all of them equally loud
 function sndBuf(k,q){const N=NATURE[k],id=k+q;let b=SND.b[id];if(b)return b;const a=N.make(q);let m=1e-6;for(const v of a)m=Math.max(m,Math.abs(v));for(let i=0;i<a.length;i++)a[i]/=m;b=ac.createBuffer(1,a.length,SSR);b.copyToChannel(a,0);return SND.b[id]=b;}
-function sndBus(){if(!SND.bus||SND.bus.context!==ac){SND.bus=ac.createGain();SND.bus.connect(acOut());SND.loop={};}return SND.bus;}
+function sndBus(){if(!SND.bus||SND.bus.context!==ac){SND.bus=ac.createGain();SND.bus.gain.value=.6;SND.bus.connect(acOut());SND.loop={};}return SND.bus;}
 const sndOK=()=>ac&&ac.state==='running'&&SET.sfx>0;
 // play one. v = how loud, rate = how high, pan -1..1, lp = how muffled (Hz)
 function snd1(k,v,rate=1,pan=0,lp=0){if(!sndOK())return null;try{const N=NATURE[k],s=ac.createBufferSource(),g=ac.createGain();s.buffer=sndBuf(k,Math.floor(Math.random()*N.v));s.playbackRate.value=rate;g.gain.value=v;let o=s;if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);o=f;}o.connect(g);o=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;o.connect(p);o=p;}o.connect(sndBus());s.start();SND.last=k;SND.lb=s.buffer;SND.n++;return s;}catch(e){return null;}}
@@ -5691,9 +5731,9 @@ function sndLoop(k,v,rate=1,lp=0){if(!sndOK())return;let L=SND.loop[k];if(!L){if
 const FLOOR={igloo:'snow',big:'snow',cabin:'wood',block:'snow',station:'wood',cave:'stone'};
 function surfAt(p){if(curRoom)return FLOOR[curRoom.kind]||'snow';if(chapter==='dock')return 'wood';if(onBayIce(p.x,p.z)||Math.hypot(p.x-POND.x,p.z-POND.z)<POND.r)return 'ice';if(p.y-gH(p.x,p.z)>.35)return 'wood';   // stairs, steps, the dock
   const m=MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)];return m===1||m===3?'ice':m===2||m===4?'path':'snow';}
-const STEPV={snow:.17,path:.17,stone:.13,ice:.11,wood:.13};
-function footSnd(p,left){if(!sndOK())return;if(swimming){if(left)return;snd1('splash',.05,1.3+Math.random()*.2,left?-.2:.2,1500);return;}if(FISH.o||DEV.fly)return;const k=surfAt(p);
-  if(SKATE.on&&skateSurf(p)){snd1('scrape',.055,.9+Math.random()*.25,left?-.18:.18,2600);return;}snd1(k,STEPV[k]*(SLED.on?.5:1)*(.8+Math.random()*.4),.9+Math.random()*.2,left?-.13:.13,k==='ice'?2200:1500);}
+const STEPV={snow:.10,path:.10,stone:.075,ice:.06,wood:.075};
+function footSnd(p,left){if(!sndOK())return;if(swimming){if(left)return;snd1('splash',.03,1.2+Math.random()*.2,left?-.2:.2,1500);return;}if(FISH.o||DEV.fly)return;const k=surfAt(p);
+  if(SKATE.on&&skateSurf(p)){snd1('scrape',.03,.8+Math.random()*.2,left?-.18:.18,1700);return;}snd1(k,STEPV[k]*(SLED.on?.5:1)*(.8+Math.random()*.4),.9+Math.random()*.2,left?-.13:.13,k==='ice'?1300:850);}
 
 // ---------- who speaks, and when ----------
 // Parents call for their chicks and the chicks answer, as emperor penguins do: every call is a little different, and that is how they find each other in the crowd.
@@ -5720,7 +5760,7 @@ function sndFrame(dt){if(!ac)return;const on=stage==='play'&&sndOK();if(!on){if(
   const v=Math.hypot(p.x-SND.lx,(p.y-SND.ly)*.7,p.z-SND.lz)/Math.max(dt,.001);SND.lx=p.x;SND.ly=p.y;SND.lz=p.z;if(v<60)SND.sp+=(v-SND.sp)*Math.min(1,dt*5);
   SND.gust-=dt;if(SND.gust<0){const w=Math.max(.12,W.wind)*(chapter==='dock'?1.5:1),hi=Math.max(0,Math.min(1,(p.y-GY-3)/26));SND.gust=(5+Math.random()*10)/(1+w*2);gust((.035+.11*w+.05*hi)*(curRoom?.22:1),2+Math.random()*2);}
   SND.tick-=dt;if(SND.tick>0)return;SND.tick=.12;
-  const talk=(VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended)||ROBO.u||ROBO.nodes.length||CRT.say>0;sndBus().gain.setTargetAtTime(talk?.45:1,ac.currentTime,.2);
+  const talk=musTalk();sndBus().gain.setTargetAtTime(talk?.3:.6,ac.currentTime,.2);
   sndLoop('flakes',Math.min(1,W.snow+(blzOn?.5:0))*.16*(curRoom?0:1));
   const sk=SKATE.on&&skateSurf(p)&&!cut,sl=slideP||SLED.on&&SND.sp>4,g=(sk||sl)?Math.min(1,SND.sp/9):0;sndLoop('glide',g*(sk?.045:.06),(sk?.8:.55)+g*.5,(sk?3600:1500)+g*1200);
   SND.wd+=.12;if(SND.wd>1.1+Math.random()){SND.wd=0;let b=99,bx=0,bz=0;if(!curRoom)for(let q=0;q<10;q++){const a=q/10*6.283,r=3+(q%3)*5,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(r<b&&isWater(x,z)){b=r;bx=x;bz=z;}}if(b<99&&Math.random()<.8)sndAt('lap',bx,GY,bz,.12,26,.85+Math.random()*.3);}
@@ -5989,7 +6029,7 @@ function netGone(a){NETV.sc.remove(a.g);if(a.el)a.el.remove();}
 function avMove(a,s,dt,me){a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=me?NETV.face:s.yaw;const v=Math.min(8,s.v||0);a.amp+=((v>.4?Math.min(1,v/3.5):0)-a.amp)*Math.min(1,dt*10);a.w+=dt*(3+v*1.55);const k=Math.sin(a.w)*a.amp;a.legL.rotation.x=k*.75;a.legR.rotation.x=-k*.75;a.armL.rotation.set(-k*.65,0,-.08);a.armR.rotation.set(k*.65,0,.08);
   a.b.position.y=Math.abs(k)*.07;a.head.position.y=a.headY+Math.sin(time*2.6+a.w*.2)*.04;if(a.cape)a.cape.rotation.x=.08+a.amp*.45;
   if(a.thr>0){a.thr-=dt;const q=1-a.thr/.34;a.armR.rotation.x=q<.4?-2.9*q/.4:-2.9+3.6*(q-.4)/.6;}if(a.hit>0){a.hit-=dt;a.b.rotation.z=Math.sin(a.hit*38)*.12*Math.max(0,a.hit/.5);}else a.b.rotation.z=0;
-  if(Math.sign(k)!==Math.sign(a.k0||0)&&a.amp>.4){const c=NETV.C,ice=NETS.icy(c.map,s.x,s.z)&&s.y<.1,q=ice?'ice':s.y>.2?'path':'snow';if(me)snd1(q,STEPV[q],.9+Math.random()*.2,0,1500);else sndAt(q,s.x,s.y,s.z,STEPV[q]*1.1,14);}a.k0=k;}
+  if(Math.sign(k)!==Math.sign(a.k0||0)&&a.amp>.4){const c=NETV.C,ice=NETS.icy(c.map,s.x,s.z)&&s.y<.1,q=ice?'ice':s.y>.2?'path':'snow';if(me)snd1(q,STEPV[q],.9+Math.random()*.2,0,850);else sndAt(q,s.x,s.y,s.z,STEPV[q]*1.1,14);}a.k0=k;}
 
 // ---------- the place, made from the map's numbers ----------
 function netWorld(id){const m=NETS.MAPS[id];if(NETV.built===id){return;}NETV.built=id;const sc=NETV.sc=new THREE.Scene();sc.background=new THREE.Color(0xbfdcf2);sc.fog=new THREE.Fog(0xcfe3f3,34,110);NETV.cam=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
