@@ -220,6 +220,8 @@ const UIPIX={play:['..##........','..####......','..######....','..########..','
   heart:['.###....###.','#####..#####','############','############','############','.##########.','..########..','...######...','....####....','.....##.....'],
   wrench:['.......###..','......##....','.....##...#.','.....##..##.','.....######.','....######..','...####.....','..####......','.####.......','###.........','##..........'],
   eye:['....####....','..########..','.###....###.','###..##..###','##..####..##','###..##..###','.###....###.','..########..','....####....'],
+  full:['#####..#####','#####..#####','##........##','##........##','##........##','............','............','##........##','##........##','##........##','#####..#####','#####..#####'],
+  small:['..##....##..','..##....##..','####....####','####....####','............','............','............','............','####....####','####....####','..##....##..','..##....##..'],
   home:['.....##.....','....####....','...######...','..########..','.##########.','############','..########..','..###..###..','..###..###..','..###..###..'],
   list:['##.#########','##.#########','............','##.#########','##.#########','............','##.#########','##.#########']};
 function uiIcon(k){const R=UIPIX[k];if(!R)return '';let p='';R.forEach((r,j)=>{let i=0;while(i<r.length){if(r[i]!=='#'){i++;continue;}let n=1;while(r[i+n]==='#')n++;p+=`M${i} ${j+(12-R.length>>1)}h${n}v1h-${n}z`;i+=n;}});return `<svg class="uic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${p}" fill="currentColor"/></svg>`;}
@@ -2806,7 +2808,10 @@ function menuChoose(k){if(MENU.diving)return;audioOn();clickSnd();
   else if(k==='dev')toggleDev(true);}
 // Region 1 (Antarctica): carry on from the save, or make your voyager the first time, then set sail
 // Region 1 (Antarctica): a brand-new voyage. If there is a saved one, ask first (returns false if you say no)
-function playRegion1(){if(MENU.started||loadSave()){if(!confirm('Start a new voyage from the very beginning? Your saved progress will be lost.'))return false;
+function askBox(text,yes,label){let d=$('askB');if(!d){d=document.createElement('div');d.id='askB';d.innerHTML='<div class="mp" role="alertdialog" aria-modal="true" aria-labelledby="askT"><p id="askT"></p><div class="row"><button type="button" class="big" id="askY"></button><button type="button" class="big" id="askN">Cancel</button></div></div>';document.body.appendChild(d);
+    d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();$('askN').click();}else if(e.key==='Tab'||e.key.startsWith('Arrow')){e.preventDefault();(document.activeElement===$('askY')?$('askN'):$('askY')).focus();}});for(const ev of['pointerdown','click'])d.addEventListener(ev,e=>e.stopPropagation());}
+  const back=document.activeElement,shut=()=>{d.hidden=true;if(back&&back.focus)back.focus();};$('askT').textContent=text;$('askY').textContent=label||'Yes';d.hidden=false;$('askY').onclick=()=>{clickSnd();shut();yes();};$('askN').onclick=()=>{clickSnd();shut();};$('askN').focus();}
+function playRegion1(sure){if(MENU.started||loadSave()){if(!sure){askBox('Start a new voyage from the very beginning? Your saved progress will be lost.',()=>{if(playRegion1(true)!==false)rgShut();},'Start again');return false;}
     MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;}
   if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
 function clickSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.04);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
@@ -2816,10 +2821,10 @@ function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+op
     row('sfx','Sound effects',LEVELS)+row('music','Music',LEVELS)+row('voice','Voices',LEVELS)+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;if(MENU.started&&!confirm('Changing the graphics reloads the game. You will carry on from your last save. Change it anyway?'))return;saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();return;}
+  if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;const go=()=>{saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();};if(MENU.started)askBox('Changing the graphics reloads the game. You will carry on from your last save.',go,'Change it');else go();return;}
   if(b.dataset.anim){if((b.dataset.anim==='off')!==reduce)animChoose(b.dataset.anim);return;}
   if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;SET[k]=k==='film'?v==='true':+v;saveSet();applySet();clickSnd();drawOptions();}});
-function animChoose(v){if(MENU.started&&!confirm('Changing this reloads the game. You will carry on from your last save. Change it anyway?'))return;saveGame();store.set('ev_anim',v);location.reload();}
+function animChoose(v){const go=()=>{saveGame();store.set('ev_anim',v);location.reload();};if(MENU.started)askBox('Changing this reloads the game. You will carry on from your last save.',go,'Change it');else go();}
 // the device has animations switched off: say so once on the menu, and offer to turn them on for this game only
 function animNote(){let n=$('animNote');if(!devCalm||animSet||n)return;n=document.createElement('div');n.id='animNote';n.innerHTML='<span>Your device has animations switched off.</span><button type="button">Turn them on here</button><button type="button">Keep off</button>';$('menu').appendChild(n);const B=n.querySelectorAll('button');B[0].addEventListener('click',()=>animChoose('on'));B[1].addEventListener('click',()=>{store.set('ev_anim','off');n.remove();});}
 function applySet(){if(acMaster)acMaster.gain.value=SET.sfx;if(typeof DSONG!=='undefined')DSONG.volume=Math.min(1,0.85*SET.music);if(VOICE.a)VOICE.a.volume=Math.min(1,SET.voice);document.body.classList.toggle('nofilm',!SET.film);}
@@ -2934,7 +2939,8 @@ function rgShow(i){RG.i=Math.max(0,Math.min(REGIONS.length-1,i));
 function openRegions(){rgBuild();RG.open=true;$('regions').hidden=false;$('menu').classList.add('reg');rgFur();rgShow(0);RG.last=performance.now();cancelAnimationFrame(RG.raf);RG.raf=requestAnimationFrame(rgTick);}
 function closeRegions(){if(!RG.open)return;RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');if(!reduce){MENU.zoomTo(1,0);MENU.zoomTo(0,0.9);}const b=MI()[0];if(b){mSel(b);b.focus();}}
 function rgPlay(i){const r=REGIONS[i];if(!r)return;if(!r.ready){const c=document.querySelector(`.rgCard[data-i="${i}"] .rgLock`);if(c){c.animate([{transform:'none'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:260});}return;}
-  clickSnd();if(r.play()===false)return;RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');}
+  clickSnd();if(r.play()===false)return;rgShut();}
+function rgShut(){RG.open=false;cancelAnimationFrame(RG.raf);$('regions').hidden=true;$('menu').classList.remove('reg');}
 function rgKey(e){const k=e.key;
   if(k==='ArrowRight'||k==='d'){e.preventDefault();rgShow(RG.i+1);}
   else if(k==='ArrowLeft'||k==='a'){e.preventDefault();rgShow(RG.i-1);}
@@ -5237,6 +5243,22 @@ const HUD2=(()=>{const el=(t,id,html,cls)=>{const e=document.createElement(t);if
   addEventListener('pointerdown',e=>{if(!e.target.closest('#clock'))pageSet(false);});
   for(const b of[tab,board])b.addEventListener('click',e=>{e.stopPropagation();audioOn();clickSnd();if(chapter==='free')toggleTasks(true);else boardDrop();});
   return {mid,tab,board,page,pop,pageSet,t:0};})();
+// ---------- full screen: hides the browser's own bars. The button sits beside the clock, and in the corner of the main menu ----------
+const FS=(()=>{const d=document,r=d.documentElement,rq=r.requestFullscreen||r.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
+  const on=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),can=!!rq&&(d.fullscreenEnabled??d.webkitFullscreenEnabled)!==false;
+  const b=d.createElement('button');b.type='button';b.id='fsBtn';b.hidden=!can;d.body.appendChild(b);
+  const draw=()=>{b.innerHTML=uiIcon(on()?'small':'full');b.setAttribute('aria-label',on()?'Leave full screen':'Full screen');b.title=on()?'Leave full screen':'Full screen';};
+  const no=()=>{if(!on())tip('This browser did not allow full screen');};
+  // while it is on, Esc still closes the game's own panels on a computer: hold Esc to leave full screen
+  const go=()=>{try{const p=rq.call(r,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape']).catch(()=>{});},no);}catch(e){no();}};
+  const out=()=>{try{const p=ex.call(d);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&on()&&d.pointerLockElement){e.stopImmediatePropagation();d.exitPointerLock();}},true);   // Esc still gives the mouse back
+  b.addEventListener('click',e=>{e.stopPropagation();audioOn();clickSnd();on()?out():go();b.blur();});
+  for(const ev of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(ev,()=>{draw();dispatchEvent(new Event('resize'));});
+  // changing the graphics or the animations reloads the page, and a reload always leaves full screen: the next tap brings it back
+  addEventListener('pagehide',()=>{if(on())ss.set('ev_fs','1');});
+  if(can&&ss.get('ev_fs')){ss.set('ev_fs','');addEventListener('click',e=>{if(!on()&&!e.target.closest('#fsBtn'))go();},{once:true,capture:true});}
+  draw();return {on,can,b};})();
 // the small board drops with the task on it, swings, and goes back up after five seconds
 function boardDrop(){if(typeof HUD2==='undefined')return;HUD2.board.classList.remove('down');void HUD2.board.offsetWidth;HUD2.board.classList.add('down');HUD2.t=5;}
 function boardUp(){HUD2.board.classList.remove('down');HUD2.t=0;}

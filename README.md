@@ -57,6 +57,7 @@ In the captain's cabin, tap the captain to make him laugh.
 | Top left | A square minimap that turns with you. Tap it and it flies up and grows into the full map, with your tasks beside it |
 | Top middle | The task board. It drops down on its chains when your task changes and goes back up after five seconds. Pop-ups show here too |
 | Top right | One board with the time, the sun or moon, sunrise and sunset, and a black gear. The gear opens a drawer with View and Menu |
+| Beside the clock | The full screen button. It hides the browser's own bars, and pressing it again brings them back. It is in the corner of the main menu too. A browser that cannot do full screen, such as Safari on an iPhone, does not show it |
 | Bottom right | The item wheel. Tap it and it grows into the whole bag |
 
 A gold **!** over someone means a new quest, and a gold **?** means you have what they asked for. The yellow badge on the map is where to go next.
