@@ -20,7 +20,11 @@ const AUTOLOW=matchMedia('(pointer:coarse)').matches||/Android|Mobi|iPad|Harmony
 const LITE=GFXQ?GFXQ==='low':GFXS?GFXS==='low':AUTOLOW;
 window.__gfx={lite:LITE,mode:GFXQ||GFXS||'auto',set(m){store.set('ev_gfx',m);}};
 // player settings from the Options menu (sound, music, voices, film look), kept on this device
-const SET=Object.assign({sfx:1,music:1,voice:1,film:true},(()=>{try{return JSON.parse(store.get('ev_set')||'{}');}catch(e){return {};}})());
+const MUSIC0=0.39;   // how loud the music is until somebody moves the slider
+const SET=Object.assign({sfx:1,music:MUSIC0,voice:1,film:true},(()=>{try{return JSON.parse(store.get('ev_set')||'{}');}catch(e){return {};}})());
+// settings saved before the slider hold the old start value, 1. That goes to the new one; Off and Low were chosen, so they stay
+if(!SET.mv){if(SET.music===1)SET.music=MUSIC0;SET.mv=1;}
+if(!(SET.music>=0&&SET.music<=1))SET.music=MUSIC0;
 const saveSet=()=>store.set('ev_set',JSON.stringify(SET));
 let renderer=null,lastErr=null;
 for(const opt of(LITE?[{antialias:false,powerPreference:'low-power'},{antialias:false,powerPreference:'low-power',precision:'mediump'}]:[{antialias:devicePixelRatio<2},{antialias:false},{antialias:false,powerPreference:'low-power',precision:'mediump'}])){
@@ -2816,10 +2820,12 @@ function playRegion1(sure){if(MENU.started||loadSave()){if(!sure){askBox('Start 
     MENU.wiping=true;clearSave();if(MENU.started){ss.set('ev_new','1');location.reload();return;}MENU.wiping=false;}
   if(!store.get('ev_cfg')){creatorMode='first';$('sail').textContent='Set sail';setStage('creator');return;}startGame();}
 function clickSnd(){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.04);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.12);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+0.13);}catch(e){}}
-const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']];
+const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']],volText=()=>SET.music<=0?'Off':Math.round(SET.music*100)+'%';
+// the music slider: you hear the change while you drag
+$('mpB').addEventListener('input',e=>{const s=e.target;if(s.id!=='musVol')return;audioOn();SET.music=s.value/100;s.style.setProperty('--v',s.value+'%');$('musVolT').textContent=volText();s.setAttribute('aria-valuetext',volText());saveSet();applySet();musVol(.05);});
 function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+opts.map(([v,t])=>`<button type="button" class="chip" data-set="${k}" data-v="${v}" aria-pressed="${String(SET[k])===v}">${t}</button>`).join('')+'</div>';
   panel('Options',`<h4>Graphics</h4><div class="row"><button type="button" class="chip" data-gfx="low" aria-pressed="${LITE}">Low (faster)</button><button type="button" class="chip" data-gfx="high" aria-pressed="${!LITE}">High (prettier)</button></div>`+
-    row('sfx','Sound effects',LEVELS)+row('music','Music',LEVELS)+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
+    row('sfx','Sound effects',LEVELS)+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;const go=()=>{saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();};if(MENU.started)askBox('Changing the graphics reloads the game. You will carry on from your last save.',go,'Change it');else go();return;}
@@ -5370,7 +5376,7 @@ const ADMC={
   save:['Save',()=>{saveGame();actionbar('Saved');}],load:['Load',()=>{location.reload();}],
   tasks:['Finish tasks',()=>{const q=QUIET;QUIET=true;TASKS.forEach(t=>{if(t.state!=='done'){t.state='done';t.got=t.need;}});QUIET=q;drawTasks();refreshObj();actionbar('Tasks done');}],quest:['Next quest step',admQuest],
   freeze:['Freeze',()=>{ADM.freeze=!ADM.freeze;},()=>ADM.freeze],ghost:['Invisible',()=>{ADM.ghost=!ADM.ghost;},()=>ADM.ghost],tag:['Creator tag',()=>admTag(!ADM.tag),()=>!!ADM.tag],clear:['Clear all',admClear],
-  disco:['Disco',()=>{if(DISCO.on)endDisco();else{DISCO.cool=0;startDisco(cubs[0]);}},()=>DISCO.on],mute:['Mute',()=>{const m=SET.sfx>0;SET.sfx=m?0:1;SET.music=m?0:1;SET.voice=m?0:1;saveSet();applySet();},()=>SET.sfx<=0]};
+  disco:['Disco',()=>{if(DISCO.on)endDisco();else{DISCO.cool=0;startDisco(cubs[0]);}},()=>DISCO.on],mute:['Mute',()=>{const m=SET.sfx>0;if(m)SET.was=[SET.sfx,SET.music,SET.voice];[SET.sfx,SET.music,SET.voice]=m?[0,0,0]:SET.was||[1,MUSIC0,1];saveSet();applySet();},()=>SET.sfx<=0]};
 {const put=[['penguin','Penguin'],['clone','Clone me'],['snowman','Snowman'],['lantern','Lantern'],['crate','Crate'],['flag','Flag']];for(const [k,l] of put)ADMC['put_'+k]=[l,()=>admPut(k)];
   FOGS.forEach(([l],i)=>ADMC['fog_'+i]=[l,()=>{ADM.fog=i;},()=>ADM.fog===i]);FOGCS.forEach(([l],i)=>ADMC['fogc_'+i]=[l,()=>{ADM.fogC=i;if(!ADM.fog)ADM.fog=1;},()=>ADM.fog>0&&ADM.fogC===i]);
   SAYT.forEach((t,i)=>{ADMC['al_'+i]=[t,()=>admSend('alert',i)];ADMC['no_'+i]=[t,()=>admSend('notice',i)];});for(const n of[10,30,60])ADMC['cd_'+n]=[n+' s',()=>admSend('count',n)];
@@ -5563,9 +5569,11 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(NIGHT.k>.5)return [MUS.turn%2?'night':'stars',.75,1];
   return [MUS.turn%2?'valley':'steps',.66,1];}
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
+const musTalk=()=>VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended||ROBO.u||ROBO.nodes.length||CRT.say>0;
+function musVol(slow){if(!ac)return;const t=musTalk();musOut().gain.setTargetAtTime(SET.music*(t?.36:1)*1.15,ac.currentTime,slow||(t?.12:.5));}   // quieter while somebody speaks
 function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performance.now(),dt=Math.min(1,(now-(MUS.last||now))/1000);MUS.last=now;if(ac.state!=='running')return;
   if(!MUS.on.asked){MUS.on.asked=1;if(musWorker())for(const n of mathsSound('names').fx)MUS.w.postMessage(['fx',n,MSR]);}
-  const talkN=VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended||ROBO.u||ROBO.nodes.length||CRT.say>0,v=SET.music*(talkN?.36:1)*1.15;musOut().gain.setTargetAtTime(v,ac.currentTime,talkN?.12:.5);
+  musVol();
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
   const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
   if(!w){if(MUS.cur)musStop(1);return;}
