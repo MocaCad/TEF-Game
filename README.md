@@ -10,7 +10,7 @@ The game runs in any modern browser (tested on a Huawei MatePad in Edge). Nothin
 
 ## The main menu
 
-The game opens on a little blocky Earth turning in space. Press **Start** and the camera dives down to Antarctica.
+The game opens on a little blocky Earth turning in space. Press **Start** and the camera dives at it: the Earth turns its white south side to you, you fall through the clouds, and the region cards come up out of them. With **Continue** you drop all the way down to where your voyager is standing.
 
 - **Start** begins a new game on the region screen: one card per region (The Snow Areas, The Forest Areas, The Tropical Areas, The Desert Areas), with the next region peeking in from the side. Swipe, tap the arrows or use the arrow keys to look around, and press **Play** to set sail (the first time, you make your voyager first). Only The Snow Areas (Antarctica) is playable so far. Once you have played, **Continue** carries straight on from your save, and **Start again** opens the region screen for a brand-new voyage (it asks before wiping your save). While you play, the **Menu** button pauses the game.
 
@@ -18,7 +18,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices and the film look (grain and vignette).
+- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -27,7 +27,7 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 |---|---|---|
 | Move | W A S D or arrow keys | Joystick, bottom left (only shows on touch screens) |
 | Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too. Leave it for a few seconds and the camera goes back behind you | Drag on the screen |
-| Change the camera: behind you or first person | V, or the View button | Page button, top right, then View |
+| Change the camera: behind you or first person | V, or the View button | The black gear on the clock board, top right, then View |
 | Talk | E or Enter | Talk button |
 | Pet a penguin | Space | Pet button |
 | Swim | Walk into the water (get out before the Warmth bar runs out!) | Same, with the joystick |
@@ -38,10 +38,11 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | Task board | J | Tap TASKS, top middle |
 | Pick an item on the wheel | 1 to 9, or scroll the mouse | Swipe the wheel, or tap an item |
 | Go into a house | Walk through its door | Same, with the joystick |
-| Pause / main menu | Page button, top right, then Menu | Same |
+| Pause / main menu | The black gear on the clock board, top right, then Menu | Same |
 | Climb the ice (in the rescue) | W and S to climb, A and D to move sideways | Joystick |
 | Dodge falling ice | Hold Q to dodge left, E to dodge right | Press and hold the round button |
 | Tie a rope, fix things | Hold Space or E | Press and hold the round button |
+| Tune the radio (last quest) | Left and right arrows, or A and D | Turn the dial with your finger, or hold the arrow buttons |
 | Use the item in your hand (eat, feed, ride, cut a hole...) | Q | Use button |
 | Move things in the bag | Drag an item to another slot, or click it and then click where it goes | Tap an item, then tap where it goes (or drag it) |
 | Trade | E at any market stall | Trade button at a stall |
@@ -53,9 +54,9 @@ In the captain's cabin, tap the captain to make him laugh.
 
 | Where | What it is |
 |---|---|
-| Top left | A tilted square minimap that turns with you. Tap it and it opens into the full map, with your tasks beside it |
+| Top left | A square minimap that turns with you. Tap it and it flies up and grows into the full map, with your tasks beside it |
 | Top middle | The task board. It drops down on its chains when your task changes and goes back up after five seconds. Pop-ups show here too |
-| Top right | A clock board with the time, sunrise and sunset, and a page button that holds View and Menu |
+| Top right | One board with the time, the sun or moon, sunrise and sunset, and a black gear. The gear opens a drawer with View and Menu |
 | Bottom right | The item wheel. Tap it and it grows into the whole bag |
 
 A gold **!** over someone means a new quest, and a gold **?** means you have what they asked for. The yellow badge on the map is where to go next.
@@ -123,13 +124,15 @@ The colony is busy, but nobody walks through anybody: penguins step round each o
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a voice of its own. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the green flag, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+
+The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
 | Quest | Kind | What you do |
 |---|---|---|
-| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the table by the market |
-| The penguins' problems | Side | Pump up the buoy at the chicks' slide, patch three igloos, feed two hungry fishers, and send five lost chicks back to the crèche |
-| Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, then fix the radio inside the station to hear from TEF Headquarters |
+| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the long table by the market and ring the bell. The whole colony comes running, and so does somebody who never leaves his igloo |
+| The penguins' problems | Side | Pump up the buoy at the end of the chicks' slide, press snow blocks into the holes of three igloos, feed two hungry fishers, and find five lost chicks. Walk up to a chick and it follows you: lead them home to the crèche in a line |
+| Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn the dial on the TEF computer until the two waves match. You may hear a few others on the way to TEF Headquarters |
 
 More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
 
@@ -160,12 +163,13 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `models/` | Snow and gravel blocks, wreck props and the old sailing ship, as glTF |
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
 | `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
-| `voice/` | Voice recordings for the dialogue (see `voice/README.md`) |
+| `voice/` | Voice recordings for the dialogue (see `voice/README.md`). The TEF computer's lines are already in there |
 | `audio/` | Music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits
 
 - 3D engine: [three.js](https://threejs.org) r128, MIT licence (see `lib/LICENSE-three.js.txt`)
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
+- The TEF computer's and TEF Headquarters' voices: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
 - Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font Licence
 - Story, characters, penguin town and code: MocaCad, built with Claude

@@ -22,7 +22,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 130 |
+| The voyager (girl) | 132 |
 | The Captain | 7 |
 | The Great Emperor | 2 |
 | The Elder | 9 |
@@ -30,8 +30,8 @@ Players can turn voices down or off in Options > Voices.
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| TEF Station (the computer) | 12 |
-| TEF Headquarters (on the station radio) | 3 |
+| TEF Station (the computer) | 14, already recorded |
+| TEF Headquarters (on the station radio) | 3, already recorded |
 | Penguin mother | 4 |
 | Penguin father | 3 |
 | The shadow (a dark polar bear) | 1 |
@@ -94,12 +94,14 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 
 ## The TEF Station
 
-The old computer inside the TEF Station speaks as **TEF Station**. Until someone records it, the game makes its own computer voice, so these lines are never silent. Record them flat and a little robotic, or skip them. Each quest's lines are named after the quest. When the radio is fixed, **TEF Headquarters** speaks over it. The voyager's answers follow the same rule as everywhere else: `girl_` plus the line's name plus the answer number. The "Go on..." button is silent.
+The old computer inside the TEF Station speaks as **TEF Station**. Its lines, and the ones from Headquarters, are already in this folder: a friendly woman's computer voice, made with Kokoro (an open text-to-speech model, Apache 2.0). If a friend wants to be the computer instead, upload a file with the same name and it takes the place of that line. Each quest's lines are named after the quest. When the radio is fixed, **TEF Headquarters** speaks over it. The voyager's answers follow the same rule as everywhere else: `girl_` plus the line's name plus the answer number. The "Go on..." button is silent.
 
 | File name | Who | Line |
 |---|---|---|
 | `station_locked.mp3` | TEF Station | [bright] [encouraging] TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us. |
 | `girl_station_locked_1.mp3` | Voyager | [eager] [polite] Will do! |
+| `station_wait.mp3` | TEF Station | [playful] [encouraging] You still have a job to finish, voyager. Your task board shows you the next step! |
+| `girl_station_wait_1.mp3` | Voyager | [caught out] [determined] On it! |
 | `station_empty.mp3` | TEF Station | [proud] [friendly] Great work, voyager! New quests are on their way to the station. Check back soon. |
 | `girl_station_empty_1.mp3` | Voyager | [cheerful] [friendly] See you soon! |
 | `girl_look_questkiosk.mp3` | Voyager (tap line) | [curious] [eager] An old computer! And it's talking. I wonder what it needs help with. |
@@ -121,6 +123,8 @@ The old computer inside the TEF Station speaks as **TEF Station**. Until someone
 | `q_radio_intro_2.mp3` | TEF Station | [focused] [determined] We need three parts: an antenna from the old wreck by the bay, a battery that rolled into the ice cave, and a coil of wire from the builders' ice pile. |
 | `girl_q_radio_intro_2_1.mp3` | Voyager | [serious] [determined] I'll do it! |
 | `girl_q_radio_intro_2_2.mp3` | Voyager | [apologetic] [unsure] Not now |
+| `q_radio_tune_1.mp3` | TEF Station | [thrilled] [encouraging] The parts fit! Now turn my dial slowly, and listen for Headquarters. I know you can find them. |
+| `girl_q_radio_tune_1_1.mp3` | Voyager | [excited] [focused] I'm listening! |
 | `q_radio_outro_1.mp3` | TEF Headquarters | [astonished] [hopeful] This is TEF Headquarters. We hear you! Voyager, is that you? |
 | `girl_q_radio_outro_1_1.mp3` | Voyager | [overjoyed] [relieved] Yes! It's me! |
 | `q_radio_outro_2.mp3` | TEF Headquarters | [relieved] [reassuring] We've found you on the map: you're in the Valley of Emperors, on the coast of Antarctica. The Earth Voyager rode out the storm and is safe at sea. |
