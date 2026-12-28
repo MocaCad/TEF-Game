@@ -421,7 +421,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 39.1 &middot; Signal Found</div>
+  <div id="mVer">Version 40 &middot; Maths Music</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -561,6 +561,11 @@ body[data-stage=play] #buffs{display:flex}body.talking #buffs,body.pov #buffs{vi
 #mpB{flex:1;overflow-y:auto;padding-right:6px;touch-action:pan-y}
 #mpB h4{margin:14px 0 6px;color:#ffe680;font-size:16px;text-shadow:var(--ol1)}
 #mpB .sub{color:#cfd6ff;font-size:14px}
+#mathG{display:block;width:100%;height:min(210px,30vh);border:2px solid var(--te);border-radius:10px;background:#0d1330}
+#mathF{margin:10px 0 2px;color:#fff;font-size:17px;font-weight:700;text-align:center;line-height:1.3;overflow-wrap:anywhere}#mathN{text-align:center;margin:0 0 4px;min-height:2.6em}
+#mpB [data-maths]{margin-top:8px}
+.mathTop{position:sticky;top:0;z-index:1;background:#1b2054;padding-bottom:4px;box-shadow:0 8px 10px -6px rgba(8,10,40,.7)}
+@media (max-height:540px) and (orientation:landscape){#mPanel .mp:has(.mathTop){width:min(820px,94vw);max-height:86vh;padding:8px 16px}#mpB:has(.mathTop){display:grid;grid-template-columns:1fr 1fr;gap:14px;overflow:hidden}.mathTop{position:static;box-shadow:none;background:none}.mathL{overflow-y:auto;min-height:0;touch-action:pan-y}#mathG{height:min(170px,42vh)}.mp:has(.mathTop) #mpBack{margin-top:6px;min-height:40px;padding-block:4px}}
 #mpBack{margin-top:12px;align-self:center;min-width:180px}
 .crd{text-align:center}.crl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:center;margin:10px auto 4px;padding:14px 18px;background:#fff;border-radius:12px;max-width:440px}.crl img{height:74px;width:auto;max-width:46%}.crd .ct{color:var(--tg);font-size:22px;margin:4px 0 6px;text-shadow:var(--ol1)}.crd h4{color:#a9d4ff!important}.crd p{margin:3px 0;font-size:17px}
 #menuBtn{margin-left:auto}
@@ -748,7 +753,7 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=39.1"></script>
+<script src="game.js?v=40"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
