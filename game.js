@@ -5384,14 +5384,14 @@ function adminTick(dt){if(ADM.fog>0&&!curRoom){const [n,f]=FOGD[ADM.fog];scene.f
 function mathsSound(kind,name,SR){
   const PI2=Math.PI*2,{sin,cos,tan,exp,abs,floor,round,tanh,sqrt,pow,min,max,log}=Math,mod=(a,b)=>a-b*floor(a/b),hz=m=>440*pow(2,(m-69)/12);
   let seed=0;const rnd=()=>{const v=sin(++seed*12.9898)*43758.5453;return (v-floor(v))*2-1;};   // the maths "random": the fraction part of a huge sine
-  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],pent:[0,2,4,7,9],mpent:[0,3,5,7,10]};
+  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],pent:[0,2,4,7,9],mpent:[0,3,5,7,10]};
   let N=1,L,R,SL,SRv,B=1,TR=[];   // loop length in samples, left and right, what goes to the room, seconds in a beat
   const add=(i,v,l,r,w)=>{i%=N;L[i]+=v*l;R[i]+=v*r;SL[i]+=v*l*w;SRv[i]+=v*r*w;};
   const pan=p=>[cos((p+1)*Math.PI/4)*1.3,sin((p+1)*Math.PI/4)*1.3];
   // a struck note: each overtone is one line of maths that rings and dies by itself, s = 2r*cos(w)*s1 - r*r*s2
-  function struck(P,beat,dur,m,g,p,w,tail=0.35){const i0=round(beat*B*SR),[l,r]=pan(p),hold=dur*B,n=floor((hold+tail)*SR),k=pow(hz(m)/262,0.45),rel=exp(-1/(SR*tail/4)),n0=floor(hold*SR),at=floor(SR*0.004);const S=P.filter(q=>q[0]*hz(m)<SR*0.45).map(([o,a,d])=>{const W=PI2*o*hz(m)/SR,rr=exp(-d*k/SR);return [2*rr*cos(W),rr*rr,sin(W)*a*rr,0];});
+  function struck(P,beat,dur,m,g,p,w,tail=0.35,atk=0.004){const i0=round(beat*B*SR),[l,r]=pan(p),hold=dur*B,n=floor((hold+tail)*SR),k=pow(hz(m)/262,0.45),rel=exp(-1/(SR*tail/4)),n0=floor(hold*SR),at=floor(SR*atk);const S=P.filter(q=>q[0]*hz(m)<SR*0.45).map(([o,a,d])=>{const W=PI2*o*hz(m)/SR,rr=exp(-d*k/SR);return [2*rr*cos(W),rr*rr,sin(W)*a*rr,0];});
     let e=1;for(let i=0;i<n;i++){let v=0;for(const s of S){const y=s[2];v+=y;s[2]=s[0]*y-s[1]*s[3];s[3]=y;}if(i>n0)e*=rel;add(i0+i,v*g*e*(i<at?i/at:1)*(i>n-200?(n-i)/200:1),l,r,w);}}
-  const PIANO=[[1,1,1.5],[2,.42,2.4],[3,.17,3.9],[4,.08,5.6],[5.02,.04,8]],KALIMBA=[[1,1,4.2],[3,.16,9],[4.2,.10,15],[2,.12,6]],BELL=[[1,1,1.0],[2.76,.34,2.1],[5.4,.13,3.6],[2,.14,1.6]],BASS=[[1,1,1.1],[2,.4,2.2],[3,.16,4]];
+  const PIANO=[[1,1,1.5],[2,.42,2.4],[3,.17,3.9],[4,.08,5.6],[5.02,.04,8]],KALIMBA=[[1,1,4.2],[3,.16,9],[4.2,.10,15],[2,.12,6]],FELT=[[1,.62,1.15],[1.0022,.42,.8],[2,.30,2.1],[3,.10,3.6],[4,.035,5.5]],GLASS=[[1,1,2.4],[2.003,.16,3.6],[4,.07,8]],BELL=[[1,1,1.0],[2.76,.34,2.1],[5.4,.13,3.6],[2,.14,1.6]],BASS=[[1,1,1.1],[2,.4,2.2],[3,.16,4]];
   // a sung or chip note: the pitch falls onto the note from 2.5 semitones above, 2.5*exp(-18t), then a slow vibrato
   function tone(beat,dur,m,g,p,w,o={}){const i0=round(beat*B*SR),[l,r]=pan(p),n=floor((dur*B+0.09)*SR),n0=dur*B*SR,sc=o.scoop??2.5,vb=o.vib??0.16,dr=o.drive??2.2,fl=o.flute;let th=0,e=0;const a=1/(SR*(o.at||0.005)),rl=exp(-1/(SR*0.02));
     for(let i=0;i<n;i++){const t=i/SR,y=m+sc*exp(-18*t)+vb*sin(PI2*5.4*t)*min(1,max(0,t*3-0.5));th+=PI2*hz(y)/SR;e=i<n0?min(1,e+a)*(1-(o.fade||0.35)/SR):e*rl;const s=sin(th);add(i0+i,(fl?s+0.2*sin(2*th)+0.05*sin(3*th):tanh(dr*s)*0.8)*g*e*(i>n-60?(n-i)/60:1),l,r,w);}}
@@ -5445,6 +5445,26 @@ function mathsSound(kind,name,SR){
     market:{bpm:116,beats:64,root:60,room:[.7,.22],echo:.12,ch:[0,4,0,4,3,0,4,0,5,2,3,0,1,4,0,0],play({D,G,c,tri}){
       line('4 - 4 5 4 2 0 - | 1 - 3 - 4 . . - | 4 - 4 5 7 5 4 2 | 3 - 1 - 4 . . - | 5 - 5 7 5 3 5 - | 4 - 4 5 4 2 4 - | 3 2 1 - 4 3 1 - | 0 - 2 - 0 . - - | 9 - 7 - 5 7 9 - | 8 - 6 - 4 6 8 - | 7 - 5 - 3 5 7 - | 4 5 4 2 0 - - - | 3 - 5 - 8 . 7 5 | 6 - 4 - 8 . 6 4 | 7 - 4 - 2 4 7 - | 7 . . - - - 4 -',2,(b,l,d)=>{const sw=b%1?.12:0;tone(b+sw,l*.8,D(d,0),.15,.1,.25,{drive:2.4});struck(KALIMBA,b+sw,l,D(d,1),.10,-.2,.3,.3);G(1,b+sw,l*.8,D(d,0));});
       for(let b=0;b<64;b++){const r=c(b),lo=D(r+(b%2?4:0),-2);struck(BASS,b,.7,lo<36?lo+12:lo,.28,0,.05);G(2,b,.6,lo<36?lo+12:lo);flick(b+.56,.3,tri(r).map(d=>D(d,-1)),.085,-.35,.2);G(0,b+.56,.3,D(r+2,-1));hat(b+.56,.10);if(b%2)snare(b,.07);if(b%4===0)kick(b,.28);}}},
+    // a slow piano in an empty valley. Every note lands a hair late and a little softer or louder, t = x + 0.02(1 + sin(7x)), so it sounds played, not typed
+    steps:{bpm:70,beats:96,root:53,room:[.9,.7],echo:.22,vol:.85,ch:[0,2,3,3,5,4,3,4,0,2,3,3,5,4,3,4,3,4,2,5,1,3,0,4],play({D,G,c,tri}){
+      const late=x=>x+.02*(1+sin(7*x)),soft=x=>.82+.18*sin(x*2.3+1),low=(d)=>{const m=D(d,-1);return m<41?m+12:m;};
+      const hand=[[0,0],[1.5,4],[2.5,7],[3.5,9]];for(let b=0;b<96;b+=4){const r=c(b),n=low(r);hand.forEach(([o,d],i)=>{if(b<32&&i===3)return;const m=i?D(r+d,n>D(r,-1)?0:-1):n;struck(FELT,late(b+o),4-o,m,(i?.17:.27)*soft(b+o),-.25+i*.12,.5,1.8,.010);G(i?0:2,b+o,i?1:2.5,m);});}
+      const M='- - 2 . 4 . 7 . | 6 . . . 4 . . . | 5 . 4 . 2 . . . | 0 . . . . . - - | - - 4 . 7 . 9 . | 8 . . . 6 . . . | 7 . 5 . 4 . . . | 4 . . . . . - - | '
+        +'- - 2 . 4 . 7 . | 6 . . 4 . . 8 . | 9 . 7 . 5 . 4 . | 7 . . . . . - - | - - 4 . 7 . 9 . | 11 . . . 8 . 6 . | 7 . 9 . 11 . 9 . | 8 . . . . . . . | '
+        +'9 . . . 12 . 11 . | 11 . . . 8 . 6 . | 8 . 9 . 11 . 8 . | 9 . . . 7 . . . | 8 . 7 . 5 . 3 . | 5 . . . 7 . 5 . | 4 . . . 2 . . . | 1 . . . . . - -';
+      line(M,2,(b,l,d)=>{struck(FELT,late(b),l+1,D(d,1),.34*soft(b*1.7),.14,.6,2,.009);if(b>=64)struck(FELT,late(b),l+1,D(d,0),.13,-.05,.5,2,.010);G(1,b,l,D(d,1));});
+      for(let b=32;b<96;b+=4){const k=pow(sin(Math.PI*(b-28)/72),1.2);pad(b,4,[...tri(c(b)).map(d=>D(d,0)),D(c(b)+4,1)],.052*k,.6,.14);}                                                                    // the air fills up and empties again: sin(pi x)
+      for(let k=0;k<64;k++){const x=32+k;if(mod(5*k,8)<2){const d=c(x)+2*mod(3*k,4);struck(BELL,x+.5,2,D(d,2),.038*sin(Math.PI*(x-30)/68),.7*sin(k),1,1.6,.006);G(3,x+.5,.4,D(d,2));}}}},
+    // two lines on the same chord: one counts to five, the other to three. They only line up again every seven and a half beats
+    stars:{bpm:96,beats:128,root:54,sc:'dor',room:[.86,.5],echo:.42,vol:.95,ch:[0,0,3,3,6,6,2,4,0,0,3,3,6,6,2,4,2,6,0,3,2,6,4,4,0,0,3,3,6,6,2,4],play({D,G,c,tri}){
+      const up=(x,a,b,q)=>max(0,min(1,(x-a)/q,(b-x)/q)),A=[0,4,7,9,11],B3=[2,7,4];
+      for(let k=0;k<512;k++){const x=k/4,d=c(x)+A[mod(k,5)],v=.115+.035*sin(Math.PI*x/16);struck(GLASS,x,.6,D(d,0),v*(k%5?1:1.25),-.45+.12*mod(k,5),.5,.7,.007);G(0,x,.22,D(d,0));                                                           // y1 = c(mod(4x, 5))
+        const w=up(x,28,124,8);if(w>0&&k%2===0){const e=c(x)+B3[mod(k/2,3)];struck(KALIMBA,x,.8,D(e,1),.15*w,.5*cos(k*.7),.6,.5,.005);G(3,x,.3,D(e,1));}}                                                                                                                                  // y2 = c(mod(2x, 3))
+      for(let b=0;b<128;b+=4){const r=c(b),q=.6+.4*sin(Math.PI*b/128);pad(b,4,[...tri(r).map(d=>D(d,0)),D(r+6,0)],.040*q,.6,.2);const lo=D(r,-2)<37?D(r,-1):D(r,-2),w=up(b+1,32,122,1);if(w)for(const [o,l,g] of[[0,1.4,.34],[1.5,.9,.24],[2.75,1,.26]]){struck(BASS,b+o,l,lo+(o===2.75&&b%8?12:0),g,0,.08,.2,.008);G(2,b+o,l,lo+(o===2.75&&b%8?12:0));}}
+      line('4 . . . 6 . 4 . | 3 . . . 1 . . . | 2 . . . 4 . 7 . | 5 . . . . . - - | 4 . . . 6 . 8 . | 8 . 6 . 3 . . . | 4 . . . 6 . . . | 8 . . . . . - -',2,(b,l,d)=>{tone(b,l*.98,D(d,1),.115,-.1,.7,{flute:1,scoop:.8,vib:.2,at:.07});struck(FELT,b,l+1,D(d,1),.15,.2,.6,1.4,.008);G(1,b,l,D(d,1));},64);
+      line('- - - - 7 . 4 . | 5 . . . . . - - | - - - - 9 . 7 . | 7 . . . . . - - | - - - - 8 . 6 . | 10 . . . . . - - | - - - - 8 . 6 . | 6 . . . 8 . - -',2,(b,l,d)=>{struck(BELL,b,l+1,D(d,1),.11,.25,.8,1.6,.006);G(1,b,l,D(d,1));},32);
+      for(const [b,a,e] of[[96,7,9],[104,9,10],[112,8,6]])curve(b,8,x=>D(a,1)+(D(e,1)-D(a,1))*(.5+.5*tanh((x-5)*1.4))+.2*sin(x*4.4),.045,.2*cos(b),.9,{a:3,r:4});
+      for(let k=0;k<384;k++){const x=32+k/4,w=up(x,48,112,6);if(!w)continue;if(k%16===0||k%16===10)kick(x,.30*w);if(k%16===8)snare(x,.07*w);if(mod(5*k,16)<6)hat(x,.045*w);}}},
     storm:{bpm:120,beats:64,root:50,sc:'min',room:[.84,.4],echo:.2,ch:[0,0,5,5,3,3,4,4,0,0,5,5,3,1,4,4],play({D,G,c,tri}){
       for(let k=0;k<128;k++){const x=k/2,r=c(x),lo=D(r,-1),m=(lo<36?lo+12:lo)+(mod(3*k,8)<3&&k%4===3?12:0);struck(BASS,x,.45,m,k%2?.18:.27,0,.06,.12);G(2,x,.4,m);}
       for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*mod(3*k,4)+(mod(k,16)>11?7:0);struck(KALIMBA,x,.4,D(d,1)-(c(x)===4&&mod(d,7)===6?-1:0),.085+.05*sin(Math.PI*x/16)**2,.5*sin(k*.8),.4,.25);G(0,x,.22,D(d,1));}                          // y = c(x) + 2 mod(3k, 4)
@@ -5502,7 +5522,7 @@ function mathsSound(kind,name,SR){
 
 // ---------- the player: which tune, when ----------
 // Tunes are worked out once in a worker, kept as sound (three at a time), and looped. Two tunes swap over by fading.
-var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,play:0,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
+var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,turn:0,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
 const MSR=24000;
 function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[s.L.buffer,s.R.buffer]);};';
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>musGot(e.data);w.onerror=()=>{MUS.dead=true;MUS.w=null;};MUS.w=w;}catch(e){MUS.dead=true;}return MUS.w;}
@@ -5531,16 +5551,16 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(curRoom&&curRoom.kind==='cave')return ['cave',.8,1];
   if(WEA.k==='storm'&&WEA.cur.snow>.3&&!curRoom)return ['storm',.55,0];
   if(!curRoom&&Math.hypot(player.position.x-PLAZA.x,player.position.z-PLAZA.z)<MKR&&NIGHT.k<.6)return ['market',.52,1];
-  if(NIGHT.k>.5)return ['night',.75,1];
-  return ['valley',.6,1];}
-const MKR=26,MQUIET=95,MREST=40;   // near the market · a tune plays about this many seconds, then the valley is quiet for a while
+  if(NIGHT.k>.5)return [MUS.turn%2?'night':'stars',.75,1];
+  return [MUS.turn%2?'valley':'steps',.66,1];}
+const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
 function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performance.now(),dt=Math.min(1,(now-(MUS.last||now))/1000);MUS.last=now;if(ac.state!=='running')return;
   if(!MUS.on.asked){MUS.on.asked=1;if(musWorker())for(const n of mathsSound('names').fx)MUS.w.postMessage(['fx',n,MSR]);}
   const talkN=VOICE.a&&!VOICE.a.paused&&!VOICE.a.ended||ROBO.u||ROBO.nodes.length||CRT.say>0,v=SET.music*(talkN?.36:1)*1.15;musOut().gain.setTargetAtTime(v,ac.currentTime,talkN?.12:.5);
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
-  const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;MUS.play=0;}
+  const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
   if(!w){if(MUS.cur)musStop(1);return;}
-  if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(4);return;}MUS.play+=dt;if(MUS.play>MQUIET){MUS.play=0;MUS.rest=MREST;return;}}
+  if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(4);return;}const m=MUS.cur;if(m&&m.n===key&&ac.currentTime-m.t0>m.len*Math.ceil(MQUIET/m.len)-3.5){musStop(4);MUS.pos={};MUS.rest=MREST;MUS.turn++;MUS.want=(musPick()||[''])[0];return;}}
   if(!musNeed(key))return;
   if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
   if(!MUS.force&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
@@ -5556,7 +5576,7 @@ for(const e of['pointerup','click','keydown','touchend'])addEventListener(e,musW
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{});});
 
 // ---------- Options > Hear the maths: every tune and sound, its graph and its formula ----------
-const TUNEINFO={menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
+const TUNEINFO={steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
   valley:['Valley Morning','Walking in the valley','y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))','Three waves added up, then rounded to the nearest note. It only plays where mod(20x, 16) < 5.'],night:['Southern Lights','Night','y = a + (b − a)(1 + tanh(1.6(x − 6.4)))/2','The high voice slides like the lights in the sky. Bells ring where mod(6x, 8) < 3.'],
   market:['Market Day','The market','y = chord(mod(⌊24x⌋, 3))','One line that jumps between three notes 24 times a beat. Your ear hears a chord.'],storm:['Icequake','Storms and the cracking ice','y = 62 + 5tanh(tan((0.38x)³ / 20))','The siren. The drums are a pitch that drops: 46 + 170e^(−32t).'],
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
