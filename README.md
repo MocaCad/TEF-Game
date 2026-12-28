@@ -18,7 +18,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game.
+- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -137,6 +137,32 @@ The camera tells the story of every quest: it pulls back and shows you where to 
 
 More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
 
+## The music is maths
+
+There are no music files for the voyage. Every tune is a set of functions, and the game works them out into sound on your own device the first time each one is needed.
+
+- **x is time and y is how high the sound is.** Where the graph has a gap, there is silence.
+- **Chords** are one line that jumps between its notes 24 times a beat.
+- **Drums** are a pitch that drops very fast: `46 + 170e^(-32t)`.
+- **Sung notes** start a little high and fall onto their pitch: `+ 2.5e^(-18t)`.
+
+| Tune | Where you hear it | Its formula |
+|---|---|---|
+| Little Blue World | Main menu | `y = c(x) + p(abs(mod(2x, 8) - 4))` |
+| The Captain's Waltz | On the ship | `mod(x, 3) = 0`: bass, else chord |
+| Valley Morning | Walking in the valley | `y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))` |
+| Southern Lights | Night, and the Emperor's igloo | `y = a + (b - a)(1 + tanh(1.6(x - 6.4)))/2` |
+| Market Day | The market | `y = chord(mod(floor(24x), 3))` |
+| Icequake | Storms and the cracking ice | `y = 62 + 5tanh(tan((0.38x)^3/20))` |
+| The Climb | The rescue | `y = c(x) + 2abs(mod(4x, 6) - 3)` |
+| The Big Slide | The slide down to the valley | `y = c(x) + 2floor(4mod(5x/4, 1))` |
+| Crystal Cave | The ice cave | `y = P(round(3.4 + 3sin(10x) + 1.5sin(2x/7)))` |
+| TEF Station | The station | `y = chord(mod(floor(24x), 4))`, and the high beeps spell T E F in Morse code |
+| Dinner Is Ready! | The feast | three steps to every beat |
+| Home Again | The valley comes into view, and the end of the rescue | `y = c(x) + p(3 - abs(mod(3x, 6) - 3))` |
+
+`c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music fades from one tune to the next, gets quieter while somebody speaks, and takes a rest now and then so you can hear the wind.
+
 ## Run it yourself
 
 The game loads its 3D models with web requests, so opening `index.html` straight from your files won't work. It has to come from a web server:
@@ -165,12 +191,13 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
 | `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
 | `voice/` | Voice recordings for the dialogue (see `voice/README.md`). The TEF computer's lines are already in there |
-| `audio/` | Music, such as the song for the secret party (see `audio/README.md`) |
+| `audio/` | Recorded music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits
 
 - 3D engine: [three.js](https://threejs.org) r128, MIT licence (see `lib/LICENSE-three.js.txt`)
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
 - The TEF computer's and TEF Headquarters' voices: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
+- Music and maths sounds: made from functions for this game. The idea comes from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg. The curves `tan(x³/20)` and `sin(8/x)` are after Sound Factory (@Sound-Factory-x8t), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font Licence
 - Story, characters, penguin town and code: MocaCad, built with Claude
