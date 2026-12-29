@@ -66,11 +66,9 @@ A gold **!** over someone means a new quest, and a gold **?** means you have wha
 
 The weather changes by itself: clear skies, clouds, snowfall, mist, rain and blizzards. In a blizzard the colony crowds together and you should look for shelter. In the rain the chicks press up against their mothers, because their down isn't waterproof. On clear nights the southern lights ripple over the bay and shine back from the water.
 
-## Snow, paths and ice
+## Small things you notice
 
-The world is made of blocks, but the snow on them behaves like snow. The wind has pushed it into long ridges, lit on one side and blue on the other. It blows in over the edges of the paths and lies in patches on the stones, and it is trodden down beside them, where the penguins walk. Loose lumps gather along the paths and at the foot of the walls. The paths are paved with slabs of many sizes, so you don't see the same brick twice in a row, and the ponds mirror the sky.
-
-Everybody has a soft shade under their feet, and warm breath shows in the cold. Skates, sleds and the slide throw up little chips of ice, and the view opens up a bit when you go fast (not if your device asks for less motion). At night the lanterns glow warm without turning the snow plain white, and away from them colours fade to blue, as they do for your own eyes. In the ice cave and the Emperor's igloo your steps echo.
+Everybody has a soft shade under their feet, and warm breath shows in the cold. Skates, sleds and the slide throw up little chips of ice, and the view opens up a bit when you go fast (not if your device asks for less motion). In the ice cave and the Emperor's igloo your steps echo.
 
 On **Low** graphics the game draws less detail far away, so it stays smooth on a tablet. **High** adds more glow, shadows and reflections.
 
