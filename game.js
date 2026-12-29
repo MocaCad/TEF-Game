@@ -235,16 +235,15 @@ function uiIcon(k){const R=UIPIX[k];if(!R)return '';let p='';R.forEach((r,j)=>{l
 // low mist, drifting cloud shadows, snow that sparkles, wet ground in the rain, ice that glows from inside,
 // fog that turns gold towards the low sun, and the film look (a soft ACES-style curve, tuned for the cartoon colours).
 // ======================================================================
-const EVU={evPath:{value:null},evDrift:{value:null},evBet:{value:new THREE.Vector4(.86,1,1,1)},evNt:{value:0},evBake:{value:null},evNoise:{value:null},evRip:{value:null},evPano:{value:null},
+const EVU={evBake:{value:null},evNoise:{value:null},evRip:{value:null},evPano:{value:null},
   evB:{value:new THREE.Vector4(0,0,1,1)},evHt:{value:new THREE.Vector2(0,1)},evCam:{value:camera.matrixWorld},evT:{value:0},evGrd:{value:1},
   evSunD:{value:new THREE.Vector3(-0.31,0.83,0.46).normalize()},evFogS:{value:new THREE.Color(0xffb070)},evFogK:{value:0},
   evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in EVU)s.uniforms[k]=EVU[k];};   // every material shares the same live values
 
 const EV_SKYUV=`vec2 evSkyUV(vec3 r){return vec2(atan(r.z,r.x)*.15915494+.5,pow(clamp(asin(clamp(r.y,0.,1.))*.63661977,0.,1.),.6667)*.985+.004);}\n`;
-const EV_GRADE=`uniform float evGrd,evNt;
+const EV_GRADE=`uniform float evGrd;
 vec3 evGrade(vec3 c){if(evGrd<.5)return c;
-  if(evNt>.01){float q=dot(c,vec3(.213,.715,.072));c=mix(c,vec3(q)*vec3(.80,.95,1.28),evNt*.55*(1.-smoothstep(.02,.30,q)));}   // in the dark an eye sees hardly any colour, only blue
   c=(c-.5)*1.24+.5;                                              // contrast
   vec3 u=max(c-.78,0.)*4.545;c=min(c,.78)+.22*u*(.96-u*(.36-u*.055));   // highlights roll off softly, so snow keeps its detail
   vec3 k=max(.05-c,0.)*20.;c=max(c,.05)-.05+.05/(1.+k+.5*k*k);          // and so do the darkest shadows
@@ -290,33 +289,8 @@ THREE.ShaderChunk.fog_pars_fragment=EV_GRADE+`#ifdef USE_FOG
  #else
   uniform float fogNear;uniform float fogFar;
  #endif
- uniform sampler2D evBake,evNoise,evPano,evRip;uniform vec4 evB,evMist,evGr;uniform vec3 evSunD,evFogS,evLamp,evIce,evDay,evAmb;uniform float evT,evFogK,evLampY;
+ uniform sampler2D evBake,evNoise,evPano;uniform vec4 evB,evMist,evGr;uniform vec3 evSunD,evFogS,evLamp,evIce,evDay,evAmb;uniform float evT,evFogK,evLampY;
  ${EV_SKYUV}
- #ifdef EV_GROUND
- uniform sampler2D evPath,evDrift;uniform vec4 evBet;
- // what lies on top of a block. c = the lit colour so far, b = the colour of the material, w = where, d = how far away, r = the direction we look in
- vec3 evTop(vec3 c,vec3 b,vec3 w,float d,vec3 r){
-  #if defined(EV_SNOW)||defined(EV_ROAD)
-   vec2 pd=texture2D(evPath,(w.xz-evB.xy)*evB.zw).rg*4.;   // metres to the edge of a path: x from inside, y from outside
-  #endif
-  #ifdef EV_SNOW
-   vec3 q=texture2D(evDrift,w.xz*evBet.w).rgb;   // x: ridges the wind made, lit on one side and blue on the other. y,z: roughness
-   float tr=clamp((1.-smoothstep(.2,2.6,pd.y))*(.55+.9*q.y),0.,1.)*.75;   // trodden beside the paths
-   vec3 s=mix(vec3(.80,.875,.985),vec3(1.04,1.035,1.02),smoothstep(.22,.70,q.x));s=mix(s,vec3(.86,.90,.95)*(.90+.22*q.z),tr);
-   c*=mix(vec3(1.),s*.955,evBet.x*(.30+.70*smoothstep(75.,12.,d)));
-  #endif
-  #ifdef EV_ROAD
-   vec3 q=texture2D(evNoise,w.xz*.21).rgb,q2=texture2D(evNoise,w.xz*.045+.4).rgb;float n=q.r*.6+q.g*.4;
-   float sn=max(smoothstep(.50,.60,(1.-smoothstep(.0,1.05,pd.x))*.92+(n-.5)*.95),smoothstep(.60,.82,q2.g*.75+n*.38)*.8);   // snow blows in from the sides and lies in patches
-   vec3 l=c/max(b,vec3(.07));c*=.84+.34*q2.r;c=mix(c,l*vec3(.80,.845,.90)*(.93+.12*n),sn*evBet.y);
-  #endif
-  #ifdef EV_POND
-   vec2 q=(texture2D(evRip,w.xz*.05).rg-.5)*.05;vec3 rr=reflect(r,normalize(vec3(q.x,1.,q.y)));   // polished ice mirrors the sky
-   c=mix(c,texture2D(evPano,evSkyUV(rr)).rgb,(.10+.72*pow(1.-abs(r.y),3.5))*evBet.z);
-  #endif
-  return c;}
- #endif
- vec3 evLampCap(vec3 c){float m=max(c.r,max(c.g,c.b));return m>.70?c*((.70+(m-.70)/(1.+(m-.70)*2.6))/m):c;}   // a lantern never burns the snow to plain white
  vec3 evFogC(vec3 r){return mix(fogColor,evFogS,evFogK*pow(max(dot(r,evSunD),0.),5.));}
  #if defined(EV_GROUND)||defined(TOON)||defined(EV_ICE)
  ${LITE?'varying vec4 evM;':''}
@@ -336,7 +310,6 @@ THREE.ShaderChunk.fog_fragment=LITE?`#ifdef USE_FOG
  #ifdef EV_GROUND
   float evUp=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);vec4 evK=texture2D(evBake,(evW.xz-evB.xy)*evB.zw);   // shade and lantern light for every spot: the ground is made of pieces too big to do it at their corners
   float evL=evLamp.r>.01?evK.g*smoothstep(7.5,1.,abs(evW.y-evLampY)):0.;
-  if(evUp>.5){vec3 q=evW-evCam[3].xyz;float dd=length(q);gl_FragColor.rgb=evTop(gl_FragColor.rgb,diffuseColor.rgb,evW,dd,q/max(dd,.001));}
   gl_FragColor.rgb*=mix(vec3(1.),mix(vec3(.50,.62,.84),vec3(1.),evK.r),evGr.w*(evUp>.5?1.:.6))*evM.rgb;
   if(evGr.z>.01||evGr.y>.01){float up=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);if(up>.5){vec3 evV=evW-evCam[3].xyz;float evD=length(evV);vec3 evR=evV/max(evD,.001);
     if(evGr.z>.01){float pd=smoothstep(.56,.66,texture2D(evNoise,evW.xz*.05).g)*evGr.z;gl_FragColor.rgb*=1.-.16*evGr.z;   // wet snow and puddles that mirror the sky
@@ -351,7 +324,7 @@ THREE.ShaderChunk.fog_fragment=LITE?`#ifdef USE_FOG
   #ifndef EV_GROUND
    float evL=evM.a;
   #endif
-  if(evL>.004)gl_FragColor.rgb=evLampCap(gl_FragColor.rgb+(gl_FragColor.rgb*2.6+.035)*evLamp*evL);
+  gl_FragColor.rgb+=(gl_FragColor.rgb*2.6+.035)*evLamp*evL;
  #endif
  #ifdef EV_ICE
   {float rim=1.-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.);gl_FragColor.rgb+=evIce*(rim*rim*.45+.08);}
@@ -373,7 +346,7 @@ gl_FragColor.rgb=evGrade(gl_FragColor.rgb);`:`#ifdef USE_FOG
   {float up=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
    gl_FragColor.rgb*=mix(vec3(1.),mix(vec3(.50,.62,.84),vec3(1.),evK.r),evGr.w*(up>.5?1.:.6));          // baked shade
    if(evGr.x>.02){float cs=texture2D(evNoise,evW.xz*.0042+evT*vec2(.0045,.0016)).r;gl_FragColor.rgb*=1.-evGr.x*smoothstep(.50,.66,cs);}   // cloud shadows drift by
-   if(up>.5){gl_FragColor.rgb=evTop(gl_FragColor.rgb,diffuseColor.rgb,evW,evD,evR);
+   if(up>.5){
     if(evGr.z>.01){float pd=smoothstep(.56,.66,texture2D(evNoise,evW.xz*.05).g)*evGr.z;gl_FragColor.rgb*=1.-.16*evGr.z;   // wet snow and puddles that mirror the sky
      vec3 rr=reflect(evR,vec3(0.,1.,0.));gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(evPano,evSkyUV(rr)).rgb,pd*(.25+.6*pow(1.-abs(evR.y),3.)));}
     if(evGr.y>.01&&evD<30.){vec2 g=floor(evW.xz*10.);float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);   // glitter in the snow
@@ -383,7 +356,7 @@ gl_FragColor.rgb=evGrade(gl_FragColor.rgb);`:`#ifdef USE_FOG
   gl_FragColor.rgb+=(diffuseColor.rgb*.9+.05)*evAmb*(1.-.8*dot(diffuseColor.rgb,vec3(.3,.59,.11)));   // moonlight on the characters, so nobody is a black shape at night
  #endif
  #if defined(EV_GROUND)||defined(TOON)||defined(EV_ICE)
-  {if(evLamp.r>.01){float ly=evK.g*smoothstep(7.5,1.,abs(evW.y-evLampY));if(ly>.004)gl_FragColor.rgb=evLampCap(gl_FragColor.rgb+(gl_FragColor.rgb*2.6+.035)*evLamp*ly);}}   // lantern light
+  {if(evLamp.r>.01){float ly=evK.g*smoothstep(7.5,1.,abs(evW.y-evLampY));gl_FragColor.rgb+=(gl_FragColor.rgb*2.6+.035)*evLamp*ly;}}   // lantern light
  #endif
  #ifdef EV_ICE
   {vec3 vn=normalize(normal),vv=normalize(vViewPosition);float rim=pow(1.-clamp(abs(dot(vn,vv)),0.,1.),2.5),thru=pow(max(dot(evR,evSunD),0.),3.);   // light scattered inside the ice
@@ -463,7 +436,7 @@ const waterMat=new THREE.ShaderMaterial({fog:true,uniforms:Object.assign(THREE.U
   vertexShader:'#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
   fragmentShader:`#include <fog_pars_fragment>
 #define RS ${LITE?7:15}
-uniform vec3 deep;uniform float rain,choppy;uniform vec2 evHt;
+uniform vec3 deep;uniform float rain,choppy;uniform sampler2D evRip;uniform vec2 evHt;
 float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5453);}
 vec2 drop(vec2 w,float s){vec2 g=floor(w),f=fract(w)-.5;float h=hh(g+s),t=fract(evT*.85+h);vec2 o=f-(vec2(hh(g+s+3.1),hh(g+s+7.7))-.5)*.5;float d=length(o),k=sin((d-t*.42)*46.)*smoothstep(.09,0.,abs(d-t*.42))*(1.-t);return o/max(d,.02)*k;}
 void main(){vec3 V=evW-evCam[3].xyz;float D=length(V);V/=D;vec2 w=evW.xz;float near=1./(1.+D*.02);
@@ -658,12 +631,6 @@ const glacierTex=(()=>{const S=256,cv=document.createElement('canvas');cv.width=
   x.strokeStyle='rgba(110,170,215,.55)';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();let px=Math.random()*S,py=Math.random()*S;x.moveTo(px,py);for(let k=0;k<5;k++){px+=(Math.random()-.5)*60;py+=Math.random()*30;x.lineTo(px,py);}x.stroke();}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
 const topTex=snowTex();topTex.repeat.set(1,1);
-// paving stones: slabs of many sizes, each with its own grey, so the path never shows the same brick twice in a row
-TEXR.road=(()=>{const G=12,P=8,S=G*P,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),u=new Int16Array(G*G).fill(-1);let q=4711,n=0;const R=()=>(q=(q*16807)%2147483647)/2147483647,dot=(c,a,b)=>{x.fillStyle=c;x.fillRect((a+S)%S,(b+S)%S,1,1);};
-  const free=(i,j,w,h)=>{for(let a=0;a<w;a++)for(let b=0;b<h;b++)if(u[((j+b)%G)*G+(i+a)%G]>=0)return false;return true;},SZ=[[3,2],[2,3],[2,2],[2,2],[3,1],[1,2],[2,1],[1,1]];
-  for(let j=0;j<G;j++)for(let i=0;i<G;i++){if(u[j*G+i]>=0)continue;let s=[1,1];for(let t=0;t<7;t++){const c=SZ[(R()*SZ.length)|0];if(free(i,j,c[0],c[1])){s=c;break;}}const [w,h]=s,base=136+R()*30,W=w*P,H=h*P;for(let a=0;a<w;a++)for(let b=0;b<h;b++)u[((j+b)%G)*G+(i+a)%G]=n;n++;
-    for(let a=0;a<W;a++)for(let b=0;b<H;b++){const joint=a===W-1||b===H-1,cut=(a===0||a===W-2)&&(b===0||b===H-2);let v=base+(R()-.5)*11;if(joint||cut)v=R()<.34?188:104+R()*10;else if(a===0||b===0)v+=15;else if(a===W-2||b===H-2)v-=13;else if(R()<.02)v-=16;dot(`rgb(${v*.95|0},${v*1.005|0},${Math.min(255,v*1.085)|0})`,i*P+a,j*P+b);}}
-  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=LITE?2:4;return t;})();
 const TMAT={top:new THREE.MeshLambertMaterial({map:topTex,vertexColors:true}),ice:new THREE.MeshPhongMaterial({map:TEXR.ice,shininess:90,specular:0xcfe8ff,vertexColors:true}),
   path:new THREE.MeshLambertMaterial({map:TEXR.path,vertexColors:true}),road:new THREE.MeshLambertMaterial({map:TEXR.road,vertexColors:true}),glacier:new THREE.MeshLambertMaterial({map:glacierTex,vertexColors:true,emissive:0x34506a}),iceside:new THREE.MeshPhongMaterial({map:TEXR.iceside,vertexColors:true,shininess:70,specular:0xbfe3ff,emissive:0x2a4d72}),cap:new THREE.MeshLambertMaterial({map:TEXR.cap,vertexColors:true,emissive:0x5f6f8c}),rock:new THREE.MeshLambertMaterial({map:TEXR.rock,vertexColors:true,emissive:0x586884})};
 (function buildTerrain(){
@@ -680,7 +647,7 @@ const TMAT={top:new THREE.MeshLambertMaterial({map:topTex,vertexColors:true}),ic
     let w=1;while(i+w<NX&&w<40&&!done[k+w]&&H2[k+w]===h&&MAT[k+w]===m)w++;
     let d=1;outer:while(j+d<NZ&&d<40){for(let q=0;q<w;q++){const kk=(j+d)*NX+i+q;if(done[kk]||H2[kk]!==h||MAT[kk]!==m)break outer;}d++;}
     for(let a=0;a<d;a++)for(let q=0;q<w;q++)done[(j+a)*NX+i+q]=1;
-    const x0=GX0+i,z0=GZ0+j,x1=x0+w,z1=z0+d,y=h/2,s=m===0?SC:m===3?1/12:m===4?1/6:1;
+    const x0=GX0+i,z0=GZ0+j,x1=x0+w,z1=z0+d,y=h/2,s=m===0?SC:m===3?1/12:1;
     quad(TK[m],[[x0,y,z0],[x0,y,z1],[x1,y,z1],[x1,y,z0]],[0,1,0],[[x0*s,-z0*s],[x0*s,-z1*s],[x1*s,-z1*s],[x1*s,-z0*s]],[1,1,1,1]);}
   const shade=(yt,y)=>1-0.22*Math.min(1,(yt-y)/18);
   // a vertical face from yb to yt; the top block of every drop gets the snowy cap texture
@@ -708,7 +675,7 @@ const TMAT={top:new THREE.MeshLambertMaterial({map:topTex,vertexColors:true}),ic
     geo.setAttribute('uv',new THREE.BufferAttribute(g.u.slice(0,n*2),2));geo.setAttribute('color',new THREE.BufferAttribute(g.c.slice(0,n*3),3));geo.setIndex(new THREE.BufferAttribute(g.ix.slice(0,g.ic),1));packGeo(geo);
     geo.computeBoundingSphere();geo.computeBoundingBox();const m=new THREE.Mesh(geo,TMAT[g.k]);m.scale.setScalar(0.5);m.receiveShadow=true;m.castShadow=false;m.userData.noDev=true;scene.add(m);
     bx.copy(geo.boundingBox);bx.min.multiplyScalar(0.5);bx.max.multiplyScalar(0.5);CULLS.push({box:bx,m,ground:true});}
-  for(const k in TMAT){evDef(TMAT[k],'EV_GROUND');if(LITE)evDef(TMAT[k],'EV_LITE');}evDef(TMAT.top,'EV_SNOW');evDef(TMAT.road,'EV_ROAD');evDef(TMAT.path,'EV_ROAD');evDef(TMAT.ice,'EV_POND');for(const k of['ice','iceside','glacier'])evDef(TMAT[k],'EV_ICE');
+  for(const k in TMAT)evDef(TMAT[k],'EV_GROUND');for(const k of['ice','iceside','glacier'])evDef(TMAT[k],'EV_ICE');
 })();
 // seas: the open ocean east of the dock and the bay down in the valley
 {const a=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),waterMat);a.rotation.x=-Math.PI/2;a.position.set(97+2000,-0.6,0);a.renderOrder=8;scene.add(a);
@@ -4952,7 +4919,7 @@ function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9
   SKYU.cover.value=c.cloud;SKYU.wind.value+=dt*(.35+c.wind*2.2);SKYU.sunK.value=sunUp*clr*.9;SKYU.moonK.value=nk*clr;SKYU.glowK.value=glow*(.35+.65*clr);SKYU.aur.value=WEA.aur;SKYU.flash.value=WEA.flash;
   SKYU.cloudL.value.setRGB(1,1,1).multiplyScalar(.10+.92*Math.min(1,day*1.04)).lerp(TMPC.setRGB(.10,.13,.24),nk*.8);SKYU.cloudD.value.setRGB(.60,.68,.78).multiplyScalar((.10+.9*Math.min(1,day))*(1-.35*dark)).lerp(TMPC.setRGB(.035,.05,.11),nk*.85);
   Q2STARS.material.opacity*=clr;if(clr<.02)Q2STARS.visible=false;
-  EVU.evNt.value=nk*(1-DISCO.k)*(curRoom?.3:1);EVU.evT.value=time;EVU.evSunD.value.copy(nk>.5?SKYU.moonD.value:SUNDIR);EVU.evFogS.value.copy(nk>.5?TMPC.setRGB(.42,.52,.78):TMPC.copy(SUNCOL).lerp(SUNLOW,.35+.65*glow));EVU.evFogK.value=(.18+.6*glow)*clr*(1-nk*.75);
+  EVU.evT.value=time;EVU.evSunD.value.copy(nk>.5?SKYU.moonD.value:SUNDIR);EVU.evFogS.value.copy(nk>.5?TMPC.setRGB(.42,.52,.78):TMPC.copy(SUNCOL).lerp(SUNLOW,.35+.65*glow));EVU.evFogK.value=(.18+.6*glow)*clr*(1-nk*.75);
   EVU.evMist.value.set((.002+.075*c.mist*c.mist+.012*glow*clr)*(c.wind>.6?.2:1)*(curRoom?0:1),GY+.6,3.4,curRoom?0:sstep(.45,1,c.wind));
   EVU.evGr.value.set(.30*(1-nk)*clamp(1.25-Math.abs(c.cloud-.55)*2,0,1)*(1-dark),(.55*(1-nk)*sunUp+.22*nk)*clr,sstep(.15,.7,c.rain),.85);
   EVU.evIce.value.setRGB(.20,.52,.82).multiplyScalar(.10+.62*Math.min(1,day));if(WEA.aur>.01)EVU.evIce.value.lerp(TMPC.setRGB(.14,.62,.40),.5*WEA.aur);
@@ -6128,23 +6095,9 @@ addEventListener('keyup',e=>{delete NETV.keys[e.key.toLowerCase()];});addEventLi
 const drawDev0=drawDev;drawDev=function(){drawDev0();if(DEV.tab!=='live')return;const el=document.createElement('div');el.id='devNet';el.innerHTML='<h4>Play together: test ground</h4><div class="row"><button type="button" class="chip" data-net="practice">Practice (no server)</button>'+(ONLINE.url?'<button type="button" class="chip" data-net="quick">Quick match</button><button type="button" class="chip" data-net="make">New private room</button></div><div class="row"><input id="devCode" type="text" maxlength="6" autocomplete="off" placeholder="Room code" aria-label="Room code"><button type="button" class="chip" data-net="code">Join</button>':'')+'</div><h4>Pretend delay in practice</h4><div class="row">'+[0,100,200,400].map(v=>`<button type="button" class="chip" data-lagms="${v}" aria-pressed="${NETV.lagMs===v}">${v?v+' ms':'None'}</button>`).join('')+'</div>'+(ONLINE.url?'':'<p class="sub">There is no server yet. The steps are in server/README.md on GitHub.</p>');const tb=$('devB').querySelector('.dTabs');if(tb)tb.after(el);else $('devB').prepend(el);};
 $('dev').addEventListener('click',e=>{const b=e.target.closest('button[data-net],button[data-lagms]');if(!b)return;e.stopPropagation();if(b.dataset.lagms!=null){NETV.lagMs=+b.dataset.lagms;drawDev();return;}const code=($('devCode')?.value||'').trim().toUpperCase();if(b.dataset.net==='code'&&code.length!==6)return;toggleDev(false);onlineOpen(b.dataset.net,{code});},true);
 // ====================================================================
-// SMALL THINGS THAT MAKE IT BELIEVABLE: snow with ridges and blown-over paths (the drawing is in p15_light), shade under everybody's feet,
-// ice that sprays from skates and sleds, breath in the cold, clumps of snow, and an echo in the ice cave.
-// Ideas from the list "Make it realistic", picked for a world made of blocks and fast enough for a tablet.
+// SMALL THINGS THAT MAKE IT BELIEVABLE: shade under everybody's feet, ice that sprays from skates and sleds, breath in the cold,
+// a view that opens up when you go fast, and an echo in the ice cave. The snow and the paths themselves stay as they always were.
 // ====================================================================
-// ---------- wind ridges in the snow: a picture of light and shade that repeats without a seam ----------
-{const F=LITE?1:2,N=256*F,H=new Float32Array(N*N),mk=(s,fx,fy)=>{fx*=F;fy*=F;const a=new Float32Array(fx*fy);let q=s;for(let i=0;i<a.length;i++){q=(q*16807+11)%2147483647;a[i]=q/2147483647;}
-    return (x,y,wy)=>{const X=x*fx/N,Y=(y/N+wy)*fy,i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j,p=u*u*(3-2*u),w=v*v*(3-2*v),j0=((j%fy)+fy)%fy*fx,j1=(((j+1)%fy)+fy)%fy*fx,i0=i%fx,i1=(i+1)%fx,m=a[j0+i0]+(a[j0+i1]-a[j0+i0])*p,n=a[j1+i0]+(a[j1+i1]-a[j1+i0])*p;return m+(n-m)*w;};};
-  const A=mk(5,3,11),B=mk(77,7,26),C=mk(501,17,52),W=mk(909,4,4),E=mk(333,24,24),G=mk(631,60,60),d=new Uint8Array(N*N*4),M=N-1;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const w=(W(x,y,0)-.5)*.10/F;H[y*N+x]=(1-Math.abs(2*A(x,y,w)-1))*.60+(1-Math.abs(2*B(x,y,w)-1))*.27+C(x,y,w)*.13;}
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const g=(a,b)=>H[((y+b)&M)*N+((x+a)&M)],k=(g(0,2)-g(0,-2))*1.5+(g(2,1)-g(-2,-1))*.6+(g(0,0)-.55)*.28,o=(y*N+x)*4,e=E(x,y,0),n=G(x,y,0);d[o]=Math.max(0,Math.min(255,127.5+k*300));d[o+1]=(e*.6+n*.4)*255;d[o+2]=(e*.3+n*.7)*255;d[o+3]=255;}
-  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=LITE?1:4;t.needsUpdate=true;EVU.evDrift.value=t;EVU.evBet.value.w=.058/F;}
-// ---------- how far every block is from the edge of a path ----------
-{const N=NX*NZ,road=k=>MAT[k]===4||MAT[k]===2,D=[new Float32Array(N),new Float32Array(N)];for(let k=0;k<N;k++){D[0][k]=road(k)?99:0;D[1][k]=road(k)?0:99;}
-  for(const d of D)for(let p=0;p<2;p++)for(let q=0;q<N;q++){const k=p?N-1-q:q,i=k%NX,s=p?1:-1;if(!d[k])continue;let m=d[k];if(i+s>=0&&i+s<NX)m=Math.min(m,d[k+s]+1);const a=k+s*NX;if(a>=0&&a<N){m=Math.min(m,d[a]+1);if(i>0)m=Math.min(m,d[a-1]+1.4);if(i<NX-1)m=Math.min(m,d[a+1]+1.4);}d[k]=m;}
-  const o=new Uint8Array(N*4);for(let k=0;k<N;k++){o[k*4]=Math.min(255,Math.max(0,D[0][k]-.5)/4*255);o[k*4+1]=Math.min(255,Math.max(0,D[1][k]-.5)/4*255);o[k*4+3]=255;}
-  const t=new THREE.DataTexture(o,NX,NZ,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;EVU.evPath.value=t;}
-
 // ---------- a soft dark place under everybody, so nobody floats ----------
 const FEET=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.62)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
   const n=LITE?36:80,ge=new THREE.PlaneGeometry(1,1);ge.rotateX(-Math.PI/2);const m=new THREE.InstancedMesh(ge,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),color:0x16263f,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),n);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.renderOrder=1;m.count=0;m.userData.noDev=true;scene.add(m);return {m,n,M:new THREE.Matrix4(),t:0};})();
@@ -6170,19 +6123,6 @@ function breathTick(dt){const p=player.position,on=stage==='play'&&!curRoom&&!sw
   BRE.o-=dt;if(BRE.o<0){BRE.o=.5+Math.random()*.7;if(on){const c=camera.position;for(let q=0;q<14;q++){const a=PG[(Math.random()*NP)|0];if(!a||a.hide||a.st==='swim')continue;const d=Math.hypot(a.x-c.x,a.z-c.z);if(d<13&&Math.abs(a.y-c.y)<8){const s=(a.s||1)*(a.chick?.55:1),r=a.r||0;breathe(a.x+Math.sin(r)*.8*s,a.y+1.75*s,a.z+Math.cos(r)*.8*s,r,.8*s+.2);break;}}}}
   for(const b of BRE.L){if(b.l<=0)continue;b.l-=dt*.62;const u=Math.max(0,1-b.l);b.s.position.addScaledVector(b.v,dt);b.v.multiplyScalar(Math.exp(-dt*1.4));b.s.position.x+=WEA.wdir.x*WEA.cur.wind*dt*2.4;b.s.position.z+=WEA.wdir.y*WEA.cur.wind*dt*2.4;b.s.scale.setScalar(b.k*(.22+.75*u));b.s.material.opacity=b.l>1?0:Math.min(1,u*7)*Math.max(0,b.l)*.62*(LIT.g*.8+.2);b.s.visible=b.l>0;}}
 
-// ---------- clumps of snow: gathered against walls and beside the paths, where wind and feet leave them ----------
-const CLUMP=[];
-{const cells=[],inR=(x,z)=>ROOMS.some(r=>r.kind!=='cave'&&Math.hypot(r.x-x,r.z-z)<(r.bound||5)+.6);
-  for(let j=2;j<NZ-2;j++)for(let i=2;i<NX-2;i++){const k=j*NX+i;if(MAT[k]!==0||H2[k]<-61)continue;const x=GX0+i+.5,z=GZ0+j+.5;let wall=0,edge=0,drop=0;for(const q of[1,-1,NX,-NX]){const e=H2[k+q]-H2[k];if(e>0)wall++;if(e<0)drop++;if(MAT[k+q]===4||MAT[k+q]===2)edge++;}
-    const h=hsh(i*3+7,j*5+11);if((wall&&!drop&&h<.30)||(edge&&h<.62)||h<.014)cells.push([x,z,H2[k]/2,wall?1.25:edge?.8:1,h]);}
-  const C=new Map();for(const c of cells){if(inR(c[0],c[1]))continue;const k=Math.floor(c[0]/36)+'|'+Math.floor(c[1]/36);(C.get(k)||C.set(k,[]).get(k)).push(c);}
-  const mat=evDef(new THREE.MeshLambertMaterial({color:0xe6eff8}),'TOON'),O=new THREE.Object3D(),col=new THREE.Color();let total=0;
-  for(const L of C.values()){const per=2,n=L.length*per,im=new THREE.InstancedMesh(BOX,mat,n),bx=new THREE.Box3();L.forEach(([x,z,y,s,h],a)=>{for(let q=0;q<per;q++){const r=hsh(a*7+q*31,Math.round(x*13+z*7)),t=hsh(a*11+q*17,Math.round(z*9-x*3)),w=(.08+.20*r*r)*s;O.position.set(x+(t-.5)*.9,y+w*.10,z+(r-.5)*.9);O.rotation.set((r-.5)*.26,t*6.3,(t-.5)*.26);O.scale.set(w*(1.1+t*.7),w*(.55+r*.35),w*1.1);O.updateMatrix();im.setMatrixAt(a*per+q,O.matrix);im.setColorAt(a*per+q,col.setHex(r<.3?0xdbe8f5:0xf7fbff));}bx.expandByPoint(O.position);});
-    bx.min.addScalar(-1);bx.max.addScalar(1);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;im.userData.noDev=true;scene.add(im);total+=n;CLUMP.push({im,c:bx.getCenter(new THREE.Vector3()),r:bx.getSize(new THREE.Vector3()).length()/2});}
-  CLUMP.total=total;}
-function clumpTick(){const c=camera.position,L=LITE?22:38;for(const q of CLUMP){const d=Math.hypot(q.c.x-c.x,q.c.y-c.y,q.c.z-c.z)-q.r;let v=d<L&&stage!=='menu'&&!(curRoom&&curRoom.kind!=='cave');if(v&&d>4){_cq.copy(q.c);v=PFR.intersectsSphere(_cs.set(_cq,q.r));}q.im.visible=v;}}
-const _cq=new THREE.Vector3(),_cs=new THREE.Sphere();
-
 // ---------- the ice cave answers: a room you can hear ----------
 const ECHO={n:null,g:null,ac:null};
 function echoTick(){if(!ac||ac.state!=='running')return;const k=curRoom?curRoom.kind:'',v=stage!=='play'?0:k==='cave'?.55:k==='big'?.30:0;if(!ECHO.n&&v<=0)return;
@@ -6192,7 +6132,7 @@ function echoTick(){if(!ac||ac.state!=='running')return;const k=curRoom?curRoom.
 // ---------- speed you can feel: on skates, a sled or the slide the view opens up a little ----------
 const SPD={f:0};function spdTick(dt){const on=stage==='play'&&!devCalm&&!curRoom&&!BINO.on&&(SKATE.on||SLED.on||slideP),t=on?Math.max(0,Math.min(7,(SND.sp-5)*.75)):0;SPD.f+=(t-SPD.f)*Math.min(1,dt*(t>SPD.f?1.8:3));if(SPD.f<.02&&!t)SPD.f=0;}
 
-let betT=0;function betterTick(dt){spdTick(dt);feetTick();chipTick(dt);breathTick(dt);clumpTick();if((betT-=dt)<0){betT=.25;echoTick();}}
+let betT=0;function betterTick(dt){spdTick(dt);feetTick();chipTick(dt);breathTick(dt);if((betT-=dt)<0){betT=.25;echoTick();}}
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
