@@ -18,7 +18,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (Full, Scenes only or Off) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -71,14 +71,6 @@ The weather changes by itself: clear skies, clouds, snowfall, mist, rain and bli
 Everybody has a soft shade under their feet, and warm breath shows in the cold. Skates, sleds and the slide throw up little chips of ice, and the view opens up a bit when you go fast (not if your device asks for less motion). In the ice cave and the Emperor's igloo your steps echo.
 
 On **Low** graphics the game draws less detail far away, so it stays smooth on a tablet. **High** adds more glow, shadows and reflections.
-
-## The film look
-
-The game is drawn through a lens, like a film. What a scene is about stays sharp, and everything nearer or further away goes soft. Bright things glow a little: lanterns, the southern lights, the sun behind the ice. A fast camera move leaves a short streak. And every place has its own colours: orange for the sunset, grey for the storm, blue-green for the night.
-
-The story has its own sky, too. The ship sails into the sunset, a grey storm hangs over the wrecks, you walk out of the ice arch into the evening sun, and the icequake comes at dusk. After that the normal day and night go on. Between the scenes a few story cards appear on black.
-
-While you play by day, the snow stays bright and nothing is blurred. **Options > Film look** has three choices: **Full**, **Scenes only** and **Off**. If a device is too slow for it, the game keeps it for the scenes only and tells you.
 
 ## Day and night
 
@@ -182,29 +174,30 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 | Crystal Cave | The ice cave | `y = P(round(3.4 + 3sin(10x) + 1.5sin(2x/7)))` |
 | TEF Station | The station | `y = chord(mod(floor(24x), 4))`, and the high beeps spell T E F in Morse code |
 | Dinner Is Ready! | The feast | three steps to every beat |
-| Home Again | The valley comes into view, and the end of the rescue | `y = c(x) + p(3 - abs(mod(3x, 6) - 3))` |
+| Home Again | The end of the rescue | `y = c(x) + p(3 - abs(mod(3x, 6) - 3))` |
 
 `c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music stays in the background while you are busy, and gets softer while people talk. Stand still for 10 seconds and a loud tune starts; the first move brings the quiet one back. It also takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
 
-### Every moment of a scene has its own tune
+### Every scene has one tune
 
-In a scene the music follows the story, not the place. When the storm hits, the eight running notes start; when the ship is gone, only one finger plays the piano. Many of them hide the same few notes, the main theme of the game, so they belong together. They play softly, and softer still while somebody speaks. You can hear all of them in **Hear the maths**, in the options, under **Scene music**.
+A scene keeps the same tune from its first picture to its last, softly, and softer still while somebody speaks. Only two scenes have a second tune, because there the story turns from calm to danger: when the blizzard reaches the dock, and when the ice breaks. A tune never changes while somebody is speaking.
 
-| Tune | The moment |
+| Scene | Tune |
 |---|---|
-| Two Small Faces | You wake up and two chicks look at you |
-| White Wall | The blizzard, and the first tremor of the ice |
-| Left Behind | "Wait for me!" |
-| Earth Voyagers | The title |
-| Toward the Light | The ice tunnel: eight beats that only go up |
-| Valley of Emperors | The light, and then the whole valley opens |
-| His Majesty | The Great Emperor |
-| It Breaks! | The icequake |
-| Our Little Ones | The parents ask for help |
-| Leave It to Me! | The rescue |
-| Meltwater | The ice begins to melt |
-| Someone Is Watching | A bird at night |
-| Red Eyes | The dark bear |
+| The ship and the goodbye at the dock | The Captain's Waltz |
+| The blizzard | White Wall |
+| Waking up | Two Small Faces |
+| Into the valley | Valley of Emperors |
+| The ice slide | The Big Slide |
+| The Great Emperor | His Majesty |
+| The night | Southern Lights |
+| The talk about the melting ice | Meltwater |
+| The icequake | White Wall |
+| The end of the rescue | Home Again |
+| The dark bear | Red Eyes |
+| The computer wakes up | Someone Is Watching |
+
+**Hear the maths**, in the options, plays all of them, and a few more that are only there to listen to.
 
 ### The sounds of the valley
 
@@ -260,5 +253,5 @@ The dialogue can be voiced, including the player's own answers when they play as
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
 - The voices of Teffy, the last keeper and TEF Headquarters: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
 - Music and maths sounds: made from functions for this game. The idea comes from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg. The curves `tan(x³/20)` and `sin(8/x)` are after Sound Factory (@Sound-Factory-x8t), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Fonts: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), and for the story cards [Jost](https://fonts.google.com/specimen/Jost) and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond), all SIL Open Font Licence
+- Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font Licence
 - Story, characters, penguin town and code: MocaCad, built with Claude
