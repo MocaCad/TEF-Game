@@ -98,12 +98,34 @@ The old computer inside the TEF Station speaks as **TEF Station**. Its lines, an
 
 | File name | Who | Line |
 |---|---|---|
+| `station_hello.mp3` | TEF Station | [surprised] [warm] Oh! Hello there, voyager! I'm the computer of the TEF Station. I saw your little dot on my map on the night of the storm, and I hoped you would walk in one day. How have you been? |
+| `girl_station_hello_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
+| `girl_station_hello_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
+| `girl_station_hello_3.mp3` | Voyager | [startled] [amused] Wait, a computer that talks?! |
+| `station_hello_talk.mp3` | TEF Station | [amused] [caring] I do! Mostly to the penguins, and they never answer. So you are a very nice change. Now tell me, how have you been? |
+| `girl_station_hello_talk_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
+| `girl_station_hello_talk_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
+| `station_hello_ok.mp3` | TEF Station | [impressed] [caring] A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works! |
+| `girl_station_hello_ok_1.mp3` | Voyager | [touched] [curious] Thank you! And how have you been? |
+| `station_hello_miss.mp3` | TEF Station | [gentle] [hopeful] Of course you do. I miss the voices on my radio too, ever since the storm. Until we find them again, you have the whole valley. And you have me! |
+| `girl_station_hello_miss_1.mp3` | Voyager | [comforted] [curious] That helps. And how have you been? |
+| `station_hello_me.mp3` | TEF Station | [surprised] [happy] Nobody ever asks me that! A bit lonely, and my radio only plays snow. But today is a good day, because you are here. |
+| `girl_station_hello_me_1.mp3` | Voyager | [happy] [curious] What do you do in here? |
+| `station_hello_tef.mp3` | TEF Station | [proud] [friendly] I belong to The Earth Foundation, TEF for short. I watch over the ice, the krill and every penguin in this valley. And when somebody out there needs a hand, I look for a voyager. |
+| `girl_station_hello_tef_1.mp3` | Voyager | [surprised] [determined] You found one! (then, when the feast is next: Who needs help?) |
+| `station_hello_later.mp3` | TEF Station | [happy] [encouraging] Then I'm lucky! Right now, the penguins outside need you most. Help them first, and then come back and see me. (when you meet it before the ice rescue) |
+| `girl_station_hello_later_1.mp3` | Voyager | [cheerful] [determined] Will do! |
+| `station_hello_back.mp3` | TEF Station | [happy] [sorry] There you are, voyager! You help everybody in this valley, and I never even asked you. How have you been? (first visit in an older saved game) |
+| `girl_station_hello_back_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
+| `girl_station_hello_back_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
 | `station_locked.mp3` | TEF Station | [bright] [encouraging] TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us. |
 | `girl_station_locked_1.mp3` | Voyager | [eager] [polite] Will do! |
 | `station_wait.mp3` | TEF Station | [playful] [encouraging] You still have a job to finish, voyager. Your task board shows you the next step! |
 | `girl_station_wait_1.mp3` | Voyager | [caught out] [determined] On it! |
 | `station_empty.mp3` | TEF Station | [proud] [friendly] Great work, voyager! New quests are on their way to the station. Check back soon. |
 | `girl_station_empty_1.mp3` | Voyager | [cheerful] [friendly] See you soon! |
+| `girl_station_empty_2.mp3` | Voyager | [happy] [determined] Can I do a job again? |
+| `station_again.mp3` | TEF Station | [delighted] [curious] Of course you can! There is always somebody in this valley who is happy to see you. Which one would you like to do again? |
 | `girl_look_questkiosk.mp3` | Voyager (tap line) | [curious] [eager] An old computer! And it's talking. I wonder what it needs help with. |
 | `q_feast_intro_1.mp3` | TEF Station | [impressed] [cheerful] TEF Station here! The whole valley is talking about how you saved those chicks. |
 | `q_feast_intro_2.mp3` | TEF Station | [excited] [hopeful] Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them? |
@@ -117,12 +139,14 @@ The old computer inside the TEF Station speaks as **TEF Station**. Its lines, an
 | `q_fixes_intro_2.mp3` | TEF Station | [polite] [hopeful] Could you help them out? |
 | `girl_q_fixes_intro_2_1.mp3` | Voyager | [caring] [determined] I'll do it! |
 | `girl_q_fixes_intro_2_2.mp3` | Voyager | [apologetic] [hesitant] Not now |
+| `girl_q_fixes_intro_2_3.mp3` | Voyager | [polite] [hopeful] Can I do an old job again? |
 | `q_fixes_outro_1.mp3` | TEF Station | [proud] [joyful] Every penguin on our list is smiling. You're a natural, voyager! |
 | `girl_q_fixes_outro_1_1.mp3` | Voyager | [proud] [happy] Thanks! |
 | `q_radio_intro_1.mp3` | TEF Station | [worried] [urgent] Bad news, voyager: the station's radio broke in the storm, so we can't reach TEF Headquarters. |
 | `q_radio_intro_2.mp3` | TEF Station | [focused] [determined] We need three parts: an antenna from the old wreck by the bay, a battery that rolled into the ice cave, and a coil of wire from the builders' ice pile. |
 | `girl_q_radio_intro_2_1.mp3` | Voyager | [serious] [determined] I'll do it! |
 | `girl_q_radio_intro_2_2.mp3` | Voyager | [apologetic] [unsure] Not now |
+| `girl_q_radio_intro_2_3.mp3` | Voyager | [polite] [hopeful] Can I do an old job again? |
 | `q_radio_tune_1.mp3` | TEF Station | [thrilled] [encouraging] The parts fit! Now turn my dial slowly, and listen for Headquarters. I know you can find them. |
 | `girl_q_radio_tune_1_1.mp3` | Voyager | [excited] [focused] I'm listening! |
 | `q_radio_outro_1.mp3` | TEF Headquarters | [astonished] [hopeful] This is TEF Headquarters. We hear you! Voyager, is that you? |

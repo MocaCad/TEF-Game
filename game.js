@@ -2072,7 +2072,7 @@ function startFish(o){if(!o||FISH.o||!invCount('rod'))return;Object.assign(FISH,
   $('reelName').textContent=ITEMS[o.id].name;$('reelIcon').src=ICONS[o.id];$('reelMsg').textContent='Tap REEL as fast as you can!';$('reel').classList.add('open');$('reelTap').focus();splash(o.g.position,4);}
 function endFish(won){const o=FISH.o;if(!o)return;$('reel').classList.remove('open');ROD.visible=LINE.visible=BOB.visible=false;inputLock=false;FISH.o=null;$('c').focus();
   if(!won){o.g.position.copy(o.home);actionbar('It slipped back into the water');youSay('act_slipped');return;}
-  o.taken=true;o.g.visible=false;invAdd(o.id);popSnd();chirp(3);puff(player.position.x,player.position.y+1.2,player.position.z,6,0.8);actionbar('+1 '+ITEMS[o.id].name);
+  o.taken=true;o.g.visible=false;invAdd(o.id);popSnd();chirp(3);puff(player.position.x,player.position.y+1.2,player.position.z,6,0.8);actionbar('+1 '+ITEMS[o.id].name);questCaught(o.id);
   const t=T(o.task);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling bin':'fish it out';}
   if(o.task==='fin')t.stage='bring it to Fin';drawTasks();refreshObj();
   youSay(o.task==='fin'?'act_net':T('pond').got+T('shore').got===1?'act_first_trash':null);}
@@ -2323,7 +2323,7 @@ let tipT=null,tipQ='';function tip(t){if(cut){tipQ=t;return;}$('tip').classList.
 let cut=null;
 // Scenes you should see once: the storm, the valley, and saving the chicks have no Skip button the first time. After that it is back.
 const SKIPLOCK=true,cutSeen=k=>store.get('ev_seen_'+k)==='1';
-function runCut(steps,done,key){shotReset();const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
+function runCut(steps,done,key,score){shotReset();const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
 function skipCut(){if(!cut||dOpen||cut.lock)return;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
 $('skip').addEventListener('click',e=>{e.stopPropagation();skipCut();$('c').focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cut&&!dOpen)skipCut();});
@@ -2416,7 +2416,7 @@ function dockScene(){
     // black. The film's title, before he opens his eyes
     {dur:0.4,start(){$('white').classList.remove('on');storm=0;}},
     cardStep('','',3.9,'CHAPTER ONE \u00b7 ANTARCTICA',true),{dur:0.5}
-  ],()=>{cardOff();$('white').classList.remove('on');reachOut=0;startWake();},'storm');
+  ],()=>{cardOff();$('white').classList.remove('on');reachOut=0;startWake();},'storm','dock');
 }
 
 // ---------- chapter 1: waking up; the chicks are scared of him ----------
@@ -2477,7 +2477,7 @@ function archCine(){
         this.fly=fpvPath(P0.concat([[PLAZA.x+16,GY+7.5,PLAZA.z+3],[PLAZA.x-10,GY+8,PLAZA.z-2],[HUD.x+26,GY+7,HUD.z+3],[HUD.x+15,GY+7.5,HUD.z+3]]));},
       update(t){if(reduce)slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/7.6);else this.fly(0.02+0.9*(0.35*k01(t,7.6)+0.65*ease(t/7.6)));}},
     {dur:0.35,start(){fade(1,300);}},
-  ],()=>{cardOff();startSlide();},'valley');
+  ],()=>{cardOff();startSlide();},'valley','arch');
 }
 // ---------- chapter 3: the chicks belly-slide down the icy path into the valley, and so do you ----------
 const SL={s:4.6,v:0,cam:new THREE.Vector3(),look:new THREE.Vector3(),pf:0};let slideP=false;
@@ -2517,7 +2517,7 @@ function startSlide(){
         if(t>1.15&&slideP){slideP=false;pHappy=2;puff(p.x,p.y+0.4,p.z,10,1.6);popSnd();
           cubs.forEach((c,i)=>{c.slide=false;c.lead=true;c.wp=0;c.flop=0;const q=trailPt(TLEN);c.g.position.set(q.x-2-i*1.2,GY,q.z+(i?1:-1));heart(c.g.position,8+i);});}}}
   ],()=>{bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);inputLock=false;chapter='valley';face=null;slideP=false;
-    setObj('Follow the chicks to the big igloo');tip('Follow the chicks');},'slide');
+    setObj('Follow the chicks to the big igloo');tip('Follow the chicks');},'slide','slide');
 }
 // ---------- chapter 4: the Great Emperor's igloo ----------
 const LEADP=[[-56,10],[-66,0],[-76,-12],[-84,-21],[IG.x+IGR+3.4,IG.z]];
@@ -2545,7 +2545,7 @@ function iglooCine(){
       update(t){const k=ease(Math.min(1,t/2.4));elder.position.set(IG.x+6+2.6*k,GY,IG.z-9.5+3.6*k);player.rotation.y=lerpA(player.rotation.y,Math.atan2(elder.position.x-player.position.x,elder.position.z-player.position.z),0.08);if(t>2.4)elderWalk=false;
         camCut.pos.set(player.position.x+4.2,GY+3.2,player.position.z+3.6);camCut.look.set(elder.position.x,GY+1.6,elder.position.z);camCut.fov=46;}},
     {until:()=>!dOpen,start(){elderWalk=false;talk('elder1');},update(){const p=player.position,e=elder.position;camCut.pos.set(p.x+4.0,GY+3.0,p.z+3.6);camCut.look.set((e.x+p.x)/2,GY+1.8,(e.z+p.z)/2);camCut.fov=48;}}
-  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;face=null;eMark.visible=false;elderMood='neutral';elderHome=elder.position.clone();startFree();});
+  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;face=null;eMark.visible=false;elderMood='neutral';elderHome=elder.position.clone();startFree();},null,'igloo');
 }
 function startFree(){if(chapter==='iglooCine'&&!SKYS.out)DAY.t=1174;chapter='free';glanceOn=true;
   cubs.forEach((c,i)=>{const s=i?1:-1,g=c.g.position;c.seq=null;c.settled=true;c.spot=new THREE.Vector3(IG.x+IGR+3.4,GY,IG.z+s*1.8);c.runIn=null;
@@ -2628,6 +2628,7 @@ function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const 
   if(k==='sleep'){nightScene();return;}
   if(k==='bedsleep'){bedSleep();return;}
   if(k==='qfix'){doQuestFix();return;}
+  if(k==='qgive'){doQuestGive();return;}
   if(k==='fishspot'){const f=fishSpotNear(player.position);if(f)castAt(f);return;}
   if(k==='market'){openMarket();return;}
   if(k==='chest'){openChest();return;}
@@ -3316,7 +3317,7 @@ function sayFor(L){if(L===PENG){pengN=pengN%3+1;return 'look_penguin_'+pengN;}co
 // FEELINGS: every line of dialogue has two, one after the other, and the face changes half-way through the line.
 // The words the voice cast reads are in voice/README.md; these are the faces that go with them. (first face, second face)
 // ======================================================================
-const FEEL={'station_wait':['happy','proud'],'station_wait_1':['surprised','determined'],'q_radio_tune_1':['happy','proud'],'q_radio_tune_1_1':['happy','determined'],'giant1':['worried','proud'],'giant2':['neutral','proud'],'elder1':['neutral','question'],'elder_who':['sad','happy'],'elder2':['happy','happy'],'after':['happy','happy'],'final':['proud','neutral'],'end':['happy','happy'],'rest':['happy','sad'],'elder_morning':['happy','happy'],'elder_day':['laugh','question'],'melt1':['happy','proud'],'melt2':['worried','worried'],'melt3':['worried','sad'],'melt4':['worried','sad'],'melt5':['worried','surprised'],'mother_plea':['worried','sad'],'parents_thanks':['happy','happy'],'bear1':['neutral','neutral'],'bird1':['neutral','proud'],'fin_intro':['surprised','worried'],'fin_what':['proud','sad'],'fin_wait':['worried','happy'],'fin_give':['happy','happy'],'fin_done':['happy','happy'],'bram_intro':['proud','worried'],'bram_why':['proud','proud'],'bram_wait':['proud','worried'],'bram_give':['happy','happy'],'bram_done':['proud','happy'],'nora_intro':['worried','worried'],'nora_wait':['happy','happy'],'nora_give':['happy','happy'],'nora_done':['happy','happy'],'tef1':['proud','happy'],'tef2':['happy','happy'],'tef_who':['question','happy'],'station_locked':['happy','happy'],'station_empty':['proud','happy'],'q_feast_intro_1':['happy','happy'],'q_feast_intro_2':['happy','happy'],'q_feast_intro_3':['happy','happy'],'q_feast_outro_1':['happy','happy'],'q_feast_outro_2':['question','proud'],'q_fixes_intro_1':['worried','worried'],'q_fixes_intro_2':['happy','happy'],'q_fixes_outro_1':['proud','happy'],'q_radio_intro_1':['worried','worried'],'q_radio_intro_2':['proud','proud'],'q_radio_outro_1':['surprised','happy'],'q_radio_outro_2':['happy','neutral'],'q_radio_outro_3':['happy','happy'],'girl_dock_wait':['frightened','frightened'],'girl_slide_here_goes':['frightened','determined'],'girl_slide_wheee':['happy','happy'],'girl_giant1_1':['frightened','frightened'],'girl_elder1_1':['frightened','happy'],'girl_elder1_2':['happy','happy'],'girl_elder_who_1':['happy','happy'],'girl_elder_who_2':['surprised','frightened'],'girl_giant2_1':['determined','happy'],'girl_elder2_1':['happy','happy'],'girl_after_1':['determined','determined'],'girl_final_1':['happy','happy'],'girl_rest_1':['happy','neutral'],'girl_elder_morning_1':['happy','happy'],'girl_elder_day_1':['surprised','happy'],'girl_melt1_1':['happy','happy'],'girl_melt2_1':['surprised','frightened'],'girl_melt3_1':['surprised','frightened'],'girl_melt4_1':['determined','frightened'],'girl_melt5_1':['surprised','frightened'],'girl_mother_plea_1':['determined','happy'],'girl_parents_thanks_1':['happy','happy'],'girl_st_morning_1':['neutral','happy'],'girl_st_morning_2':['happy','happy'],'girl_st_trust':['happy','determined'],'girl_st_quake':['frightened','surprised'],'girl_st_dodge':['frightened','determined'],'girl_st_top':['neutral','happy'],'girl_st_kiddos':['neutral','determined'],'girl_tef_who_1':['surprised','happy'],'girl_fin_intro_1':['happy','happy'],'girl_fin_intro_2':['surprised','surprised'],'girl_fin_what_1':['determined','determined'],'girl_fin_wait_1':['determined','happy'],'girl_fin_give_1':['happy','happy'],'girl_fin_done_1':['happy','happy'],'girl_bram_intro_1':['happy','happy'],'girl_bram_intro_2':['surprised','surprised'],'girl_bram_why_1':['neutral','determined'],'girl_bram_wait_1':['determined','happy'],'girl_bram_give_1':['happy','happy'],'girl_bram_done_1':['happy','happy'],'girl_nora_intro_1':['happy','happy'],'girl_nora_wait_1':['determined','happy'],'girl_nora_give_1':['happy','happy'],'girl_nora_done_1':['happy','happy'],'girl_station_locked_1':['happy','happy'],'girl_station_empty_1':['happy','happy'],'girl_look_questkiosk':['surprised','happy'],'girl_q_feast_intro_3_1':['happy','determined'],'girl_q_feast_intro_3_2':['frightened','neutral'],'girl_q_feast_outro_2_1':['surprised','happy'],'girl_q_fixes_intro_2_1':['happy','determined'],'girl_q_fixes_intro_2_2':['frightened','frightened'],'girl_q_fixes_outro_1_1':['happy','happy'],'girl_q_radio_intro_2_1':['determined','determined'],'girl_q_radio_intro_2_2':['frightened','frightened'],'girl_q_radio_outro_1_1':['happy','happy'],'girl_q_radio_outro_2_1':['happy','happy'],'girl_q_radio_outro_3_1':['happy','happy'],'girl_look_debris':['frightened','frightened'],'girl_look_wreck':['surprised','frightened'],'girl_look_hut':['neutral','frightened'],'girl_look_arch':['surprised','happy'],'girl_look_bigigloo':['surprised','frightened'],'girl_look_guard':['happy','happy'],'girl_look_house_igloo':['happy','happy'],'girl_look_house_cabin':['surprised','happy'],'girl_look_house_block':['happy','happy'],'girl_look_station':['happy','surprised'],'girl_look_stall_fish':['happy','happy'],'girl_look_stall_soup':['frightened','happy'],'girl_look_stall_pebble':['happy','happy'],'girl_look_stall_crate':['surprised','surprised'],'girl_look_stall_ice':['surprised','happy'],'girl_look_stall_shell':['happy','happy'],'girl_look_choir':['happy','surprised'],'girl_look_snowball':['happy','happy'],'girl_look_builders':['happy','happy'],'girl_look_huddle':['happy','determined'],'girl_look_creche':['happy','happy'],'girl_look_pond':['annoyed','determined'],'girl_look_pond_clean':['happy','happy'],'girl_look_bay':['happy','surprised'],'girl_look_bay_clean':['happy','happy'],'girl_look_fishstore':['annoyed','happy'],'girl_look_recycle':['determined','happy'],'girl_look_windbreak':['frightened','determined'],'girl_look_windbreak_fixed':['happy','happy'],'girl_look_slide':['surprised','happy'],'girl_look_penguin_1':['happy','happy'],'girl_look_penguin_2':['surprised','surprised'],'girl_look_penguin_3':['happy','happy'],'girl_look_giant':['frightened','surprised'],'girl_look_giantbed':['surprised','annoyed'],'girl_look_bed':['neutral','neutral'],'girl_look_furbed':['happy','happy'],'girl_look_bunk':['happy','happy'],'girl_look_stove':['happy','happy'],'girl_look_furnace':['happy','happy'],'girl_look_firepit':['surprised','happy'],'girl_look_table':['neutral','happy'],'girl_look_shelf':['happy','surprised'],'girl_look_chest':['happy','surprised'],'girl_look_picture':['happy','happy'],'girl_look_barrel':['surprised','happy'],'girl_look_rack':['happy','neutral'],'girl_look_workbench':['surprised','determined'],'girl_look_torch':['happy','happy'],'girl_look_desk':['surprised','determined'],'girl_look_poster':['happy','happy'],'girl_act_first_trash':['happy','happy'],'girl_act_net':['happy','happy'],'girl_look_canyon':['surprised','frightened'],'girl_look_cave':['surprised','surprised'],'girl_look_crystal':['happy','happy'],'girl_act_slipped':['annoyed','annoyed'],'girl_act_plank1':['determined','neutral'],'girl_act_plank3':['happy','happy'],'girl_act_recycle':['happy','happy'],'girl_act_takefish':['happy','happy'],'girl_act_pet':['happy','happy'],'girl_bed_night':['neutral','determined'],'girl_bed_morning':['happy','happy'],'girl_act_hatch':['surprised','happy'],'girl_act_dig':['surprised','happy'],'girl_act_whistle':['determined','happy'],'girl_wx_storm':['frightened','determined'],'girl_wx_rain':['surprised','frightened'],'girl_wx_aurora':['surprised','happy']};
+const FEEL={'girl_station_hello_1':['neutral','happy'],'girl_station_hello_2':['sad','neutral'],'girl_station_hello_3':['surprised','happy'],'girl_station_hello_back_1':['neutral','happy'],'girl_station_hello_back_2':['sad','neutral'],'girl_station_hello_talk_1':['neutral','happy'],'girl_station_hello_talk_2':['sad','neutral'],'girl_station_hello_ok_1':['happy','happy'],'girl_station_hello_miss_1':['neutral','happy'],'girl_station_hello_me_1':['happy','surprised'],'girl_station_hello_tef_1':['surprised','determined'],'girl_station_hello_later_1':['happy','determined'],'girl_station_empty_2':['happy','determined'],'girl_q_fixes_intro_2_3':['happy','question'],'girl_q_radio_intro_2_3':['happy','question'],'station_hello':['surprised','happy'],'station_hello_back':['happy','worried'],'station_hello_talk':['laugh','happy'],'station_hello_ok':['proud','happy'],'station_hello_miss':['sad','happy'],'station_hello_me':['surprised','happy'],'station_hello_tef':['proud','happy'],'station_hello_later':['happy','determined'],'station_again':['happy','question'],'station_wait':['happy','proud'],'station_wait_1':['surprised','determined'],'q_radio_tune_1':['happy','proud'],'q_radio_tune_1_1':['happy','determined'],'giant1':['worried','proud'],'giant2':['neutral','proud'],'elder1':['neutral','question'],'elder_who':['sad','happy'],'elder2':['happy','happy'],'after':['happy','happy'],'final':['proud','neutral'],'end':['happy','happy'],'rest':['happy','sad'],'elder_morning':['happy','happy'],'elder_day':['laugh','question'],'melt1':['happy','proud'],'melt2':['worried','worried'],'melt3':['worried','sad'],'melt4':['worried','sad'],'melt5':['worried','surprised'],'mother_plea':['worried','sad'],'parents_thanks':['happy','happy'],'bear1':['neutral','neutral'],'bird1':['neutral','proud'],'fin_intro':['surprised','worried'],'fin_what':['proud','sad'],'fin_wait':['worried','happy'],'fin_give':['happy','happy'],'fin_done':['happy','happy'],'bram_intro':['proud','worried'],'bram_why':['proud','proud'],'bram_wait':['proud','worried'],'bram_give':['happy','happy'],'bram_done':['proud','happy'],'nora_intro':['worried','worried'],'nora_wait':['happy','happy'],'nora_give':['happy','happy'],'nora_done':['happy','happy'],'tef1':['proud','happy'],'tef2':['happy','happy'],'tef_who':['question','happy'],'station_locked':['happy','happy'],'station_empty':['proud','happy'],'q_feast_intro_1':['happy','happy'],'q_feast_intro_2':['happy','happy'],'q_feast_intro_3':['happy','happy'],'q_feast_outro_1':['happy','happy'],'q_feast_outro_2':['question','proud'],'q_fixes_intro_1':['worried','worried'],'q_fixes_intro_2':['happy','happy'],'q_fixes_outro_1':['proud','happy'],'q_radio_intro_1':['worried','worried'],'q_radio_intro_2':['proud','proud'],'q_radio_outro_1':['surprised','happy'],'q_radio_outro_2':['happy','neutral'],'q_radio_outro_3':['happy','happy'],'girl_dock_wait':['frightened','frightened'],'girl_slide_here_goes':['frightened','determined'],'girl_slide_wheee':['happy','happy'],'girl_giant1_1':['frightened','frightened'],'girl_elder1_1':['frightened','happy'],'girl_elder1_2':['happy','happy'],'girl_elder_who_1':['happy','happy'],'girl_elder_who_2':['surprised','frightened'],'girl_giant2_1':['determined','happy'],'girl_elder2_1':['happy','happy'],'girl_after_1':['determined','determined'],'girl_final_1':['happy','happy'],'girl_rest_1':['happy','neutral'],'girl_elder_morning_1':['happy','happy'],'girl_elder_day_1':['surprised','happy'],'girl_melt1_1':['happy','happy'],'girl_melt2_1':['surprised','frightened'],'girl_melt3_1':['surprised','frightened'],'girl_melt4_1':['determined','frightened'],'girl_melt5_1':['surprised','frightened'],'girl_mother_plea_1':['determined','happy'],'girl_parents_thanks_1':['happy','happy'],'girl_st_morning_1':['neutral','happy'],'girl_st_morning_2':['happy','happy'],'girl_st_trust':['happy','determined'],'girl_st_quake':['frightened','surprised'],'girl_st_dodge':['frightened','determined'],'girl_st_top':['neutral','happy'],'girl_st_kiddos':['neutral','determined'],'girl_tef_who_1':['surprised','happy'],'girl_fin_intro_1':['happy','happy'],'girl_fin_intro_2':['surprised','surprised'],'girl_fin_what_1':['determined','determined'],'girl_fin_wait_1':['determined','happy'],'girl_fin_give_1':['happy','happy'],'girl_fin_done_1':['happy','happy'],'girl_bram_intro_1':['happy','happy'],'girl_bram_intro_2':['surprised','surprised'],'girl_bram_why_1':['neutral','determined'],'girl_bram_wait_1':['determined','happy'],'girl_bram_give_1':['happy','happy'],'girl_bram_done_1':['happy','happy'],'girl_nora_intro_1':['happy','happy'],'girl_nora_wait_1':['determined','happy'],'girl_nora_give_1':['happy','happy'],'girl_nora_done_1':['happy','happy'],'girl_station_locked_1':['happy','happy'],'girl_station_empty_1':['happy','happy'],'girl_look_questkiosk':['surprised','happy'],'girl_q_feast_intro_3_1':['happy','determined'],'girl_q_feast_intro_3_2':['frightened','neutral'],'girl_q_feast_outro_2_1':['surprised','happy'],'girl_q_fixes_intro_2_1':['happy','determined'],'girl_q_fixes_intro_2_2':['frightened','frightened'],'girl_q_fixes_outro_1_1':['happy','happy'],'girl_q_radio_intro_2_1':['determined','determined'],'girl_q_radio_intro_2_2':['frightened','frightened'],'girl_q_radio_outro_1_1':['happy','happy'],'girl_q_radio_outro_2_1':['happy','happy'],'girl_q_radio_outro_3_1':['happy','happy'],'girl_look_debris':['frightened','frightened'],'girl_look_wreck':['surprised','frightened'],'girl_look_hut':['neutral','frightened'],'girl_look_arch':['surprised','happy'],'girl_look_bigigloo':['surprised','frightened'],'girl_look_guard':['happy','happy'],'girl_look_house_igloo':['happy','happy'],'girl_look_house_cabin':['surprised','happy'],'girl_look_house_block':['happy','happy'],'girl_look_station':['happy','surprised'],'girl_look_stall_fish':['happy','happy'],'girl_look_stall_soup':['frightened','happy'],'girl_look_stall_pebble':['happy','happy'],'girl_look_stall_crate':['surprised','surprised'],'girl_look_stall_ice':['surprised','happy'],'girl_look_stall_shell':['happy','happy'],'girl_look_choir':['happy','surprised'],'girl_look_snowball':['happy','happy'],'girl_look_builders':['happy','happy'],'girl_look_huddle':['happy','determined'],'girl_look_creche':['happy','happy'],'girl_look_pond':['annoyed','determined'],'girl_look_pond_clean':['happy','happy'],'girl_look_bay':['happy','surprised'],'girl_look_bay_clean':['happy','happy'],'girl_look_fishstore':['annoyed','happy'],'girl_look_recycle':['determined','happy'],'girl_look_windbreak':['frightened','determined'],'girl_look_windbreak_fixed':['happy','happy'],'girl_look_slide':['surprised','happy'],'girl_look_penguin_1':['happy','happy'],'girl_look_penguin_2':['surprised','surprised'],'girl_look_penguin_3':['happy','happy'],'girl_look_giant':['frightened','surprised'],'girl_look_giantbed':['surprised','annoyed'],'girl_look_bed':['neutral','neutral'],'girl_look_furbed':['happy','happy'],'girl_look_bunk':['happy','happy'],'girl_look_stove':['happy','happy'],'girl_look_furnace':['happy','happy'],'girl_look_firepit':['surprised','happy'],'girl_look_table':['neutral','happy'],'girl_look_shelf':['happy','surprised'],'girl_look_chest':['happy','surprised'],'girl_look_picture':['happy','happy'],'girl_look_barrel':['surprised','happy'],'girl_look_rack':['happy','neutral'],'girl_look_workbench':['surprised','determined'],'girl_look_torch':['happy','happy'],'girl_look_desk':['surprised','determined'],'girl_look_poster':['happy','happy'],'girl_act_first_trash':['happy','happy'],'girl_act_net':['happy','happy'],'girl_look_canyon':['surprised','frightened'],'girl_look_cave':['surprised','surprised'],'girl_look_crystal':['happy','happy'],'girl_act_slipped':['annoyed','annoyed'],'girl_act_plank1':['determined','neutral'],'girl_act_plank3':['happy','happy'],'girl_act_recycle':['happy','happy'],'girl_act_takefish':['happy','happy'],'girl_act_pet':['happy','happy'],'girl_bed_night':['neutral','determined'],'girl_bed_morning':['happy','happy'],'girl_act_hatch':['surprised','happy'],'girl_act_dig':['surprised','happy'],'girl_act_whistle':['determined','happy'],'girl_wx_storm':['frightened','determined'],'girl_wx_rain':['surprised','frightened'],'girl_wx_aurora':['surprised','happy']};
 let feelT=null;
 function feelPlayer(k,ms){const f=FEEL['girl_'+k];if(!f)return null;setPMood(f[0]);drawPlayerPortrait(f[0]);clearTimeout(feelT);feelT=setTimeout(()=>{setPMood(f[1]);drawPlayerPortrait(f[1]);if(SAY.k===k){const pc=$('youPortC').getContext('2d');pc.clearRect(0,0,64,64);pc.drawImage($('portP'),0,0);}},ms);return f;}
 
@@ -3337,8 +3338,13 @@ function questsOpen(){return storyDone&&EPI.k>=5;}
 function nextQuest(){return QUESTS.find(q=>!QST.done.includes(q.id)&&!qAct(q.id)&&(!q.after||QST.done.includes(q.after)))||null;}
 function aDone(a){const q=qById(a.id);return !!q&&a.step>=q.steps.length;}
 function questReady(){return questsOpen()&&(QST.act.some(aDone)||!!nextQuest());}
+// How far a "collect" step is. Only what you did for this quest counts: the part you picked up at its place, or the fish you caught since the step began.
+// What happens to be in your bag already (from the market, a chest, the snow) does not finish a quest for you.
+function stepGot(s,a){return s.pick?(a.taken||[]).length:a.got||0;}
+function questCaught(id){if(!questsOpen())return;let hit=false;for(const a of [...QST.act]){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='collect'&&!s.pick&&s.item===id&&stepGot(s,a)<s.n){a.got=(a.got||0)+1;hit=true;refreshQ();}}if(hit)questFound(id);}   // (endFish calls this for every catch)
+function questFound(id){if(FOUND[id]&&!QST.flags['got_'+id]){QST.flags['got_'+id]=true;qQueue(()=>foundShot(id,FOUND[id]));}}
 function stepText(q,a){const s=q.steps[a.step];if(!s)return 'go back to the TEF Station';
-  if(s.do==='collect')return `${s.text} (${Math.min(invCount(s.item),s.n)}/${s.n})`;
+  if(s.do==='collect')return `${s.text} (${Math.min(stepGot(s,a),s.n)}/${s.n})`;
   if(s.do==='fix'&&s.spots.length>1)return `${s.text} (${(a.fixed||[]).length}/${s.spots.length})`;
   if(s.do==='herd'){const f=STRAYS.filter(c=>c.fol).length;return `${s.text} (${a.home||0}/${s.n})${f?`, ${f} following you`:''}`;}
   return s.text;}
@@ -3378,29 +3384,45 @@ SAYS.look_questkiosk=["An old computer! And it's talking. I wonder what it needs
 WHO.station='TEF Station';
 D.station_locked={who:'station',t:"TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us.",c:[["Will do!",null,'determined']]};
 D.station_wait={who:'station',t:"You still have a job to finish, voyager. Your task board shows you the next step!",c:[["On it!",null,'determined',()=>setTimeout(boardDrop,700)]]};
-D.station_empty={who:'station',t:"Great work, voyager! New quests are on their way to the station. Check back soon.",c:[["See you soon!",null,'happy']]};
+D.station_empty={who:'station',t:"Great work, voyager! New quests are on their way to the station. Check back soon.",c:[["See you soon!",null,'happy'],["Can I do a job again?",'station_again','determined']]};
+D.station_again={who:'station',t:"Of course you can! There is always somebody in this valley who is happy to see you. Which one would you like to do again?",c:[]};   // the answers are filled in by openQuests
+// the first time you meet: the computer says hello and asks how you have been, before it talks about any work
+{const how=[["It's been a lot. But I'm okay!",'station_hello_ok','happy'],["Honestly? I miss my friends.",'station_hello_miss','sad']],me=['And how have you been?','station_hello_me','happy'];
+D.station_hello={who:'station',t:"Oh! Hello there, voyager! I'm the computer of the TEF Station. I saw your little dot on my map on the night of the storm, and I hoped you would walk in one day. How have you been?",c:[...how,["Wait, a computer that talks?!",'station_hello_talk','surprised']]};
+D.station_hello_back={who:'station',t:"There you are, voyager! You help everybody in this valley, and I never even asked you. How have you been?",c:how};
+D.station_hello_talk={who:'station',t:"I do! Mostly to the penguins, and they never answer. So you are a very nice change. Now tell me, how have you been?",c:how};
+D.station_hello_ok={who:'station',t:"A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works!",c:[["Thank you! "+me[0],me[1],me[2]]]};
+D.station_hello_miss={who:'station',t:"Of course you do. I miss the voices on my radio too, ever since the storm. Until we find them again, you have the whole valley. And you have me!",c:[["That helps. "+me[0],me[1],me[2]]]};
+D.station_hello_me={who:'station',t:"Nobody ever asks me that! A bit lonely, and my radio only plays snow. But today is a good day, because you are here.",c:[["What do you do in here?",'station_hello_tef','happy']]};
+D.station_hello_tef={who:'station',t:"I belong to The Earth Foundation, TEF for short. I watch over the ice, the krill and every penguin in this valley. And when somebody out there needs a hand, I look for a voyager.",c:[]};   // what comes next depends on the story (openQuests)
+D.station_hello_later={who:'station',t:"Then I'm lucky! Right now, the penguins outside need you most. Help them first, and then come back and see me.",c:[["Will do!",null,'determined']]};}
 function questNodes(q){const id='q_'+q.id;
   q.intro.forEach((t,i)=>{const last=i===q.intro.length-1;D[`${id}_intro_${i+1}`]={who:q.giver||'station',t,c:last?[[q.yes||"I'll do it!",null,'determined',()=>acceptQuest(q)],["Not now",null,'neutral']]:[["Go on",`${id}_intro_${i+2}`,'neutral']]};});
   (q.outro||["Thank you, voyager!"]).forEach((t,i,arr)=>{const last=i===arr.length-1,who=(q.outroWho&&q.outroWho[i])||q.giver||'station';
     D[`${id}_outro_${i+1}`]={who,t,c:last?[[q.thanks||"Thanks!",null,'happy',()=>finishQuest(q)]]:[[(q.outroReply&&q.outroReply[i])||"Go on",`${id}_outro_${i+2}`,'happy']]};});
   q.steps.forEach((s,i)=>{if(s.do==='talk')D[`${id}_talk_${i+1}`]={who:s.who,e:'happy',t:s.line,c:[[s.reply||'Okay!',null,'happy',()=>advanceQuest(q)]]};if(s.do==='tune')D[`${id}_tune_1`]={who:'station',t:s.line,c:[[s.reply,null,'determined',()=>qQueue(()=>openTuner(q))]]};});}
-function openQuests(){if(!questsOpen()){talk('station_locked');return;}
+function openQuests(){
+  if(!QST.flags.met){const old=QST.done.length||QST.act.length,n=questsOpen()&&!QST.act.length?nextQuest():null;setFlag('met');
+    D.station_hello_tef.c=n&&n.id==='feast'?[["You found one! Who needs help?",'q_feast_intro_2','determined']]:questsOpen()?[["You found one!",null,'determined',()=>{const go=()=>{if(dOpen)setTimeout(go,300);else if(!cut&&atComputer())openQuests();};setTimeout(go,700);}]]:[["You found one!",'station_hello_later','determined']];
+    talk(old?'station_hello_back':'station_hello');saveGame();return;}
+  if(!questsOpen()){talk('station_locked');return;}
+  D.station_again.c=[...QST.done.map(qById).filter(q=>q&&!qAct(q.id)).map(q=>[q.title,null,'determined',()=>acceptQuest(q)]),['Not now',null,'neutral']];
   const u=QST.act.find(a=>{const s=qById(a.id).steps[a.step];return s&&s.do==='tune';});if(u){talk(`q_${u.id}_tune_1`);return;}
   const r=QST.act.find(aDone);if(r){talk(`q_${r.id}_outro_1`);return;}
-  const n=nextQuest();if(n){talk(`q_${n.id}_intro_1`);return;}
+  const n=nextQuest();if(n){const L=D[`q_${n.id}_intro_${n.intro.length}`];L.c=L.c.slice(0,2);if(QST.done.length)L.c.push(["Can I do an old job again?",'station_again','happy']);talk(`q_${n.id}_intro_1`);return;}
   if(QST.act.length){talk('station_wait');return;}
   talk('station_empty');}
 function refreshQ(){refreshObj();if($('tasks').classList.contains('open'))drawTasks();}
-function acceptQuest(q){if(qAct(q.id))return;const a={id:q.id,step:0,fixed:[],taken:[],home:0};QST.act.push(a);stepSetup(q,a);if(!mfx('accept'))chirp(5);refreshQ();if(!stepLook(q,a,[q.title,q.kind==='side'?'Side quest':'Main quest']))toast(q.kind==='side'?'New side quest':'New quest',q.title);}
+function acceptQuest(q){if(qAct(q.id))return;const a={id:q.id,step:0,fixed:[],taken:[],home:0,got:0,again:QST.done.includes(q.id)};if(q.reset)q.reset();QST.act.push(a);stepSetup(q,a);if(!mfx('accept'))chirp(5);refreshQ();if(!stepLook(q,a,[q.title,q.kind==='side'?'Side quest':'Main quest']))toast(q.kind==='side'?'New side quest':'New quest',q.title);}
 // the camera shows you where to go next
 function stepLook(q,a,title){const s=q.steps[a.step];if(!s||!s.look)return false;qQueue(()=>{if(qAct(q.id)!==a||q.steps[a.step]!==s)return;lookShot(typeof s.look==='function'?s.look():s.look,title);});return true;}
-function advanceQuest(q){const a=qAct(q.id);if(!a)return;const s=q.steps[a.step];stepTeardown(q,a);a.step++;a.fixed=[];a.taken=[];a.home=0;if(!mfx('coin'))chirp(4);if(s&&s.end)s.end();stepSetup(q,a);refreshQ();
+function advanceQuest(q){const a=qAct(q.id);if(!a)return;const s=q.steps[a.step];stepTeardown(q,a);a.step++;a.fixed=[];a.taken=[];a.home=0;a.got=0;if(!mfx('coin'))chirp(4);if(s&&s.end)s.end();stepSetup(q,a);refreshQ();
   // first how the step ends, then where the next one is
   const next=()=>{if(qAct(q.id)!==a)return;if(aDone(a)){if(q.autoFinish)qQueue(()=>{if(qAct(q.id)===a)talk(`q_${q.id}_outro_1`);});else toast('Quest step done','Go back to the TEF Station');return;}if(!stepLook(q,a))toast('Quest updated',q.steps[a.step].text);};
   if(s&&s.scene)qQueue(()=>s.scene(()=>setTimeout(next,60)));else next();}
-function finishQuest(q){const a=qAct(q.id);if(!a)return;for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
-  const got=[['pebble','+'+(q.pebbles||10)+' pebbles']];if(q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();got.push([q.reward.item,ITEMS[q.reward.item].name+((q.reward.n||1)>1?' x'+q.reward.n:'')]);}
-  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);chirp(8);addPeb(q.pebbles||10,'quest reward');qQueue(()=>questBanner(q,got));if(q.onDone)q.onDone();refreshQ();
+function finishQuest(q){const a=qAct(q.id);if(!a)return;const peb=a.again?5:q.pebbles||10;for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
+  const got=[['pebble','+'+peb+' pebbles']];if(!a.again&&q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();got.push([q.reward.item,ITEMS[q.reward.item].name+((q.reward.n||1)>1?' x'+q.reward.n:'')]);}
+  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);chirp(8);addPeb(peb,'quest reward');qQueue(()=>questBanner(q,got));if(q.onDone)q.onDone();refreshQ();
   if(nextQuest())setTimeout(()=>toast('The TEF Station','has another quest for you'),6200);}
 function questTalk(k){for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='talk'&&s.who===k)return `q_${q.id}_talk_${a.step+1}`;}return null;}
 // ---------- world bits a step needs: things to pick up, spots to fix, scattered chicks ----------
@@ -3414,7 +3436,10 @@ function stepTeardown(q,a){for(let i=QOBJ.length-1;i>=0;i--){const o=QOBJ[i];if(
 function partModel(g,id){const c={antenna:0x9aa3ad,battery:0xf2c14e,wire:0xe4572e}[id]||0xffffff;box(g,0.5,0.35,0.5,0x3e2715,0,0.18,0);box(g,0.36,0.3,0.36,c,0,0.5,0);if(id==='antenna')box(g,0.05,0.9,0.05,0x9aa3ad,0,1.1,0);if(id==='wire'){box(g,0.42,0.1,0.42,0xe4572e,0,0.7,0);}}
 // scattered chicks for a herd step: fluffy chicks that run home to the crèche when you come close
 const STRAYS=[];
-function makeStray(s,i){const an=i/s.n*Math.PI*2+0.4,r=s.r0+(i%2)*s.r1;const x=s.x+Math.cos(an)*r,z=s.z+Math.sin(an)*r;
+const strayFree=(x,z)=>Math.abs(standY(x,z)-GY)<0.3&&Math.hypot(x-POND.x,z-POND.z)>POND.r+2&&!colliders.some(c=>x>c.x0-1&&x<c.x1+1&&z>c.z0-1&&z<c.z1+1)&&!ROOMS.some(R=>Math.hypot(R.x-x,R.z-z)<(R.bound||5)+1);
+function makeStray(s,i){const an=i/s.n*Math.PI*2+0.4,r=s.r0+(i%2)*s.r1;let x=s.x+Math.cos(an)*r,z=s.z+Math.sin(an)*r;
+  // every chick stands well away from the cr\u00e8che (at least 16 steps), on open ground, so you really have to bring it home
+  {const d=Math.hypot(x-s.homeX,z-s.homeZ),a0=Math.atan2(z-s.homeZ,x-s.homeX);out:for(let q=0;q<14;q++)for(const e of[0,1,-1]){if(!q&&e)continue;const a=a0+e*q*0.16,D=Math.max(16+(i%3)*1.5,d);const X=s.homeX+Math.cos(a)*D,Z=s.homeZ+Math.sin(a)*D;if(strayFree(X,Z)){x=X;z=Z;break out;}}}
   const c=makeChick(x,z);c.home=new THREE.Vector3(s.homeX+(i-s.n/2)*0.9,GY,s.homeZ+(i%2)*0.8);c.going=false;c.done=false;c.fol=0;const m=emote('!','#3a86ff',true);m.position.y=1.7;c.g.add(m);c.mk=m;STRAYS.push(c);return c;}
 function makeChick(x,z){const g=grp(scene,x,groundY(x,z),z),b=grp(g,0,0,0);box(b,0.7,0.7,0.6,0xc9d2de,0,0.5,0);box(b,0.5,0.45,0.45,0x26324d,0,1.05,0);box(b,0.36,0.3,0.06,0xffffff,0,1.0,0.23);
   box(b,0.1,0.1,0.06,0x15161c,-0.1,1.05,0.27);box(b,0.1,0.1,0.06,0x15161c,0.1,1.05,0.27);box(b,0.14,0.1,0.18,0x1d1410,0,0.95,0.32);const l=grp(b,-0.38,0.7,0),r=grp(b,0.38,0.7,0);box(l,0.1,0.4,0.3,0xaab5c5,0,-0.2,0);box(r,0.1,0.4,0.3,0xaab5c5,0,-0.2,0);
@@ -3429,11 +3454,9 @@ function tickQuests(dt){tickHold(dt);computerTick(dt);trailMark();
     if(!cut||!c.temp)g.y=groundY(g.x,g.z);if(c.leave>0&&!cut){c.leave-=dt;if(c.leave<=0)c.gone=true;}}
   if(stage!=='play'||chapter!=='free')return;const p=player.position;
   for(const a of [...QST.act]){const q=qById(a.id),s=q.steps[a.step];if(!s)continue;
-    if(s.pick)for(const o of QOBJ)if(o.a===a&&o.kind==='pick'&&!a.taken.includes(o.i)&&Math.hypot(p.x-o.g.position.x,p.z-o.g.position.z)<1.8){a.taken.push(o.i);scene.remove(o.g);invAdd(o.p.id);drawHotbar();popSnd();actionbar('+1 '+ITEMS[o.p.id].name);refreshQ();}
+    if(s.pick)for(const o of QOBJ)if(o.a===a&&o.kind==='pick'&&!a.taken.includes(o.i)&&Math.hypot(p.x-o.g.position.x,p.z-o.g.position.z)<1.8){a.taken.push(o.i);scene.remove(o.g);invAdd(o.p.id);drawHotbar();popSnd();actionbar('+1 '+ITEMS[o.p.id].name);questFound(o.p.id);refreshQ();}
     if(s.do==='visit'&&Math.hypot(p.x-s.x,p.z-s.z)<(s.r||5))advanceQuest(q);
-    else if(s.do==='collect'&&invCount(s.item)>=s.n)advanceQuest(q);
-    else if(s.do==='deliver'&&Math.hypot(p.x-s.x,p.z-s.z)<(s.r||4)){const ok=(s.items||[]).every(([id,n])=>invCount(id)>=n);
-      if(ok){(s.items||[]).forEach(([id,n])=>invTake(id,n));if(s.fx)s.fx();advanceQuest(q);}else if(!a.warned){a.warned=1;actionbar(s.need||'You need more for this');setTimeout(()=>a.warned=0,4000);}}
+    else if(s.do==='collect'&&stepGot(s,a)>=s.n)advanceQuest(q);
     else if(s.do==='herd'){const near=Math.hypot(p.x-s.homeX,p.z-s.homeZ)<8.5;let ch=0;for(const o of QOBJ)if(o.a===a&&o.kind==='herd'&&!o.c.going&&!o.c.done){const c=o.c,g=c.g.position;
         if(!c.fol){if(Math.hypot(p.x-g.x,p.z-g.z)<3.2&&!cut){c.fol=1+STRAYS.filter(x=>x.fol).length;if(c.mk){c.g.remove(c.mk);c.mk=null;}chirp(5+c.fol*2);heart(g,5);actionbar(c.fol===1?'The chick follows you. Lead it to the cr\u00e8che!':`${c.fol} chicks are following you`);ch=1;}}
         else if(near){c.fol=0;c.going=true;a.home=(a.home||0)+1;chirp(8+a.home*2);ch=1;}}
@@ -3444,6 +3467,11 @@ const TRL=[];function trailMark(){const p=player.position,l=TRL[0];if(!l||Math.h
 function trailBack(d){const p=player.position;let x=p.x,z=p.z;for(const q of TRL){const s=Math.hypot(q[0]-x,q[1]-z);if(s>=d&&s>0)return [x+(q[0]-x)*d/s,z+(q[1]-z)*d/s];d-=s;x=q[0];z=q[1];if(s>14)return q;}return [x,z];}
 // a fix spot you are standing next to (for the action button)
 function questFixNear(p){for(const o of QOBJ)if(o.kind==='fix'&&Math.hypot(p.x-o.g.position.x,p.z-o.g.position.z)<(o.p.r||2.4)&&(o.p.R==null||o.p.R===curRoom))return o;return null;}
+// handing things over: you do it yourself, with the action button, when you stand at the right place
+function questGiveNear(p){if(cut||curRoom)return null;for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='deliver'&&Math.hypot(p.x-s.x,p.z-s.z)<(s.r||4))return {q,a,s};}return null;}
+function doQuestGive(){const o=questGiveNear(player.position);if(!o)return;const {q,s}=o,miss=(s.items||[]).filter(([id,n])=>invCount(id)<n);
+  if(miss.length){actionbar((s.need||'You need more for this')+'. Still missing: '+miss.map(([id,n])=>`${n-invCount(id)} ${ITEMS[id].name}`).join(', '));return;}
+  (s.items||[]).forEach(([id,n])=>invTake(id,n));drawHotbar();popSnd();if(s.fx)s.fx();advanceQuest(q);}
 function doQuestFix(){const o=questFixNear(player.position);if(!o)return;const s=o.q.steps[o.a.step];
   holdPrompt({low:true,label:s.verb||'Hold to fix',dur:s.hold||1.6,onDone:()=>{if(!QOBJ.includes(o))return;o.a.fixed.push(o.i);scene.remove(o.g);QOBJ.splice(QOBJ.indexOf(o),1);puff(o.g.position.x,o.g.position.y+0.8,o.g.position.z,8,1);popSnd();
     if(s.prog)s.prog(o.p,o.i,1);workEnd();if(s.done)s.done(o.p,o.i);if(o.a.fixed.length>=s.spots.length)advanceQuest(o.q);else refreshQ();}});workStart(o,s);}
@@ -3457,11 +3485,11 @@ function questMarks(){const out=epiMarks();for(const a of QST.act){const q=qById
 function questCards(L){const add=(q,a)=>{const n=q.steps.length,k=a?Math.min(a.step,n):n,d=document.createElement('div');d.className='task'+(a?'':' done');
     d.innerHTML=`<img src="img/globe-turquoise.png" alt=""><div><b>${esc(q.title)}${a?'':' \u2714'}</b><span>${a?esc(k<n?stepText(q,a):'Go back to the TEF Station'):'Finished'}</span><span class="w">${q.kind==='side'?'Side quest':'Main quest'} \u00b7 TEF Station</span>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${k}"><i style="width:${n?k/n*100:100}%"></i></div><span class="n">${k} / ${n} steps</span></div>`;L.appendChild(d);};
-  QST.act.forEach(a=>add(qById(a.id),a));QST.done.map(qById).filter(Boolean).forEach(q=>add(q,null));}
+  QST.act.forEach(a=>add(qById(a.id),a));QST.done.filter(id=>!qAct(id)).map(qById).filter(Boolean).forEach(q=>add(q,null));}
 // saving and loading
-function questSave(){return {act:QST.act.map(a=>({id:a.id,step:a.step,fixed:[...(a.fixed||[])],taken:[...(a.taken||[])]})),done:[...QST.done],flags:{...QST.flags}};}
+function questSave(){return {act:QST.act.map(a=>({id:a.id,step:a.step,fixed:[...(a.fixed||[])],taken:[...(a.taken||[])],got:a.got||0,again:!!a.again})),done:[...QST.done],flags:{...QST.flags}};}
 function questLoad(o){for(const a of QST.act)stepTeardown(qById(a.id),a);QST.act=[];QST.done=Array.isArray(o.done)?o.done.filter(qById):[];QST.flags=o.flags||{};
-  for(const x of(o.act||[])){const q=qById(x.id);if(!q)continue;const a={id:x.id,step:x.step|0,fixed:x.fixed||[],taken:x.taken||[],home:0};QST.act.push(a);stepSetup(q,a);}
+  for(const x of(o.act||[])){const q=qById(x.id);if(!q)continue;const a={id:x.id,step:x.step|0,fixed:x.fixed||[],taken:x.taken||[],home:0,got:Math.max(0,x.got|0),again:!!x.again};QST.act.push(a);stepSetup(q,a);}
   for(const k in QST.flags)if(QFLAG[k])QFLAG[k](QST.flags[k]);}
 const QFLAG={};   // things a quest changed in the world, re-applied after loading (filled in p70)
 function setFlag(k,v=true){QST.flags[k]=v;if(QFLAG[k])QFLAG[k](v);}
@@ -3747,9 +3775,17 @@ function makeBear(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0),C=0x2a2f3c,C2=0x1
   const eyeM=new THREE.MeshBasicMaterial({color:0xff4a34,fog:false,toneMapped:false});for(const s of[-1,1]){const e=new THREE.Mesh(BOX,eyeM);e.scale.set(0.18,0.085,0.05);e.position.set(s*0.24,0.16,0.49);e.rotation.z=s*0.3;h.add(e);}
   const teeth=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xeeeeee,toneMapped:false}));teeth.scale.set(0.42,0.08,0.05);teeth.position.set(0,-0.3,0.86);h.add(teeth);
   outline(b,0.05);return {g,b,h,teeth,legs,shoulder:new THREE.Vector3(0.62,2.12,0.4)};}
-// a bear's walk: diagonal legs move together, the body rolls a little and the head nods with each step
-function bearWalk(ph,amp,B){B=B||BEAR;const a=amp==null?1:amp,s=Math.sin(ph);B.legs.forEach((L,i)=>{L.rotation.x=(i===0||i===3?s:-s)*0.5*a;});B.b.position.y=Math.abs(Math.cos(ph))*0.07*a;B.b.rotation.z=s*0.035*a;B.h.rotation.x=Math.cos(ph*2)*0.06*a;}
-function bearStill(B){B=B||BEAR;B.legs.forEach(L=>L.rotation.x=0);B.b.position.y=0;B.b.rotation.z=0;B.h.rotation.x=0;}
+// a bear's walk. One paw after the other (hind left, front left, hind right, front right), and most of the time three of them carry the weight. So the
+// heavy body stays level: it only leans from side to side, and the head swings low in front. A paw goes back slowly on the ground and comes forward quickly, a little lifted
+const BSTEP=4.3;   // how far the walk goes per metre, so that the paws do not slide
+const BGAIT=[0.25,0.75,0,0.5];   // when each paw steps: front left, front right, hind left, hind right
+function bearWalk(ph,amp,B){B=B||BEAR;const a=amp==null?1:amp,c=ph/(Math.PI*2);B.legs.forEach((L,i)=>{const u=c+BGAIT[i]-Math.floor(c+BGAIT[i]),st=u<0.68,k=st?u/0.68:(u-0.68)/0.32,e=st?k:k*k*(3-2*k);
+    const th=(st?-0.52+1.04*e:0.52-1.04*e)*a;L.rotation.x=th;L.position.y=Math.cos(th)+(st?0:Math.sin(k*Math.PI)*0.12*a);});   // a standing paw stays flat on the snow while the body moves over it
+  B.b.position.y=0;B.b.rotation.z=Math.sin(ph)*0.022*a;B.b.position.x=Math.sin(ph)*0.035*a;B.h.rotation.y=Math.sin(ph+0.6)*0.05*a;B.h.rotation.x=0.10*a;}
+function bearStill(B){B=B||BEAR;B.legs.forEach(L=>{L.rotation.x=0;L.position.y=1.0;});B.b.position.set(0,0,0);B.b.rotation.z=0;B.h.rotation.set(0,0,0);B.gy=null;}
+// the snow lies in steps, but something this heavy does not hop up and down on them: its height is the average under its paws, and it follows slowly
+function bearGround(B,dt,snap){const g=B.g,f=fwdOf(g.rotation.y),at=k=>groundY(g.position.x+f.x*k,g.position.z+f.z*k);let a=0,b=0;for(let k=0.4;k<3.3;k+=0.7){a+=at(k)/5;b+=at(-k)/5;}const y=(a+b)/2,p=Math.max(-0.12,Math.min(0.12,Math.atan2(b-a,3.6)));
+  if(B.gy==null){B.gy=g.position.y;B.gm=y;B.gp=0;}if(snap||Math.abs(B.gy-y)>2){B.gy=B.gm=y;B.gp=p;}else{const k=Math.min(1,dt*2.4);B.gm+=(y-B.gm)*k;B.gy+=(B.gm-B.gy)*k;B.gp+=(p-B.gp)*k;}g.position.y=B.gy;B.b.rotation.x=B.gp;}
 const BEAR=makeBear();BEAR.g.visible=false;
 // ---------- dialogue for this chapter ----------
 WHO.mother='Penguin mother';WHO.father='Penguin father';WHO.bear='???';WHO.bird='Strange bird';WHO.hq='TEF Headquarters';
@@ -3826,7 +3862,7 @@ function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=t
     {dur:0.3,start(){BIRD.g.visible=false;NIGHT.force=null;DAY.t=40;NIGHT.k=cycleK();EPI.k=2;cutRoom=R;caption('Next morning...',2600);fade(0,1000);pBlink=1;pHappy=1.5;}},
     {start(){youSay('st_morning_1');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camCut.pos.lerpVectors(bedPos,camIn,0.55+0.45*ease(t/2));camCut.look.copy(bedPos);camCut.fov=48;}},
     {start(){standUp();QUILT.visible=false;player.position.copy(getUp);player.rotation.y=Math.atan2(toMid.x,toMid.z);youSay('st_morning_2');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.2,0.4,0.2);camCut.fov=46;}}
-  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;REST.inside=true;refreshObj();toast('Good morning!','Head outside');});}
+  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;REST.inside=true;refreshObj();toast('Good morning!','Head outside');},null,'night');}
 // ---------- step 2: outside, the Elder waves ----------
 function elderWave(){inputLock=true;bars(true);camMode='cut';const R=REST.R,o=REST.out,P0=new THREE.Vector3(o[0],GY,o[1]);
   const dir=new THREE.Vector3(Math.sin(R.rot),0,Math.cos(R.rot)),side=new THREE.Vector3(dir.z,0,-dir.x),EP=P0.clone().addScaledVector(dir,6).addScaledVector(side,2.6);
@@ -3836,7 +3872,7 @@ function elderWave(){inputLock=true;bars(true);camMode='cut';const R=REST.R,o=RE
       if(t>1.1)elder.rotation.y=lerpA(elder.rotation.y,Math.atan2(P0.x-EP.x,P0.z-EP.z),0.08);}},
     {dur:2.6,start(){ownPose=null;ELW.t=2.6;elderMood='happy';elderHop=0.6;const f=new THREE.Vector3(EP.x-P0.x,0,EP.z-P0.z).normalize();this.c=P0.clone().addScaledVector(f,-1.6).add(new THREE.Vector3(f.z,0,-f.x).multiplyScalar(2.4));},update(t){camCut.pos.set(this.c.x,GY+3.1,this.c.z);camCut.look.set(EP.x,GY+3.3,EP.z);camCut.fov=52;}},
     {start(){youSay('st_trust');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.5-0.7*ease(t/3),0.6,0.1);camCut.fov=46;}}
-  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;elderMood='neutral';elderHome=elder.position.clone();EPI.k=3;setupLake();refreshObj();toast('Next','Visit the chicks on the ice at the end of the bay');});}
+  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;elderMood='neutral';elderHome=elder.position.clone();EPI.k=3;setupLake();refreshObj();toast('Next','Visit the chicks on the ice at the end of the bay');},null,'wave');}
 const ELW={t:0};
 function wavePose(){P.armR.rotation.set(0,0,2.5+Math.sin(time*12)*0.35);P.armL.rotation.set(0,0,-0.15);return null;}
 // after loading a save: put the world back the way the story left it
@@ -3857,7 +3893,7 @@ function tickFishSpots(dt){const on=EPI.k>=5;for(const f of FSPOTS){f.g.visible=
   for(let i=CATCHES.length-1;i>=0;i--){const o=CATCHES[i];if(FISH.o!==o&&(o.taken||!FISH.o)){scene.remove(o.g);CATCHES.splice(i,1);}}}
 function fishSpotNear(p){for(const h of HOLES)if(Math.hypot(p.x-h.x,p.z-h.z)<2.4)return h;if(EPI.k<5)return null;for(const f of FSPOTS)if(Math.hypot(p.x-f.x,p.z-f.z)<FISHR+0.4)return f;return null;}
 const CATCHES=[];
-function castAt(f){const need=[];for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='collect'&&['silverfish','squid','krill'].includes(s.item)&&invCount(s.item)<s.n)need.push(s.item);}
+function castAt(f){const need=[];for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='collect'&&['silverfish','squid','krill'].includes(s.item)&&stepGot(s,a)<s.n)need.push(s.item);if(s&&s.do==='deliver')for(const [id,n] of s.items||[])if(['silverfish','squid','krill'].includes(id)&&invCount(id)<n)need.push(id);}
   const id=need.length?need[0]:['silverfish','squid','krill'][Math.floor(rnd()*3)];const g=grp(scene,f.x+(rnd()-.5)*0.6,GY-0.35,f.z+(rnd()-.5)*0.6);
   const c={silverfish:0xc9d6e3,squid:0xe98aa0,krill:0xf28c6a}[id];box(g,id==='krill'?0.25:0.55,0.22,id==='krill'?0.25:0.22,c,0,0,0);if(id==='krill'){box(g,0.22,0.2,0.22,c,0.3,0,0.2);box(g,0.22,0.2,0.22,c,-0.2,0,0.3);}if(id==='squid')box(g,0.4,0.12,0.5,c,-0.35,0,0);
   const o={g,home:g.position.clone(),id,task:undefined};CATCHES.push(o);startFish(o);}
@@ -3890,7 +3926,7 @@ QUESTS.push(
   {id:'feast',kind:'main',title:'A feast for the colony',
    intro:["TEF Station here! The whole valley is talking about how you saved those chicks.","Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them?","Look for the bubbling fishing spots along the ice edge, and cast your rod there."],
    steps:[{do:'collect',item:'silverfish',n:3,text:'Catch Antarctic silverfish at the fishing spots',look:()=>fishLook()},{do:'collect',item:'squid',n:2,text:'Catch squid at the fishing spots'},{do:'collect',item:'krill',n:3,text:'Scoop up krill at the fishing spots'},
-     {do:'deliver',x:FEAST.x,z:FEAST.z,r:3.6,items:[['silverfish',3],['squid',2],['krill',3]],text:'Bring it all to the long table by the market',need:'Bring 3 silverfish, 2 squid and 3 krill',setup:()=>feastTable(false),end:()=>setFlag('feast'),scene:n=>feastScene(n),
+     {do:'deliver',x:FEAST.x,z:FEAST.z,r:3.6,items:[['silverfish',3],['squid',2],['krill',3]],text:'Bring it all to the long table by the market',btn:'Lay the table',need:'Bring 3 silverfish, 2 squid and 3 krill',setup:()=>feastTable(false),end:()=>setFlag('feast'),scene:n=>feastScene(n),
       look:{c:[FEAST.x,GY+0.8,FEAST.z],a:[0.3,1.3],d:[15,8],h:[7,3.4],name:'The long table by the market',sub:'You have everything. Lay it out, and ring the bell!'}}],
    outro:["That's a feast fit for an Emperor! Thank you, voyager.","Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all."],
    pebbles:20,reward:{item:'tefpin',n:1}},
@@ -3902,7 +3938,7 @@ QUESTS.push(
       setup:()=>IGLOO_HOLES.forEach((h,i)=>{if(!(QST.flags.igloos||[]).includes(i))h.hole.visible=true;}),done:(p,i)=>{IGLOO_HOLES[i].hole.visible=false;setFlag('igloos',[...(QST.flags.igloos||[]),i]);},
       look:()=>{const h=IGLOO_HOLES[0],a=Math.atan2(h.x-h.hole.position.x,h.z-h.hole.position.z);return {c:[h.hole.position.x,h.hole.position.y,h.hole.position.z],a:[a-0.7,a+0.1],d:[12,4.6],h:[4.5,1.2],name:'A hole in the wall',sub:'Three igloos have one. Press a block of snow into each.'};}},
      {do:'collect',item:'silverfish',n:2,text:'Catch 2 silverfish for the hungry fishers',look:()=>fishLook()},
-     {do:'deliver',x:FISHERS.x,z:FISHERS.z,r:3.4,items:[['silverfish',2]],text:'Give the fish to the hungry fishers at the ice edge',need:'They need 2 silverfish',end:()=>setFlag('fed'),scene:n=>fishersScene(n)},
+     {do:'deliver',x:FISHERS.x,z:FISHERS.z,r:3.4,items:[['silverfish',2]],text:'Give the fish to the hungry fishers at the ice edge',btn:'Give the fish',need:'They need 2 silverfish',end:()=>setFlag('fed'),scene:n=>fishersScene(n)},
      {do:'herd',n:5,x:CRE.x+10,z:CRE.z-12,r0:9,r1:5,homeX:CRE.x,homeZ:CRE.z,text:'Find the lost chicks and lead them home to the cr\u00e8che',scene:n=>herdScene(n),
       look:()=>({c:[CRE.x+10,GY+0.8,CRE.z-12],a:[-2.4,-0.4],d:[21,15],h:[9,5.5],t:3.6,name:'Five lost chicks',sub:'Walk up to a chick and it follows you. Lead them all to the cr\u00e8che.'})}],
    outro:["Every penguin on our list is smiling. You're a natural, voyager!"],
@@ -3921,6 +3957,10 @@ QUESTS.push(
 // the fishing grounds, seen from the water
 function fishLook(){const f=FSPOTS[0],g=FSPOTS[FSPOTS.length-1],x=(f.x+g.x)/2,z=(f.z+g.z)/2;return {c:[x,GY+0.2,z],a:[0.9,2.0],d:[24,15],h:[9,4.5],t:3.0,name:'The fishing grounds',sub:'Cast your rod where the water bubbles.'};}
 QUESTS.forEach(questNodes);
+// doing a job again: put its place back the way it was before
+qById('feast').reset=()=>{delete QST.flags.feast;if(FEASTG&&FEASTG.userData.food){while(FEASTG.children.length>5)FEASTG.remove(FEASTG.children[5]);FEASTG.userData.food=0;}};
+qById('fixes').reset=()=>{for(const k of['buoy','igloos','fed'])delete QST.flags[k];buoyProg(0);IGLOO_HOLES.forEach(h=>{if(h.plug)h.plug.visible=false;});FISHERS.ps.forEach(o=>{if(!o.mk){const m=emote('?','#3a86ff');m.position.y=2.4;o.g.add(m);o.mk=m;}});};
+qById('radio').reset=()=>{delete QST.flags.radio;ANT.m.visible=false;ANT.m.position.y=-3.4;};
 
 // ======================================================================
 // THE MARKET, ITEM USES, BUFFS AND PERKS, AND NIGHT LIGHTS
@@ -4352,7 +4392,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
     {dur:1.5,start(){face='squint';ownPose=()=>{climbPose();P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
      ,update(){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.25,p.z+2.4);camCut.look.set(h.x,h.y-0.1,h.z);camCut.fov=40;}},
     {dur:1.3,start(){face=null;setPMood('determined');whooshSnd();},update(t){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.15,p.z+2.4);camCut.look.copy(h);crashZoom(48,27,t,0.12);}}
-  ],()=>{bars(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();},'rescue1');}
+  ],()=>{bars(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();},'rescue1','crack');}
 // ---------- step 4: the climb, dodging ice that breaks off the top ----------
 // screen sides: the camera looks west at the wall, so screen-left is south (+z) and screen-right is north (-z). Q dodges left, E dodges right.
 const CL={on:false,top:false,phi:0,z:ZC,evs:[],i:0,ev:null,ts:1,dz:0,dashT:0,slipT:0,first:true,climbT:0,ok:0,hits:0,Z0:ZC-2.2,Z1:ZC+3.8,ZMIN:42.9,ZMAX:ZC+6.4};
@@ -4458,7 +4498,7 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
     {dur:3.2,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.set(0,0,0);o.flipR.rotation.set(0,0,0);}});CROWD=[];const cx=CRACKW.east(z)+7;for(let i=0;i<7;i++){const a=-1.1+i*0.37,x=cx+Math.cos(a)*5,zz=z+Math.sin(a)*6;CROWD.push(blockPenguin(x,zz,Math.atan2(cx-2-x,z-zz),1+(i%3)*0.08));}chirp(14);},
       update(t){CROWD.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*14+i));o.flipL.rotation.z=-0.4-f*1.2;o.flipR.rotation.z=0.4+f*1.2;}o.b.position.y=Math.abs(Math.sin(time*7+i))*0.15;});if(t%0.4<0.02)heart(player.position,6);
         {const k=ease(t/3.2);camCut.pos.set(CRACKW.east(z)+11+9*k,GY+3.6+7*k,z+3+2*k);camCut.look.set(CRACKW.east(z)+3,GY+1,z);camCut.fov=54;}}}   // pulling out and up
-  ],()=>{CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bearScene(finishRescue);},'rescue2');}
+  ],()=>{CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bearScene(finishRescue);},'rescue2','top');}
 // ---------- the shadow on the plateau, by the junk the shipwreck left behind (just outside the ice arch into the valley) ----------
 const BEARAT=(()=>{const x=16.5,z=zc(16.5)+1.0,tx=12.4,tz=zc(12.4)+3.2;return {p:new THREE.Vector3(x,groundY(x,z),z),yaw:Math.atan2(tx-x,tz-z),from:new THREE.Vector3(24.6,0,zc(24.6)-0.4),junk:new THREE.Vector3(tx,groundY(tx,tz),tz),meet:new THREE.Vector3(25.6,0,zc(25.6)+0.1)};})();
 // his soldiers: three more bears waiting in the dark further along the plateau, where he came from and where he goes back to
@@ -4467,13 +4507,13 @@ function soldiersShow(on){SOLDIERS.forEach(B=>{B.g.visible=on;if(on){B.g.positio
 function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT.p,yaw=BEARAT.yaw,f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),sd=new THREE.Vector3(f.z,0,-f.x),J=BEARAT.junk;
   const shoulder=()=>BEAR.g.position.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));
   const walkTo=(goal,sp,dt,st)=>{const g=BEAR.g,want=Math.atan2(goal.x-g.position.x,goal.z-g.position.z);g.rotation.y=lerpA(g.rotation.y,want,Math.min(1,dt*5));
-    const d=Math.hypot(goal.x-g.position.x,goal.z-g.position.z);if(d>0.05){const k=Math.min(d,sp*dt),v=fwdOf(g.rotation.y);g.position.addScaledVector(v,k);g.position.y=groundY(g.position.x,g.position.z);st.ph=(st.ph||0)+dt*sp*3.2;bearWalk(st.ph,1);}return d;};
+    const d=Math.hypot(goal.x-g.position.x,goal.z-g.position.z);if(d>0.05){const k=Math.min(d,sp*dt),v=fwdOf(g.rotation.y);g.position.addScaledVector(v,k);bearGround(BEAR,dt);BEAR.ph=(BEAR.ph||0)+k*BSTEP;bearWalk(BEAR.ph,Math.min(1,0.4+sp*0.4));}return d;};
   runCut([
     {dur:0.7,start(){fade(1,600);}},
     // night on the plateau: the shadow lumbers up the path to the junk from the wreck
-    {dur:4.2,start(){BEAR.g.visible=true;soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
+    {dur:5.4,start(){BEAR.g.visible=true;bearStill();soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
         NIGHT.force=NIGHT.k=0.80;fade(0,800);rumbleSnd(1.8,0.1);},
-      update(t,dt){if(walkTo(B0,2.4,dt,this)<0.06){BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*4));bearStill();}
+      update(t,dt){if(walkTo(B0,1.8,dt,this)<0.06){BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*4));bearStill();}
         const c=J.clone().addScaledVector(sd,-6.5).addScaledVector(f,-2.5);camCut.pos.set(c.x,J.y+2.2,c.z);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(0,1.3,0));camCut.fov=50;camCut.roll=0.15;camCut.hand=0.9;BEAR.teeth.visible=(t*3|0)%2===0;}},
     // he stares at the barrels and planks the humans left behind
     {until:()=>!dOpen,start(){BEAR.g.position.copy(B0);BEAR.g.rotation.y=yaw;bearStill();BEAR.teeth.visible=true;talk('bear1');},
@@ -4487,17 +4527,17 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
         const c=B0.clone().addScaledVector(f,6).addScaledVector(sd,1.6);camCut.pos.set(c.x,B0.y+2.8,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.2,0));camCut.fov=46;}},
     {until:()=>!dOpen,start(){foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;talk('bird1');},update(t){BIRD.h.rotation.z=Math.sin(time*3)>0.6?0.5:0;const c=B0.clone().addScaledVector(f,5.2).addScaledVector(sd,1.4);camCut.pos.set(c.x,B0.y+2.6,c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.4,0));camCut.fov=42;}},
     // he turns his back on the arch and lumbers back to his soldiers, who are waiting further along the plateau
-    {dur:4.6,update(t,dt){walkTo(BEARAT.meet,t<0.7?1.0:2.6,dt,this);BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);
+    {dur:5.8,update(t,dt){walkTo(BEARAT.meet,1.9*Math.min(1,0.35+t),dt,this);BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);
         SOLDIERS.forEach(B=>{B.g.rotation.y=lerpA(B.g.rotation.y,Math.atan2(BEAR.g.position.x-B.g.position.x,BEAR.g.position.z-B.g.position.z),Math.min(1,dt*3));});
         const p=BEAR.g.position;camCut.pos.set(B0.x-7,B0.y+3.4,zc(B0.x)+2.2);camCut.look.set(p.x+2.5,p.y+1.3,p.z);camCut.fov=50;}},
     // and the whole band turns and walks off along the plateau into the night
-    {dur:3.6,start(){this.go=new THREE.Vector3(48,0,zc(48));},update(t,dt){const go=this.go;walkTo(new THREE.Vector3(go.x,0,go.z+0.1),2.2,dt,this);BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);
+    {dur:3.6,start(){this.go=new THREE.Vector3(48,0,zc(48));},update(t,dt){const go=this.go;walkTo(new THREE.Vector3(go.x,0,go.z+0.1),1.9,dt,this);BIRD.g.position.copy(shoulder());BIRD.g.rotation.y=BEAR.g.rotation.y;foldWings(true);
         SOLDIERS.forEach((B,i)=>{if(t<0.25*i)return;const g=B.g,want=Math.atan2(go.x-g.position.x,go.z+(i-1)*1.6-g.position.z);g.rotation.y=lerpA(g.rotation.y,want,Math.min(1,dt*4));
-          const v=fwdOf(g.rotation.y);g.position.addScaledVector(v,2.2*dt);g.position.y=groundY(g.position.x,g.position.z);B.ph+=dt*2.2*3.2;bearWalk(B.ph,1,B);});
+          const v=fwdOf(g.rotation.y);g.position.addScaledVector(v,1.9*dt);bearGround(B,dt);B.ph+=dt*1.9*BSTEP;bearWalk(B.ph,1,B);});
         const p=BEAR.g.position,k=ease(t/3.6);camCut.pos.set(B0.x-7+2*k,B0.y+3.4+2.2*k,zc(B0.x)+2.2);camCut.look.set(p.x+1.5,p.y+1.2,p.z);camCut.fov=46;}},
     {dur:0.7,start(){fade(1,600);}},
     {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;soldiersShow(false);bearStill();NIGHT.force=null;fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
-  ],done);}
+  ],done,null,'bear');}
 function finishRescue(){NIGHT.force=null;DAY.t=1174;BEAR.g.visible=false;soldiersShow(false);bearStill();BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
   inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);cubs.forEach(c=>{c.mode=null;c.flopK=0;});
   // if the scene was skipped part-way, put everything where it ends up
@@ -4623,7 +4663,7 @@ function bedSleep(){const B=nearBed();if(!B||cut||dOpen)return;const R=B.R;input
     {dur:0.9,start(){fade(1,800);}},
     {dur:1.8,start(){DAY.t=1160;NIGHT.k=cycleK();SLEEP.told=false;caption('The next morning...',2400);fade(0,1000);pBlink=1;pHappy=1.5;},update(t){camCut.pos.lerpVectors(bedPos,camIn,0.55+0.45*ease(t/1.7));camCut.look.copy(bedPos);camCut.fov=48;}},
     {start(){standUp();QUILT.visible=false;player.position.copy(getUp);player.rotation.y=Math.atan2(toMid.x,toMid.z);youSay('bed_morning');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.2,0.4,0.2);camCut.fov=46;}}
-  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;refreshObj();});}
+  ],()=>{cutRoom=null;QUILT.visible=false;bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;refreshObj();},null,'bed');}
 // at dusk: a reminder, and now and then a yawn while you stay up
 function bedTick(dt){if(stage!=='play'||chapter!=='free'||EPI.k===1||NIGHT.force!=null)return;const t=DAY.t;
   if(t>=585&&t<1150){if(!SLEEP.told&&!cut&&!dOpen){SLEEP.told=true;SLEEP.yawn=45;youSay('bed_night');toast('Night is falling','The penguins are going to sleep. Find a bed in any cabin or igloo and press Sleep to rest till morning.','moon');}
@@ -4742,7 +4782,8 @@ function lifeTick(dt){bedTick(dt);hatchTick(dt);digTick(dt);
 // screen. Two views, changed with the View button or V: behind you and first person (plus a free camera that flies, with
 // the dev tools only). Leave the view alone for a few seconds and it eases back behind you (or level, in first person).
 // ======================================================================
-const VIEW={mode:'back',pitch:0.493,fp:0.08,lookT:-99,vy:0,hid:false,ret:false,walk:false,fc:{pos:new THREE.Vector3(),yaw:0,pitch:0.2},told:{}};
+const VIEWP=0.18;   // the normal height while you walk: low behind you, about 10 degrees down, so you see where you are going and the sky
+const VIEW={mode:'back',pitch:VIEWP,lift:0,fp:0.08,lookT:-99,vy:0,hid:false,ret:false,walk:false,fc:{pos:new THREE.Vector3(),yaw:0,pitch:0.2},told:{}};
 const VIEWIDLE=5;   // seconds without looking before the camera goes back
 const VIEWNAME={back:'Behind',first:'First person',free:'Free cam'};
 const lookedLately=()=>time-VIEW.lookT<VIEWIDLE||VIEW.ret;
@@ -4784,7 +4825,7 @@ body[data-stage=play] #xhair{display:block}body.cine #xhair,body.pov #xhair,body
 function drawViewBtn(){VIEWBTN.innerHTML=uiIcon('eye')+`<span>View: ${VIEWNAME[VIEW.mode]}</span>`;document.body.classList.toggle('freecam',VIEW.mode==='free');}
 drawViewBtn();
 function setView(m){if(m===VIEW.mode)return;if(m==='free'){const f=VIEW.fc,d=new THREE.Vector3();f.pos.copy(camera.position);camera.getWorldDirection(d);f.yaw=Math.atan2(d.x,d.z);f.pitch=-Math.asin(Math.max(-1,Math.min(1,d.y)));}
-  if(VIEW.mode==='first'&&m!=='first'){VIEW.pitch=0.493;}
+  if(VIEW.mode==='first'&&m!=='first'){VIEW.pitch=VIEWP;}
   if(m==='first')VIEW.fp=0.08;VIEW.mode=m;VIEW.vy=0;drawViewBtn();roomSnap=true;
   const touch=!document.body.classList.contains('desk'),how=touch?'Drag on the screen to look around.':'Move the mouse to look around (click the game first).';
   actionbar(VIEWNAME[m]+(m==='free'?': fly with the joystick'+(touch?' and the arrow buttons. ':', Space and Shift. ')+how:'. '+how));}
@@ -4801,6 +4842,11 @@ function fpCam(){const p=player.position,e=new THREE.Vector3(p.x,p.y+1.8,p.z),cp
 // (looking up: the camera stays low behind you and tilts up at the sky, instead of diving under your head)
 function backCamPos(p,f,th){const D=6.13;th=Math.max(0.1,th);return new THREE.Vector3(p.x-f.x*D*Math.cos(th),p.y+1.4+D*Math.sin(th),p.z-f.z*D*Math.cos(th));}
 function backLook(p,f,th){const c=backCamPos(p,f,th),ph=th-0.088-(th<0.1?(0.1-th)*0.8:0),cp=Math.cos(ph);return c.set(c.x+f.x*cp*7.6,c.y-Math.sin(ph)*7.6,c.z+f.z*cp*7.6);}
+// the camera sits low, so a slope behind you can be in its way. Then it rises just enough to look over it, and sinks back when the way is clear.
+// true: a higher seat helps. false: it does not (a cliff, a mountain), so the camera has to come closer (p7_loop)
+function viewClear(p,f,th){const w=backCamPos(p,f,th);for(let k=2;k<=10;k++){const u=k/10,x=p.x+(w.x-p.x)*u,z=p.z+(w.z-p.z)*u,y=p.y+1.4+(w.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y)))return false;}return true;}
+function viewLift(p,f,dt){let want=0,ok=false;for(const q of VIEW.pitch<0.45?[0,0.08,0.16,0.26,0.36,0.48,0.64,0.82,1.0]:[0])if(viewClear(p,f,VIEW.pitch+q)){want=q;ok=true;break;}
+  VIEW.lift+=((ok?want:0)-VIEW.lift)*Math.min(1,dt*(want>VIEW.lift?6:1.6));if(VIEW.lift<0.002&&!want)VIEW.lift=0;return ok;}
 const firstOn=()=>VIEW.mode==='first'&&camMode==='chase'&&stage==='play'&&!curRoom&&!cut&&!FISH.o;
 
 // ---------- every frame ----------
@@ -4808,8 +4854,8 @@ const firstOn=()=>VIEW.mode==='first'&&camMode==='chase'&&stage==='play'&&!curRo
 function viewReturn(dt){if(!VIEW.ret||time-VIEW.lookT<VIEWIDLE||camMode!=='chase'||stage!=='play'||cut)return;const k=Math.min(1,dt*2.2);
   if(VIEW.mode==='first'){VIEW.fp+=(0.08-VIEW.fp)*k;if(Math.abs(VIEW.fp-0.08)<0.01)VIEW.ret=false;return;}
   if(VIEW.mode!=='back')return;const walking=VIEW.walk;
-  VIEW.pitch+=(0.493-VIEW.pitch)*k;if(!curRoom&&!walking)camYaw=lerpA(camYaw,player.rotation.y,k);   // (while you walk, the usual follow takes over)
-  let d=camYaw-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(VIEW.pitch-0.493)<0.01&&(curRoom||walking||Math.abs(d)<0.02))VIEW.ret=false;}
+  VIEW.pitch+=(VIEWP-VIEW.pitch)*k;if(!curRoom&&!walking)camYaw=lerpA(camYaw,player.rotation.y,k);   // (while you walk, the usual follow takes over)
+  let d=camYaw-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(VIEW.pitch-VIEWP)<0.01&&(curRoom||walking||Math.abs(d)<0.02))VIEW.ret=false;}
 function viewTick(dt){viewReturn(dt);if(VIEW.mode==='free'&&!DEV.on)setView('back');const fp=firstOn();if(fp&&player.visible&&!BINO.on){player.visible=false;VIEW.hid=true;}else if(!fp&&VIEW.hid){VIEW.hid=false;if(!BINO.on)player.visible=true;}
   if(VIEW.mode==='free'&&(cut||stage!=='play'||FISH.o))setView('back');
   if(document.pointerLockElement===$('c')&&(stage!=='play'||dOpen||cut||anyPanel()||inputLock))document.exitPointerLock();
@@ -4999,11 +5045,11 @@ function shotTick(dt){const on=(camMode==='cut'&&!!cut)||(stage==='intro'&&INT.p
 //   finishing                      its own scene for each quest: the slide, the igloo, the fishers, the feast, the radio
 // All of them can be skipped. They wait in a line (QS.q) until you are free, so two never start at once.
 // ======================================================================
-const QS={q:[],calm:0};
+const QS={q:[],calm:0,score:null};   // score: the tune of the scene that starts next (SCORE, p80_music)
 function qQueue(fn){QS.q.push(fn);}
 const qFree=()=>stage==='play'&&!cut&&!dOpen&&!FISH.o&&!CL.on&&!inputLock&&!ownP&&!HLD.cur&&!TUNE.on&&!anyPanel()&&camMode==='chase'&&!swimming;
-function qPlay(steps,done){toggleInv(false);toggleTasks(false);bars(true);camMode='cut';inputLock=true;$('tip').classList.remove('on');const cy=camYaw,p0=player.position.clone(),mk=Object.values(NPC).map(o=>o.mark).filter(m=>m&&m.visible);mk.forEach(m=>m.visible=false);   // no quest marks in front of the lens
-  runCut(steps,()=>{QS.lens=null;mk.forEach(m=>m.visible=true);bars(false);camMode='chase';inputLock=false;ownPose=null;face=null;cutRoom=null;roomSnap=true;itemCard(null);camYaw=player.position.distanceTo(p0)>0.5?player.rotation.y:cy;if(done)done();});}
+function qPlay(steps,done,score){toggleInv(false);toggleTasks(false);bars(true);camMode='cut';inputLock=true;$('tip').classList.remove('on');const cy=camYaw,p0=player.position.clone(),mk=Object.values(NPC).map(o=>o.mark).filter(m=>m&&m.visible);mk.forEach(m=>m.visible=false);   // no quest marks in front of the lens
+  runCut(steps,()=>{QS.lens=null;mk.forEach(m=>m.visible=true);bars(false);camMode='chase';inputLock=false;ownPose=null;face=null;cutRoom=null;roomSnap=true;itemCard(null);camYaw=player.position.distanceTo(p0)>0.5?player.rotation.y:cy;if(done)done();},null,score||QS.score);QS.score=null;}
 // the camera where it is right now, as a start for a move
 function camHere(){const d=new THREE.Vector3();camera.getWorldDirection(d);return {pos:camera.position.clone(),look:camera.position.clone().addScaledVector(d,8),fov:camera.fov};}
 const camPut=c=>{camCut.pos.copy(c.pos);camCut.look.copy(c.look);camCut.fov=c.fov;};
@@ -5041,7 +5087,6 @@ function foundShot(id,text){const H=camHere(),R=curRoom,I=ITEMS[id];if(!I)return
 function clearDist(h,f,D){for(let d=1.2;d<=D+0.8;d+=0.4){const x=h.x+f.x*d,z=h.z+f.z*d;if(groundY(x,z)>h.y-0.2||inShell(x,z,h.y))return Math.max(1.8,d-1.2);}return D;}
 // what the first of each catch or part tells you
 const FOUND={silverfish:'The most common fish in the cold water near the coast, and an emperor’s favourite dinner.',squid:'Emperor penguins can dive deeper than 500 metres to catch one.',krill:'Tiny, but there are hundreds of trillions of them. Whales, seals and penguins all depend on krill.',antenna:'Part 1 of 3. A bit bent, but it still points at the sky.',battery:'Part 2 of 3. The cold has not hurt it.',wire:'Part 3 of 3. Now fit everything to the radio in the TEF Station.'};
-function foundTick(){if(!questsOpen()||!QST.act.length||!qFree())return;for(const id in FOUND)if(invCount(id)>0&&!QST.flags['got_'+id]){QST.flags['got_'+id]=true;qQueue(()=>foundShot(id,FOUND[id]));}}
 // ---------- the hanging sign when a quest is finished ----------
 const QBAN=(()=>{const d=document.createElement('div');d.id='qBan';d.setAttribute('role','status');document.body.appendChild(d);return d;})();
 function questBanner(q,got){QBAN.innerHTML=`<div class="tBoard qb"><i class="chn l"></i><i class="chn r"></i><span>QUEST COMPLETE</span><b>${esc(q.title)}</b><div class="st" aria-hidden="true">${'<i>★</i>'.repeat(3)}</div><p>${got.map(([i,t])=>`<img src="${ICONS[i]}" alt="">${esc(t)}`).join(' ')}</p></div>`;QBAN.classList.add('on');chainSnd();setTimeout(thudSnd,reduce?0:380);setTimeout(()=>{if(!mfx("done"))foundSnd();},reduce?0:420);
@@ -5069,7 +5114,7 @@ function workTick(dt){if(!WORK.c)return;const c=HLD.cur;if(c!==WORK.c||stage!=='
   camCut.pos.lerpVectors(WORK.H.pos,a,k);camCut.look.lerpVectors(WORK.H.look,l,k);camCut.fov=mixN(WORK.H.fov,WORK.R?56-12*z:54-11*z2,k);if(WORK.s.prog)WORK.s.prog(WORK.o.p,WORK.o.i,z);}
 // ---------- quest 2a: the first slide onto the pumped-up buoy ----------
 function buoyProg(k){BUOY.t.scale.set(1,1,0.35+0.65*k);BUOY.g.position.y=GY+0.15+0.15*k;BUOY.t.material.color.setHex(0x9aa3ad).lerp(new THREE.Color(0xe4572e),k);}
-function buoyScene(next){const T=CSL.top,B=CSL.bot,dx=B.x-T.x,dz=B.z-T.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,c=makeChick(T.x,T.z),yaw=Math.atan2(dx,dz),at=(k)=>{c.g.position.set(T.x+dx*k,CSL.trackY(T.x+dx*k,T.z+dz*k),T.z+dz*k);};at(0);c.g.rotation.y=yaw;c.temp=1;const E=new THREE.Vector3(BUOY.x,GY+0.62,BUOY.z),V=new THREE.Vector3();let S=null;
+function buoyScene(next){QS.score='buoy';const T=CSL.top,B=CSL.bot,dx=B.x-T.x,dz=B.z-T.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,c=makeChick(T.x,T.z),yaw=Math.atan2(dx,dz),at=(k)=>{c.g.position.set(T.x+dx*k,CSL.trackY(T.x+dx*k,T.z+dz*k),T.z+dz*k);};at(0);c.g.rotation.y=yaw;c.temp=1;const E=new THREE.Vector3(BUOY.x,GY+0.62,BUOY.z),V=new THREE.Vector3();let S=null;
   qPlay([{dur:1.5,start(){chirp(6);},update(t){c.b.position.y=Math.abs(Math.sin(t*9))*0.25;c.l.rotation.z=-1.2-Math.sin(t*18)*0.8;c.r.rotation.z=1.2+Math.sin(t*18)*0.8;const g=c.g.position;camCut.pos.set(g.x+ux*3.4+uz*1.2,g.y+0.5,g.z+uz*3.4-ux*1.2);camCut.look.set(g.x,g.y+0.8,g.z);crashZoom(56,42,t,0.4);}},
     {dur:1.9,start(){whooshSnd();},update(t){const k=Math.min(1,t/1.8),q=k*k*0.75+k*0.25;at(q);c.b.position.y=0.15;c.b.rotation.x=1.35;c.l.rotation.z=-2.3;c.r.rotation.z=2.3;const g=c.g.position;camCut.pos.set(g.x-uz*4.6+ux*1.6,g.y+1.5,g.z+ux*4.6+uz*1.6);camCut.look.set(g.x+ux*0.8,g.y+0.4,g.z+uz*0.8);camCut.fov=54;camCut.hand=0.8;}},   // tracking beside it
     {dur:2.9,start(){S=c.g.position.clone();},update(rt){const H0=1.12,HD=reduce?0:0.9,t=rt<H0?rt:rt<H0+HD?H0:rt-HD,X=new THREE.Vector3(E.x+ux*3.4,GY,E.z+uz*3.4);SHOT.ts=HD&&rt>=H0&&rt<H0+HD?0.05:1;const k1=k01(t,0.5),k=k01(t-0.5,1.15);
@@ -5097,7 +5142,7 @@ const FBELL={g:null,b:null,ring:0};
 function bellSet(){if(FBELL.g)return;const g=grp(scene,FEAST.x+3.1,GY,FEAST.z+1.5);box(g,0.16,2.3,0.16,0x6d4429,0,1.15,0);box(g,0.9,0.14,0.14,0x6d4429,0.36,2.24,0);const b=grp(g,0.66,2.12,0);box(b,0.34,0.3,0.34,0xf2c14e,0,-0.22,0);box(b,0.5,0.14,0.5,0xffd96b,0,-0.42,0);box(b,0.1,0.14,0.1,0x6b4a12,0,-0.54,0);box(g,0.03,0.7,0.03,0xe9dcc0,0.66,1.3,0);g.userData.noDev=true;Object.assign(FBELL,{g,b});}
 function dingSnd(){if(!ac)return;try{const t=ac.currentTime;[1320,2640,3310].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.13/(i+1),t);g.gain.exponentialRampToValueAtTime(0.0004,t+1.3-i*0.3);o.connect(g).connect(acOut());o.start(t);o.stop(t+1.4);});}catch(e){}}
 let FRING=[];
-function feastScene(next){feastTable(true);bellSet();const C=new THREE.Vector3(FEAST.x,GY+1.0,FEAST.z),food=FEASTG.children.slice(-8),n=LITE?8:11,G0=giant.position.clone(),GR=giant.rotation.y,E0=new THREE.Vector3(FEAST.x-13,GY,FEAST.z-1.5),E1=new THREE.Vector3(FEAST.x-5.4,GY,FEAST.z-0.6);
+function feastScene(next){QS.score='feast';feastTable(true);bellSet();const C=new THREE.Vector3(FEAST.x,GY+1.0,FEAST.z),food=FEASTG.children.slice(-8),n=LITE?8:11,G0=giant.position.clone(),GR=giant.rotation.y,E0=new THREE.Vector3(FEAST.x-13,GY,FEAST.z-1.5),E1=new THREE.Vector3(FEAST.x-5.4,GY,FEAST.z-0.6);
   FRING.forEach(o=>scene.remove(o.g));FRING=[];for(let i=0;i<n;i++){const a=(i+0.5)/n*Math.PI*1.62-2.35,o=blockPenguin(FEAST.x+Math.sin(a)*15,FEAST.z+Math.cos(a)*15,a+Math.PI,0.9+(i%3)*0.07);o.a=a;o.d=0.12*((i*5)%n);o.r=3.5+(i%2)*0.5;FRING.push(o);}
   const seat=(o,k)=>{const q=mixN(15,o.r,k);o.g.position.set(FEAST.x+Math.sin(o.a)*q,GY,FEAST.z+Math.cos(o.a)*q*0.86);};FRING.forEach(o=>seat(o,0));
   const bell=player.position.clone();
@@ -5115,7 +5160,7 @@ function feastTick(){if(!FRING.length)return;const p=player.position;if(!cut&&Ma
 const ANT=(()=>{const R=CSTN,g=grp(scene,R.x+1.1,R.y+3.7,R.z-0.7),m=grp(g,0,-3.4,0);box(m,0.16,3.4,0.16,0x9aa3ad,0,1.7,0);for(let i=0;i<4;i++)box(m,1.7-i*0.34,0.08,0.08,0xc9d2de,0,1.5+i*0.52,0);box(m,0.26,0.26,0.26,0xe4572e,0,3.5,0);const L=[];for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,6,32),new THREE.MeshBasicMaterial({color:0x5cf59b,transparent:true,opacity:0,depthWrite:false,fog:false}));t.rotation.x=Math.PI/2;t.visible=false;g.add(t);L.push(t);}g.userData.noDev=true;m.visible=false;return {g,m,L,on:false};})();
 function antWaves(t){ANT.L.forEach((r,i)=>{const k=((t*0.55+i/4)%1);r.visible=true;r.position.y=0.2+k*0.6;r.scale.setScalar(0.4+k*7.5);r.material.opacity=(1-k)*0.85;});}
 QFLAG.radio=v=>{if(v){ANT.m.visible=true;ANT.m.position.y=0;}};
-function radioScene(next){const c=new THREE.Vector3(CSTN.x+1.1,CSTN.y+5.9,CSTN.z-0.7),R=CSTN,[ox,oz]=toWorld(R,0,1),o=Math.atan2(ox-R.x,oz-R.z);
+function radioScene(next){QS.score='radio';const c=new THREE.Vector3(CSTN.x+1.1,CSTN.y+5.9,CSTN.z-0.7),R=CSTN,[ox,oz]=toWorld(R,0,1),o=Math.atan2(ox-R.x,oz-R.z);
   qPlay([{dur:2.4,start(){cutRoom=null;CRT.air=true;fade(0,260);ANT.m.visible=true;whirSnd(true);},update(t){const k=k01(t-0.3,1.4),q=k>=1?1:1-Math.pow(1-k,3)*(1+0*k);ANT.m.position.y=-3.4*(1-q);if(k>=1&&!this.d){this.d=1;thudSnd();}orbitAt(c,o+0.75-0.5*ease(t/2.4),7.5,-2.2,0.4);camCut.fov=54;}},   // from below: the antenna slides out of the roof
     {dur:3.6,start(){ANT.m.position.y=0;foundSnd();caption('We are on the air!',2800);},update(t){antWaves(t);const k=ease(t/3.6);orbitAt(c,o+0.25+1.0*k,7.5+7*k,-2.2+10*k,0.4+4.5*k*k);camCut.fov=54+4*k;}},   // crane up with the signal, into the sky
     {dur:0.35,start(){fade(1,300);},update(t){antWaves(3.6+t);}}],()=>{CRT.air=false;ANT.L.forEach(r=>r.visible=false);ANT.m.position.y=0;fade(0,400);next();});}
@@ -5158,7 +5203,7 @@ function taskLook(id){if(TLOOK[id])qQueue(()=>lookShot(TLOOK[id]()));}
 function taskCheer(id){const o=NPC[id];if(o)qQueue(()=>{const g=o.g.position,p=player.position,a=Math.atan2(p.x-g.x,p.z-g.z);qPlay([{dur:3.0,start(){chirp(9);pHappy=3;},update(t){const k=ease(t/3);o.b.position.y=Math.abs(Math.sin(t*9))*0.28;if(((t*4)|0)!==this.n){this.n=(t*4)|0;heart(g,6);}orbitAt(new THREE.Vector3((g.x*2+p.x)/3,g.y+1.3,(g.z*2+p.z)/3),a+1.0-1.7*k,6.2-1.6*k,1.5,0.25);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1);camCut.fov=50;}}]);});
   else if(id==='pond')qQueue(()=>lookShot({c:[POND.x,GY,POND.z],a:[0.2,1.5],d:[12,19],h:[3,9],name:'The pond is clean',sub:'Not one piece of plastic left.'}));else if(id==='shore')qQueue(()=>lookShot({c:[edgeX(50)+1,GY,50],a:[1.1,2.1],d:[15,24],h:[4,10],name:'The bay is clean',sub:'The mothers can dive safely again.'}));}
 // ---------- every frame ----------
-function questFxTick(dt){workTick(dt);tuneTick(dt);feastTick();foundTick();if(!QS.q.length){QS.calm=0;return;}if(!qFree()){QS.calm=0;return;}QS.calm+=dt;if(QS.calm>0.3){QS.calm=0;QS.q.shift()();}}
+function questFxTick(dt){workTick(dt);tuneTick(dt);feastTick();if(!QS.q.length){QS.calm=0;return;}if(!qFree()){QS.calm=0;return;}QS.calm+=dt;if(QS.calm>0.3){QS.calm=0;QS.q.shift()();}}
 // ======================================================================
 // SPEED: draw only what you can see, and draw it in as few pieces as possible.
 // 1. Culling: map squares behind you (the camera's view), hidden behind a hill (occlusion) or lost in thick weather are skipped.
@@ -5410,7 +5455,7 @@ function adminTick(dt){if(ADM.fog>0&&!curRoom){const [n,f]=FOGD[ADM.fog];scene.f
 function mathsSound(kind,name,SR){
   const PI2=Math.PI*2,{sin,cos,tan,exp,abs,floor,round,tanh,sqrt,pow,min,max,log}=Math,mod=(a,b)=>a-b*floor(a/b),hz=m=>440*pow(2,(m-69)/12);
   let seed=0;const rnd=()=>{const v=sin(++seed*12.9898)*43758.5453;return (v-floor(v))*2-1;};   // the maths "random": the fraction part of a huge sine
-  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],pent:[0,2,4,7,9],mpent:[0,3,5,7,10]};
+  const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],lyd:[0,2,4,6,7,9,11],pent:[0,2,4,7,9],mpent:[0,3,5,7,10],phr:[0,1,3,5,7,8,10],har:[0,2,3,5,7,8,11]};
   let N=1,L,R,SL,SRv,B=1,TR=[];   // loop length in samples, left and right, what goes to the room, seconds in a beat
   const add=(i,v,l,r,w)=>{i%=N;L[i]+=v*l;R[i]+=v*r;SL[i]+=v*l*w;SRv[i]+=v*r*w;};
   const pan=p=>[cos((p+1)*Math.PI/4)*1.3,sin((p+1)*Math.PI/4)*1.3];
@@ -5437,6 +5482,20 @@ function mathsSound(kind,name,SR){
   function hat(beat,g=0.07,op=0){const i0=round(beat*B*SR),n=floor((op?0.14:0.045)*SR);let a=0,b=0;for(let i=0;i<n;i++){const x=rnd(),y=x-a;a=x;const z=y-b;b=y;add(i0+i,z*0.4*g*exp(-i/SR*(op?22:80)),.6,1,0.05);}}
   function tom(beat,m,g=0.32){const i0=round(beat*B*SR),n=floor(0.42*SR);let th=0;for(let i=0;i<n;i++){const t=i/SR;th+=PI2*hz(m+9*exp(-t*20))/SR;add(i0+i,sin(th)*g*exp(-t*8)*min(1,i/40),.95,.95,0.3);}}
   function wind(beat,dur,g){const i0=round(beat*B*SR),n=floor(dur*B*SR);let a=0,b=0;for(let i=0;i<n;i++){const u=i/n,c=0.02+0.05*pow(sin(Math.PI*u),2);a+=(rnd()-a)*c;b+=(a-b)*c;add(i0+i,b*g*8*pow(sin(Math.PI*u),2),.9+.3*cos(u*7),.9-.3*cos(u*7),0.2);}}
+  // ----- the film orchestra -----
+  // one wave drawn once and read again and again: W(x) = sum of sin(2 pi h x) / h^p for h = 1 ... n
+  const WT={},wave=(n,p)=>WT[n+'|'+p]||(WT[n+'|'+p]=(()=>{const a=new Float32Array(2050);for(let h=1;h<=n;h++)for(let i=0;i<2050;i++)a[i]+=sin(PI2*h*i/2048)/pow(h,p);return a;})()),rd=(a,x)=>{const q=(x-floor(x))*2048,i=q|0;return a[i]+(a[i+1]-a[i])*(q-i);};
+  // strings: three players a hair apart. at: how slowly the bow starts, sw: grows through the note, tr: a shivering bow (times a second), n: how bright
+  function str(beat,dur,m,g,p,w,o={}){const at=o.at??.10,rl=o.rel??.30,sw=o.sw||0,tr=o.tr||0,i0=round(beat*B*SR),D=dur*B,len=floor((D+rl)*SR);[[1.0034,-.4],[1,0],[.9963,.4]].forEach(([dt,dp],q)=>{const [l,r]=pan(max(-1,min(1,p+dp))),f=hz(m)*dt/SR,T=wave(max(1,min(o.n||8,floor(.42/f))),1.2);let th=mod(m*.37+q*.31,1);
+      for(let i=0;i<len;i++){const t=i/SR;th+=f*(1+.0021*sin(PI2*(5+q*.27)*t+q*2)*min(1,t*1.4));let e=t<at?t/at:1;e*=e*(3-2*e);if(t>D){const z=1-(t-D)/rl;e*=z*z;}if(sw)e*=1-sw+sw*pow(min(1,t/D),2);if(tr)e*=.62+.38*sin(PI2*(tr+q*.4)*t);add(i0+i,rd(T,th)*g*e*.5,l,r,w);}});}
+  // brass: quiet it is round, loud it shines. It opens up while it blows: (1 - b) W4 + b W14
+  function brass(beat,dur,m,g,p,w,o={}){const at=o.at??.06,rl=o.rel??.22,i0=round(beat*B*SR),D=dur*B,len=floor((D+rl)*SR);for(const [dt,dp] of[[1.002,-.25],[.998,.25]]){const [l,r]=pan(max(-1,min(1,p+dp))),f=hz(m)*dt/SR,A=wave(max(1,min(4,floor(.42/f))),1.1),Z=wave(max(1,min(o.n||14,floor(.42/f))),.95);let th=mod(m*.21,1);
+      for(let i=0;i<len;i++){const t=i/SR;th+=f*(1+.0016*sin(PI2*4.6*t)*min(1,t));let e=t<at?t/at:1;if(t>D){const z=1-(t-D)/rl;e*=z*z;}if(o.sw)e*=1-o.sw+o.sw*pow(min(1,t/D),2);const b=(o.b??.6)*e*(.55+.45*exp(-t*2.2));add(i0+i,tanh((rd(A,th)*(1-b)+rd(Z,th)*b)*1.15)*g*e*(.75+.25*exp(-t*3)),l,r,w);}}}
+  // the big low hit: a pitch that falls, 14 exp(-9t), and rings
+  function boom(beat,g=.8,m=33,len=2.4){const i0=round(beat*B*SR),n=floor(len*SR);let th=0,a=0,b=0;for(let i=0;i<n;i++){const t=i/SR;th+=PI2*hz(m+14*exp(-t*9))/SR;a+=(rnd()-a)*.05;b+=(a-b)*.05;add(i0+i,(tanh(1.9*sin(th))*exp(-t*1.9)*.62+b*7*exp(-t*7))*g*min(1,i/60)*min(1,(n-i)/2000),.95,.95,.4);}}
+  // air rushing in: the random function, louder and brighter with u^3
+  function riser(beat,dur,g){const i0=round(beat*B*SR),n=floor(dur*B*SR);let a=0,b=0;for(let i=0;i<n;i++){const u=i/n,c=.03+.35*u*u,x=rnd();a+=(x-a)*c;b+=(a-b)*c*.35;add(i0+i,(a-b)*g*u*u*u*min(1,(n-i)/500),.9,1,.35);}}
+  function tick(beat,g,m=91){const i0=round(beat*B*SR),n=floor(.05*SR);for(let i=0;i<n;i++){const t=i/SR;add(i0+i,(sin(PI2*hz(m)*t)+.5*sin(PI2*hz(m)*2.76*t))*g*exp(-t*95),.8,1,.25);}}
   const parse=s=>s.replace(/\|/g,' ').trim().split(/\s+/);   // numbers are steps of the scale, a dot holds, a dash is a rest
   // walks a line of numbers: gives beat, length, step
   function line(s,div,fn,from=0){const q=parse(s);for(let i=0;i<q.length;i++){if(q[i]==='.'||q[i]==='-')continue;let j=i+1;while(q[j]==='.')j++;fn(from+i/div,(j-i)/div,+q[i]);}}
@@ -5554,7 +5613,83 @@ function mathsSound(kind,name,SR){
     home:{bpm:66,beats:64,root:50,room:[.88,.65],echo:.3,ch:[0,4,5,3,0,4,3,0,5,2,3,4,5,2,3,4],play({D,G,c,tri}){
       line(A1+A2+'|'+B1,2,(b,l,d)=>{tone(b,l*.98,D(d,1),.13,0,.6,{flute:1,scoop:.7,vib:.2,at:.05});struck(PIANO,b,l,D(d,1),.16,.1,.5,.7);G(1,b,l,D(d,1));});
       for(let k=0;k<192;k++){const x=k/3,r=c(x),d=r+[0,2,4,7][3-abs(mod(k,6)-3)];struck(PIANO,x,1.1,D(d,0),.085,.4*sin(k),.45,.7);G(0,x,.3,D(d,0));}                                                                  // three notes a beat, up and over: p(3 - |mod(3x, 6) - 3|)
-      for(let b=0;b<64;b+=4){const r=c(b);pad(b,4,[...tri(r).map(d=>D(d,0)),D(r+7,0)],.050,.55);const lo=r===4?6-7:r,m=D(lo,-1)<33?D(lo,0):D(lo,-1);struck(BASS,b,3.4,m,.36,0,.12,1);G(2,b,3.4,m);}for(let b=0;b<64;b+=16){hat(b,.10,1);tom(b,38,.22);}}}};
+      for(let b=0;b<64;b+=4){const r=c(b);pad(b,4,[...tri(r).map(d=>D(d,0)),D(r+7,0)],.050,.55);const lo=r===4?6-7:r,m=D(lo,-1)<33?D(lo,0):D(lo,-1);struck(BASS,b,3.4,m,.36,0,.12,1);G(2,b,3.4,m);}for(let b=0;b<64;b+=16){hat(b,.10,1);tom(b,38,.22);}}},
+    // ---------- the scene music (which tune belongs to which moment: SCORE, further down). Many of them are the main theme in disguise: 2 4 7, 6 5 4 ----------
+    // the title: one big hit, and the first three notes of the main theme
+    title:{bpm:72,beats:24,root:50,room:[.9,.7],echo:.3,vol:1.05,play({D,G}){boom(0,.9,33,3);boom(12,.4,33,3);
+      for(const [b,l,c,g] of[[0,4,[0,4,7],.11],[4,4,[-2,2,5,9],.10],[8,4,[-4,3,5,7],.09],[12,12,[0,4,7,9],.08]]){c.forEach((d,i)=>str(b,l,D(d,0),g,-.6+.4*i,.6,{at:b?.4:.05,rel:1.2,n:7}));G(2,b,l,D(c[0],0));}
+      line('2 . 4 . 7 . . . 6 . 5 4 4 . . . 5 . 7 9 8 . . .',2,(b,l,d)=>{struck(PIANO,b,l+1,D(d,1),.34,0,.6,1.4);struck(BELL,b,l+1,D(d,2),.10,.3,.9,1.6);str(b,l,D(d,1),.10,.1,.6,{at:.08,rel:.6});G(1,b,l,D(d,1));});
+      for(let k=0;k<20;k++){struck(BELL,13+k/2,1.5,D([7,9,11,14][mod(3*k,4)],1),.05*(1-k/22),.6*sin(k),1,1.4);G(0,13+k/2,.4,D([7,9,11,14][mod(3*k,4)],1));}}},
+    // the others run away and nobody waits. The main theme in minor, one finger, a lot of room
+    lone:{bpm:60,beats:32,root:50,sc:'min',ch:[0,5,3,4,0,5,3,0],room:[.92,.8],echo:.25,vol:.85,play({D,G,c,tri}){
+      line('2 . . 4 7 . . . | 7 . 6 5 5 . . . | 5 . . 7 10 . 9 . | 8 . . . . . - - | 9 . . 7 4 . . . | 5 . 6 7 7 . . . | 5 . . 4 3 . 2 . | 2 . . . . . - -',2,(b,l,d)=>{struck(FELT,b+.02,l+1.2,D(d,1),.42,.1,.8,2.2,.010);if(b>=8)str(b,l,D(d,0),.050,-.3,.7,{at:.3,rel:.6,n:5});G(1,b,l,D(d,1));});
+      for(let b=0;b<32;b+=4){const r=c(b);tri(r).forEach((d,i)=>str(b,4,D(d,0)-(D(d,0)>60?12:0),.045,-.5+.5*i,.7,{at:.9,rel:1.1,n:5}));const m=D(r,-1);struck(FELT,b,3.6,m<41?m+12:m,.26,-.2,.5,2,.012);G(2,b,3.6,m<41?m+12:m);G(0,b,3.8,D(r+2,0)-(D(r+2,0)>60?12:0));}for(let b=0;b<32;b+=16)wind(b,16,.11);}},
+    // something is coming. Every bar one more thing starts to move
+    thrill:{bpm:104,beats:32,root:38,sc:'phr',room:[.82,.35],echo:.12,vol:1.05,play({D,G}){const O=[0,0,1,0,0,3,1,0],R=[0,0,1,1,0,0,3,1];
+      for(let k=0;k<64;k++){const b=k/2,u=b/32,r=R[floor(b/4)],d=r+O[k%8],a=k%8===0||k%8===5;str(b,.30,D(d,1),(a?.20:.12)*(.6+.4*u),-.3,.3,{at:.012,rel:.09,n:9});if(b>=8)str(b,.30,D(d,2),(a?.10:.055)*(.5+.7*u),.35,.35,{at:.012,rel:.09,n:7});G(0,b,.3,D(d,1));tick(b,.035+.05*u);if(b>=16)tick(b+.25,.05*u,96);}                          // y = r + [0, 0, 1, 0, 0, 3, 1, 0]
+      for(let b=0;b<32;b+=2){tom(b,36,.30);tom(b+.5,36,.20);if(b>=24){tom(b+1,36,.30);tom(b+1.5,38,.34);}}                                                                                          // a heart: boom-boom, rest
+      for(let i=0;i<4;i++){const b=i*8,m=D([0,1,0,3][i],0);boom(b,i%2?.45:.8,31);brass(b,3.4,m,.15,-.1,.45,{b:.75,at:.05,rel:.8});brass(b,3.4,m+7,.09,.2,.45,{b:.7,at:.05,rel:.8});G(2,b,3.4,m);}
+      for(let b=0;b<32;b+=8)[[0,3],[1,3],[4,3]].forEach(([d,o],i)=>{str(b+1,7,D(d,o),.030+.012*b/8,-.6+.6*i,.8,{sw:.95,tr:11,at:.3,rel:.25,n:6});G(3,b+1,7,D(d,o));});riser(24,8,.26);}},
+    // the bear. Two notes that sit right next to each other, 0 and 1, and a slow heart
+    villain:{bpm:60,beats:32,root:38,sc:'phr',room:[.9,.6],echo:.2,vol:1.1,play({D,G}){
+      for(let b=0;b<32;b+=8){for(const [m,g] of[[D(0,0),.12],[D(4,0),.075],[D(0,1),.05]])str(b,8,m,g,m%5/5-.4,.4,{at:.8,rel:1.2,n:12});boom(b,b%16?.5:.9,30,3);str(b+3,5,D(1,2),.030,.5,.9,{sw:1,tr:9,at:.5,rel:.5,n:6});str(b+3,5,D(0,2),.030,-.5,.9,{sw:1,tr:10,at:.5,rel:.5,n:6});G(3,b+3,5,D(1,2));}
+      for(let b=0;b<32;b+=2){tom(b,31,.50);tom(b+.32,31,.34);}
+      line('0 . . 1 . 0 . . | 3 . 1 . 0 . . . | 0 . . 1 . 4 . 3 | 1 . . . 0 . . .',1,(b,l,d)=>{brass(b,l*.94,D(d,1),.19,-.05,.5,{at:.10,b:.55,rel:.5});brass(b,l*.94,D(d,0),.13,.1,.4,{at:.10,b:.7,rel:.5});G(1,b,l*.94,D(d,1));G(2,b,l*.94,D(d,0));});
+      for(let k=0;k<64;k++)if(mod(5*k,16)<2){const m=k%4<2?74:80;struck(BELL,k/2+.5,2,m,.085,.7*sin(k*2.3),1,2);G(0,k/2+.5,.5,m);}                                                                 // D and A flat: six half steps, the most uneasy distance there is
+      for(const [b,a,e] of[[5,75,69],[13,72,74],[21,76,69],[29,70,63]])curve(b,3,x=>a+(e-a)*pow(x/3,2)+.35*sin(x*30),.040,.3,1,{a:3,r:3});for(let b=0;b<32;b+=16)wind(b,16,.14);}},
+    // night, and someone is watching. A music box in threes, with one note that is too high for the key
+    mystery:{bpm:92,beats:48,bar:6,root:57,sc:'har',ch:[0,3,4,0,5,3,4,0],room:[.9,.7],echo:.35,vol:.85,play({D,G,c,tri}){const P6=[0,4,7,9,7,4];
+      for(let k=0;k<96;k++){const x=k/2,d=c(x)+P6[k%6];struck(GLASS,x,1,D(d,1),(k%6?.10:.16),.5*sin(k*.9),.7,1.1,.004);if(k%12===5)struck(BELL,x,2,D(d+2,2),.05,-.5,1,1.8);G(0,x,.4,D(d,1));}                                       // y = c(x) + [0, 4, 7, 9, 7, 4]
+      for(let b=0;b<48;b+=3){const r=c(b),m=D(r+(b%6?4:0),-2),q=m<33?m+12:m;struck(SNAP,b,.6,q,.26,0,.3,.25);struck(BASS,b,.7,q,.12,0,.2,.3);G(2,b,.6,q);tick(b+1,.045,88);tick(b+2,.03,88);}
+      for(let b=0;b<48;b+=6)tri(c(b)).forEach((d,i)=>str(b,6,D(d,0),.026,-.6+.6*i,.8,{tr:7,at:1,rel:1,n:5}));
+      line('- - - - 7 . 6 . 4 . . . | 5 . . . . . 3 . 5 . . . | 4 . . . 6 . 8 . . . 6 . | 7 . . . . . . . - - - - | 9 . . . 8 . 7 . 5 . . . | 7 . . . . . 5 . 3 . . . | 6 . . . 4 . 6 . 8 . . . | 7 . . . . . . . - - - -',2,(b,l,d)=>{tone(b,l*.95,D(d,1),.085,-.15,.9,{flute:1,scoop:-1.2,vib:.28,at:.07});G(1,b,l,D(d,1));});}},
+    // the parents tell you about the ice. Every little run goes down, like water
+    melt:{bpm:66,beats:64,root:53,ch:[5,3,0,4,5,3,1,4,3,4,2,5,3,1,4,4],room:[.9,.65],echo:.28,vol:.8,play({D,G,c,tri}){const F=[9,7,4,2,7,4,2,0];
+      for(let k=0;k<128;k++){const x=k/2,r=c(x),d=r+F[k%8],q=D(d,0);struck(FELT,x+.015*sin(k*5),1.6,q>77?q-12:q,(k%8?.13:.19),.35*sin(k*.8),.5,1.4,.008);G(0,x,.45,q>77?q-12:q);}                                                                   // y = c(x) + [9, 7, 4, 2, 7, 4, 2, 0]
+      for(let b=0;b<64;b+=4){const r=c(b),q=.4+.6*sin(Math.PI*(b+6)/76),lo=D(r,-1),m=lo<41?lo+12:lo;struck(FELT,b,3.6,m,.24,-.2,.4,2,.01);G(2,b,3.6,m);tri(r).forEach((d,i)=>str(b,4,D(d,0),.030*q,-.6+.6*i,.7,{at:.9,rel:1,n:5}));}
+      for(let i=0;i<8;i++)for(let j=0;j<5;j++)struck(GLASS,i*8+6+j*.22,1,D(c(i*8+6)+[14,11,9,7,4][j],1),.05*(1-j*.13),.7-.3*j,1,1.2);
+      line('9 . . 8 7 . . . | 7 . . 6 5 . . . | 5 . . 7 8 . . . | 8 . . 7 6 . . . | 7 . . 9 10 . . . | 11 . . 10 8 . . . | 9 . . 8 6 . . . | 7 . 9 . 12 . . . | 10 . . 9 7 . . . | 8 . . 7 5 . . . | 6 . 8 . 11 . . . | . . . . - - - -',2,(b,l,d)=>{struck(FELT,b,l+1,D(d,1),.30,.12,.6,1.8,.009);str(b,l,D(d,1),.040,.1,.7,{at:.25,rel:.5,n:5});G(1,b,l,D(d,1));},16);}},
+    // the ice breaks. 3 + 3 + 2 on the drums, brass on top, and a siren at the end: y = x^2
+    quake:{bpm:152,beats:64,root:38,sc:'min',ch:[0,0,5,5,3,3,6,6,0,0,5,5,3,3,4,4],room:[.8,.32],echo:.12,vol:1.2,play({D,G,c}){const O=[0,4,7,4,0,4,8,7],up=(m,r)=>r===4&&mod(m-38,12)===10?m+1:m;
+      for(let k=0;k<128;k++){const x=k/2,r=c(x),d=r+O[k%8],a=k%8===0||k%8===3||k%8===6,q=up(D(d,1),r);str(x,.27,q,a?.17:.10,-.35,.25,{at:.010,rel:.08,n:9});str(x,.27,q+12,a?.08:.045,.35,.3,{at:.010,rel:.08,n:7});G(0,x,.35,q);}
+      for(let b=0;b<64;b+=4){const r=c(b),lo=D(r,0),m=lo>45?lo-12:lo;for(const [o,l] of[[0,1.3],[1.5,1.3],[3,.8]]){kick(b+o,.46);tom(b+o,38,.32);brass(b+o,l*.8,m,.17,0,.25,{b:.85,at:.02,rel:.15});brass(b+o,l*.8,up(D(r+4,0),r),.08,.2,.25,{b:.7,at:.02,rel:.15});G(2,b+o,l,m);}snare(b+2,.26);snare(b+3.5,.14);for(let q=0;q<4;q++)hat(b+q+.5,.09);if(b%16===12)for(let i=0;i<8;i++)tom(b+2+i/4,47-i,.16+.03*i);}
+      line('7 . . . 5 . 3 . | 7 . . . . . - - | 8 . . . 6 . 5 . | 6 . . . 8 . . . | 9 . . . 7 . 4 . | 7 . . . 9 . . . | 9 . . . 7 . 5 . | 12 . . . 9 . . . | 10 . . . 9 . 7 . | 12 . . . 10 . . . | 11 . . . . . 8 . | 11 . . . . . . .',2,(b,l,d)=>{const m=up(D(d,1),c(b));brass(b,l*.95,m,.17,-.05,.4,{b:.8,at:.03});str(b,l*.95,m+12,.055,.3,.5,{n:7});G(1,b,l*.95,m);},16);
+      boom(0,1,31);boom(32,.8,31);for(let k=0;k<24;k++)snare(58+k/4,.05+.011*k);curve(52,12,x=>57+24*pow(x/12,2)+.8*sin(x*16),.050,0,.6,{drive:1.5,a:2,r:30});G(3,52,12,57,81);riser(52,12,.20);}},
+    // "Please save our chicks!" The main theme, played low by one string player who can hardly go on
+    plea:{bpm:63,beats:32,root:50,sc:'min',ch:[0,5,2,6,0,5,3,4],room:[.92,.75],echo:.2,vol:.95,play({D,G,c,tri}){const up=(m,r)=>r===4&&mod(m-50,12)===10?m+1:m;
+      line('2 . . 4 7 . . . | 7 . 6 5 5 . . . | 6 . . 7 9 . . . | 10 . 9 8 6 . . . | 7 . . 9 11 . . . | 12 . 11 9 9 . . . | 10 . . 9 7 . 5 . | 8 . . . 8 . . .',2,(b,l,d)=>{const m=up(D(d,0),c(b));str(b,l*.98,m,.20,0,.7,{at:.16,rel:.4,n:9});if(b>=16)str(b,l*.98,m+12,.09,.3,.8,{at:.16,rel:.4,n:7});struck(FELT,b,l+.6,m+12,.13,.2,.6,1.6,.01);G(1,b,l,m);});
+      for(let b=0;b<32;b+=4){const r=c(b),lo=D(r,-1),m=lo<41?lo+12:lo,q=.6+.4*b/32;struck(FELT,b,3.8,m,.30*q,-.2,.4,2,.01);G(2,b,3.8,m);[0,2,4,2,4,2,4].forEach((o,i)=>{const n=up(D(r+o,0),r),v=n>69?n-12:n;struck(FELT,b+.5+i/2,1.2,v,.10*q,-.3+.1*i,.5,1.3,.01);G(0,b+.5+i/2,.4,v);});tri(r).forEach((d,i)=>str(b,4,up(D(d,0),r),.030*q,-.7+.7*i,.8,{at:.8,rel:1,n:5}));}}},
+    // "Leave it to me!" The main theme as a march, with a galloping drum: 1, and-a 2
+    hero:{bpm:120,beats:64,root:50,ch:[0,4,5,3,0,4,3,0,5,2,3,4,5,2,3,4],room:[.8,.32],echo:.12,vol:1.05,play({D,G,c,tri}){
+      line(A1+A2+'|'+B1,2,(b,l,d)=>{brass(b,l*.93,D(d,1),.19,-.05,.45,{b:.75,at:.03});if(b>=16)str(b,l*.95,D(d,2),.075,.3,.5,{n:7});brass(b,l*.93,D(d,0),.09,.2,.35,{b:.6,at:.03});G(1,b,l*.93,D(d,1));});
+      for(let k=0;k<128;k++){const x=k/2,r=c(x),d=r+[0,4,2,4][k%4],q=D(d,0);str(x,.26,q,k%2?.09:.14,-.4,.25,{at:.01,rel:.08,n:8});G(0,x,.3,q);}
+      for(let b=0;b<64;b++){const r=c(b),lo=D(r,-1),m=lo<38?lo+12:lo;tom(b,38,b%4?.24:.42);tom(b+.5,43,.13);tom(b+.75,43,.17);if(b%2)snare(b,.17);if(b%4===0){kick(b,.55);brass(b,2.6,m,.14,0,.3,{b:.65});tri(r).forEach((d,i)=>str(b,4,D(d,0),.032,-.6+.6*i,.5,{at:.3,rel:.4,n:6}));G(2,b,2.6,m);}}
+      boom(0,.8);boom(32,.8);for(let k=0;k<12;k++){snare(29+k/4,.03+.014*k);snare(61+k/4,.03+.014*k);}}},
+    // in the ice tunnel, eight beats toward the light. It never lands: the landing is the next tune
+    rise:{bpm:78,beats:16,root:50,room:[.88,.6],echo:.3,vol:.9,play({D,G}){for(const [b,l,c] of[[0,4,[3,5,7]],[4,4,[4,6,8]],[8,8,[4,8,11]]]){c.forEach((d,i)=>{str(b,l,D(d,0),b<8?.05+.012*b:.05,-.6+.6*i,.7,{at:.7,rel:.8,n:4+b,sw:b===4?.6:0});if(b===4)str(b,l,D(d,1),.06,.6-.6*i,.8,{sw:.95,tr:12,at:.3,rel:.4,n:8});});const m=D(c[0],-1);waves(b,l,m,3,.10,0,.3);G(2,b,l,m);}
+      for(let k=0;k<32;k++){const x=k/4,d=(x<4?3:4)+[0,2,4,7,9,11,14,16][mod(k,8)],u=x/8;struck(BELL,x,1,D(d,1),.03+.09*u*u,.6*sin(k*1.3),.9,1);struck(GLASS,x,.8,D(d,0),.05+.08*u,-.5*sin(k*1.3),.6,.8);G(0,x,.22,D(d,1));}                                           // the glitter: louder with u^2
+      line('4 . . . 5 . . . | 6 . . . 8 . . .',2,(b,l,d)=>{tone(b,l*.97,D(d,1),.08+.02*b/4,0,.8,{flute:1,scoop:.6,vib:.2,at:.12});G(1,b,l,D(d,1));});for(let b=0;b<8;b++){kick(b,.14+.05*b);if(b>=4)kick(b+.5,.12+.04*b);}riser(1,7,.30);}},
+    // the light hits him on beat 0, the valley opens on beat 4, and on beat 36 the camera starts to fly
+    reveal:{bpm:65,beats:52,root:50,room:[.92,.75],echo:.28,vol:1.1,play({D,G}){const H=[0,0,4,5,3,0,4,3,0,5,2,3,4,5,2,3],hh=b=>H[floor(b/4)%16];
+      boom(0,1,33,3.4);boom(4,.8,33,3);boom(36,.8,33,3);riser(33,3,.22);
+      for(let i=0;i<13;i++){const b=i*4,r=H[i],mid=b>=20&&b<36,g=b<4?.095:mid?.036:.078;[0,2,4,7].forEach((o,j)=>{const m=D(r+o,0);str(b,4,m>69?m-12:m,g,-.75+.5*j,.7,{at:b?.35:.03,rel:.9,n:mid?5:8});});const lo=D(r===4?-3:r,-1),m=lo<33?lo+12:lo;if(!mid){str(b,4,m,.12,0,.4,{at:.1,rel:.6,n:7});brass(b,3.7,m+12,.06,.1,.5,{at:.3,b:.5,rel:.8});}struck(BASS,b,3.2,m,.34,0,.15,.8);G(2,b,3.5,m);}
+      for(let k=0;k<16;k++){struck(BELL,k/4,2,D([14,11,9,7][mod(k,4)]-(k>>2),1),.10*(1-k/20),.7*sin(k),1,1.6);G(0,k/4,.3,D([14,11,9,7][mod(k,4)]-(k>>2),1));}
+      line(A1,2,(b,l,d)=>{str(b,l,D(d,1),.17,-.1,.6,{at:.09,rel:.5,n:9});str(b,l,D(d,2),.06,.4,.7,{at:.09,rel:.5,n:6});brass(b,l*.96,D(d,0),.12,.1,.5,{b:.6,at:.08});struck(PIANO,b,l,D(d,1),.16,.1,.6,1);G(1,b,l,D(d,1));},4);                                       // the main theme, as big as it gets
+      line(A2,2,(b,l,d)=>{tone(b,l*.97,D(d,1),.115,-.1,.7,{flute:1,scoop:1,vib:.2,at:.04});struck(KALIMBA,b,l+.5,D(d,1),.16,.2,.6,.8);G(1,b,l,D(d,1));},20);
+      for(let k=0;k<64;k++){const x=20+k/4,d=hh(x)+[0,2,4,7,9,7,4,2][k%8];struck(KALIMBA,x,.8,D(d,0),.10+.04*(k%4===0),.5*sin(k),.5,.6);G(0,x,.22,D(d,0));}for(let b=20;b<36;b+=2)struck(SNAP,b,.8,D(hh(b),-1)+(b%4?7:0),.24,0,.3,.3);                              // the town: small and busy
+      line(B1.split('|').slice(0,4).join('|'),2,(b,l,d)=>{str(b,l,D(d,1),.16,-.1,.6,{at:.07,rel:.4,n:9});brass(b,l*.96,D(d,0),.13,.15,.5,{b:.7,at:.06});str(b,l,D(d,2),.06,.4,.7,{n:6});G(1,b,l,D(d,1));},36);
+      for(let k=0;k<64;k++){const x=36+k/4,d=hh(x)+[0,4,2,4][k%4];str(x,.17,D(d,0),k%4?.06:.10,-.5,.3,{at:.01,rel:.07,n:8});G(0,x,.2,D(d,0));if(k%4===0)tom(x,40,k%16?.24:.40);if(k%8===6)tom(x,45,.16);if(k%8===4)snare(x,.10);}}},
+    // the Great Emperor. Very slow, very low, and it gets grand in the end
+    emperor:{bpm:58,beats:32,root:43,sc:'min',ch:[0,5,2,6,3,0,4,4],room:[.93,.85],echo:.2,vol:1.05,play({D,G,c}){const up=(m,r)=>r===4&&mod(m-43,12)===10?m+1:m;
+      for(let b=0;b<32;b+=4){const r=c(b),q=.75+.25*b/32,lo=D(r,-1),m=lo<33?lo+12:lo;[0,2,4].forEach((o,i)=>{brass(b,3.5,up(D(r+o,0),r)-(D(r+o,0)>57?12:0),.10*q,-.4+.4*i,.6,{at:.22,b:.45,rel:.9});waves(b,3.8,up(D(r+o,1),r)-(D(r+o,1)>69?12:0),3,.030*q,-.6+.6*i,.9);});brass(b,3.6,m,.17*q,0,.4,{at:.08,b:.7,rel:.8});G(2,b,3.6,m);boom(b,b%16?.45:.95,31,2.6);tom(b+2,34,.38);tom(b+3,34,.26);tom(b+3.5,36,.30);if(b%16===0)struck(BELL,b,6,43,.20,0,1,4,.006);}
+      line('4 . . . 2 . 4 . | 7 . . . 5 . . . | 6 . . . 4 . 6 . | 8 . . . 6 . . . | 7 . . . 5 . 7 . | 9 . . . 7 . . . | 8 . . . 11 . . . | 8 . . . . . - -',2,(b,l,d)=>{const r=c(b);brass(b,l*.95,up(D(d,1),r),.13,-.1,.7,{at:.09,b:.5,rel:.4});str(b,l,up(D(d,1),r),.05,.2,.7,{at:.2,rel:.5,n:6});G(1,b,l,up(D(d,1),r));});
+      for(let b=0;b<32;b+=1)struck(SNAP,b+.5,.5,up(D(c(b)+[0,4][b%2],0),c(b)),.10,.3,.4,.3);for(let b=0;b<32;b+=2)G(0,b,1.8,D(c(b)+2,0));}},
+    // two small faces look down at him. Tiptoes, and an answer like a chirp
+    curious:{bpm:108,beats:48,root:60,ch:[0,0,3,0,1,4,0,4,5,3,4,0],room:[.76,.35],echo:.2,vol:.85,play({D,G,c,tri}){
+      line('4 - 7 - 4 - 5 4 | 2 - 4 - - - - - | 5 - 7 - 5 - 3 5 | 4 - 2 - - - - - | 3 - 5 - 8 - 5 3 | 4 - 6 - - - 4 - | 7 - 4 - 2 - 4 - | 1 - 4 - - - - - | 5 - 7 - 9 - 7 5 | 3 - 5 - 7 - - - | 6 - 4 - 8 - 6 - | 7 - - - 7 - - -',2,(b,l,d)=>{struck(SNAP,b,.35,D(d,0),.34,-.1,.35,.18,.003);struck(KALIMBA,b,.6,D(d,1),.09,.2,.5,.4);G(1,b,.4,D(d,0));});
+      for(const [b,s] of[[6,[9,11,9]],[14,[7,9,11]],[23,[11,13]],[30,[8,11,8]],[39,[12,14]],[45,[11,14,16]]])s.forEach((d,i)=>{tone(b+i*.5,.32,D(d,1),.085,.4,.6,{flute:1,scoop:-3.5,vib:0,at:.01});G(3,b+i*.5,.3,D(d,1));});                                                        // the chirps slide up into the note
+      for(let b=0;b<48;b+=2){const r=c(b),m=D(r+(b%4?4:0),-2),q=m<36?m+12:m;struck(BASS,b,.6,q,.34,0,.08,.2);struck(SNAP,b,.4,q+12,.14,0,.1,.15);G(2,b,.5,q);tri(r).forEach((d,i)=>struck(SNAP,b+1,.25,D(d,-1),.10,-.4+.2*i,.25,.14));G(0,b+1,.3,D(r+2,-1));tick(b+1.5,.03,88);}
+      for(let b=0;b<48;b+=4)pad(b,4,tri(c(b)).map(d=>D(d,0)),.012,.6);}}};
 
   // ---------- sound effects: one bare function each. x runs from 0 to 1 over the sound ----------
   const FX={
@@ -5589,18 +5724,36 @@ function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+ma
 function musGot({k,n,s}){if(!ac)return;const b=ac.createBuffer(2,s.L.length,MSR);b.copyToChannel(s.L,0);b.copyToChannel(s.R,1);
   if(k==='fx'){MUS.fx[n]={b,pts:s.pts,len:s.len};return;}
   delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,notes:s.notes};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
-  while(MUS.lru.length>3){const o=MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n);if(!o)break;MUS.lru.splice(MUS.lru.indexOf(o),1);delete MUS.buf[o];}}
+  const soon=soonTunes(),most=soon.length?9:4;while(MUS.lru.length>most){const o=MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n&&!soon.includes(q))||MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n);if(!o)break;MUS.lru.splice(MUS.lru.indexOf(o),1);delete MUS.buf[o];}}
 function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage(['tune',n,MSR]);}return false;}
 function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}return MUS.g;}
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
 function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
 function musStop(fadeS=1.2){const c=MUS.cur;if(!c)return;MUS.cur=null;MUS.pos[c.n]=[((ac.currentTime-c.t0)%c.len+c.len)%c.len,performance.now()];try{const t=ac.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,fadeS/4);c.s.stop(t+fadeS*1.6);}catch(e){}}
-function musPlay(n,level,fadeS=2){const B=MUS.buf[n];if(!B)return;musStop(fadeS);const t=ac.currentTime+0.05,s=ac.createBufferSource(),g=ac.createGain(),old=MUS.pos[n],off=old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from there
+function musPlay(n,level,fadeS=2,from=null){const B=MUS.buf[n];if(!B)return;musStop(Math.max(.5,fadeS));const t=ac.currentTime+0.05,s=ac.createBufferSource(),g=ac.createGain(),old=MUS.pos[n],off=from!=null?from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from there
   s.buffer=B.b;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(level,t,fadeS/4);s.connect(g).connect(musOut());s.start(t,off);MUS.cur={n,s,g,level,t0:t-off,len:B.b.duration};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
 // how loud the music is, compared with the slider: silent in scenes and while people talk, quiet while you are busy, loud when you stand still
-const MIX={bg:.42,climb:.62,menu:.55,loud:1.6},IDLE=10000,BANG=['dance','rush','run','climb'];
-const climbed=()=>EPI.k>4||EPI.k===4&&(CL.on||CL.top);
+const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36},IDLE=10000,BANG=['dance','rush','run','climb'];
+// ---------- the score: which tune belongs to which moment of a scene. The number is the step of the scene (the pictures in p6, p70, p73, p74), and a tune plays on until the next one ----------
+const SCORE={
+  dock:[[0,'sea',.62],[3,'thrill',1],[5,'lone',1.05],[7,'quake',.95],[10,null],[12,'title',1.2]],                            // goodbye · the blizzard · "Wait for me!" · the ground shakes · black · the title
+  arch:[[0,'rise',1],[1,'reveal',1.15]],                                                                                      // toward the light · the valley
+  slide:[[0,'slide',.75]],
+  igloo:[[0,'curious',.8],[2,'emperor',1.05],[7,'valley',.7]],                                                                // in after the chicks · the Great Emperor · the Elder is kinder
+  night:[[0,'night',.8],[3,'mystery',1],[8,'steps',.7]],                                                                      // asleep · someone is watching · morning
+  wave:[[0,'valley',.7]],
+  crack:[[0,'melt',.9],[8,'thrill',1],[10,'quake',1.05],[16,'plea',1],[20,'hero',1]],                                         // the ice is melting · a tremor · it breaks · "Please save our chicks!" · "Leave it to me!"
+  top:[[0,'home',.85],[4,'hero',.9],[10,'slide',.75],[13,'home',.95]],                                                        // on top at last · down to the chicks · whoosh · together again
+  bear:[[0,'villain',1.1]],
+  bed:[[0,'night',.7],[4,'steps',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]]};
+// the tune for the step the scene is at now: [name, how loud], null for silence, or undefined if the scene has no tunes of its own
+function sceneCue(){const s=cut&&cut.score&&SCORE[cut.score];if(!s)return undefined;let q=null;for(const c of s)if(cut.i>=c[0])q=c;return q&&q[1]?q:null;}
+// what will be needed soon, so it is worked out before its moment comes (that takes a few seconds on a slow device)
+function soonTunes(){const L=n=>SCORE[n].map(c=>c[1]).filter(Boolean);if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]).filter(Boolean);return [...own,...({dock:['curious','run'],arch:['slide','curious'],slide:['curious','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[])];}
+  if(stage==='intro')return ['sea','thrill','lone','quake','title'];if(stage!=='play')return [];
+  if(chapter==='wake')return ['curious','run','rise','reveal'];if(chapter==='flee')return ['rise','reveal','slide'];if(chapter==='valley')return ['curious','emperor','valley'];
+  if(chapter==='free'){if(EPI.k===1)return ['night','mystery'];if(EPI.k===3)return ['melt','thrill','quake','plea','hero'];if(EPI.k===4&&CL.on)return ['climb','home','hero','slide'];}return [];}
 function musTalking(){return dOpen||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0||$('capSay').classList.contains('on')||!!cut&&(voiceOn()||!!SAY.k||$('caption').style.opacity==='1'&&!!$('caption').textContent);}
 // anything you do counts as being busy
 const musBusy=()=>{MUS.act=performance.now();};
@@ -5609,15 +5762,16 @@ addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)mus
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
   if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
+function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return dOpen||voiceOn()||SAY.k||$('capSay').classList.contains('on')?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+  if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(MUS.bang&&stage==='play')return [MUS.bang,1,0];
-  if(cut&&stage==='play'&&!climbed())return null;                                      // from the dock until the ice climb, every scene is without music
+  if(cut&&stage==='play'){const q=sceneCue();if(q!==undefined)return q&&[q[1],q[2],0];}   // every moment of a scene has its own tune (SCORE)
   if(DISCO.on||DISCO.k>.3||TUNE.on)return null;                                       // the secret party and the radio dial have their own sound
   if(stage==='menu')return ['menu',.85,0];if(stage==='creator')return ['menu',.6,0];
-  if(stage==='net')return ['steps',.5,0];if(stage==='intro')return ['sea',.62,0];if(stage!=='play')return null;
-  if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['cave',.8,0];if(chapter==='arch')return ['home',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['prime',.8,0];if(chapter==='flee')return ['run',.7,0];
+  if(stage==='net')return ['steps',.5,0];if(stage==='intro')return INT.ph==='ext'?['home',1.3,0]:['sea',.62,0];if(stage!=='play')return null;
+  if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['curious',.8,0];if(chapter==='arch')return ['reveal',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['emperor',.8,0];if(chapter==='flee')return ['run',.7,0];
   if(chapter!=='free')return ['valley',.6,0];
   if(EPI.k===4)return CL.on?['climb',.72,0]:CL.top?['home',.85,0]:['storm',.68,0];
   if(NIGHT.force!=null)return ['night',.8,0];
@@ -5629,7 +5783,6 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(NIGHT.k>.5&&WEA.aur>.35)return ['prime',.8,1];   // the southern lights
   if(NIGHT.k>.5)return [MUS.turn%2?'night':'stars',.75,1];
   return [MUS.turn%2?'valley':'steps',.66,1];}
-const MNEXT={dock:'cave',wake:'run',flee:'home',arch:'slide',valley:'prime'};
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
 const voiceOn=()=>{const a=VOICE.a;return !!a&&!a.paused&&!a.ended&&!a.error&&a.currentTime>0;};   // a recording that can really be heard (most lines have none yet)
 const musTalk=()=>voiceOn()||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0;
@@ -5646,14 +5799,17 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
   if(!w){if(MUS.cur)musStop(1);return;}
   if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(4);return;}const m=MUS.cur;if(m&&m.n===key&&ac.currentTime-m.t0>m.len*Math.ceil(MQUIET/m.len)-3.5){musStop(4);MUS.pos={};MUS.rest=MREST;MUS.turn++;MUS.want=(musPick()||[''])[0];return;}}
+  const cue=!!cut&&stage==='play'&&sceneCue()!==undefined&&!MUS.force;
   if(!musNeed(key))return;
-  if(MUS.cur&&MUS.cur.n===key&&MNEXT[chapter]&&stage==='play')musNeed(MNEXT[chapter]);   // have the next tune ready before its scene starts
+  if(!Object.keys(MUS.wait).length){const n=soonTunes().find(q=>!MUS.buf[q]);if(n)musNeed(n);}   // have the next tunes ready before their moment
   if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
+  if(cue){const late=MUS.cueN===key?(now-MUS.cueT)/1000:0;musPlay(key,w[1],{title:.12,quake:.2,reveal:.15,villain:1.2,thrill:.5}[key]||.8,late<2.5?late:0);return;}   // on the beat: if the tune comes a moment late, it starts that much further on
   if(!MUS.force&&!MUS.bang&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
   musPlay(key,w[1],MUS.force?.5:MUS.bang?1.2:2);}
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
-function musFrame(){if(!ac||stage!=='play')return;const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
+function musFrame(){if(!ac||stage!=='play')return;{const q=cut?sceneCue():undefined,n=q?q[1]:q===null?'-':'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
+  const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
   if(chapter!=='free')return;const n=NIGHT.k>.5,a=WEA.aur>.35&&!curRoom,k=WEA.k;
   if(MUS.night&&!n)mfx('dawn');if(a&&!MUS.aur)mfx('aurora');if(k==='storm'&&MUS.wx&&MUS.wx!=='storm')mfx('warn',.8);MUS.night=n;MUS.aur=a;MUS.wx=k;}
 // the first tap anywhere wakes the sound up (browsers keep a page silent until then); a hidden page is silent
@@ -5668,11 +5824,16 @@ const TUNEINFO={dance:['Ice Breaker','When you stand still','chords · (1 − e^
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
   cave:['Crystal Cave','The ice cave','y = P(round(3.4 + 3sin(10x) + 1.5sin(2x/7)))','Drips. The two waves never line up again, so it never repeats itself inside the loop.'],station:['TEF Station','The station','y = chord(mod(⌊24x⌋, 4))','The high beeps spell T E F in Morse code.'],
   feast:['Dinner Is Ready!','The feast','x = ⌊3t⌋ / 3','Three steps to every beat. That makes a jig.'],home:['Home Again','The valley, and the end of the rescue','y = c(x) + p(3 − |mod(3x, 6) − 3|)','The main theme, slow, with three notes to a beat.']};
+// the scene music has its own list
+const SCENEINFO={title:['Earth Voyagers','The title','2, 4, 7 · 6, 5, 4 · 5, 7, 9, 8','One big hit and the start of the main theme. Many scene tunes hide these notes.'],curious:['Two Small Faces','Waking up','y = 2.5 up into the note: m − 3.5e^(−18t)','Tiptoes, and an answer like a chirp: the high voice slides up into every note.'],thrill:['White Wall','The blizzard, and the first tremor','y = r + [0, 0, 1, 0, 0, 3, 1, 0]','Eight short notes over and over. Every bar one more thing starts to move.'],lone:['Left Behind','"Wait for me!"','the main theme in minor','One finger on a soft piano, with a lot of room around it.'],rise:['Toward the Light','In the ice tunnel','how loud = (x / 8)²','Eight beats that only go up. The tune after it is the landing.'],
+  reveal:['Valley of Emperors','The valley opens','W(x) = sin(x) + sin(2x)/2^1.2 + sin(3x)/3^1.2 ...','The main theme, as big as it gets. The valley opens exactly on beat 4.'],emperor:['His Majesty','The Great Emperor','b = 0.45 · louder means brighter','Very low brass. When it gets louder it also gets brighter, like a real horn.'],mystery:['Someone Is Watching','A bird at night','y = c(x) + [0, 4, 7, 9, 7, 4]','A music box in threes. One note is too high for the key, and that makes it strange.'],melt:['Meltwater','The melting ice','y = c(x) + [9, 7, 4, 2, 7, 4, 2, 0]','Every little run of notes goes down, like water.'],
+  quake:['It Breaks!','The icequake','y = 57 + 24(x / 12)²','Drums in 3 + 3 + 2. The siren at the end is x squared.'],plea:['Our Little Ones','"Please save our chicks!"','the main theme in minor, an octave lower','One low string player, and a second one who joins to help.'],hero:['Leave It to Me!','The rescue','a drum at x = 0, 1/2 and 3/4 of every beat','The main theme as a march with a galloping drum.'],villain:['Red Eyes','The bear','y = 0, 1 · two notes side by side','The two closest notes there are, and a slow heart: boom-boom, rest.']};
+Object.assign(TUNEINFO,SCENEINFO);
 const FXINFO={accept:['New quest','y = 67 + step(⌊5x⌋)'],done:['Quest complete','the first notes of the main theme'],found:['Found it','y = 84 + 7e^(−3x) · sin(8/x)'],coin:['Next step','y = 83, then 88'],no:['Not enough','y = 55, then 50'],fall:['Falling icicle','y = 88 − 46x²'],freeze:['Time slows','y = 40 + 30/(1 + 9x)'],resume:['Time runs again','y = 40 + 30x³'],
   emperor:['The Emperor','y = 38 − 3⌊3x⌋'],aurora:['Lights in the sky','y = 5cos(3πx) + 2.5cos(9πx) + 1.2cos(27πx)'],dawn:['Morning','y = 62 + step(⌊8x⌋)'],warn:['Blizzard coming','y = 66 + 5tanh(tan((3.3x)³ / 9))'],zip:['Open the bag','y = 60 + √x'],zoom:['Open the map','y = 62 + 13tanh(4x − 1)']};
 const MSHOW={k:'tune',n:'menu',fxT:0,raf:0};
 function openMaths(){const chip=(k,n,t)=>`<button type="button" class="chip" data-mk="${k}" data-mn="${n}" aria-pressed="false">${t}</button>`;
-  panel('Hear the maths',`<div class="mathTop"><canvas id="mathG" role="img" aria-label="Graph of the sound that is playing"></canvas><p id="mathF"></p><p class="sub" id="mathN"></p></div><div class="mathL"><h4>Tunes</h4><div class="row">${Object.entries(TUNEINFO).map(([n,i])=>chip('tune',n,i[0])).join('')}</div><h4>Sounds</h4><div class="row">${Object.entries(FXINFO).map(([n,i])=>chip('fx',n,i[0])).join('')}</div><h4>The valley</h4><div class="row">${Object.entries(NATINFO).map(([n,i])=>chip('nat',n,i[0])).join('')}</div></div>`);
+  panel('Hear the maths',`<div class="mathTop"><canvas id="mathG" role="img" aria-label="Graph of the sound that is playing"></canvas><p id="mathF"></p><p class="sub" id="mathN"></p></div><div class="mathL"><h4>Tunes</h4><div class="row">${Object.entries(TUNEINFO).filter(([n])=>!SCENEINFO[n]).map(([n,i])=>chip('tune',n,i[0])).join('')}</div><h4>Scene music</h4><div class="row">${Object.entries(SCENEINFO).map(([n,i])=>chip('tune',n,i[0])).join('')}</div><h4>Sounds</h4><div class="row">${Object.entries(FXINFO).map(([n,i])=>chip('fx',n,i[0])).join('')}</div><h4>The valley</h4><div class="row">${Object.entries(NATINFO).map(([n,i])=>chip('nat',n,i[0])).join('')}</div></div>`);
   mathsPick('tune',MUS.cur&&TUNEINFO[MUS.cur.n]?MUS.cur.n:'menu');cancelAnimationFrame(MSHOW.raf);MSHOW.raf=requestAnimationFrame(mathsDraw);}
 function mathsPick(k,n){MSHOW.k=k;MSHOW.n=n;const I=k==='tune'?TUNEINFO[n]:k==='fx'?FXINFO[n]:NATINFO[n];if(k==='tune')MUS.force=n;else{MSHOW.fxT=performance.now();if(k==='fx')mfx(n,1.2);else{if(MSHOW.s)try{MSHOW.s.stop();}catch(e){}SND.lb=null;if(ac)sndBus().gain.value=1;MSHOW.s=snd1(n,.55);}}
   $('mathF').textContent=k==='tune'?I[2]:I[1];$('mathN').textContent=SET.music<=0&&k==='tune'?'Music is off. Turn it on in Options to hear this.':SET.sfx<=0&&k!=='tune'?'Sound effects are off. Turn them on in Options to hear this.':k==='tune'?I[1]+'. '+I[3]:k==='nat'?I[2]+' This graph is the sound wave itself.':'x runs from 0 to 1 while you hear it. y is how high the sound is.';
@@ -6533,7 +6694,7 @@ function frame(now){
     {const dq=Math.hypot(p.x-QK.x,p.z-QK.z);if(curRoom===CSTN&&dq<2.3)nearTalk='quest';}
     if(EPI.k===1&&curRoom===REST.R&&REST.bed&&Math.hypot(p.x-REST.bed.x,p.z-REST.bed.z)<2.6)nearTalk='sleep';
     else if(!nearTalk&&bedTime()&&nearBed())nearTalk='bedsleep';   // any bed, at night (p74_life)
-    if(questFixNear(p))nearTalk='qfix';
+    if(questFixNear(p))nearTalk='qfix';else if(questGiveNear(p))nearTalk='qgive';
     if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';
     if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';
     if(!nearTalk&&chestNear(p))nearTalk='chest';}
@@ -6544,7 +6705,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Use':nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Use':nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='qgive'?(questGiveNear(player.position)||{s:{}}).s.btn||'Give':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
@@ -6589,7 +6750,7 @@ function frame(now){
     // controls follow the camera, but only once you let go (so walking in a straight line never flips round)
     if(!moving&&R.kind!=='big')camYaw=Math.atan2(p.x-camPos.x,p.z-camPos.z);}
   else if(VIEW.mode==='first'){fpCam();fov=70+SPD.f;camPos.copy(camera.position);if(BINO.on){binoCam();fov=BINO.fov;}}
-  else{const f=fwdOf(camYaw),wp=backCamPos(p,f,VIEW.pitch),lk=backLook(p,f,VIEW.pitch);
+  else{const f=fwdOf(camYaw),up=viewLift(p,f,dt),wp=backCamPos(p,f,VIEW.pitch+VIEW.lift),lk=backLook(p,f,VIEW.pitch+VIEW.lift);if(up)wp.y=Math.max(wp.y,groundY(wp.x,wp.z)+0.95);else
     // keep the camera out of cliffs and mountains: walk back along the line and stop before solid ground
     for(let k=1;k<=10;k++){const u=k/10,x=p.x+(wp.x-p.x)*u,z=p.z+(wp.z-p.z)*u,y=p.y+1.4+(wp.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y))){if(k<7&&!lookedLately())camYaw=lerpA(camYaw,player.rotation.y,Math.min(1,dt*2.5));const v=Math.max(0.25,(k-1)/10);wp.set(p.x+(wp.x-p.x)*v,p.y+1.4+(wp.y-p.y-1.4)*v+0.6,p.z+(wp.z-p.z)*v);break;}}
     if(camPos.distanceTo(wp)>9||roomSnap){camPos.copy(wp);roomSnap=false;}

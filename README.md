@@ -137,7 +137,7 @@ The colony is busy, but nobody walks through anybody: penguins step round each o
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. The first time you meet, it says hello and asks how you have been. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
@@ -146,6 +146,8 @@ The camera tells the story of every quest: it pulls back and shows you where to 
 | A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the long table by the market and ring the bell. The whole colony comes running, and so does somebody who never leaves his igloo |
 | The penguins' problems | Side | Pump up the buoy at the end of the chicks' slide, press snow blocks into the holes of three igloos, feed two hungry fishers, and find five lost chicks. Walk up to a chick and it follows you: lead them home to the crèche in a line |
 | Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn the dial on the TEF computer until the two waves match. You may hear a few others on the way to TEF Headquarters |
+
+A quest only counts what you do yourself: the fish you catch and the parts you pick up while the quest is running, not what is already in your bag. You hand things over with the button (**Lay the table**, **Give the fish**). You can also ask the computer to do a finished quest again, for a few pebbles.
 
 More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
 
@@ -179,7 +181,27 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 | Dinner Is Ready! | The feast | three steps to every beat |
 | Home Again | The valley comes into view, and the end of the rescue | `y = c(x) + p(3 - abs(mod(3x, 6) - 3))` |
 
-`c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music stays in the background while you are busy, and it is silent in scenes and while people talk. Stand still for 10 seconds and a loud tune starts; the first move brings the quiet one back. It also takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
+`c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music stays in the background while you are busy, and gets softer while people talk. Stand still for 10 seconds and a loud tune starts; the first move brings the quiet one back. It also takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
+
+### Every moment of a scene has its own tune
+
+In a scene the music follows the story, not the place. When the storm hits, the eight running notes start; when the ship is gone, only one finger plays the piano. Many of them hide the same few notes, the main theme of the game, so they belong together. They play softly, and softer still while somebody speaks. You can hear all of them in **Hear the maths**, in the options, under **Scene music**.
+
+| Tune | The moment |
+|---|---|
+| Two Small Faces | You wake up and two chicks look at you |
+| White Wall | The blizzard, and the first tremor of the ice |
+| Left Behind | "Wait for me!" |
+| Earth Voyagers | The title |
+| Toward the Light | The ice tunnel: eight beats that only go up |
+| Valley of Emperors | The light, and then the whole valley opens |
+| His Majesty | The Great Emperor |
+| It Breaks! | The icequake |
+| Our Little Ones | The parents ask for help |
+| Leave It to Me! | The rescue |
+| Meltwater | The ice begins to melt |
+| Someone Is Watching | A bird at night |
+| Red Eyes | The dark bear |
 
 ### The sounds of the valley
 
