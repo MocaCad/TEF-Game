@@ -137,17 +137,20 @@ The colony is busy, but nobody walks through anybody: penguins step round each o
 
 ## The TEF Station and its quests
 
-The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. Go up the stairs and inside: the old computer on the desk gives out the quests, with the TEF globe flickering on its screen and a friendly voice. A gold **!** floats over the station when it has a new quest, and a **?** when you can hand one in. Walk up to it and press **Use**. The first time you meet, it says hello and asks how you have been. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. When you first see it, it is dark: its last keeper left long ago, and only the screen blinks now and then. After the ice rescue the first main quest, **The Sleeping Computer**, starts by itself. You find the keeper's note, wipe the dust off the old computer, pull the generator back to life and switch it on. It checks itself, sets itself up with a loading bar, asks you two questions (one is the colour of your screen), and then the bar gets stuck, because somebody already lives in there.
+
+That is **Teffy**: T, E, F, and a Y, because she always asks why. She is an AI, her face is two eyes on the screen, and they follow your finger. From then on she gives out the quests, and the big screen on the roof wakes up over the whole colony. A gold **!** floats over the station when she has a new quest, and a **?** when you can hand one in. Walk up to the computer and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
 The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
 | Quest | Kind | What you do |
 |---|---|---|
+| The Sleeping Computer | Main | Look inside the orange hut, read the note, wipe the glass with your finger, start the generator on the left side of the hut, and switch the computer on |
 | A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the long table by the market and ring the bell. The whole colony comes running, and so does somebody who never leaves his igloo |
 | The penguins' problems | Side | Pump up the buoy at the end of the chicks' slide, press snow blocks into the holes of three igloos, feed two hungry fishers, and find five lost chicks. Walk up to a chick and it follows you: lead them home to the crèche in a line |
-| Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn the dial on the TEF computer until the two waves match. You may hear a few others on the way to TEF Headquarters |
+| Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn Teffy's dial until the two waves match. You may hear a few others on the way to TEF Headquarters |
 
-A quest only counts what you do yourself: the fish you catch and the parts you pick up while the quest is running, not what is already in your bag. You hand things over with the button (**Lay the table**, **Give the fish**). You can also ask the computer to do a finished quest again, for a few pebbles.
+A quest only counts what you do yourself: the fish you catch and the parts you pick up while the quest is running, not what is already in your bag. You hand things over with the button (**Lay the table**, **Give the fish**). You can also ask Teffy to do a finished quest again, for a few pebbles.
 
 More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
 
@@ -246,7 +249,7 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `models/` | Snow and gravel blocks, wreck props and the old sailing ship, as glTF |
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
 | `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
-| `voice/` | Voice recordings for the dialogue (see `voice/README.md`). The TEF computer's lines are already in there |
+| `voice/` | Voice recordings for the dialogue (see `voice/README.md`). Teffy's lines are already in there |
 | `server/`, `render.yaml` | The multiplayer server and how to put it online |
 | `online.json` | The address of the multiplayer server. Empty means there is none yet |
 | `audio/` | Recorded music, such as the song for the secret party (see `audio/README.md`) |
@@ -255,7 +258,7 @@ The dialogue can be voiced, including the player's own answers when they play as
 
 - 3D engine: [three.js](https://threejs.org) r128, MIT licence (see `lib/LICENSE-three.js.txt`)
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
-- The TEF computer's and TEF Headquarters' voices: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
+- The voices of Teffy, the last keeper and TEF Headquarters: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
 - Music and maths sounds: made from functions for this game. The idea comes from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg. The curves `tan(x³/20)` and `sin(8/x)` are after Sound Factory (@Sound-Factory-x8t), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Fonts: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), and for the story cards [Jost](https://fonts.google.com/specimen/Jost) and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond), all SIL Open Font Licence
 - Story, characters, penguin town and code: MocaCad, built with Claude

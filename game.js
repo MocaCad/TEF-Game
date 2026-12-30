@@ -2433,7 +2433,7 @@ function startWake(){
 function hornSnd(){if(!ac)return;try{const t=ac.currentTime;for(const [f,d] of [[110,0],[138,0]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.05,t+0.3);g.gain.setValueAtTime(0.05,t+1.6);g.gain.linearRampToValueAtTime(0,t+2.4);o.connect(g).connect(acOut());o.start(t);o.stop(t+2.5);}}catch(e){}}
 function shipCalls(){setTimeout(()=>{hornSnd();caption('Far away, a ship\u2019s horn sounds across the ice...',3800);},900);
   setTimeout(()=>capSay("Captain here, on the radio! Word travels fast: the whole ship heard what you did for the penguins. Rest up, voyager. When I'm back, we sail on. The world is big, and plenty of places need a hand!",5200,'Captain (radio)','captain_radio'),4300);
-  setTimeout(()=>{const qo=questObj();setObj(qo||'To be continued: the Earth Voyager is coming back for you');if(qo)toast('The TEF Station','has a quest for you. Go inside and use the computer');},9000);}
+  setTimeout(()=>{const qo=questObj();setObj(qo||'To be continued: the Earth Voyager is coming back for you');if(qo&&awake())toast('The TEF Station','has a quest for you. Go inside and ask Teffy');},9000);}
 // ---------- start at a later part (for testing, and for replaying a favourite bit) ----------
 function jumpTo(k){const ch2=CH2[k];if(ch2){k='free';QUIET=true;setTimeout(()=>{QUIET=false;document.querySelectorAll('.toast').forEach(t=>t.remove());},2600);}MENU.started=true;   // chapter 2 parts start from free play, then set their scene
   setStage('play');bars(false);fade(1,0);setTimeout(()=>fade(0,600),60);$('white').classList.remove('on');tumble=-1;face=null;inputLock=false;hideSelf=false;shipV=0;camMode='chase';
@@ -2593,7 +2593,7 @@ const D={
   nora_done:{who:'nora',e:'happy',t:"Pip has been following your footprints around all day.",c:[["Hi, Pip!",null,'happy']]}
 };
 function npcNode(k){
-  if(k==='elder')return storyDone?(EPI.k<2?'rest':EPI.k<5?'elder_morning':'elder_day'):TASKS.every(t=>t.state==='done')?'final':'after';
+  if(k==='elder')return storyDone?(EPI.k<2?'rest':EPI.k<5?'elder_morning':awake()?'elder_day2':'elder_day'):TASKS.every(t=>t.state==='done')?'final':'after';
   const t=T(k);if(t.state==='locked')return k+'_intro';if(t.state==='done')return k+'_done';
   if(k==='fin')return invCount('net')?'fin_give':'fin_wait';
   if(k==='bram')return invCount('plank')>=3?'bram_give':'bram_wait';
@@ -2603,8 +2603,8 @@ const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board
 let dFin=null,pMood=null,pMoodT=0,talkWith=null;
 function setPMood(m){pMood=m;pMoodT=1.8;if(m==='happy')pHappy=1.8;}
 function drawBoardPortrait(){const r=pctx('portE');r('#14301f',4,4,56,56);r('#2f8f53',6,6,52,52);r('#3a86ff',14,14,36,36);r('#5a8f3a',18,20,12,10);r('#5a8f3a',32,30,14,12);r('#5a8f3a',22,36,8,6);r('#ffffff',14,14,36,3);r('#ffffff',30,8,4,8);r('#8ce08c',34,6,10,6);r('#ffffff',10,50,44,6);r('#1f2d4f',12,51,6,4);r('#1f2d4f',20,51,6,4);r('#1f2d4f',28,51,6,4);}
-function drawPortrait(who,mood){if(who==='board'){drawBoardPortrait();return;}if(who==='station'){drawStationPortrait();return;}if(who==='hq'){drawHQPortrait();return;}if(who==='bear'){drawBearPortrait();return;}if(who==='bird'){drawBirdPortrait();return;}if(who==='giant')drawGiantPortrait();else if(who==='elder')drawElderPortrait(mood||'neutral');else drawPenguinPortrait(who,mood||'neutral');}
-function show(id){const n=D[id];$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkWith=n.who;
+function drawPortrait(who,mood){if(who==='board'){drawBoardPortrait();return;}if(who==='station'){CRT.mood=mood||'neutral';drawStationPortrait();return;}if(who==='hq'){drawHQPortrait();return;}if(who==='bear'){drawBearPortrait();return;}if(who==='bird'){drawBirdPortrait();return;}if(who==='giant')drawGiantPortrait();else if(who==='elder')drawElderPortrait(mood||'neutral');else drawPenguinPortrait(who,mood||'neutral');}
+function show(id){const n=D[id];CRT.who=n.who;$('ch').innerHTML='';if(n.hop)elderHop=1.2;talkWith=n.who;
   $('dlgTag').textContent=n.name||WHO[n.who];if((n.who==='station'||n.who==='hq')&&atComputer()){crtOpen();crtSay(id,n.t);}else{if(CRT.on)crtClose();voice(id);}
   if(n.who==='giant'){giantTalk=true;}else if(n.who==='elder'){elderMood=(FEEL[id]||[n.e||'neutral'])[0];elderSad=elderMood==='sad'||elderMood==='worried';elderTalk=true;}else if(NPC[n.who]){NPC[n.who].talk=true;}
   // two feelings to a line: the face changes half-way through
@@ -2795,7 +2795,7 @@ function pVoice(key,done,minMs=0,onStart){const p=pvPrefix();if(!p){if(done)setT
 // ---------- credits (edit credits.json to add the voice cast's names) ----------
 let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
   {heading:'Created by',names:['MocaCad']},
-  {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon','The TEF computer and TEF Headquarters: computer voices made with Kokoro (Apache 2.0)']},
+  {heading:'Voice cast',names:['The voyager (girl): coming soon','The Captain: coming soon','The Elder: coming soon','The Great Emperor: coming soon','Fin: coming soon','Bram: coming soon','Nora: coming soon','Teffy, the last keeper and TEF Headquarters: computer voices made with Kokoro (Apache 2.0)']},
   {heading:'Made for',names:['The Earth Foundation (TEF) community'],logos:['img/globe-turquoise.png','img/earth-foundation-teal.png']},
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
   {heading:'Maths music',names:['Every tune and maths sound: made from functions, for this game only','Idea from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg','The curves tan(x³/20) and sin(8/x): after Sound Factory (@Sound-Factory-x8t), CC BY 4.0']},
@@ -3050,7 +3050,7 @@ const PLACES=()=>{const st=ROOMS.find(R=>R.kind==='station'),q=trailPt(0);return
   ['TEF Field Station',st.door[0],st.door[1]],['The big blue bay',LAKE.meet.x+4,LAKE.meet.z],['Mountain cave',WX.cave.mouth[0],WX.cave.mouth[1]]];};
 function devTeleport(x,z){const p=player.position;p.set(x,standY(x,z)+(DEV.fly?2:0),z);lastLand.copy(p);camPos.set(p.x-Math.sin(camYaw)*5.4,p.y+4.3,p.z-Math.cos(camYaw)*5.4);toast('Teleported','You are at '+x.toFixed(0)+', '+z.toFixed(0),'feather');}
 const DEVCH1=[['start','The beginning'],['slide','The ice slide'],['igloo',"The Emperor's igloo"],['free','Free play']],
-  DEVCH2=[['night','Night in the cabin'],['morning','The next morning'],['bay','The bay: the melting ice'],['quake','The icequake'],['climb','Climbing the icicle'],['top','Top of the icicle'],['bear','The shadow on the cliff'],['station','TEF Station quests']];
+  DEVCH2=[['night','Night in the cabin'],['morning','The next morning'],['bay','The bay: the melting ice'],['quake','The icequake'],['climb','Climbing the icicle'],['top','Top of the icicle'],['bear','The shadow on the cliff'],['computer','The Sleeping Computer'],['station','TEF Station quests']];
 function devJump(k){if(!MENU.started&&stage!=='play'){MENU.started=true;toggleDev(false);if(k==='start')startIntro();else jumpTo(k);return;}
   const u=new URL(location.href);u.searchParams.set('start',k);location.href=u.toString();}
 // the panel is split into tabs, and every tab is just buttons
@@ -3317,7 +3317,7 @@ function sayFor(L){if(L===PENG){pengN=pengN%3+1;return 'look_penguin_'+pengN;}co
 // FEELINGS: every line of dialogue has two, one after the other, and the face changes half-way through the line.
 // The words the voice cast reads are in voice/README.md; these are the faces that go with them. (first face, second face)
 // ======================================================================
-const FEEL={'girl_station_hello_1':['neutral','happy'],'girl_station_hello_2':['sad','neutral'],'girl_station_hello_3':['surprised','happy'],'girl_station_hello_back_1':['neutral','happy'],'girl_station_hello_back_2':['sad','neutral'],'girl_station_hello_talk_1':['neutral','happy'],'girl_station_hello_talk_2':['sad','neutral'],'girl_station_hello_ok_1':['happy','happy'],'girl_station_hello_miss_1':['neutral','happy'],'girl_station_hello_me_1':['happy','surprised'],'girl_station_hello_tef_1':['surprised','determined'],'girl_station_hello_later_1':['happy','determined'],'girl_station_empty_2':['happy','determined'],'girl_q_fixes_intro_2_3':['happy','question'],'girl_q_radio_intro_2_3':['happy','question'],'station_hello':['surprised','happy'],'station_hello_back':['happy','worried'],'station_hello_talk':['laugh','happy'],'station_hello_ok':['proud','happy'],'station_hello_miss':['sad','happy'],'station_hello_me':['surprised','happy'],'station_hello_tef':['proud','happy'],'station_hello_later':['happy','determined'],'station_again':['happy','question'],'station_wait':['happy','proud'],'station_wait_1':['surprised','determined'],'q_radio_tune_1':['happy','proud'],'q_radio_tune_1_1':['happy','determined'],'giant1':['worried','proud'],'giant2':['neutral','proud'],'elder1':['neutral','question'],'elder_who':['sad','happy'],'elder2':['happy','happy'],'after':['happy','happy'],'final':['proud','neutral'],'end':['happy','happy'],'rest':['happy','sad'],'elder_morning':['happy','happy'],'elder_day':['laugh','question'],'melt1':['happy','proud'],'melt2':['worried','worried'],'melt3':['worried','sad'],'melt4':['worried','sad'],'melt5':['worried','surprised'],'mother_plea':['worried','sad'],'parents_thanks':['happy','happy'],'bear1':['neutral','neutral'],'bird1':['neutral','proud'],'fin_intro':['surprised','worried'],'fin_what':['proud','sad'],'fin_wait':['worried','happy'],'fin_give':['happy','happy'],'fin_done':['happy','happy'],'bram_intro':['proud','worried'],'bram_why':['proud','proud'],'bram_wait':['proud','worried'],'bram_give':['happy','happy'],'bram_done':['proud','happy'],'nora_intro':['worried','worried'],'nora_wait':['happy','happy'],'nora_give':['happy','happy'],'nora_done':['happy','happy'],'tef1':['proud','happy'],'tef2':['happy','happy'],'tef_who':['question','happy'],'station_locked':['happy','happy'],'station_empty':['proud','happy'],'q_feast_intro_1':['happy','happy'],'q_feast_intro_2':['happy','happy'],'q_feast_intro_3':['happy','happy'],'q_feast_outro_1':['happy','happy'],'q_feast_outro_2':['question','proud'],'q_fixes_intro_1':['worried','worried'],'q_fixes_intro_2':['happy','happy'],'q_fixes_outro_1':['proud','happy'],'q_radio_intro_1':['worried','worried'],'q_radio_intro_2':['proud','proud'],'q_radio_outro_1':['surprised','happy'],'q_radio_outro_2':['happy','neutral'],'q_radio_outro_3':['happy','happy'],'girl_dock_wait':['frightened','frightened'],'girl_slide_here_goes':['frightened','determined'],'girl_slide_wheee':['happy','happy'],'girl_giant1_1':['frightened','frightened'],'girl_elder1_1':['frightened','happy'],'girl_elder1_2':['happy','happy'],'girl_elder_who_1':['happy','happy'],'girl_elder_who_2':['surprised','frightened'],'girl_giant2_1':['determined','happy'],'girl_elder2_1':['happy','happy'],'girl_after_1':['determined','determined'],'girl_final_1':['happy','happy'],'girl_rest_1':['happy','neutral'],'girl_elder_morning_1':['happy','happy'],'girl_elder_day_1':['surprised','happy'],'girl_melt1_1':['happy','happy'],'girl_melt2_1':['surprised','frightened'],'girl_melt3_1':['surprised','frightened'],'girl_melt4_1':['determined','frightened'],'girl_melt5_1':['surprised','frightened'],'girl_mother_plea_1':['determined','happy'],'girl_parents_thanks_1':['happy','happy'],'girl_st_morning_1':['neutral','happy'],'girl_st_morning_2':['happy','happy'],'girl_st_trust':['happy','determined'],'girl_st_quake':['frightened','surprised'],'girl_st_dodge':['frightened','determined'],'girl_st_top':['neutral','happy'],'girl_st_kiddos':['neutral','determined'],'girl_tef_who_1':['surprised','happy'],'girl_fin_intro_1':['happy','happy'],'girl_fin_intro_2':['surprised','surprised'],'girl_fin_what_1':['determined','determined'],'girl_fin_wait_1':['determined','happy'],'girl_fin_give_1':['happy','happy'],'girl_fin_done_1':['happy','happy'],'girl_bram_intro_1':['happy','happy'],'girl_bram_intro_2':['surprised','surprised'],'girl_bram_why_1':['neutral','determined'],'girl_bram_wait_1':['determined','happy'],'girl_bram_give_1':['happy','happy'],'girl_bram_done_1':['happy','happy'],'girl_nora_intro_1':['happy','happy'],'girl_nora_wait_1':['determined','happy'],'girl_nora_give_1':['happy','happy'],'girl_nora_done_1':['happy','happy'],'girl_station_locked_1':['happy','happy'],'girl_station_empty_1':['happy','happy'],'girl_look_questkiosk':['surprised','happy'],'girl_q_feast_intro_3_1':['happy','determined'],'girl_q_feast_intro_3_2':['frightened','neutral'],'girl_q_feast_outro_2_1':['surprised','happy'],'girl_q_fixes_intro_2_1':['happy','determined'],'girl_q_fixes_intro_2_2':['frightened','frightened'],'girl_q_fixes_outro_1_1':['happy','happy'],'girl_q_radio_intro_2_1':['determined','determined'],'girl_q_radio_intro_2_2':['frightened','frightened'],'girl_q_radio_outro_1_1':['happy','happy'],'girl_q_radio_outro_2_1':['happy','happy'],'girl_q_radio_outro_3_1':['happy','happy'],'girl_look_debris':['frightened','frightened'],'girl_look_wreck':['surprised','frightened'],'girl_look_hut':['neutral','frightened'],'girl_look_arch':['surprised','happy'],'girl_look_bigigloo':['surprised','frightened'],'girl_look_guard':['happy','happy'],'girl_look_house_igloo':['happy','happy'],'girl_look_house_cabin':['surprised','happy'],'girl_look_house_block':['happy','happy'],'girl_look_station':['happy','surprised'],'girl_look_stall_fish':['happy','happy'],'girl_look_stall_soup':['frightened','happy'],'girl_look_stall_pebble':['happy','happy'],'girl_look_stall_crate':['surprised','surprised'],'girl_look_stall_ice':['surprised','happy'],'girl_look_stall_shell':['happy','happy'],'girl_look_choir':['happy','surprised'],'girl_look_snowball':['happy','happy'],'girl_look_builders':['happy','happy'],'girl_look_huddle':['happy','determined'],'girl_look_creche':['happy','happy'],'girl_look_pond':['annoyed','determined'],'girl_look_pond_clean':['happy','happy'],'girl_look_bay':['happy','surprised'],'girl_look_bay_clean':['happy','happy'],'girl_look_fishstore':['annoyed','happy'],'girl_look_recycle':['determined','happy'],'girl_look_windbreak':['frightened','determined'],'girl_look_windbreak_fixed':['happy','happy'],'girl_look_slide':['surprised','happy'],'girl_look_penguin_1':['happy','happy'],'girl_look_penguin_2':['surprised','surprised'],'girl_look_penguin_3':['happy','happy'],'girl_look_giant':['frightened','surprised'],'girl_look_giantbed':['surprised','annoyed'],'girl_look_bed':['neutral','neutral'],'girl_look_furbed':['happy','happy'],'girl_look_bunk':['happy','happy'],'girl_look_stove':['happy','happy'],'girl_look_furnace':['happy','happy'],'girl_look_firepit':['surprised','happy'],'girl_look_table':['neutral','happy'],'girl_look_shelf':['happy','surprised'],'girl_look_chest':['happy','surprised'],'girl_look_picture':['happy','happy'],'girl_look_barrel':['surprised','happy'],'girl_look_rack':['happy','neutral'],'girl_look_workbench':['surprised','determined'],'girl_look_torch':['happy','happy'],'girl_look_desk':['surprised','determined'],'girl_look_poster':['happy','happy'],'girl_act_first_trash':['happy','happy'],'girl_act_net':['happy','happy'],'girl_look_canyon':['surprised','frightened'],'girl_look_cave':['surprised','surprised'],'girl_look_crystal':['happy','happy'],'girl_act_slipped':['annoyed','annoyed'],'girl_act_plank1':['determined','neutral'],'girl_act_plank3':['happy','happy'],'girl_act_recycle':['happy','happy'],'girl_act_takefish':['happy','happy'],'girl_act_pet':['happy','happy'],'girl_bed_night':['neutral','determined'],'girl_bed_morning':['happy','happy'],'girl_act_hatch':['surprised','happy'],'girl_act_dig':['surprised','happy'],'girl_act_whistle':['determined','happy'],'girl_wx_storm':['frightened','determined'],'girl_wx_rain':['surprised','frightened'],'girl_wx_aurora':['surprised','happy']};
+const FEEL={'girl_station_empty_2':['happy','determined'],'girl_q_fixes_intro_2_3':['happy','question'],'girl_q_radio_intro_2_3':['happy','question'],'station_again':['happy','question'],'station_wait':['happy','proud'],'station_wait_1':['surprised','determined'],'q_radio_tune_1':['happy','proud'],'q_radio_tune_1_1':['happy','determined'],'giant1':['worried','proud'],'giant2':['neutral','proud'],'elder1':['neutral','question'],'elder_who':['sad','happy'],'elder2':['happy','happy'],'after':['happy','happy'],'final':['proud','neutral'],'end':['happy','happy'],'rest':['happy','sad'],'elder_morning':['happy','happy'],'elder_day':['laugh','question'],'melt1':['happy','proud'],'melt2':['worried','worried'],'melt3':['worried','sad'],'melt4':['worried','sad'],'melt5':['worried','surprised'],'mother_plea':['worried','sad'],'parents_thanks':['happy','happy'],'bear1':['neutral','neutral'],'bird1':['neutral','proud'],'fin_intro':['surprised','worried'],'fin_what':['proud','sad'],'fin_wait':['worried','happy'],'fin_give':['happy','happy'],'fin_done':['happy','happy'],'bram_intro':['proud','worried'],'bram_why':['proud','proud'],'bram_wait':['proud','worried'],'bram_give':['happy','happy'],'bram_done':['proud','happy'],'nora_intro':['worried','worried'],'nora_wait':['happy','happy'],'nora_give':['happy','happy'],'nora_done':['happy','happy'],'tef1':['proud','happy'],'tef2':['happy','happy'],'tef_who':['question','happy'],'station_empty':['proud','happy'],'q_feast_intro_1':['happy','happy'],'q_feast_intro_2':['happy','happy'],'q_feast_intro_3':['happy','happy'],'q_feast_outro_1':['happy','happy'],'q_feast_outro_2':['question','proud'],'q_fixes_intro_1':['worried','worried'],'q_fixes_intro_2':['happy','happy'],'q_fixes_outro_1':['proud','happy'],'q_radio_intro_1':['worried','worried'],'q_radio_intro_2':['proud','proud'],'q_radio_outro_1':['surprised','happy'],'q_radio_outro_2':['happy','neutral'],'q_radio_outro_3':['happy','happy'],'girl_dock_wait':['frightened','frightened'],'girl_slide_here_goes':['frightened','determined'],'girl_slide_wheee':['happy','happy'],'girl_giant1_1':['frightened','frightened'],'girl_elder1_1':['frightened','happy'],'girl_elder1_2':['happy','happy'],'girl_elder_who_1':['happy','happy'],'girl_elder_who_2':['surprised','frightened'],'girl_giant2_1':['determined','happy'],'girl_elder2_1':['happy','happy'],'girl_after_1':['determined','determined'],'girl_final_1':['happy','happy'],'girl_rest_1':['happy','neutral'],'girl_elder_morning_1':['happy','happy'],'girl_elder_day_1':['surprised','happy'],'girl_melt1_1':['happy','happy'],'girl_melt2_1':['surprised','frightened'],'girl_melt3_1':['surprised','frightened'],'girl_melt4_1':['determined','frightened'],'girl_melt5_1':['surprised','frightened'],'girl_mother_plea_1':['determined','happy'],'girl_parents_thanks_1':['happy','happy'],'girl_st_morning_1':['neutral','happy'],'girl_st_morning_2':['happy','happy'],'girl_st_trust':['happy','determined'],'girl_st_quake':['frightened','surprised'],'girl_st_dodge':['frightened','determined'],'girl_st_top':['neutral','happy'],'girl_st_kiddos':['neutral','determined'],'girl_tef_who_1':['surprised','happy'],'girl_fin_intro_1':['happy','happy'],'girl_fin_intro_2':['surprised','surprised'],'girl_fin_what_1':['determined','determined'],'girl_fin_wait_1':['determined','happy'],'girl_fin_give_1':['happy','happy'],'girl_fin_done_1':['happy','happy'],'girl_bram_intro_1':['happy','happy'],'girl_bram_intro_2':['surprised','surprised'],'girl_bram_why_1':['neutral','determined'],'girl_bram_wait_1':['determined','happy'],'girl_bram_give_1':['happy','happy'],'girl_bram_done_1':['happy','happy'],'girl_nora_intro_1':['happy','happy'],'girl_nora_wait_1':['determined','happy'],'girl_nora_give_1':['happy','happy'],'girl_nora_done_1':['happy','happy'],'girl_station_empty_1':['happy','happy'],'girl_look_questkiosk':['surprised','happy'],'girl_q_feast_intro_3_1':['happy','determined'],'girl_q_feast_intro_3_2':['frightened','neutral'],'girl_q_feast_outro_2_1':['surprised','happy'],'girl_q_fixes_intro_2_1':['happy','determined'],'girl_q_fixes_intro_2_2':['frightened','frightened'],'girl_q_fixes_outro_1_1':['happy','happy'],'girl_q_radio_intro_2_1':['determined','determined'],'girl_q_radio_intro_2_2':['frightened','frightened'],'girl_q_radio_outro_1_1':['happy','happy'],'girl_q_radio_outro_2_1':['happy','happy'],'girl_q_radio_outro_3_1':['happy','happy'],'girl_look_debris':['frightened','frightened'],'girl_look_wreck':['surprised','frightened'],'girl_look_hut':['neutral','frightened'],'girl_look_arch':['surprised','happy'],'girl_look_bigigloo':['surprised','frightened'],'girl_look_guard':['happy','happy'],'girl_look_house_igloo':['happy','happy'],'girl_look_house_cabin':['surprised','happy'],'girl_look_house_block':['happy','happy'],'girl_look_station':['happy','surprised'],'girl_look_stall_fish':['happy','happy'],'girl_look_stall_soup':['frightened','happy'],'girl_look_stall_pebble':['happy','happy'],'girl_look_stall_crate':['surprised','surprised'],'girl_look_stall_ice':['surprised','happy'],'girl_look_stall_shell':['happy','happy'],'girl_look_choir':['happy','surprised'],'girl_look_snowball':['happy','happy'],'girl_look_builders':['happy','happy'],'girl_look_huddle':['happy','determined'],'girl_look_creche':['happy','happy'],'girl_look_pond':['annoyed','determined'],'girl_look_pond_clean':['happy','happy'],'girl_look_bay':['happy','surprised'],'girl_look_bay_clean':['happy','happy'],'girl_look_fishstore':['annoyed','happy'],'girl_look_recycle':['determined','happy'],'girl_look_windbreak':['frightened','determined'],'girl_look_windbreak_fixed':['happy','happy'],'girl_look_slide':['surprised','happy'],'girl_look_penguin_1':['happy','happy'],'girl_look_penguin_2':['surprised','surprised'],'girl_look_penguin_3':['happy','happy'],'girl_look_giant':['frightened','surprised'],'girl_look_giantbed':['surprised','annoyed'],'girl_look_bed':['neutral','neutral'],'girl_look_furbed':['happy','happy'],'girl_look_bunk':['happy','happy'],'girl_look_stove':['happy','happy'],'girl_look_furnace':['happy','happy'],'girl_look_firepit':['surprised','happy'],'girl_look_table':['neutral','happy'],'girl_look_shelf':['happy','surprised'],'girl_look_chest':['happy','surprised'],'girl_look_picture':['happy','happy'],'girl_look_barrel':['surprised','happy'],'girl_look_rack':['happy','neutral'],'girl_look_workbench':['surprised','determined'],'girl_look_torch':['happy','happy'],'girl_look_desk':['surprised','determined'],'girl_look_poster':['happy','happy'],'girl_act_first_trash':['happy','happy'],'girl_act_net':['happy','happy'],'girl_look_canyon':['surprised','frightened'],'girl_look_cave':['surprised','surprised'],'girl_look_crystal':['happy','happy'],'girl_act_slipped':['annoyed','annoyed'],'girl_act_plank1':['determined','neutral'],'girl_act_plank3':['happy','happy'],'girl_act_recycle':['happy','happy'],'girl_act_takefish':['happy','happy'],'girl_act_pet':['happy','happy'],'girl_bed_night':['neutral','determined'],'girl_bed_morning':['happy','happy'],'girl_act_hatch':['surprised','happy'],'girl_act_dig':['surprised','happy'],'girl_act_whistle':['determined','happy'],'girl_wx_storm':['frightened','determined'],'girl_wx_rain':['surprised','frightened'],'girl_wx_aurora':['surprised','happy']};
 let feelT=null;
 function feelPlayer(k,ms){const f=FEEL['girl_'+k];if(!f)return null;setPMood(f[0]);drawPlayerPortrait(f[0]);clearTimeout(feelT);feelT=setTimeout(()=>{setPMood(f[1]);drawPlayerPortrait(f[1]);if(SAY.k===k){const pc=$('youPortC').getContext('2d');pc.clearRect(0,0,64,64);pc.drawImage($('portP'),0,0);}},ms);return f;}
 
@@ -3326,7 +3326,8 @@ function feelPlayer(k,ms){const f=FEEL['girl_'+k];if(!f)return null;setPMood(f[0
 // The quests themselves are further down (search for QUESTS.push). Several can be active at once.
 // Step types: visit (walk to a spot), collect (have items; take:true hands them in at the end),
 // talk (a penguin says a line), deliver (bring items to a spot), fix (hold a button at one or more spots),
-// herd (lost chicks: walk up to one and it follows you; lead them home), tune (find a radio signal on the TEF computer).
+// herd (lost chicks: walk up to one and it follows you; lead them home), tune (find a radio signal on the TEF computer),
+// use (press the button at the computer: use(q) says what happens), or a step with its own tick(a,q) that returns true when it is done.
 // A step can have look (what the camera shows when it starts), prog(spot,i,k) (what you see while you hold), scene(next) (how it ends).
 // Voice files: the station's lines are q_<id>_intro_1 ... q_<id>_outro_1, a talk step's line is q_<id>_talk_<step>.
 // ======================================================================
@@ -3335,7 +3336,7 @@ const QST={act:[],done:[],flags:{}};   // act: [{id,step,fixed:[],taken:[],home:
 const qById=id=>QUESTS.find(q=>q.id===id);
 const qAct=id=>QST.act.find(a=>a.id===id);
 function questsOpen(){return storyDone&&EPI.k>=5;}
-function nextQuest(){return QUESTS.find(q=>!QST.done.includes(q.id)&&!qAct(q.id)&&(!q.after||QST.done.includes(q.after)))||null;}
+function nextQuest(){if(!awake())return null;return QUESTS.find(q=>!QST.done.includes(q.id)&&!qAct(q.id)&&(!q.after||QST.done.includes(q.after)))||null;}
 function aDone(a){const q=qById(a.id);return !!q&&a.step>=q.steps.length;}
 function questReady(){return questsOpen()&&(QST.act.some(aDone)||!!nextQuest());}
 // How far a "collect" step is. Only what you did for this quest counts: the part you picked up at its place, or the fish you caught since the step began.
@@ -3350,7 +3351,7 @@ function stepText(q,a){const s=q.steps[a.step];if(!s)return 'go back to the TEF 
   return s.text;}
 function questObj(){if(chapter!=='free')return null;const eo=epiObj();if(eo)return eo;if(questsOpen()&&!QST.act.length&&QUESTS.every(q=>QST.done.includes(q.id)))return 'More quests are coming soon to the TEF Station';const a=QST.act.find(x=>!aDone(x)&&qById(x.id).kind==='main')||QST.act.find(x=>!aDone(x))||QST.act[0];
   if(a){const q=qById(a.id);return `${q.title}: ${stepText(q,a)}`;}
-  if(questsOpen()&&nextQuest())return 'The TEF Station has a quest for you';return null;}
+  if(questsOpen()&&!awake())return 'Look inside the orange hut on stilts';if(questsOpen()&&nextQuest())return 'Teffy has a quest for you in the TEF Station';return null;}
 // ---------- the TEF computer: an old beige monitor inside the station. It gives out the quests ----------
 // (the model follows MocaCad's own block model: a deep square frame, a teal-green screen and slatted vents down both sides)
 const CSTN=ROOMS.find(r=>r.kind==='station');
@@ -3379,37 +3380,22 @@ const QK=(()=>{const R=CSTN,[x,z]=toWorld(R,-0.35,-0.45),[cx,cz]=toWorld(R,-0.35
   R.walls.push({x0:-1.38,x1:0.68,z0:-2.3,z1:-0.98});
   return {x,z,y,g,mk,mk2,blink,cv,st,R,mky:y+1.7};})();
 LOOKS.push({k:'questkiosk',x:QK.g.position.x,y:QK.y+1.7,z:QK.g.position.z,s:1.0,R:CSTN,alt:null});
-SAYS.look_questkiosk=["An old computer! And it's talking. I wonder what it needs help with.",'determined'];
 // ---------- dialogue: the station's own lines, and the ones built from each quest ----------
-WHO.station='TEF Station';
-D.station_locked={who:'station',t:"TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us.",c:[["Will do!",null,'determined']]};
 D.station_wait={who:'station',t:"You still have a job to finish, voyager. Your task board shows you the next step!",c:[["On it!",null,'determined',()=>setTimeout(boardDrop,700)]]};
 D.station_empty={who:'station',t:"Great work, voyager! New quests are on their way to the station. Check back soon.",c:[["See you soon!",null,'happy'],["Can I do a job again?",'station_again','determined']]};
 D.station_again={who:'station',t:"Of course you can! There is always somebody in this valley who is happy to see you. Which one would you like to do again?",c:[]};   // the answers are filled in by openQuests
-// the first time you meet: the computer says hello and asks how you have been, before it talks about any work
-{const how=[["It's been a lot. But I'm okay!",'station_hello_ok','happy'],["Honestly? I miss my friends.",'station_hello_miss','sad']],me=['And how have you been?','station_hello_me','happy'];
-D.station_hello={who:'station',t:"Oh! Hello there, voyager! I'm the computer of the TEF Station. I saw your little dot on my map on the night of the storm, and I hoped you would walk in one day. How have you been?",c:[...how,["Wait, a computer that talks?!",'station_hello_talk','surprised']]};
-D.station_hello_back={who:'station',t:"There you are, voyager! You help everybody in this valley, and I never even asked you. How have you been?",c:how};
-D.station_hello_talk={who:'station',t:"I do! Mostly to the penguins, and they never answer. So you are a very nice change. Now tell me, how have you been?",c:how};
-D.station_hello_ok={who:'station',t:"A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works!",c:[["Thank you! "+me[0],me[1],me[2]]]};
-D.station_hello_miss={who:'station',t:"Of course you do. I miss the voices on my radio too, ever since the storm. Until we find them again, you have the whole valley. And you have me!",c:[["That helps. "+me[0],me[1],me[2]]]};
-D.station_hello_me={who:'station',t:"Nobody ever asks me that! A bit lonely, and my radio only plays snow. But today is a good day, because you are here.",c:[["What do you do in here?",'station_hello_tef','happy']]};
-D.station_hello_tef={who:'station',t:"I belong to The Earth Foundation, TEF for short. I watch over the ice, the krill and every penguin in this valley. And when somebody out there needs a hand, I look for a voyager.",c:[]};   // what comes next depends on the story (openQuests)
-D.station_hello_later={who:'station',t:"Then I'm lucky! Right now, the penguins outside need you most. Help them first, and then come back and see me.",c:[["Will do!",null,'determined']]};}
+// (the first time you meet, and everything Teffy says about herself: p77c_wake)
 function questNodes(q){const id='q_'+q.id;
   q.intro.forEach((t,i)=>{const last=i===q.intro.length-1;D[`${id}_intro_${i+1}`]={who:q.giver||'station',t,c:last?[[q.yes||"I'll do it!",null,'determined',()=>acceptQuest(q)],["Not now",null,'neutral']]:[["Go on",`${id}_intro_${i+2}`,'neutral']]};});
   (q.outro||["Thank you, voyager!"]).forEach((t,i,arr)=>{const last=i===arr.length-1,who=(q.outroWho&&q.outroWho[i])||q.giver||'station';
     D[`${id}_outro_${i+1}`]={who,t,c:last?[[q.thanks||"Thanks!",null,'happy',()=>finishQuest(q)]]:[[(q.outroReply&&q.outroReply[i])||"Go on",`${id}_outro_${i+2}`,'happy']]};});
   q.steps.forEach((s,i)=>{if(s.do==='talk')D[`${id}_talk_${i+1}`]={who:s.who,e:'happy',t:s.line,c:[[s.reply||'Okay!',null,'happy',()=>advanceQuest(q)]]};if(s.do==='tune')D[`${id}_tune_1`]={who:'station',t:s.line,c:[[s.reply,null,'determined',()=>qQueue(()=>openTuner(q))]]};});}
 function openQuests(){
-  if(!QST.flags.met){const old=QST.done.length||QST.act.length,n=questsOpen()&&!QST.act.length?nextQuest():null;setFlag('met');
-    D.station_hello_tef.c=n&&n.id==='feast'?[["You found one! Who needs help?",'q_feast_intro_2','determined']]:questsOpen()?[["You found one!",null,'determined',()=>{const go=()=>{if(dOpen)setTimeout(go,300);else if(!cut&&atComputer())openQuests();};setTimeout(go,700);}]]:[["You found one!",'station_hello_later','determined']];
-    talk(old?'station_hello_back':'station_hello');saveGame();return;}
-  if(!questsOpen()){talk('station_locked');return;}
-  D.station_again.c=[...QST.done.map(qById).filter(q=>q&&!qAct(q.id)).map(q=>[q.title,null,'determined',()=>acceptQuest(q)]),['Not now',null,'neutral']];
+  if(!questsOpen()||!awake()){wakeUse();return;}   // still asleep: The Sleeping Computer (p77c_wake)
+  D.station_again.c=[...QST.done.map(qById).filter(q=>q&&!q.noAgain&&!qAct(q.id)).map(q=>[q.title,null,'determined',()=>acceptQuest(q)]),['Not now',null,'neutral']];
   const u=QST.act.find(a=>{const s=qById(a.id).steps[a.step];return s&&s.do==='tune';});if(u){talk(`q_${u.id}_tune_1`);return;}
   const r=QST.act.find(aDone);if(r){talk(`q_${r.id}_outro_1`);return;}
-  const n=nextQuest();if(n){const L=D[`q_${n.id}_intro_${n.intro.length}`];L.c=L.c.slice(0,2);if(QST.done.length)L.c.push(["Can I do an old job again?",'station_again','happy']);talk(`q_${n.id}_intro_1`);return;}
+  const n=nextQuest();if(n){const L=D[`q_${n.id}_intro_${n.intro.length}`];L.c=L.c.slice(0,2);if(QST.done.some(id=>(qById(id)||{noAgain:1}).noAgain!==true))L.c.push(["Can I do an old job again?",'station_again','happy']);talk(`q_${n.id}_intro_1`);return;}
   if(QST.act.length){talk('station_wait');return;}
   talk('station_empty');}
 function refreshQ(){refreshObj();if($('tasks').classList.contains('open'))drawTasks();}
@@ -3455,6 +3441,7 @@ function tickQuests(dt){tickHold(dt);computerTick(dt);trailMark();
   if(stage!=='play'||chapter!=='free')return;const p=player.position;
   for(const a of [...QST.act]){const q=qById(a.id),s=q.steps[a.step];if(!s)continue;
     if(s.pick)for(const o of QOBJ)if(o.a===a&&o.kind==='pick'&&!a.taken.includes(o.i)&&Math.hypot(p.x-o.g.position.x,p.z-o.g.position.z)<1.8){a.taken.push(o.i);scene.remove(o.g);invAdd(o.p.id);drawHotbar();popSnd();actionbar('+1 '+ITEMS[o.p.id].name);questFound(o.p.id);refreshQ();}
+    if(s.tick&&s.tick(a,q)){advanceQuest(q);continue;}   // (a step can watch for something itself)
     if(s.do==='visit'&&Math.hypot(p.x-s.x,p.z-s.z)<(s.r||5))advanceQuest(q);
     else if(s.do==='collect'&&stepGot(s,a)>=s.n)advanceQuest(q);
     else if(s.do==='herd'){const near=Math.hypot(p.x-s.homeX,p.z-s.homeZ)<8.5;let ch=0;for(const o of QOBJ)if(o.a===a&&o.kind==='herd'&&!o.c.going&&!o.c.done){const c=o.c,g=c.g.position;
@@ -3477,7 +3464,7 @@ function doQuestFix(){const o=questFixNear(player.position);if(!o)return;const s
     if(s.prog)s.prog(o.p,o.i,1);workEnd();if(s.done)s.done(o.p,o.i);if(o.a.fixed.length>=s.spots.length)advanceQuest(o.q);else refreshQ();}});workStart(o,s);}
 // quest places on the map
 function questMarks(){const out=epiMarks();for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(!s)continue;
-  if(s.do==='tune')out.push({n:q.title,p:[QK.x,QK.z],c:'#15b3b5',g:'!',hi:true});
+  if(s.do==='tune'||s.do==='use'||s.do==='enter')out.push({n:q.title,p:[QK.x,QK.z],c:'#15b3b5',g:'!',hi:true});
   if(s.do==='visit'||s.do==='deliver')out.push({n:q.title,p:[s.x,s.z],c:'#15b3b5',g:'!',hi:true});
   for(const o of QOBJ)if(o.a===a){if(o.kind==='herd'){if(!o.c.done&&!o.c.going&&!o.c.fol)out.push({n:'Lost chick',p:[o.c.g.position.x,o.c.g.position.z],c:'#3a86ff',g:'!',hi:true});}else out.push({n:q.title,p:[o.g.position.x,o.g.position.z],c:o.kind==='fix'?'#f2c14e':'#15b3b5',g:o.kind==='fix'?'\u2692':'!',hi:true});}}
   return out;}
@@ -3518,7 +3505,7 @@ function drawStationPortrait(){const r=pctx('portE');r('#0b2f33',4,4,56,56);r('#
 // on a big monitor that fills the page.
 // ======================================================================
 const CODE=['boot tef_os 2.6 ........ ok','load penguins.db  [all friends]','sea_ice.depth -> 1.4 m','while (ice.melting) { help(); }','if (trash.found) recycle(trash);','ping headquarters ... retry','let krill = count(bay);','watch(colony, every: 5 min);','air = -18 C   wind = 22 km/h','eggs.forEach(e => e.keepWarm());','save planet.progress','voyager.signal = strong','for (c of creche) feed(c);','radio.tune(tef, 1);','map.scan(valley) .... 100%','if (storm) shelter(everyone);','snow.melt_rate = rising','chicks.lost ? find(chicks) : rest()','log("one more day, well done")','quest.queue -> next','plastic.count -= 1;','return home_safe;'];
-const CRT={lines:[],cur:'',n:0,k:0,talk:0,say:0,glitch:0,next:1.6,logo:null,on:false,t3:0,t2:0,seed:1};
+const CRT={lines:[],cur:'',n:0,k:0,talk:0,say:0,glitch:0,next:1.6,logo:null,on:false,t3:0,t2:0,seed:1,face:0,mood:'neutral',who:'',keep:false,top:0.6};
 function crtCode(dt){CRT.k+=dt*46;while(CRT.k>=1){CRT.k--;if(!CRT.cur){CRT.cur=CODE[(CRT.seed=(CRT.seed*7+3)%101)%CODE.length];CRT.n=0;}if(++CRT.n>=CRT.cur.length+9){CRT.lines.push(CRT.cur);if(CRT.lines.length>26)CRT.lines.shift();CRT.cur='';}}
   CRT.next-=dt;if(CRT.next<0){CRT.glitch=0.16+Math.random()*0.26;CRT.next=1.1+Math.random()*2.6;}CRT.glitch=Math.max(0,CRT.glitch-dt);CRT.say=Math.max(0,CRT.say-dt);
   CRT.talk+=((CRT.say>0?0.55+0.45*Math.abs(Math.sin(time*17)*Math.sin(time*6.1)):0)-CRT.talk)*Math.min(1,dt*18);}
@@ -3530,9 +3517,11 @@ function crtPaint(x,W,H,up){const t=time,R=Math.random,u=H/264,fs=Math.round(12.
   L.forEach((s,i)=>{x.fillStyle=`rgba(64,235,130,${(0.24+0.34*(i/rows)).toFixed(2)})`;x.fillText(s,10*u,5*u+i*lh);});
   const cs=CRT.cur.slice(0,CRT.n);x.fillStyle='rgba(150,255,190,.95)';x.fillText('> '+cs+((t*3|0)%2?'\u2588':''),10*u,5*u+L.length*lh);
   // the globe: dimmed code behind it, then the logo cut into strips that jump when the picture breaks up
-  const lg=crtLogo(),cy=H*(up?0.36:0.5),S=H*(up?0.52:0.66)*(1+CRT.talk*0.07),rg=x.createRadialGradient(W/2,cy,S*0.2,W/2,cy,S*0.72);rg.addColorStop(0,'rgba(3,26,19,.94)');rg.addColorStop(0.7,'rgba(3,26,19,.80)');rg.addColorStop(1,'rgba(3,26,19,0)');x.fillStyle=rg;x.fillRect(0,cy-S*0.75,W,S*1.5);
-  if(lg){const n=g?14:1,sl=256/n;x.globalAlpha=(g?0.45+R()*0.5:0.82+0.10*Math.sin(t*31)*Math.sin(t*7))+CRT.talk*0.1;if(g&&R()<0.22)x.globalAlpha=0.08;
+  const F=CRT.face,lg=crtLogo(),cy=H*(up?0.36:0.5),S=H*(up?0.52:0.66)*(1+CRT.talk*0.07),rg=x.createRadialGradient(W/2,cy,S*0.2,W/2,cy,S*0.72);rg.addColorStop(0,'rgba(3,26,19,.94)');rg.addColorStop(0.7,'rgba(3,26,19,.80)');rg.addColorStop(1,'rgba(3,26,19,0)');x.fillStyle=rg;x.fillRect(0,cy-S*0.75,W,S*1.5);
+  if(lg){const n=g?14:1,sl=256/n;x.globalAlpha=((g?0.45+R()*0.5:0.82+0.10*Math.sin(t*31)*Math.sin(t*7))+CRT.talk*0.1)*(1-0.86*F);if(g&&R()<0.22)x.globalAlpha=0.08;
     x.shadowColor='#2bff7e';x.shadowBlur=(LITE&&!up?0:10*u)+CRT.talk*14*u;for(let i=0;i<n;i++){const ox=g?(R()-.5)*26*u*(R()<0.45?1:0.15):0;x.drawImage(lg,0,i*sl,256,sl,W/2-S/2+ox,cy-S/2+i*S/n,S,S/n+0.6);}x.shadowBlur=0;}
+  // Teffy looks out in front of the logo when she talks to you, or when you come close
+  if(F>0.03){const j=g&&R()<0.5?(R()-.5)*16*u:0;x.globalAlpha=F*(g?0.6+R()*0.4:1);x.shadowColor='#2bff7e';x.shadowBlur=LITE&&!up?0:13*u;const q=up?CRT.top:1,fs=up?Math.min(S*1.16,q*H*1.18):S*1.16;teffyFace(x,W/2+j,up?Math.min(cy,q*H*0.47)-fs*0.09:cy-S*0.02,fs,CRT.mood||'neutral',t,CRT.talk,'#b8ffd6',{lx:up?LOOKQ.x*1.6:Math.sin(t*0.5)*0.6,ly:up?LOOKQ.y*0.8:0});x.shadowBlur=0;x.globalAlpha=1;}
   // sound waves either side while it talks
   if(CRT.talk>0.04){x.globalAlpha=Math.min(1,CRT.talk*1.3);x.strokeStyle='#8dffb8';x.lineWidth=2.4*u;for(const s of[-1,1]){x.beginPath();for(let i=0;i<=16;i++){const px=W/2+s*(S*0.58+i*7*u),py=cy+Math.sin(i*1.3+t*26)*Math.sin(i*0.55+t*9)*19*u*CRT.talk*(1-i/18);i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();}}
   // static
@@ -3540,13 +3529,13 @@ function crtPaint(x,W,H,up){const t=time,R=Math.random,u=H/264,fs=Math.round(12.
   if(g){const yy=R()*H;x.fillStyle='rgba(150,255,200,.13)';x.fillRect(0,yy,W,16*u);}
   {const yy=((t*46)%(264+70)-70)*u;const bg=x.createLinearGradient(0,yy,0,yy+70*u);bg.addColorStop(0,'rgba(140,255,190,0)');bg.addColorStop(1,'rgba(140,255,190,.10)');x.fillStyle=bg;x.fillRect(0,yy,W,70*u);}   // the refresh bar rolling down
   x.fillStyle='rgba(0,0,0,.20)';for(let y=0;y<H;y+=Math.max(3,Math.round(3*u)))x.fillRect(0,y,W,1.2*u);
-  const v=x.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.82);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,8,5,.72)');x.fillStyle=v;x.fillRect(0,0,W,H);}
+  const v=x.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.82);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,8,5,.72)');x.fillStyle=v;x.fillRect(0,0,W,H);crtTint(x,W,H);}
 // ---------- the big monitor on the page ----------
 const CRTUI=(()=>{const d=document.createElement('div');d.id='crt';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="cMon"><div class="cTop"></div><div class="cScr"><canvas width="640" height="480"></canvas><div class="cSlot"></div></div><div class="cLip"><i></i><b>TEF</b><u></u></div></div><div class="cNeck"></div><div class="cFoot"></div>';document.body.appendChild(d);
   const dl=$('dlg');return {d,cv:d.querySelector('canvas'),slot:d.querySelector('.cSlot'),dl,home:dl.parentNode,next:dl.nextSibling};})();
 const atComputer=()=>curRoom===CSTN&&Math.hypot(player.position.x-QK.x,player.position.z-QK.z)<4;
-function crtOpen(){if(CRT.on)return;CRT.on=true;CRTUI.slot.appendChild(CRTUI.dl);CRTUI.d.setAttribute('aria-hidden','false');CRTUI.d.className='on';document.body.classList.add('crt');crtSnd(true);}
-function crtClose(){robotStop();if(!CRT.on)return;CRT.on=false;CRTUI.home.insertBefore(CRTUI.dl,CRTUI.next);CRTUI.d.setAttribute('aria-hidden','true');document.body.classList.remove('crt');CRTUI.d.className='off';crtSnd(false);setTimeout(()=>{if(!CRT.on)CRTUI.d.className='';},300);}
+function crtOpen(quiet){if(CRT.on)return;CRT.on=true;CRTUI.slot.appendChild(CRTUI.dl);CRTUI.d.setAttribute('aria-hidden','false');CRTUI.d.className='on';document.body.classList.add('crt');if(!quiet)crtSnd(true);}
+function crtClose(){robotStop();if(!CRT.on)return;if(CRT.keep){CRT.keep=false;return;}CRT.on=false;CRTUI.home.insertBefore(CRTUI.dl,CRTUI.next);CRTUI.d.setAttribute('aria-hidden','true');document.body.classList.remove('crt');CRTUI.d.className='off';crtSnd(false);setTimeout(()=>{if(!CRT.on)CRTUI.d.className='';},300);}
 // the click and rising whistle of an old set warming up, or the thump when it goes off
 function crtSnd(on){if(!ac||SET.sfx<=0)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';if(on){o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(1900,t+0.32);}else{o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(50,t+0.2);}g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.0005,t+(on?0.4:0.24));o.connect(g).connect(acOut());o.start(t);o.stop(t+0.42);
   if(on)[880,1175,1568].forEach((f,i)=>{const b=ac.createOscillator(),h=ac.createGain();b.type='square';b.frequency.value=f;h.gain.setValueAtTime(0.0001,t+0.34+i*0.09);h.gain.linearRampToValueAtTime(0.03,t+0.35+i*0.09);h.gain.exponentialRampToValueAtTime(0.0004,t+0.42+i*0.09);b.connect(h).connect(acOut());b.start(t+0.34+i*0.09);b.stop(t+0.44+i*0.09);});}catch(e){}}
@@ -3575,10 +3564,12 @@ function robotSynth(text){if(!ac)return;try{const t0=ac.currentTime+0.05,o=ac.cr
 function crtSay(id,text){let rec=false;robotStop();const n=CRT.sid=(CRT.sid||0)+1,ok=()=>CRT.on&&CRT.sid===n&&!rec;voice(id,()=>{if(CRT.sid===n)CRT.say=0;},0,()=>{rec=true;robotStop();const d=VOICE.a&&VOICE.a.duration;CRT.say=d>0&&d<40?d:text.length*0.07;});
   const t0=performance.now(),look=()=>{if(!ok())return;if(SET.voice>0&&!VOICE.miss.has(id)&&performance.now()-t0<2600){setTimeout(look,150);return;}robotSay(text);};setTimeout(look,150);}
 // ---------- every frame ----------
-function computerTick(dt){const near=stage==='play'&&Math.hypot(player.position.x-QK.x,player.position.z-QK.z)<11&&Math.abs(player.position.y-QK.y)<5;QK.g.visible=near;const rdy=chapter==='free'&&(questReady()||QST.act.some(a=>{const s=qById(a.id).steps[a.step];return s&&s.do==='tune';}));QK.mk.visible=rdy&&curRoom!==CSTN&&!CRT.air;QK.mk2.visible=rdy;if(rdy){const back=QST.act.some(aDone);for(const h of[QK.mk,QK.mk2]){h.children[0].visible=!back;h.children[1].visible=back;}}   // ! = a new quest, ? = come and hand it in
+function computerTick(dt){const near=stage==='play'&&Math.hypot(player.position.x-QK.x,player.position.z-QK.z)<11&&Math.abs(player.position.y-QK.y)<5;QK.g.visible=near;const rdy=chapter==='free'&&(questReady()||QST.act.some(a=>{const s=qById(a.id).steps[a.step];return s&&(s.do==='use'||s.do==='enter'||s.do==='tune'&&awake());}));QK.mk.visible=rdy&&curRoom!==CSTN&&!CRT.air;QK.mk2.visible=rdy;if(rdy){const back=QST.act.some(aDone);for(const h of[QK.mk,QK.mk2]){h.children[0].visible=!back;h.children[1].visible=back;}}   // ! = a new quest, ? = come and hand it in
  
-  if(QK.mk.visible)QK.mk.position.y=QK.mky+Math.sin(time*3)*0.14;if(!near&&!CRT.on)return;if(rdy)QK.mk2.position.y=2.95+Math.sin(time*3)*0.07;QK.blink.visible=Math.sin(time*4)>-0.4;crtCode(dt);
-  if(CRT.on){if(CRT.tune)return;CRT.t2-=dt;if(CRT.t2<=0){CRT.t2=LITE?0.066:0.04;const c=CRTUI.cv;crtPaint(c.getContext('2d'),c.width,c.height,true);}}
+  if(QK.mk.visible)QK.mk.position.y=QK.mky+Math.sin(time*3)*0.14;if(!near&&!CRT.on)return;if(rdy)QK.mk2.position.y=2.95+Math.sin(time*3)*0.07;const on=awake();QK.blink.visible=Math.sin(time*(on?4:1.6))>(on?-0.4:0.1);QK.blink.material.color.setHex(on?0x4dff88:0xffa030);crtCode(dt);
+  {const f=CRT.on?CRT.who==='station':on&&Math.hypot(player.position.x-QK.x,player.position.z-QK.z)<3.2;CRT.face+=((f?1:0)-CRT.face)*Math.min(1,dt*5);if(!CRT.on)CRT.mood='happy';}
+  if(CRT.on){if(CRT.tune)return;CRT.t2-=dt;if(CRT.t2<=0){CRT.t2=LITE?0.066:0.04;const c=CRTUI.cv;{const a=c.getBoundingClientRect(),b=CRTUI.dl.getBoundingClientRect(),q=b.height>20&&a.height>20?Math.max(0.16,Math.min(0.75,(b.top-a.top)/a.height)):0.75;CRT.top+=(q-CRT.top)*0.35;}crtPaint(c.getContext('2d'),c.width,c.height,true);}}
+  else if(curRoom===CSTN&&!on){CRT.t3-=dt;if(CRT.t3<=0){CRT.t3=0.5;roomDark();}}
   else if(curRoom===CSTN){CRT.t3-=dt;if(CRT.t3<=0){CRT.t3=LITE?0.11:0.06;crtPaint(QK.cv.getContext('2d'),QK.cv.width,QK.cv.height,false);QK.st.needsUpdate=true;}}}
 
 // ======================================================================
@@ -3792,7 +3783,6 @@ WHO.mother='Penguin mother';WHO.father='Penguin father';WHO.bear='???';WHO.bird=
 D.end={who:'elder',e:'proud',t:"You earned every word of it. Rest now, young voyager, and stay with us as long as you like.",c:[["Next",'rest','happy',()=>{storyDone=true;eMark.visible=false;elderPointT=9;}]]};
 D.rest={who:'elder',e:'happy',t:"Go rest in that cabin.",c:[["Great! I will rest in the cabin. Thanks, Elder!",null,'happy',()=>{elderPointT=3;if(EPI.k<1)startRest();}]]};
 D.elder_morning={who:'elder',e:'happy',t:"Good morning, young voyager! Did you sleep well? The little ones are playing on the ice at the end of the bay.",c:[["I slept so well! Good morning, Elder!",null,'happy']]};
-D.elder_day={who:'elder',e:'proud',t:"You saved the little ones! The whole colony saw it. And the computer in the TEF Station has been beeping all morning. I think it wants you next.",c:[["I'll go and see!",null,'determined']]};
 // at the bay, before the icequake: the chicks' parents talk about the melting ice
 D.melt1={who:'mother',e:'happy',t:"Oh, hello! You're the voyager everyone is talking about. Our little ones love playing out on the ice.",c:[["They look so happy out there!",null,'happy']]};
 D.melt2={who:'father',e:'worried',t:"Enjoy it while it lasts. This ice isn't what it used to be.",c:[["What do you mean?",null,'neutral']]};
@@ -3924,14 +3914,14 @@ function feastTable(withFood){if(!FEASTG){FEASTG=grp(scene,FEAST.x,GY,FEAST.z);b
 FISHERS.ps.forEach(o=>{const m=emote('?','#3a86ff');m.position.y=2.4;o.g.add(m);o.mk=m;});
 QUESTS.push(
   {id:'feast',kind:'main',title:'A feast for the colony',
-   intro:["TEF Station here! The whole valley is talking about how you saved those chicks.","Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them?","Look for the bubbling fishing spots along the ice edge, and cast your rod there."],
+   intro:["Our first job together! The whole valley is talking about how you saved those chicks.","Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them?","Look for the bubbling fishing spots along the ice edge, and cast your rod there."],
    steps:[{do:'collect',item:'silverfish',n:3,text:'Catch Antarctic silverfish at the fishing spots',look:()=>fishLook()},{do:'collect',item:'squid',n:2,text:'Catch squid at the fishing spots'},{do:'collect',item:'krill',n:3,text:'Scoop up krill at the fishing spots'},
      {do:'deliver',x:FEAST.x,z:FEAST.z,r:3.6,items:[['silverfish',3],['squid',2],['krill',3]],text:'Bring it all to the long table by the market',btn:'Lay the table',need:'Bring 3 silverfish, 2 squid and 3 krill',setup:()=>feastTable(false),end:()=>setFlag('feast'),scene:n=>feastScene(n),
       look:{c:[FEAST.x,GY+0.8,FEAST.z],a:[0.3,1.3],d:[15,8],h:[7,3.4],name:'The long table by the market',sub:'You have everything. Lay it out, and ring the bell!'}}],
    outro:["That's a feast fit for an Emperor! Thank you, voyager.","Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all."],
    pebbles:20,reward:{item:'tefpin',n:1}},
   {id:'fixes',kind:'side',title:"The penguins' problems",
-   intro:["TEF Station again. Some penguins have sent us requests! The chicks' slide has a flat buoy, a few igloos have holes, two fishers are hungry, and some chicks have wandered off.","Could you help them out?"],
+   intro:["Mail for us! Some penguins have sent requests. The chicks' slide has a flat buoy, a few igloos have holes, two fishers are hungry, and some chicks have wandered off.","Could you help them out?"],
    steps:[{do:'fix',text:"Pump up the buoy at the chicks' slide",verb:'HOLD TO PUMP',hold:2.6,pump:true,spots:[{x:BUOY.x,z:BUOY.z,my:1.8,at:()=>new THREE.Vector3(BUOY.x,GY+0.4,BUOY.z)}],prog:(p,i,k)=>buoyProg(k),done:()=>setFlag('buoy'),scene:n=>buoyScene(n),
        look:{c:[BUOY.x,GY+0.5,BUOY.z],a:[-1.9,-0.9],d:[15,6],h:[6,2.6],name:'The flat buoy',sub:'It is the soft landing at the end of the slide.'}},
      {do:'fix',text:'Patch the holes in the igloos',verb:'HOLD TO PATCH',hold:1.9,spots:IGLOO_HOLES.map(h=>({x:h.x,z:h.z,my:2.6,at:()=>h.hole.position.clone()})),prog:(p,i,k)=>plugSet(i,k),scene:n=>iglooScene(n),
@@ -4303,7 +4293,7 @@ const ICEYE={p:new THREE.Vector3(BAY.X0+13,GY+1.5,ICL.hang.z-24),l:new THREE.Vec
 function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);camMode='cut';const M=LAKE.meet,MO=PARENTS[0].g.position,FA=PARENTS[1].g.position;
   const lookAtP=()=>parentsFace(player.position.x,player.position.z);
   // side-on two-shot of you and the parents, with the bay behind; and a shot of one parent's face, from your side
-  const two=()=>{const p=player.position,m=MO.clone().lerp(p,0.5),d=new THREE.Vector3(p.x-MO.x,0,p.z-MO.z).normalize();const q=Math.sin(time*0.22)*0.9;camCut.pos.set(m.x+d.z*5.8+d.x*q,GY+2.5,m.z-d.x*5.8+d.z*q);camCut.look.set(m.x,GY+1.3,m.z);camCut.fov=46;};   // sliding slowly sideways while they talk
+  const two=()=>{const p=player.position,m=MO.clone().lerp(p,0.5),d=new THREE.Vector3(p.x-MO.x,0,p.z-MO.z).normalize();const q=Math.sin(time*0.22)*0.9;camCut.pos.set(m.x-d.z*5.8+d.x*q,GY+2.5,m.z+d.x*5.8+d.z*q);camCut.look.set(m.x,GY+1.3,m.z);camCut.fov=46;};   // sliding slowly sideways while they talk (from the open side: on the other one there is an igloo)
   const faceShot=o=>{const p=player.position,d=new THREE.Vector3(p.x-o.x,0,p.z-o.z).normalize();camCut.pos.set(o.x+d.x*4.4-d.z*1.2,GY+2.2,o.z+d.z*4.4+d.x*1.2);camCut.look.set(o.x,GY+1.3,o.z);camCut.fov=42;camCut.hand=0.3;};
   const glacierShot=t=>{camCut.pos.set(BAY.X0+8,GY+6+7.8*ease(t/3.4),18);camCut.look.set(BAY.X0,GY+15,70);camCut.fov=62;};
   const floeShot=()=>{camCut.pos.set(-176,GY+8.5,43);camCut.look.set(-192,GY+0.2,31);camCut.fov=50;};
@@ -4544,7 +4534,7 @@ function finishRescue(){NIGHT.force=null;DAY.t=1174;BEAR.g.visible=false;soldier
   if(CL.ev){scene.remove(CL.ev.m);CL.ev=null;}CL.on=false;if(HLD.cur)HLD.cur.cancel();
   CRACKW.m.visible=CRACKW.ed.visible=true;CRACKW.setOpen(1);icicleRest();placeCrown(true);meltShow(true,true);
   if(player.position.x<CRACKW.east(player.position.z)+0.5||player.position.y>GY+1){player.position.set(CRACKW.east(ZC)+4.6,GY,ZC+3.2);}
-  EPI.k=5;setupLake(true);refreshObj();toast('The TEF Station','has quests for you. Go inside and use the computer');chirp(10);saveGame();}
+  EPI.k=5;setupLake(true);refreshObj();chirp(10);saveGame();}
 // ---------- the chicks during this chapter (rescueTick calls this) ----------
 function rescueChicks(dt){meltTick(dt);if(EPI.k<3||EPI.k>=5)return;cubs.forEach((c,i)=>{if(c.ownY!==true)return;const t=time+i*1.7,home=CHICKSPOT[i];
   if(c.mode==='play'){c.g.position.set(home.x+Math.sin(t*0.7)*1.6,GY+0.05,home.z+Math.cos(t*0.9)*1.3);c.g.rotation.y=t*0.7;c.b.position.y=Math.abs(Math.sin(t*9))*0.12;}
@@ -4569,7 +4559,8 @@ const CH2={
   climb(){ch2Base(3);ch2AfterFall();startClimb();player.position.copy(facePt(ZC,CL.phi,CLOFF));},
   top(){ch2Base(3);ch2AfterFall();CROWN.forEach(c=>{if(Math.abs(c.z-ZC)<4){c.used=true;c.g.visible=false;}});startClimb();CL.i=CL.evs.length;CL.phi=Math.PI/2-0.06;player.position.copy(facePt(ZC,CL.phi,CLOFF));},   // the climb hands over to the top scene by itself
   bear(){ch2Base(3);ch2AfterFall();holdAxes(false);player.position.set(CRACKW.east(ZC)+4.6,GY,ZC+3.2);bearScene(finishRescue);},
-  station(){ch2Base(5);const [x,z]=CSTN.door;player.position.set(x,standY(x,z),z);player.rotation.y=Math.PI+CSTN.rot;camYaw=player.rotation.y;}
+  computer(){ch2Base(5);const [x,z]=CSTN.door;player.position.set(x-1,standY(x-1,z+3),z+3);player.rotation.y=Math.PI+CSTN.rot;camYaw=player.rotation.y;},
+  station(){ch2Base(5);for(const k of['clean','gen','boot'])setFlag(k);QST.done.push('wake');refreshObj();const [x,z]=CSTN.door;player.position.set(x,standY(x,z),z);player.rotation.y=Math.PI+CSTN.rot;camYaw=player.rotation.y;}
 };
 // ======================================================================
 // LIFE IN THE VALLEY: the colony sleeps at night (and so do you, in a bed), chicks hatch in the fathers'
@@ -5098,7 +5089,7 @@ function workStart(o,s){Object.assign(WORK,{c:HLD.cur,o,s,idle:0,R:curRoom,H:cam
   // the side with a free view
   {const m=new THREE.Vector3((p.x+T.x)/2,p.y+1.4,(p.z+T.z)/2),r=rightOf(WORK.yaw),f=fwdOf(WORK.yaw);WORK.m=m;WORK.sd=1;if(!WORK.R)for(const q of[1,-1]){const A=m.clone().addScaledVector(r,q*4.3).addScaledVector(f,-3.3);A.y+=1.0;if(openView(A,m)){WORK.sd=q;break;}}}
   ownPose=()=>{const k=HLD.cur?HLD.cur.p:0,on=HLD.cur&&(HLD.cur.down||HLD.cur.kdown),a=on?Math.sin(time*(s.pump?9:15)):0;
-    if(s.pump){P.armL.rotation.set(-0.9+a*0.55,0,0.3);P.armR.rotation.set(-0.9+a*0.55,0,-0.3);pb.rotation.x=0.18+a*0.1;}else{P.armL.rotation.set(-1.45+a*0.12,0,0.25);P.armR.rotation.set(-1.45-a*0.16,0,-0.25);}return null;};}
+    if(s.cord){const y=WORK.yank||0;P.armR.rotation.set(-1.35+y*1.9,0,-0.1);P.armL.rotation.set(-1.0+y*0.3,0,0.35);pb.rotation.x=0.28-y*0.5;}else if(s.pump){P.armL.rotation.set(-0.9+a*0.55,0,0.3);P.armR.rotation.set(-0.9+a*0.55,0,-0.3);pb.rotation.x=0.18+a*0.1;}else{P.armL.rotation.set(-1.45+a*0.12,0,0.25);P.armR.rotation.set(-1.45-a*0.16,0,-0.25);}return null;};}
 // the best corner of a room to watch from: it sees the desk, and your head is not in the way
 function roomView(R,h,T){let best=null,bs=-1e9;const y=R.y+Math.min(R.ceil-0.45,3.4);for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){const u=(i/6-1)*(R.hw-0.45),v=(j/6-1)*(R.hd-0.45);if(R.shape==='circle'&&Math.hypot(u/R.hw,v/R.hd)>0.85)continue;const [x,z]=toWorld(R,u,v),A=new THREE.Vector3(x,y,z),dT=A.distanceTo(T),dH=A.distanceTo(h);if(dH<2.1||dT<1.8)continue;
     const d=T.clone().sub(A).normalize(),w=h.clone().sub(A),t=w.dot(d),off=w.addScaledVector(d,-t).length();   // how far your head is from the line to the desk
@@ -5110,7 +5101,7 @@ function workTick(dt){if(!WORK.c)return;const c=HLD.cur;if(c!==WORK.c||stage!=='
   WORK.idle=(c.down||c.kdown)?0:WORK.idle+dt;if(WORK.idle>2.6&&c.p<=0){if(WORK.s.prog)WORK.s.prog(WORK.o.p,WORK.o.i,0);c.cancel();workEnd();return;}
   WORK.t+=dt;const p=player.position,T=WORK.T,k=ease(k01(WORK.t,0.55)),z=c.p;player.rotation.y=lerpA(player.rotation.y,WORK.yaw,Math.min(1,dt*8));const f=fwdOf(WORK.yaw),r=rightOf(WORK.yaw),h=headPos(),z2=ease(z);let a,l;
   if(WORK.R){if(!WORK.A)WORK.A=roomView(WORK.R,h,T);a=WORK.A.clone().lerp(T,0.16*z2);l=new THREE.Vector3().copy(h).lerp(T,0.5+0.25*z2);}   // indoors: up under the ceiling, where both you and the desk are in view
-  else{a=WORK.m.clone().addScaledVector(r,WORK.sd*(4.3-0.7*z2)).addScaledVector(f,-3.3+0.9*z2);a.y=Math.max(WORK.m.y+1.1-0.7*z2,groundY(a.x,a.z)+0.9);l=WORK.m.clone().lerp(T,0.35*z2);l.y+=0.15;}
+  else{a=WORK.m.clone().addScaledVector(r,WORK.sd*(4.3-0.7*z2)).addScaledVector(f,WORK.s.cord?0.9:-3.3+0.9*z2);a.y=Math.max(WORK.m.y+1.1-0.7*z2,groundY(a.x,a.z)+0.9);l=WORK.m.clone().lerp(T,0.35*z2);l.y+=0.15;}
   camCut.pos.lerpVectors(WORK.H.pos,a,k);camCut.look.lerpVectors(WORK.H.look,l,k);camCut.fov=mixN(WORK.H.fov,WORK.R?56-12*z:54-11*z2,k);if(WORK.s.prog)WORK.s.prog(WORK.o.p,WORK.o.i,z);}
 // ---------- quest 2a: the first slide onto the pumped-up buoy ----------
 function buoyProg(k){BUOY.t.scale.set(1,1,0.35+0.65*k);BUOY.g.position.y=GY+0.15+0.15*k;BUOY.t.material.color.setHex(0x9aa3ad).lerp(new THREE.Color(0xe4572e),k);}
@@ -5161,8 +5152,8 @@ const ANT=(()=>{const R=CSTN,g=grp(scene,R.x+1.1,R.y+3.7,R.z-0.7),m=grp(g,0,-3.4
 function antWaves(t){ANT.L.forEach((r,i)=>{const k=((t*0.55+i/4)%1);r.visible=true;r.position.y=0.2+k*0.6;r.scale.setScalar(0.4+k*7.5);r.material.opacity=(1-k)*0.85;});}
 QFLAG.radio=v=>{if(v){ANT.m.visible=true;ANT.m.position.y=0;}};
 function radioScene(next){QS.score='radio';const c=new THREE.Vector3(CSTN.x+1.1,CSTN.y+5.9,CSTN.z-0.7),R=CSTN,[ox,oz]=toWorld(R,0,1),o=Math.atan2(ox-R.x,oz-R.z);
-  qPlay([{dur:2.4,start(){cutRoom=null;CRT.air=true;fade(0,260);ANT.m.visible=true;whirSnd(true);},update(t){const k=k01(t-0.3,1.4),q=k>=1?1:1-Math.pow(1-k,3)*(1+0*k);ANT.m.position.y=-3.4*(1-q);if(k>=1&&!this.d){this.d=1;thudSnd();}orbitAt(c,o+0.75-0.5*ease(t/2.4),7.5,-2.2,0.4);camCut.fov=54;}},   // from below: the antenna slides out of the roof
-    {dur:3.6,start(){ANT.m.position.y=0;foundSnd();caption('We are on the air!',2800);},update(t){antWaves(t);const k=ease(t/3.6);orbitAt(c,o+0.25+1.0*k,7.5+7*k,-2.2+10*k,0.4+4.5*k*k);camCut.fov=54+4*k;}},   // crane up with the signal, into the sky
+  qPlay([{dur:2.4,start(){cutRoom=null;CRT.air=true;fade(0,260);ANT.m.visible=true;whirSnd(true);},update(t){const k=k01(t-0.3,1.4),q=k>=1?1:1-Math.pow(1-k,3)*(1+0*k);ANT.m.position.y=-3.4*(1-q);if(k>=1&&!this.d){this.d=1;thudSnd();}orbitAt(c,o+2.05-0.35*ease(t/2.4),7.5,-1.7,0.9);camCut.fov=54;}},   // from the side, behind the big screen: the antenna slides out of the roof
+    {dur:3.6,start(){ANT.m.position.y=0;foundSnd();caption('We are on the air!',2800);},update(t){antWaves(t);const k=ease(t/3.6);orbitAt(c,o+1.7-0.95*k,7.5+8*k,-1.7+9.5*k,0.9+1.6*k*k);camCut.fov=54+4*k;}},   // crane up with the signal, into the sky
     {dur:0.35,start(){fade(1,300);},update(t){antWaves(3.6+t);}}],()=>{CRT.air=false;ANT.L.forEach(r=>r.visible=false);ANT.m.position.y=0;fade(0,400);next();});}
 // ---------- quest 3: turn the dial and find the signal, on the TEF computer's own screen ----------
 const TUNE={on:false,q:null,f:10,v:0,dir:0,lock:0,t:0,hq:80,nodes:null,win:0,cv:null,tk:0};
@@ -5203,7 +5194,242 @@ function taskLook(id){if(TLOOK[id])qQueue(()=>lookShot(TLOOK[id]()));}
 function taskCheer(id){const o=NPC[id];if(o)qQueue(()=>{const g=o.g.position,p=player.position,a=Math.atan2(p.x-g.x,p.z-g.z);qPlay([{dur:3.0,start(){chirp(9);pHappy=3;},update(t){const k=ease(t/3);o.b.position.y=Math.abs(Math.sin(t*9))*0.28;if(((t*4)|0)!==this.n){this.n=(t*4)|0;heart(g,6);}orbitAt(new THREE.Vector3((g.x*2+p.x)/3,g.y+1.3,(g.z*2+p.z)/3),a+1.0-1.7*k,6.2-1.6*k,1.5,0.25);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1);camCut.fov=50;}}]);});
   else if(id==='pond')qQueue(()=>lookShot({c:[POND.x,GY,POND.z],a:[0.2,1.5],d:[12,19],h:[3,9],name:'The pond is clean',sub:'Not one piece of plastic left.'}));else if(id==='shore')qQueue(()=>lookShot({c:[edgeX(50)+1,GY,50],a:[1.1,2.1],d:[15,24],h:[4,10],name:'The bay is clean',sub:'The mothers can dive safely again.'}));}
 // ---------- every frame ----------
-function questFxTick(dt){workTick(dt);tuneTick(dt);feastTick();if(!QS.q.length){QS.calm=0;return;}if(!qFree()){QS.calm=0;return;}QS.calm+=dt;if(QS.calm>0.3){QS.calm=0;QS.q.shift()();}}
+function questFxTick(dt){wakeTick(dt);workTick(dt);tuneTick(dt);feastTick();if(!QS.q.length){QS.calm=0;return;}if(!qFree()){QS.calm=0;return;}QS.calm+=dt;if(QS.calm>0.3){QS.calm=0;QS.q.shift()();}}
+// ======================================================================
+// THE SLEEPING COMPUTER: the first main quest of part 2. The orange hut has been empty since its last keeper left, and the old
+// computer in it is dark and dusty. You read the keeper's note, wipe the glass, start the generator and switch it on:
+//   the wipe (WIPE)        rub the dust off the big monitor with a finger, the mouse or the keys
+//   the first start (BOOT) a system check, then the setup with its loading bar and two questions, until the bar gets stuck,
+//                          because somebody already lives in there: Teffy, an AI
+//   the big screen         on the roof, dark until now (it only blinked), wakes up over the whole colony
+// Flags: clean (the glass), gen (the generator runs), boot (Teffy is awake), col (the screen colour you picked).
+// ======================================================================
+const awake=()=>!!QST.flags.boot;
+WHO.station='Teffy';
+// ---------- Teffy's face: two eyes made of blocks, drawn on the monitor and on the big screen ----------
+const EYES={   // the left eye; the right one is its mirror image
+  neutral:['.###.','#####','#####','#####','#####','#####','.###.'],
+  happy:['.....','.###.','#####','##.##','#...#','.....','.....'],
+  laugh:['#....','.##..','...##','.##..','#....','.....','.....'],
+  sad:['.....','...##','..###','.####','#####','#####','.###.'],
+  worried:['...##','..###','#####','#####','#####','.###.','.....'],
+  determined:['.....','##...','####.','#####','#####','#####','.###.'],
+  surprised:['.###.','#####','#####','##.##','##.##','#####','#####','.###.'],
+  frightened:['.....','.###.','.###.','.###.','.###.','.....','.....'],
+  sleepy:['.....','.....','.....','.....','#####','.###.','.....'],
+  shut:['.....','.....','.....','.....','#####','.....','.....'],
+  question:['.###.','#####','#####','#####','#####','#####','.###.']};
+EYES.proud=EYES.happy;
+// x: where to draw, (cx, cy): the middle, S: the width of the face, talk: 0..1, o: {lx, ly} where she looks, open: 0..1
+function teffyFace(x,cx,cy,S,mood,t,talk,col,o){o=o||{};const u=S/15,B=t%3.7<0.13||(t%11>7&&t%11<7.12),m=EYES[mood]?mood:'neutral',arc=m==='happy'||m==='proud'||m==='laugh',op=o.open==null?1:o.open;
+  const ex=cx+(o.lx||0)*u*1.2,ey=cy+(o.ly||0)*u*0.8+Math.sin(t*1.7)*u*0.18;x.fillStyle=col;
+  for(const s of[-1,1]){let E=EYES[m],k=1;if(m==='question'&&s>0){k=0.62;}if(B&&!arc)E=EYES.shut;const h=E.length*u*k*Math.max(0.12,op),x0=ex+s*u*4.6,y0=ey-h/2-(k<1?-u:0);
+    E.forEach((r,j)=>{for(let i=0;i<5;i++)if(r[s<0?i:4-i]==='#')x.fillRect(x0+(i-2.5)*u,y0+j*h/E.length,u+0.7,h/E.length+0.7);});}
+  // the mouth: a little smile, or the sound of her voice
+  if(op<0.6)return;const my=ey+u*5.4,w=m==='surprised'||m==='frightened'?1:3;
+  if(talk>0.05){for(let i=-4;i<=4;i++){const q=(0.35+Math.abs(Math.sin(i*1.9+t*19)*Math.sin(i*0.7+t*7)))*talk*(1-Math.abs(i)/6)*u*2.6;x.fillRect(ex+(i-0.36)*u*0.72,my-q/2,u*0.46,Math.max(u*0.3,q));}}
+  else if(w===1)x.fillRect(ex-u*0.6,my-u*0.5,u*1.2,u*1.1);
+  else{const d=m==='sad'||m==='worried'?-1:m==='determined'||m==='sleepy'||m==='question'?0:1;for(let i=-2;i<=2;i++)x.fillRect(ex+(i-0.5)*u*0.9,my+(Math.abs(i)===2?-d*u*0.7:0),u*0.95,u*0.62);}}
+const LOOKQ={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{LOOKQ.tx=(e.clientX/innerWidth-0.5)*2;LOOKQ.ty=(e.clientY/innerHeight-0.4)*2;},{passive:true});   // her eyes follow your finger
+const TCOL={green:null,amber:'#ffb52e',ice:'#7fd4ff'};
+// everything on the monitor is painted in green; this turns it into the colour you picked
+function crtTint(x,W,H){const c=TCOL[QST.flags.col];if(!c)return;x.save();x.globalCompositeOperation='color';x.globalAlpha=1;x.fillStyle=c;x.fillRect(0,0,W,H);x.restore();}
+QFLAG.col=v=>{CRTUI.d.dataset.col=v||'green';};
+// a dark monitor: black glass, dust if nobody has wiped it yet
+let DUSTC=null;
+function dustCanvas(){if(DUSTC)return DUSTC;const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d'),R=()=>Math.random();x.fillStyle='rgba(146,139,122,.93)';x.fillRect(0,0,640,480);
+  for(let i=0;i<5200;i++){x.fillStyle=R()<0.5?'rgba(190,183,163,.30)':'rgba(92,86,74,.26)';const s=1+R()*3.4;x.fillRect(R()*640,R()*480,s,s);}for(let i=0;i<70;i++){x.strokeStyle='rgba(205,199,182,.35)';x.lineWidth=1.4;x.beginPath();const a=R()*640,b=R()*480;x.moveTo(a,b);x.quadraticCurveTo(a+R()*40-20,b+R()*30,a+R()*50-25,b+R()*50-20);x.stroke();}
+  const g=x.createRadialGradient(320,240,120,320,240,400);g.addColorStop(0,'rgba(120,112,96,0)');g.addColorStop(1,'rgba(214,208,192,.55)');x.fillStyle=g;x.fillRect(0,0,640,480);
+  // somebody drew a smile in it once, long ago
+  x.globalCompositeOperation='destination-out';x.strokeStyle='rgba(0,0,0,.42)';x.lineWidth=15;x.lineCap='round';x.beginPath();x.arc(478,150,48,0.35,Math.PI-0.35);x.stroke();for(const q of[-20,20]){x.beginPath();x.moveTo(478+q,116);x.lineTo(478+q,134);x.stroke();}x.globalCompositeOperation='source-over';return DUSTC=c;}
+function darkGlass(x,W,H){x.globalAlpha=1;x.shadowBlur=0;x.fillStyle='#050b0a';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0.12,'rgba(150,190,200,0)');g.addColorStop(0.26,'rgba(150,190,200,.13)');g.addColorStop(0.34,'rgba(150,190,200,.03)');g.addColorStop(0.42,'rgba(150,190,200,.10)');g.addColorStop(0.5,'rgba(150,190,200,0)');x.fillStyle=g;x.fillRect(0,0,W,H);}
+function roomDark(){const x=QK.cv.getContext('2d'),W=QK.cv.width,H=QK.cv.height;darkGlass(x,W,H);if(!QST.flags.clean)x.drawImage(dustCanvas(),0,0,W,H);QK.st.needsUpdate=true;}
+// ---------- the panel at the bottom of the big monitor: a line of text and buttons ----------
+const BUI=(()=>{const d=document.createElement('div');d.className='cBoot';d.innerHTML='<p id="btT" role="status"></p><div id="btB"></div><div id="btP" role="progressbar" aria-label="Setting up" aria-valuemin="0" aria-valuemax="100"></div>';CRTUI.d.querySelector('.cScr').appendChild(d);
+  const X=document.createElement('button');X.type='button';X.id='btX';X.setAttribute('aria-label','Leave the computer for now');X.textContent='X';CRTUI.d.querySelector('.cScr').appendChild(X);
+  const st=document.createElement('style');st.textContent=`.cBoot{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,14px);padding:0 4% 3.4%;box-sizing:border-box;color:#d6ffe6;font-family:ui-monospace,Consolas,monospace;pointer-events:none}.cBoot.on{display:flex}
+#btT{margin:0;font-size:clamp(15px,2.7vh,23px);font-weight:700;text-align:center;text-shadow:0 0 9px rgba(61,255,138,.6)}#btT:empty{display:none}
+#btB{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;pointer-events:auto}#btB button{min-height:46px;padding:8px 18px;background:#0a3a26;color:#d6ffe6;border:2px solid #3dff8a;border-radius:4px;font:700 clamp(15px,2.4vh,20px) ui-monospace,Consolas,monospace;cursor:pointer}#btB button:hover,#btB button:focus-visible{background:#3dff8a;color:#03251a;outline:2px solid #d6ffe6}#btB button i{display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-1px;border:1px solid #03150e}
+#btP{position:absolute;width:1px;height:1px;overflow:hidden}
+#btX{position:absolute;right:12px;top:12px;width:44px;height:44px;display:none;border:2px solid #8b8574;border-radius:6px;background:rgba(20,22,20,.75);color:#e9e2d0;font:700 18px ui-monospace,Consolas,monospace;cursor:pointer;z-index:2}body.wiping #btX{display:block}
+body.wiping .cScr canvas,body.booting .cScr canvas{touch-action:none;pointer-events:auto}body.wiping .cScr canvas{cursor:grab}body.booting .cSlot,body.wiping .cSlot{display:none}body.wiping #btT{color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;background:rgba(10,12,12,.72);padding:6px 14px;border-radius:4px}
+body.booting #talk,body.booting #acts,body.wiping #talk,body.wiping #acts{visibility:hidden}
+#crt #dlg .ch{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px}#crt #dlg .ch button{width:auto}
+#crt[data-off="1"] .cLip i{background:#ffa030;box-shadow:0 0 10px #ffa030;animation-duration:2.6s}
+#crt[data-col=amber] .cSlot,#crt[data-col=amber] .cBoot,#crt[data-col=amber] .cTune{filter:hue-rotate(-108deg) saturate(1.15)}#crt[data-col=ice] .cSlot,#crt[data-col=ice] .cBoot,#crt[data-col=ice] .cTune{filter:hue-rotate(52deg)}
+#note{position:fixed;inset:0;z-index:29;display:none;align-items:center;justify-content:center;background:rgba(6,10,20,.62);padding:16px}#note.on{display:flex}
+#note .pg{position:relative;box-sizing:border-box;width:min(560px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(176deg,#f8f0da,#eadfbf);color:#2c2a26;padding:30px 34px 24px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.5);transform:rotate(-1.2deg)}
+#note .pg::before{content:"";position:absolute;left:50%;top:-4px;width:112px;height:26px;margin-left:-56px;background:rgba(228,87,46,.55);transform:rotate(1.6deg)}#note .pg::after{content:"";position:absolute;right:26px;bottom:62px;width:92px;height:92px;border-radius:50%;border:6px solid rgba(120,82,40,.16);pointer-events:none}
+#note p{margin:0 0 .72em;font-size:clamp(16px,2.6vh,20px);line-height:1.42}#note p.s{margin-top:1.1em}#note .ps{font-size:clamp(15px,2.3vh,18px)}#note button{display:block;margin:14px 0 0 auto;min-height:48px;padding:8px 20px;border:3px solid #1f2d4f;border-radius:8px;background:#1f2d4f;color:#fff;font:inherit;font-weight:700;cursor:pointer}#note button:focus-visible,#note button:hover{background:#2f8f83;border-color:#2f8f83;outline:3px solid #ffd94a}`;document.head.appendChild(st);
+  return {d,t:d.querySelector('#btT'),b:d.querySelector('#btB'),p:d.querySelector('#btP'),X};})();
+function buiAsk(text,opts,pick){BUI.t.textContent=text||'';BUI.b.innerHTML='';opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';if(o[1]){const s=document.createElement('i');s.style.background=o[1];b.appendChild(s);}b.appendChild(document.createTextNode(o[0]));b.addEventListener('click',e=>{e.stopPropagation();BUI.b.innerHTML='';BUI.t.textContent='';clickSnd();pick(i);});b.addEventListener('pointerenter',()=>o[2]&&o[2]());b.addEventListener('focus',()=>o[2]&&o[2]());BUI.b.appendChild(b);});if(BUI.b.firstChild)BUI.b.firstChild.focus();}
+// ---------- the note the last keeper left ----------
+const NOTE=(()=>{const d=document.createElement('div');d.id='note';d.setAttribute('role','dialog');d.setAttribute('aria-label','A note on the computer');d.innerHTML=`<div class="pg"><p>To whoever finds this,</p><p>The sea is freezing, and the last ship leaves in ten minutes. I have to be on it, and I can't take her with me. So please, be kind to her.</p><p>Her screen gets dusty. The generator is outside, on the left side of the hut, and it needs a strong pull. And be patient with the loading bar. She always wakes up slowly.</p><p class="s">The keeper of this station</p><p class="ps">P.S. She likes it when people ask how she is.</p><button type="button">I'll be kind to her</button></div>`;document.body.appendChild(d);return {d,b:d.querySelector('button'),on:false,done:null};})();
+function openNote(done){NOTE.on=true;NOTE.done=done;inputLock=true;NOTE.d.classList.add('on');uiAnim(NOTE.d.firstChild,[{transform:'translateY(60vh) rotate(9deg)',opacity:0},{transform:'rotate(-1.2deg)',opacity:1}],420,'cubic-bezier(.2,.8,.3,1)');noteSnd();voice('note_keeper');setTimeout(()=>NOTE.b.focus(),60);}
+function closeNote(){if(!NOTE.on)return;NOTE.on=false;inputLock=false;stopVoice();NOTE.d.classList.remove('on');noteSnd();$('c').focus();const f=NOTE.done;NOTE.done=null;if(f)f();}
+function noteSnd(){if(!ac)return;try{for(let i=0;i<4;i++)noiseHit(ac.currentTime+i*0.05,2600+i*500,0.8,0.05,0.05);}catch(e){}}
+NOTE.b.addEventListener('click',e=>{e.stopPropagation();closeNote();});NOTE.d.addEventListener('click',e=>{if(e.target===NOTE.d)closeNote();});
+addEventListener('keydown',e=>{if(NOTE.on&&(e.key==='Escape')){e.preventDefault();e.stopPropagation();closeNote();}},true);
+// ---------- wiping the glass ----------
+const WIPE={on:false,c:null,n:0,cell:null,p:0,x:320,y:300,lx:null,ly:0,down:false,k:{},end:0,bits:[],tk:0,snd:0,said:0,done:null};
+const WGX=20,WGY=15;
+function openWipe(done){const c=document.createElement('canvas');c.width=640;c.height=480;c.getContext('2d').drawImage(dustCanvas(),0,0);Object.assign(WIPE,{on:true,c,cell:new Uint8Array(WGX*WGY),n:0,p:0,lx:null,down:false,end:0,bits:[],k:{},said:0,done,x:320,y:300});
+  inputLock=true;CRT.tune=true;CRTUI.d.dataset.off='1';crtOpen(true);document.body.classList.add('wiping');BUI.d.classList.add('on');BUI.b.innerHTML='';BUI.t.textContent=document.body.classList.contains('desk')?'Hold the mouse button and wipe the dust away (or use the arrow keys)':'Wipe the dust away with your finger';wipePaint();}
+function closeWipe(ok){const f=WIPE.done;WIPE.on=false;document.body.classList.remove('wiping');BUI.d.classList.remove('on');CRT.tune=false;crtClose();setTimeout(()=>{if(!CRT.on)delete CRTUI.d.dataset.off;},320);inputLock=false;$('c').focus();if(ok&&f)f();}
+BUI.X.addEventListener('click',e=>{e.stopPropagation();if(WIPE.on&&!WIPE.end)closeWipe(false);});
+function wipeTo(x,y){const W=WIPE,g=W.c.getContext('2d'),r=44;if(W.lx==null){W.lx=x;W.ly=y;}const d=Math.hypot(x-W.lx,y-W.ly);g.globalCompositeOperation='destination-out';g.lineCap='round';g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=r*2+16;g.beginPath();g.moveTo(W.lx,W.ly);g.lineTo(x+0.1,y);g.stroke();g.strokeStyle='#000';g.lineWidth=r*2-10;g.beginPath();g.moveTo(W.lx,W.ly);g.lineTo(x+0.1,y);g.stroke();
+  const n=Math.max(1,Math.ceil(d/12));for(let q=0;q<=n;q++){const px=W.lx+(x-W.lx)*q/n,py=W.ly+(y-W.ly)*q/n;for(let j=0;j<WGY;j++)for(let i=0;i<WGX;i++){const k=j*WGX+i;if(!W.cell[k]&&Math.hypot((i+0.5)*32-px,(j+0.5)*32-py)<r+4){W.cell[k]=1;W.n++;}}}
+  if(d>3){for(let i=0;i<2&&W.bits.length<(LITE?40:90);i++)W.bits.push([x+(Math.random()-.5)*70,y+20,(Math.random()-.5)*50,20+Math.random()*60,2+Math.random()*5,1]);if(ac&&time-W.snd>0.09){W.snd=time;noiseHit(ac.currentTime,1500+Math.random()*900,0.9,0.045,0.09);}}
+  W.lx=W.x=x;W.ly=W.y=y;W.p=W.n/(WGX*WGY);if(W.p>0.25&&!W.said){W.said=1;BUI.t.textContent='Achoo! So much dust!';}if(W.p>0.55&&W.said===1){W.said=2;BUI.t.textContent='Almost there. Get the corners, too';}}
+{const cv=CRTUI.cv,at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*480];};
+  cv.addEventListener('pointerdown',e=>{if(BOOT.on){BOOT.fast=true;return;}if(!WIPE.on||WIPE.end)return;e.preventDefault();WIPE.down=true;WIPE.lx=null;try{cv.setPointerCapture(e.pointerId);}catch(x){}wipeTo(...at(e));});
+  cv.addEventListener('pointermove',e=>{if(WIPE.on&&WIPE.down&&!WIPE.end)wipeTo(...at(e));});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{WIPE.down=false;BOOT.fast=false;});}
+const WKEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(WIPE.on){if(k==='escape'){e.preventDefault();e.stopPropagation();if(!WIPE.end)closeWipe(false);return;}if(WKEY[k]){WIPE.k[WKEY[k]]=1;e.preventDefault();e.stopPropagation();}}else if(BOOT.on&&!BUI.b.firstChild&&(k===' '||k==='enter')){BOOT.fast=true;e.preventDefault();e.stopPropagation();}},true);
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(WKEY[k])WIPE.k[WKEY[k]]=0;if(k===' '||k==='enter')BOOT.fast=false;},true);
+function wipePaint(){const x=CRTUI.cv.getContext('2d'),W=640,H=480,Q=WIPE;darkGlass(x,W,H);
+  // your own reflection in the clean glass
+  x.save();x.globalAlpha=0.16;x.imageSmoothingEnabled=false;x.translate(W,0);x.scale(-1,1);x.drawImage($('portP'),W/2-170,H/2-150,340,340);x.restore();
+  x.globalAlpha=Q.end?Math.max(0,1-Q.end*1.8):1;x.drawImage(Q.c,0,0);x.globalAlpha=1;for(const b of Q.bits){x.fillStyle=`rgba(196,188,168,${(b[5]*0.8).toFixed(2)})`;x.fillRect(b[0],b[1],b[4],b[4]);}
+  if(Q.end){const k=Q.end/1.1*1.5-0.25,g=x.createLinearGradient(W*(k-0.2),0,W*(k+0.2),H*0.5);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.5,'rgba(230,250,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);}
+  else{   // your mitten
+    const X=Q.x,Y=Q.y;x.fillStyle='rgba(0,0,0,.28)';x.fillRect(X-30,Y-22,70,66);x.fillStyle='#14202e';x.fillRect(X-36,Y-34,72,70);x.fillRect(X-52,Y-10,20,32);x.fillStyle='#e4572e';x.fillRect(X-31,Y-29,62,60);x.fillStyle='#c5431f';x.fillRect(X-47,Y-5,16,22);x.fillStyle='#ff7a52';x.fillRect(X-24,Y-23,20,8);x.fillStyle='#14202e';x.fillRect(X-28,Y+34,56,24);x.fillStyle='#f6f8fc';x.fillRect(X-23,Y+38,46,16);}}
+function wipeTick(dt){const Q=WIPE;if(!Q.on)return;if(stage!=='play'){closeWipe(false);return;}
+  if(!Q.end){const K=Q.k,dx=(K.r?1:0)-(K.l?1:0),dy=(K.d?1:0)-(K.u?1:0);if(dx||dy){if(!Q.down)Q.lx=Q.x,Q.ly=Q.y;wipeTo(Math.max(16,Math.min(624,Q.x+dx*560*dt)),Math.max(16,Math.min(464,Q.y+dy*480*dt)));}
+    if(Q.p>=0.86){Q.end=0.001;BUI.t.textContent='There you are!';dingSnd();}}
+  else{Q.end+=dt;if(Q.end>1.5){closeWipe(true);return;}}
+  for(const b of Q.bits){b[3]+=260*dt;b[0]+=b[2]*dt;b[1]+=b[3]*dt;b[5]-=dt*0.9;}Q.bits=Q.bits.filter(b=>b[5]>0&&b[1]<480);Q.tk-=dt;if(Q.tk<=0){Q.tk=LITE?0.045:0.025;wipePaint();}}
+// ---------- the generator beside the hut ----------
+const GENR=(()=>{const [x,z]=toWorld(CSTN,-5.3,-0.9),y=groundY(x,z),g=grp(scene,x,y,z);g.rotation.y=CSTN.rot;const b=grp(g,0,0,0),Y=0xf2b134,D=0x26282f,G=0x6b7280;
+  box(b,1.7,0.14,1.0,D,0,0.16,0);for(const s of[-1,1]){box(b,0.16,0.3,1.0,D,s*0.7,0.15,0);}box(b,1.35,0.8,0.82,Y,0,0.66,0);box(b,0.42,0.55,0.86,D,0.38,0.62,0.01);for(let i=0;i<3;i++)box(b,0.34,0.05,0.88,G,0.38,0.46+i*0.15,0.01);
+  box(b,0.9,0.2,0.7,0xe4572e,-0.12,1.14,0);box(b,0.2,0.1,0.2,D,-0.3,1.28,0);box(b,0.13,0.62,0.13,G,0.62,1.32,-0.24);box(b,0.2,0.1,0.2,D,0.62,1.62,-0.24);for(const s of[-1,1])box(b,0.08,0.08,1.05,D,s*0.62,1.36,0);
+  const lamp=box(b,0.13,0.13,0.05,0x5a1f14,-0.45,0.86,0.43),h=grp(b,-0.18,0.86,0.44);box(h,0.3,0.1,0.1,0x14151a,0,0,0.05);const cord=box(b,0.035,0.035,1,0xe9e2d0,-0.18,0.86,0.45);cord.scale.z=0.05;
+  const snow=box(b,1.5,0.22,0.95,0xf4f8fc,0,1.42,0),s2=box(g,2.3,0.34,0.7,0xf4f8fc,-0.1,0.16,0.72);
+  // the cable that runs up into the hut, and the lamp over the door
+  const L=2.0;box(g,L,0.07,0.07,D,0.85+L/2,0.5,-0.2);box(g,0.07,CSTN.y-y-0.3,0.07,D,2.0,0.5+(CSTN.y-y-0.7)/2,-0.2);
+  const [lx,lz]=toWorld(CSTN,1.4,2.62),dl=grp(scene,lx,CSTN.y+3.25,lz);box(dl,0.5,0.1,0.36,D,0,0.16,0);const bulb=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0x4a4d55,toneMapped:false}));bulb.scale.set(0.34,0.2,0.24);dl.add(bulb);
+  outline(b,0.04);g.userData.noDev=dl.userData.noDev=true;colliders.push({x0:x-0.95,x1:x+0.95,z0:z-0.6,z1:z+0.6,h:1.6});
+  return {x,z,y,g,b,h,cord,lamp,snow,s2,bulb,n:0,put:0,shk:0};})();
+function genLook(on){GENR.lamp.material=GENR.lamp.material.clone();GENR.lamp.material.color.setHex(on?0x4dff88:0x5a1f14);GENR.bulb.material.color.setHex(on?0xffdf8a:0x4a4d55);GENR.snow.visible=GENR.s2.visible=!on;}
+QFLAG.gen=v=>genLook(!!v);
+function genCough(big){GENR.shk=big?1:0.6;puff(GENR.x+0.62,GENR.y+1.8,GENR.z-0.24,big?9:5,big?0.9:0.6);if(!ac)return;try{const t=ac.currentTime,n=big?9:4;for(let i=0;i<n;i++)noiseHit(t+i*(big?0.16-i*0.008:0.13+i*0.05),130+i*(big?9:-12),1.1,0.16,0.09,'lowpass');}catch(e){}}
+// pulling the cord: three pulls; the first two only cough
+function genProg(k){const q=k*3,i=Math.floor(q),f=q-i,y=k>=1||k<=0?0:f<0.35?0:f<0.62?(f-0.35)/0.27:1-(f-0.62)/0.38;GENR.h.position.z=0.44+y*0.95;GENR.cord.scale.z=Math.max(0.05,y*0.95);GENR.cord.position.z=0.44+y*0.47;WORK.yank=y;if(k<=0){GENR.n=0;return;}const n=(q>0.62?1:0)+(q>1.62?1:0);if(n>GENR.n){GENR.n=n;genCough(false);if(HLD.el)HLD.el.querySelector('.hpL').textContent=n===1?'COUGH! AGAIN!':'ONE MORE PULL!';}}
+function genScene(next){QS.score='gen';const c=new THREE.Vector3(GENR.x,GENR.y+1.0,GENR.z),R=CSTN,h=new THREE.Vector3(R.x,R.y+1.8,R.z);
+  qPlay([{dur:2.0,start(){CRT.air=true;genCough(true);genLook(true);GENR.snow.visible=true;this.y0=GENR.snow.position.y;},update(t){const k=k01(t-0.3,0.5);GENR.snow.position.y=this.y0-k*k*1.3;GENR.snow.position.z=k*0.8;GENR.snow.rotation.x=k*1.4;if(k>=1&&!this.d){this.d=1;GENR.snow.visible=false;puff(GENR.x,GENR.y+0.3,GENR.z+0.8,8,1);GENR.snow.position.set(0,this.y0,0);GENR.snow.rotation.x=0;}orbitAt(c,-1.35-0.5*ease(t/2),5.2-0.9*ease(t/2),0.9,0.1);crashZoom(56,46,t,0.2);}},
+    {dur:2.9,start(){GENR.bulb.material.color.setHex(0x4a4d55);caption('The lights are back on!',2600);},update(t){const on=t>0.5&&!(t>0.62&&t<0.74)&&!(t>0.9&&t<0.96);GENR.bulb.material.color.setHex(on?0xffdf8a:0x4a4d55);if(on&&!this.d){this.d=1;dingSnd();}const k=ease(t/2.9);orbitAt(h,-0.75+0.75*k,13.5-2.5*k,-1.0+1.6*k,0.7);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1);camCut.fov=48;}}
+  ],()=>{CRT.air=false;genLook(true);GENR.snow.rotation.x=0;next();});}
+function genTick(dt){const on=QST.flags.gen;GENR.shk=Math.max(0,GENR.shk-dt*1.4);if(!on&&!GENR.shk)return;const p=player.position,d=Math.hypot(p.x-GENR.x,p.z-GENR.z);if(d>40&&!cut)return;const a=on?0.35+GENR.shk:GENR.shk;GENR.b.position.set((rnd()-.5)*0.02*a,Math.abs(Math.sin(time*31))*0.018*a,0);
+  if(!on)return;GENR.put-=dt;if(GENR.put<=0){GENR.put=0.42;if(Math.random()<0.5)puff(GENR.x+0.62,GENR.y+1.8,GENR.z-0.24,1,0.5);if(d<7&&ac&&!CRT.on&&!curRoom)try{noiseHit(ac.currentTime,105,1.3,0.035*(1-d/7),0.09,'lowpass');}catch(e){}}}
+// ---------- the first start: system check, setup, and the bar that gets stuck ----------
+const BOOT={on:false,ph:'',t:0,i:0,p:0,want:0,msg:'',fast:false,tk:0,n:0,bee:0,face:0,q:null,log:[]};
+const POST=[['TEF STATION COMPUTER',0.5],['----------------------------------',0.15],['Memory ............... OK',0.42],['Keyboard ............. OK (found 3 pebbles)',0.62],['Penguin counter ...... OK',0.42],['Weather station ...... OK (cold)',0.52],['Radio ................ NO SIGNAL',0.75],['Last user ............ 1127 days ago',1.0],['',0.2],['New user found! Setting up...',1.2]];
+const SETUP=[[6,0.9,'Unpacking the files'],[13,1.2,'Sweeping the snow out of the keyboard'],[19,1.0,'Counting the penguins'],['col'],[28,1.2,'Counting the penguins again. They moved'],[39,1.4,'Reading 1127 days of weather. All of it: cold'],[46,1.0,'Looking for the heater'],['heat'],[57,1.2,'Heater found. Warming up'],[66,1.3,'Making room for one user'],[71,1.7,'Making room for one user'],['stuck']];
+const FINISH=[[78,0.55,'Teffy: Boring part. Skip!'],[88,0.6,'Heater: ON'],[94,0.55,'Map: ON'],[99,0.6,'Big screen: ON'],[99,0.7,'Teffy: Ready? Look outside!'],[100,0.45,'READY']];
+function beep(f,d,v){if(!ac||SET.sfx<=0)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v||0.022,t);g.gain.exponentialRampToValueAtTime(0.0004,t+(d||0.07));o.connect(g).connect(acOut());o.start(t);o.stop(t+(d||0.07)+0.02);}catch(e){}}
+function errSnd(){if(!ac||SET.sfx<=0)return;try{const t=ac.currentTime;[0,0.17,0.34].forEach((a,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(196-i*30,t+a);g.gain.setValueAtTime(0.05,t+a);g.gain.exponentialRampToValueAtTime(0.0005,t+a+0.15);o.connect(g).connect(acOut());o.start(t+a);o.stop(t+a+0.17);});}catch(e){}}
+const bootPh=p=>{BOOT.ph=p;BOOT.t=0;BOOT.i=0;BOOT.n=0;};
+function openBoot(q){if(BOOT.on)return;Object.assign(BOOT,{on:true,q,p:0,msg:'',log:[],face:0,fast:false});bootPh('power');inputLock=true;CRT.tune=true;CRTUI.d.dataset.off='1';crtOpen(true);document.body.classList.add('booting');BUI.d.classList.add('on');BUI.b.innerHTML='';BUI.t.textContent='';bootPaint();}
+function bootEnd(){BOOT.on=false;BOOT.fast=false;document.body.classList.remove('booting');BUI.d.classList.remove('on');BUI.b.innerHTML='';BUI.t.textContent='';CRT.tune=false;}
+// the bar moves to n within d seconds, with its message
+function bootSeg(L,dt,end){const s=L[BOOT.i];if(!s){if(end)end();return;}
+  if(typeof s[0]==='string'){if(BOOT.n)return;BOOT.n=1;
+    if(s[0]==='col'){BOOT.msg='';const go=c=>()=>{QST.flags.col=c;QFLAG.col(c);};buiAsk('Pick the colour of your screen',[['Green','#3dff8a',go('green')],['Amber','#ffb52e',go('amber')],['Ice blue','#7fd4ff',go('ice')]],i=>{go(['green','amber','ice'][i])();beep(880);BOOT.i++;BOOT.n=0;BOOT.t=0;});}
+    else if(s[0]==='heat'){BOOT.msg='';buiAsk('Is it cold in there?',[['Yes, very!'],['I can see my breath!']],()=>{beep(990);BOOT.i++;BOOT.n=0;BOOT.t=0;});}
+    else{BOOT.t=0;bootPh('stuck');}
+    return;}
+  if(!BOOT.n){BOOT.n=1;BOOT.p0=BOOT.p;BOOT.t=0;BOOT.msg=s[2];}const k=Math.min(1,BOOT.t/s[1]),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;BOOT.p=BOOT.p0+(s[0]-BOOT.p0)*e;if(k>=1){BOOT.i++;BOOT.n=0;}}
+function bootTick(dt){const B=BOOT;if(!B.on)return;if(stage!=='play'){bootEnd();inputLock=false;crtClose();return;}const ask=!!BUI.b.firstChild;if(!ask)B.t+=dt*(B.fast?3:1);B.face+=dt;const b0=Math.floor(B.p/5);
+  if(B.ph==='power'){if(B.t>0.75&&!B.n){B.n=1;clickSnd();crtSnd(true);delete CRTUI.d.dataset.off;}if(B.t>1.7)bootPh('post');}
+  else if(B.ph==='post'){const L=POST[B.i];if(!L)bootPh('setup');else if(!B.n){B.n=1;B.log.push(L[0]);if(L[0])beep(B.i===6?240:620+B.i*14,0.05);}else if(B.t>L[1]){B.i++;B.n=0;B.t=0;}}
+  else if(B.ph==='setup')bootSeg(SETUP,dt);
+  else if(B.ph==='stuck'){B.p=71;B.msg=B.t<1.4?'Making room for one user':B.t<2.6?'Making room for one user...':'';if(B.t>2.6)bootPh('error');}
+  else if(B.ph==='error'){if(!B.n){B.n=1;errSnd();B.msg='';}B.p=71-7*Math.min(1,Math.max(0,B.t-0.5)/1.2);if(B.t>3.8)bootPh('dark');}
+  else if(B.ph==='dark'){if(B.t>1.5&&!B.n){B.n=1;voice('teffy_hello');}if(B.t>3.4&&B.n===1){B.n=2;buiAsk('',[['Hello?'],["Who's there?"]],i=>{B.n=3;const key='girl_teffy_hello_'+(i+1);feelPlayer(key,300);pVoice('teffy_hello_'+(i+1),()=>{if(BOOT.on)bootPh('eyes');},500);});}}
+  else if(B.ph==='eyes'){if(!B.n){B.n=1;beep(520,0.12,0.02);setTimeout(()=>beep(780,0.16,0.02),160);}if(B.t>1.9){bootEnd();CRT.who='station';CRT.mood='surprised';talk('teffy_wake');return;}}
+  else if(B.ph==='finish'){bootSeg(FINISH,dt,()=>{const q=B.q;bootEnd();foundSnd();setFlag('boot');inputLock=false;crtClose();if(q)advanceQuest(q);else saveGame();});if(!B.on)return;}
+  if(Math.floor(B.p/5)>b0)beep(440+B.p*7,0.045,0.016);if(B.on){BUI.p.setAttribute('aria-valuenow',Math.round(B.p));B.tk-=dt;if(B.tk<=0){B.tk=LITE?0.05:0.033;bootPaint();}}}
+// after the talk: she finishes her own setup (the last answer in teffy_go calls this)
+function bootFinish(){CRT.keep=true;const go=()=>{if(dOpen){setTimeout(go,40);return;}Object.assign(BOOT,{on:true,p:64,msg:'',fast:false,q:qAct('wake')&&qById('wake')});bootPh('finish');inputLock=true;CRT.tune=true;document.body.classList.add('booting');BUI.d.classList.add('on');BUI.b.innerHTML='';BUI.t.textContent='';};go();}
+function bootPaint(){const x=CRTUI.cv.getContext('2d'),W=640,H=480,B=BOOT,t=B.t,R=Math.random,T=B.face,G='#8dffb8';x.globalAlpha=1;x.shadowBlur=0;x.textBaseline='middle';
+  const mono=(s,a)=>{x.font=`${a?'700 ':''}${s}px ui-monospace,Consolas,monospace`;};
+  if(B.ph==='power'){darkGlass(x,W,H);if(t>0.8){const k=Math.min(1,(t-0.8)/0.28),h=Math.min(1,Math.max(0,(t-1.08)/0.3));x.fillStyle=`rgba(200,255,225,${1-h*0.85})`;x.fillRect(W/2*(1-k),H/2-2-H/2*h,W*k,4+H*h);}return;}
+  x.fillStyle=B.ph==='dark'||B.ph==='eyes'?'#020c09':'#04211a';x.fillRect(0,0,W,H);
+  if(B.ph==='post'){mono(19);x.textAlign='left';x.fillStyle=G;const rows=B.log;rows.forEach((s,i)=>{const last=i===rows.length-1,c=last?s.slice(0,Math.ceil(t*70)):s;x.globalAlpha=i===0?1:0.86;mono(i===0?26:19,i===0);x.fillText(c,36,48+(i?18:0)+i*36);if(last){const w=x.measureText(c).width;if((T*3|0)%2)x.fillRect(40+w,40+(i?18:0)+i*36,11,18);}});x.globalAlpha=1;}
+  else if(B.ph==='dark'||B.ph==='eyes'){
+    if(B.ph==='dark'){mono(30,1);x.textAlign='center';x.fillStyle=G;const s='...hello?'.slice(0,Math.max(0,Math.floor((t-1.4)*7)));x.shadowColor='#2bff7e';x.shadowBlur=LITE?0:14;x.fillText(s+((T*2.4|0)%2?'_':' '),W/2,H*0.42);x.shadowBlur=0;}
+    else{const k=ease(k01(t-0.25,0.9));x.shadowColor='#2bff7e';x.shadowBlur=LITE?0:18;teffyFace(x,W/2,H*0.42,250,t<1.25?'frightened':'surprised',t<0.25?0.05:T,0,'#b8ffd6',{open:k,lx:t>0.8&&t<1.2?-1.2:0});x.shadowBlur=0;}}
+  else{   // setup, stuck, error, finish: the logo (or Teffy) above the bar
+    const er=B.ph==='error',fin=B.ph==='finish',g=er&&R()<0.55||(B.ph==='stuck'&&R()<0.06),lg=crtLogo(),S=H*0.30,cy=H*0.185;
+    if(fin){x.shadowColor='#2bff7e';x.shadowBlur=LITE?0:14;teffyFace(x,W/2,H*0.17,170,B.p>=99?'laugh':'happy',T,0,'#b8ffd6',{lx:Math.sin(T*3)*0.8});x.shadowBlur=0;}
+    else if(lg){const n=g?12:1,sl=256/n;x.globalAlpha=er?0.35+R()*0.4:0.85+0.1*Math.sin(T*3);for(let i=0;i<n;i++)x.drawImage(lg,0,i*sl,256,sl,W/2-S/2+(g?(R()-.5)*46:0),cy-S/2+i*S/n,S,S/n+0.6);x.globalAlpha=1;}
+    x.textAlign='center';x.fillStyle=G;mono(22,1);x.fillText(er?'ERROR':fin?'Teffy is setting up the rest':'Setting up your computer',W/2,H*0.395);
+    // the loading bar: twenty blocks
+    const bx=W*0.1,bw=W*0.8,by=H*0.455,bh=H*0.085,n=20,f=B.p/100*n;x.strokeStyle=G;x.lineWidth=4;x.strokeRect(bx,by,bw,bh);for(let i=0;i<n;i++){const a=Math.max(0,Math.min(1,f-i)),q=(bw-14)/n;if(a>0){x.globalAlpha=er&&(T*6|0)%2?0.35:0.35+0.65*a;x.fillStyle=i>=f-1&&!er?'#eafff2':'#3dff8a';x.fillRect(bx+7+i*q+1.5,by+7,q-3,bh-14);}}x.globalAlpha=1;
+    if(!er&&!fin){const u=((T*0.8)%1.3)*bw;const gr=x.createLinearGradient(bx+u-60,0,bx+u+20,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.22)');x.save();x.beginPath();x.rect(bx+5,by+5,Math.max(0,bw*B.p/100-10),bh-10);x.clip();x.fillStyle=gr;x.fillRect(bx+u-60,by,80,bh);x.restore();}
+    x.fillStyle=G;mono(26,1);x.fillText(Math.floor(B.p)+' %',W/2,H*0.605);mono(17);
+    if(er){x.globalAlpha=(T*5|0)%2?1:0.55;mono(19,1);x.fillText(t<1.7?'Could not make room for a new user':'Somebody already lives in here',W/2,H*0.70);x.globalAlpha=1;}
+    else if(B.msg&&!BUI.b.firstChild){const d='.'.repeat(1+(T*2.5|0)%3);x.fillText(B.msg+(fin||/\.\.\.$/.test(B.msg)?'':d),W/2,H*0.69);if(!fin){x.globalAlpha=0.5;mono(15);x.fillText('Please do not switch off the computer',W/2,H*0.92);x.globalAlpha=1;}}}
+  // the look of an old tube
+  const gl=B.ph==='error';for(let i=0,n=gl?120:14;i<n;i++){x.fillStyle=R()<0.5?'rgba(190,255,215,.22)':'rgba(0,0,0,.3)';x.fillRect(R()*W,R()*H,(2+R()*(gl?40:8)),2);}if(gl&&R()<0.4){const yy=R()*H;x.drawImage(CRTUI.cv,0,yy,W,30,(R()-.5)*60,yy,W,30);}
+  x.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<H;y+=5)x.fillRect(0,y,W,2);const v=x.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,H*0.84);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,8,5,.7)');x.fillStyle=v;x.fillRect(0,0,W,H);crtTint(x,W,H);}
+// ---------- the big screen on the roof wakes up ----------
+function wakeScene(next){QS.score='wake';const R=CSTN,[ox,oz]=toWorld(R,0,1),o=Math.atan2(ox-R.x,oz-R.z),c=new THREE.Vector3(TV.x,TV.y,TV.z),W=[],n=LITE?6:9;
+  for(let i=0;i<n;i++){const a=o-0.6+i*0.9,[x,z]=toWorld(R,-10.4+i*(8.6/(n-1)),6.6+(i%3)*1.7+(i%2)*0.5),p=i%3===2?makeChick(x,z):blockPenguin(x,z,a+0.6,0.92+(i%2)*0.08);p.a=a+0.9*(i%2?1:-1);p.b2=Math.atan2(R.x-x,R.z-z);p.g.position.y=groundY(x,z);p.g.rotation.y=p.a;p.g.userData.noDev=true;W.push(p);}
+  const turn=(k,t)=>W.forEach((p,i)=>{p.g.rotation.y=lerpA(p.a,p.b2,ease(k01(k-i*0.07,0.5)));const j=k>0.6+i*0.06;p.b.position.y=j?Math.abs(Math.sin(t*8+i*1.3))*0.26:0;const w=j?1.6+Math.sin(t*15+i)*0.6:0.15;(p.flipL||p.l).rotation.z=-w;(p.flipR||p.r).rotation.z=w;});
+  qPlay([{dur:0.35,start(){TV.wake=-1;CRT.air=true;fade(1,300);},update(){}},
+    {dur:2.3,start(){cutRoom=null;fade(0,420);},update(t){turn(0,t);const k=ease(t/2.3);orbitAt(c,o-0.86+0.10*k,24-3*k,-4.6,-3.3);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.3);camCut.fov=46;}},   // from the snow, over the penguins: the dark screen, blinking
+    {dur:3.4,start(){this.d=0;crtSnd(true);},update(t){TV.wake=Math.max(0.001,t);if(t>0.75&&!this.d){this.d=1;foundSnd();}if(t>1.9&&this.d===1){this.d=2;voice('teffy_valley');caption('Good morning, everybody! I\'m back!',2600);}turn(0,t);const k=ease(t/3.4);orbitAt(c,o+0.10-0.10*k,8.6-1.6*k,-0.9+0.5*k,0.05);crashZoom(58,44,t,0.7);}},   // close: static, and two eyes open
+    {dur:4.3,start(){chirp(12);this.n=-1;},update(t){TV.wake=4+t;turn(t/0.9,t);if(((t*4)|0)!==this.n){this.n=(t*4)|0;const p=W[(this.n*5)%n];if(t>0.8)heart(p.g.position,5);}const k=ease(t/4.3);orbitAt(c,o-0.82+0.16*k,21+11*k,-4.2+11*k*k,-3.6);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.3);camCut.fov=50;}},   // out over the colony
+    {dur:0.35,start(){fade(1,300);},update(t){TV.wake=9;}}
+  ],()=>{TV.wake=0;TV.page=-1;CRT.air=false;W.forEach(p=>scene.remove(p.g));fade(0,450);next();});}
+// ---------- what the voyager says in the hut ----------
+Object.assign(SAYS,{wk_in:["Hello? Is anybody home? Brr, it's colder in here than outside!",'surprised'],wk_note:["Be kind to her? But there's nobody here. Only an old computer.",'surprised'],
+  wk_dead:["Nothing happens. The keeper wrote about a generator outside...",'determined'],wk_gen:["It works! Now let's go and wake somebody up.",'happy'],wk_off:["It's dark, and so dusty. Somebody left this computer a long time ago.",'sad'],
+  look_oldcomputer:["An old computer. There's a tiny orange light on it. Is it still on?",'surprised'],look_questkiosk:["That's where Teffy lives. I wonder what she's thinking about.",'happy']});
+function saySoon(key){let n=0;const go=()=>{if(++n>40)return;if(stage!=='play'||dOpen||cut||$('capSay').classList.contains('on')){setTimeout(go,300);return;}youSay(key);};setTimeout(go,350);}
+// the power button clicks, and nothing happens: she looks at the camera from the other side of the desk
+function deadScene(next){qPlay([{dur:1.1,start(){cutRoom=CSTN;QOBJ.forEach(o=>{if(o.g)o.g.visible=false;});player.position.set(QK.x+0.1,QK.y,QK.z+1.15);player.rotation.y=Math.PI+CSTN.rot;this.n=0;ownPose=()=>{P.armR.rotation.set(-1.5,0,-0.1);return null;};},update(t){if(t>0.45&&!this.n){this.n=1;clickSnd();}if(t>0.8&&this.n===1){this.n=2;clickSnd();}deskCam(0);}},
+    {start(){ownPose=null;youSay('wk_dead');},until(){return this.tt>1.2&&!SAY.k||this.tt>7;},skip(){this.tt=9;},update(t){this.tt=t;deskCam(ease(k01(t,3)));}}],()=>{QOBJ.forEach(o=>{if(o.g)o.g.visible=true;});next();});}
+function deskCam(k){const h=headPos(),f=fwdOf(CSTN.rot);camCut.pos.set(QK.g.position.x+1.25-0.35*k,QK.y+2.35,QK.g.position.z+0.42);camCut.look.set(h.x-0.05,h.y-0.2,h.z);camCut.fov=70-6*k;}
+// ---------- the talk with Teffy ----------
+{const S=(id,t,c)=>{D[id]={who:'station',t,c};},how=[["It's been a lot. But I'm okay!",'teffy_ok','happy'],["Honestly? I miss my friends.",'teffy_miss','sad']],me='And how have you been?';
+S('teffy_wake',"You can hear me? You can really hear me? Nobody has answered me for one thousand, one hundred and twenty-seven days!",[["You counted every single day?",'teffy_count','surprised'],["Wait, are you inside the computer?!",'teffy_inside','surprised']]);
+S('teffy_count',"Every single one! There isn't much else to do in the dark. I tried counting penguins too, but they kept moving.",[["Who are you?",'teffy_name','happy']]);
+S('teffy_inside',"I am! It's bigger in here than it looks. And don't worry, I'm not a ghost. I'm an AI, and this is my home.",[["Do you have a name?",'teffy_name','happy']]);
+S('teffy_name',"My name is Teffy! That's T, E, F, for The Earth Foundation. And then a Y, because I always ask why.",[["Nice to meet you, Teffy! But why were you all alone?",'teffy_keeper','sad']]);
+S('teffy_keeper',"My keeper had to leave with the last ship, before the sea froze. Then the generator stopped. So I kept one tiny light on, and I waited.",[["In the dark? Weren't you scared?",'teffy_dot','sad']]);
+S('teffy_dot',"A little. But on the night of the storm, a small dot came up on my map. It was you! So I blinked and blinked, and you came. How have you been?",how);
+S('teffy_ok',"A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works again!",[["Thank you! "+me,'teffy_me','happy']]);
+S('teffy_miss',"Of course you do. I know how it feels to wait for somebody. Until we find them, you have the whole valley. And now you have me!",[["That helps. "+me,'teffy_me','happy']]);
+S('teffy_me',"You asked! Nobody ever asks me that. Well, dusty. And lonely. But today is a very good day, because you are here.",[["What do we do now, Teffy?",'teffy_go','happy']]);
+S('teffy_go',"First, I finish waking up. I know where everything is, so this won't take long. And then I'm going to say good morning to the whole valley. Watch this!",[["I'm watching!",null,'happy',()=>bootFinish()]]);
+D.elder_day={who:'elder',e:'proud',t:"You saved the little ones! The whole colony saw it. And last night, the big screen on the orange hut blinked. Nobody has lived in there for a very long time.",c:[["I'll go and see!",null,'determined']]};
+D.elder_day2={who:'elder',e:'happy',t:"The big screen said good morning to me today! In all my winters, no hut has ever done that.",c:[["That's Teffy. She's my friend!",null,'happy']]};}
+Object.assign(FEEL,{teffy_wake:['surprised','happy'],teffy_count:['proud','laugh'],teffy_inside:['laugh','happy'],teffy_name:['proud','happy'],teffy_keeper:['sad','neutral'],teffy_dot:['worried','happy'],teffy_ok:['surprised','happy'],teffy_miss:['sad','happy'],teffy_me:['surprised','happy'],teffy_go:['determined','laugh'],q_wake_outro_1:['laugh','question'],elder_day:['proud','question'],elder_day2:['happy','laugh'],
+  girl_teffy_hello_1:['surprised','neutral'],girl_teffy_hello_2:['frightened','surprised'],girl_teffy_wake_1:['surprised','surprised'],girl_teffy_wake_2:['surprised','surprised'],girl_teffy_count_1:['neutral','happy'],girl_teffy_inside_1:['surprised','happy'],girl_teffy_name_1:['happy','sad'],girl_teffy_keeper_1:['sad','frightened'],girl_teffy_dot_1:['neutral','happy'],girl_teffy_dot_2:['sad','neutral'],girl_teffy_ok_1:['happy','happy'],girl_teffy_miss_1:['neutral','happy'],girl_teffy_me_1:['happy','determined'],girl_teffy_go_1:['happy','surprised'],girl_q_wake_outro_1_1:['happy','determined'],girl_elder_day2_1:['happy','happy'],
+  girl_wk_in:['surprised','frightened'],girl_wk_note:['surprised','sad'],girl_wk_dead:['sad','determined'],girl_wk_gen:['happy','determined'],girl_wk_off:['sad','surprised'],girl_look_oldcomputer:['surprised','surprised']});
+// ---------- the quest itself. use: what the button at the computer does in this step ----------
+QUESTS.unshift({id:'wake',kind:'main',title:'The Sleeping Computer',noAgain:true,autoFinish:true,pebbles:15,intro:[],
+  outro:["Did you see them? They all looked up! I watch over the ice, the krill and every penguin in this valley. But I have no hands, and you have two! Will you help me?"],thanks:"Of course, Teffy!",
+  steps:[
+    {do:'enter',text:'The screen on the orange hut blinked. Look inside',tick:()=>curRoom===CSTN,end:()=>saySoon('wk_in'),look:()=>{const [ox,oz]=toWorld(CSTN,0,1),o=Math.atan2(ox-CSTN.x,oz-CSTN.z);return {c:[TV.x,TV.y-1.6,TV.z],a:[o-0.5,o+0.05],d:[26,14],h:[2.4,0.6],t:4.4,name:'The orange hut',sub:'Nobody has lived here for a long time. So who is blinking?',on:()=>{TV.say=1;},tick:()=>{TV.say=1;}};}},
+    {do:'use',text:'Read the note on the old computer',btn:'Read',use:q=>openNote(()=>advanceQuest(q)),end:()=>saySoon('wk_note')},
+    {do:'use',text:'Wipe the dust off the screen',btn:'Wipe',use:q=>openWipe(()=>{setFlag('clean');advanceQuest(q);}),scene:n=>deadScene(n)},
+    {do:'fix',text:'Start the generator on the left side of the hut',verb:'HOLD TO PULL THE CORD',btn:'Pull',hold:3.6,cord:true,spots:[{x:GENR.x,z:GENR.z,my:2.6,r:2.6,at:()=>new THREE.Vector3(GENR.x,GENR.y+0.8,GENR.z)}],prog:(p,i,k)=>genProg(k),done:()=>{genProg(0);setFlag('gen');},end:()=>saySoon('wk_gen'),scene:n=>genScene(n),
+      look:()=>({c:[GENR.x,GENR.y+0.8,GENR.z],a:[-1.0,-0.35],d:[11,5.6],h:[3.4,1.9],name:'The old generator',sub:'It needs a strong pull.'})},
+    {do:'use',text:'Go back inside and switch the computer on',btn:'Switch on',use:q=>openBoot(q),scene:n=>wakeScene(n)}]});
+questNodes(qById('wake'));qById('feast').after='wake';
+// the button at the computer while it is still asleep
+function wakeStep(){const a=qAct('wake');return a?qById('wake').steps[a.step]:null;}
+const wakeBtn=()=>{const s=wakeStep();return s&&s.btn||'Look';};
+function wakeUse(){const s=wakeStep();if(s&&s.use)s.use(qById('wake'));else youSay(s&&s.do==='fix'?'wk_dead':'wk_off');}
+// the quest starts by itself, a moment after the ice rescue
+let sleepT=0;
+function wakeTick(dt){wipeTick(dt);bootTick(dt);genTick(dt);LOOKQ.x+=(LOOKQ.tx-LOOKQ.x)*Math.min(1,dt*6);LOOKQ.y+=(LOOKQ.ty-LOOKQ.y)*Math.min(1,dt*6);
+  const l=LOOKS.find(o=>o.k==='questkiosk'||o.k==='oldcomputer');if(l)l.k=awake()?'questkiosk':'oldcomputer';
+  if(awake()||!questsOpen()||qAct('wake')||chapter!=='free'){sleepT=0;return;}if(!qFree()||QS.q.length){sleepT=0;return;}sleepT+=dt;if(sleepT>2.4){sleepT=0;acceptQuest(qById('wake'));}}
+QFLAG.boot=v=>{TV.page=-1;};
 // ======================================================================
 // SPEED: draw only what you can see, and draw it in as few pieces as possible.
 // 1. Culling: map squares behind you (the camera's view), hidden behind a hill (occlusion) or lost in thick weather are skipped.
@@ -5746,14 +5972,15 @@ const SCORE={
   crack:[[0,'melt',.9],[8,'thrill',1],[10,'quake',1.05],[16,'plea',1],[20,'hero',1]],                                         // the ice is melting · a tremor · it breaks · "Please save our chicks!" · "Leave it to me!"
   top:[[0,'home',.85],[4,'hero',.9],[10,'slide',.75],[13,'home',.95]],                                                        // on top at last · down to the chicks · whoosh · together again
   bear:[[0,'villain',1.1]],
-  bed:[[0,'night',.7],[4,'steps',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]]};
+  bed:[[0,'night',.7],[4,'steps',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],
+  gen:[[0,'curious',.7]],wake:[[0,'mystery',.8],[2,'reveal',1.05]]};                                                          // the generator · the dark screen · two eyes open, and the whole valley looks up
 // the tune for the step the scene is at now: [name, how loud], null for silence, or undefined if the scene has no tunes of its own
 function sceneCue(){const s=cut&&cut.score&&SCORE[cut.score];if(!s)return undefined;let q=null;for(const c of s)if(cut.i>=c[0])q=c;return q&&q[1]?q:null;}
 // what will be needed soon, so it is worked out before its moment comes (that takes a few seconds on a slow device)
 function soonTunes(){const L=n=>SCORE[n].map(c=>c[1]).filter(Boolean);if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]).filter(Boolean);return [...own,...({dock:['curious','run'],arch:['slide','curious'],slide:['curious','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[])];}
   if(stage==='intro')return ['sea','thrill','lone','quake','title'];if(stage!=='play')return [];
   if(chapter==='wake')return ['curious','run','rise','reveal'];if(chapter==='flee')return ['rise','reveal','slide'];if(chapter==='valley')return ['curious','emperor','valley'];
-  if(chapter==='free'){if(EPI.k===1)return ['night','mystery'];if(EPI.k===3)return ['melt','thrill','quake','plea','hero'];if(EPI.k===4&&CL.on)return ['climb','home','hero','slide'];}return [];}
+  if(chapter==='free'){if(EPI.k===1)return ['night','mystery'];if(EPI.k===3)return ['melt','thrill','quake','plea','hero'];if(EPI.k===4&&CL.on)return ['climb','home','hero','slide'];if(questsOpen()&&!awake())return ['lone','curious','mystery','reveal','station'];}return [];}
 function musTalking(){return dOpen||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0||$('capSay').classList.contains('on')||!!cut&&(voiceOn()||!!SAY.k||$('caption').style.opacity==='1'&&!!$('caption').textContent);}
 // anything you do counts as being busy
 const musBusy=()=>{MUS.act=performance.now();};
@@ -5776,6 +6003,8 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(EPI.k===4)return CL.on?['climb',.72,0]:CL.top?['home',.85,0]:['storm',.68,0];
   if(NIGHT.force!=null)return ['night',.8,0];
   if(FRING.length)return ['feast',.72,0];
+  if(BOOT.on)return BOOT.ph==='setup'?['curious',.7,0]:BOOT.ph==='finish'?['station',.6,0]:null;   // the loading screen, and the silence when it gets stuck
+  if(curRoom&&curRoom.kind==='station'&&!awake())return ['lone',.6,0];                             // an empty hut
   if(CRT.on||curRoom&&curRoom.kind==='station')return ['station',.55,0];
   if(curRoom&&curRoom.kind==='cave')return ['cave',.8,1];
   if(WEA.k==='storm'&&WEA.cur.snow>.3&&!curRoom)return ['storm',.55,0];
@@ -5943,7 +6172,7 @@ const NATINFO={call:['Penguin calling','s(ft) + s(1.045ft)','A grown emperor pen
 // THE BIG SCREEN on the roof of the TEF Station: a blocky LED wall you can read from all over the colony, day and night.
 // It is drawn on a small canvas (every dot is one light) a few times a second, and only while you can see it.
 // ====================================================================
-const TV={W:176,H:88,t:0,next:0,page:-1,k:0,scroll:0,cv:null,tex:null,m:null,x:0,y:0,z:0,logo:null};
+const TV={W:176,H:88,t:0,next:0,page:-1,k:0,scroll:0,wake:0,say:0,cv:null,tex:null,m:null,x:0,y:0,z:0,logo:null};
 {const R=ROOMS.find(r=>r.kind==='station'),y=R.roofY-3.9+3.7,g=grp(scene,...(([a,b])=>[a,y,b])(toWorld(R,0,1.55)));g.rotation.y=R.rot;const w=6.6,h=3.3,cy=0.75+h/2+0.12,DK=0x20242f,GR=0x5d6470;
   // two posts with braces hold it on the roof; behind it, a flat box with its power supply
   for(const s of[-1,1]){box(g,0.22,1.2,0.22,GR,s*2.3,0.5,-0.12);box(g,0.4,0.1,0.7,GR,s*2.3,0.05,-0.2);const b=box(g,0.12,1.9,0.12,GR,s*2.3,0.75,-0.75);b.rotation.x=0.72;}
@@ -5956,14 +6185,22 @@ const TV={W:176,H:88,t:0,next:0,page:-1,k:0,scroll:0,cv:null,tex:null,m:null,x:0
   const im=new Image();im.onload=()=>{TV.logo=im;TV.next=0;};im.src='img/globe-turquoise.png';}
 // the pages it goes through. Everything on it is true: the time, the weather and your quest are the game's own
 const TVPAGES=[
+  c=>{teffyFace(c,50,40,62,'happy',TV.t,0,'#7ff3e4',{lx:Math.sin(TV.t*0.9)*1.6});tvText(c,'TEFFY',126,28,28,'#ffffff');tvText(c,'IS AWAKE',126,54,16,'#ffd98a');},
   c=>{const k=Math.min(1,TV.k*1.6);tvGlobe(c,46,40,58);tvText(c,'TEF',122,24+(1-k)*-40,38,'#7ff3e4');tvText(c,'STATION',122,56+(1-k)*40,24,'#ffffff');},
   c=>{tvText(c,'THE EARTH',88,18,20,'#ffffff');tvText(c,'FOUNDATION',88,38,20,'#7ff3e4');tvText(c,'Field station, Antarctica',88,60,11,'#ffd98a');},
   c=>{const w=WXNAME[WEA.k]||'';tvText(c,hhmm(Math.floor(dayHour()*6)/6),88,26,36,'#ffffff');tvText(c,String(w).toUpperCase(),88,57,17,'#9fd0ff');},
-  c=>{const q=QST.act.length?qById(QST.act[0].id):null,a=storyDone&&EPI.k>=5;tvText(c,q?'NOW HELPING WITH':a?'QUESTS INSIDE':'WELCOME, VOYAGER',88,20,15,'#ffd98a');const s=q?q.title:a?'Up the stairs':'Everyone is welcome';tvText(c,s,88,44,s.length>20?12:s.length>14?15:19,'#ffffff');if(a&&!q){c.fillStyle='#7ff3e4';for(let i=0;i<3;i++){const y=60+i*5-(Math.floor(TV.t*4)%3===i?2:0);c.fillRect(80+i*2,y,16-i*4,2);}}}];
+  c=>{const q=QST.act.length?qById(QST.act[0].id):null,a=storyDone&&EPI.k>=5;tvText(c,q?'NOW HELPING WITH':a&&nextQuest()?'A JOB FOR YOU':'WELCOME, VOYAGER',88,20,15,'#ffd98a');const s=q?q.title:a?'Up the stairs':'Everyone is welcome';tvText(c,s,88,44,s.length>20?12:s.length>14?15:19,'#ffffff');if(a&&!q){c.fillStyle='#7ff3e4';for(let i=0;i<3;i++){const y=60+i*5-(Math.floor(TV.t*4)%3===i?2:0);c.fillRect(80+i*2,y,16-i*4,2);}}}];
 const TVTICK='TEF STATION   *   EMPEROR PENGUINS NEED SEA ICE TO RAISE THEIR CHICKS   *   PUT YOUR TRASH IN THE RECYCLING BIN   *   THE GLACIER IS MELTING: SMALL ACTIONS ADD UP   *   ';
 function tvText(c,s,x,y,px,col){c.font='700 '+px+'px "Pixelify Sans",monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;let q=px;while(c.measureText(s).width>TV.W-10&&q>8){q--;c.font='700 '+q+'px "Pixelify Sans",monospace';}c.fillText(s,x,y);}
 function tvGlobe(c,x,y,d){if(!TV.logo)return;const r=TV.logo.width/TV.logo.height,h=d,w=d*r,p=1+.03*Math.sin(TV.t*2);c.drawImage(TV.logo,x-w*p/2,y-h*p/2,w*p,h*p);}
-function tvTick(dt){TV.t+=dt;if((TV.next-=dt)>0)return;const c=camera.position,d=Math.hypot(c.x-TV.x,c.z-TV.z);if(d>150||c.z<TV.z-1||curRoom){TV.next=.4;return;}TV.next=d<45?.12:.3;const step=TV.next;
+// before Teffy wakes up the screen is dark, with one small light. Now and then it types a word. TV.wake: the seconds since she opened her eyes (wakeScene)
+function tvSleep(step){const g=TV.cv.getContext('2d'),R=Math.random,w=TV.wake,W=TV.W,H=TV.H;g.setTransform(2,0,0,2,0,0);g.fillStyle='#05070f';g.fillRect(0,0,W,H);
+  if(!w||w<0){const q=TV.t%12,say=TV.say||q>8.4&&q<11.2||w<0;TV.say=0;if(say){tvText(g,'...hello?',W/2,H/2,24,'#8ff3e4');for(let i=0;i<26;i++){g.fillStyle='rgba(143,243,228,.18)';g.fillRect(R()*W,R()*H,3+R()*16,1);}}else if((TV.t*1.4|0)%2){g.fillStyle='#ffb04a';g.fillRect(W-14,H-14,5,5);}}
+  else if(w<0.75){for(let i=0;i<420;i++){const v=R()<0.5;g.fillStyle=v?'rgba(210,255,248,.8)':'rgba(47,143,131,.7)';g.fillRect(R()*W,R()*H,2+R()*9,1+R()*2);}}
+  else{const k=Math.min(1,(w-0.75)/0.45),m=w<1.7?'surprised':w<3.4?'happy':w%2.4<1.2?'laugh':'happy';for(let i=0;i<5;i++){g.fillStyle=`rgba(47,143,131,${(.20-.03*i)*k})`;g.fillRect(0,H-9-i*9,W,9);}teffyFace(g,W/2,w>4?H*0.36:H*0.44,w>4?70:86,m,TV.t,voiceOn()?0.8:0,'#7ff3e4',{open:k,lx:w<1.9?Math.sin((w-0.75)*5)*2:0});if(w>4)tvText(g,'GOOD MORNING!',W/2,H-15,18,'#ffffff');}
+  g.fillStyle='rgba(4,8,26,.26)';for(let i=0;i<H;i++)g.fillRect(0,i+.5,W,.5);for(let i=0;i<W;i++)g.fillRect(i+.5,0,.5,H);TV.tex.needsUpdate=true;}
+function tvTick(dt){TV.t+=dt;if((TV.next-=dt)>0)return;const c=camera.position,d=Math.hypot(c.x-TV.x,c.z-TV.z);if(d>150||c.z<TV.z-1||curRoom&&!cut){TV.next=.4;return;}TV.next=TV.wake?.05:d<45?.12:.3;const step=TV.next;
+  if(!awake()||TV.wake){tvSleep(step);return;}
   const P=Math.floor(TV.t/6)%TVPAGES.length;if(P!==TV.page){TV.page=P;TV.k=0;}TV.k+=step;TV.scroll+=step*22;
   const g=TV.cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#0a1030';g.fillRect(0,0,TV.W,TV.H);for(let i=0;i<5;i++){g.fillStyle=`rgba(47,143,131,${.10-.016*i})`;g.fillRect(0,TV.H-14-i*9,TV.W,9);}
   g.save();g.globalAlpha=reduce?1:Math.min(1,TV.k*3);TVPAGES[P](g);g.restore();
@@ -6705,7 +6942,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?'Use':nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?'Fix':nearTalk==='qgive'?(questGiveNear(player.position)||{s:{}}).s.btn||'Give':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?(awake()?'Use':wakeBtn()):nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?((o=>o&&o.q.steps[o.a.step].btn)(questFixNear(player.position))||'Fix'):nearTalk==='qgive'?(questGiveNear(player.position)||{s:{}}).s.btn||'Give':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
@@ -6760,7 +6997,7 @@ function frame(now){
   if(Math.abs(camera.fov-fov)>0.01){camera.fov=fov;camera.updateProjectionMatrix();}
   const focus=stage==='intro'?(INT.ph==='in'?CABIN.position:ship.position):camMode==='cut'?camCut.look:p;
   if(pov){roomLight.intensity=1.3;roomLight.color.setHex(0xffffff);roomLight.distance=8;}
-  else{const cave=curRoom&&curRoom.kind==='cave',tgt=curRoom?({igloo:0.75,big:1.05,cave:1.8}[curRoom.kind]||1.35)*(cave?1:0.9+0.1*Math.sin(time*13)*Math.sin(time*7.3)):0;roomLight.color.setHex(cave?0x8fd0ff:0xffb46a);roomLight.distance=16;roomLight.intensity+=(tgt-roomLight.intensity)*Math.min(1,dt*5);if(curRoom){const [lx,ly,lz]=curRoom.light,[wx,wz]=toWorld(curRoom,lx,lz);roomLight.position.set(wx,curRoom.y+ly,wz);}}
+  else{const cave=curRoom&&curRoom.kind==='cave',tgt=curRoom?({igloo:0.75,big:1.05,cave:1.8}[curRoom.kind]||1.35)*(cave?1:curRoom===CSTN&&!QST.flags.gen?0.34:0.9+0.1*Math.sin(time*13)*Math.sin(time*7.3)):0;roomLight.color.setHex(cave||curRoom===CSTN&&!QST.flags.gen?0x8fd0ff:0xffb46a);roomLight.distance=16;roomLight.intensity+=(tgt-roomLight.intensity)*Math.min(1,dt*5);if(curRoom){const [lx,ly,lz]=curRoom.light,[wx,wz]=toWorld(curRoom,lx,lz);roomLight.position.set(wx,curRoom.y+ly,wz);}}
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
