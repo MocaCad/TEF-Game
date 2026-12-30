@@ -117,19 +117,19 @@ const WHO={
 const CLIPS=[
  {
   "id": "01",
-  "title": "The ship at sunset",
+  "title": "The ship at sea",
   "scene": "Prologue: aboard the Earth Voyager",
   "num": "1",
-  "dur": 7,
+  "dur": 4,
   "who": [
    "ship"
   ],
   "talk": "",
-  "place": "The Southern Ocean at sunset: orange sky, dark calm water, white icebergs.",
+  "place": "The Southern Ocean on a clear day: blue sky, deep blue water, white icebergs.",
   "beats": [
    {
     "a": 0.0,
-    "z": 7.42,
+    "z": 4.33,
     "text": "The white cruise ship glides past icebergs while the camera slowly rises along its side.",
     "n": 1
    }
@@ -150,7 +150,7 @@ const CLIPS=[
    "friends"
   ],
   "talk": "captain",
-  "place": "A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
+  "place": "A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
   "beats": [
    {
     "a": 0.0,
@@ -175,7 +175,7 @@ const CLIPS=[
    "friends"
   ],
   "talk": "captain",
-  "place": "A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
+  "place": "A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
   "beats": [
    {
     "a": 0.0,
@@ -199,7 +199,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "captain",
-  "place": "A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows. The globe stands in front on the right.",
+  "place": "A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows. The globe stands in front on the right.",
   "beats": [
    {
     "a": 0.0,
@@ -224,7 +224,7 @@ const CLIPS=[
    "friends"
   ],
   "talk": "captain",
-  "place": "A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
+  "place": "A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.",
   "beats": [
    {
     "a": 0.0,
@@ -259,7 +259,7 @@ const CLIPS=[
    },
    {
     "a": 5.29,
-    "z": 11.38,
+    "z": 11.42,
     "text": "Over the voyagers' shoulders. The captain tips his cap and waves goodbye; everybody cheers. Then the ship bumps the dock and the whole room shakes.",
     "n": 7
    }
@@ -307,13 +307,13 @@ const CLIPS=[
   "beats": [
    {
     "a": 0.0,
-    "z": 3.17,
+    "z": 3.12,
     "text": "Very close on the voyager's face: annoyed, not amused at all. Sudden fast zoom in, then the camera whips to the side.",
     "n": 2
    },
    {
-    "a": 3.17,
-    "z": 7.79,
+    "a": 3.12,
+    "z": 7.75,
     "text": "A huge blizzard, a white wall of snow as high as the hills, rolls over the ice ridge toward the pier. The four friends point at it and panic. The horizon tilts.",
     "n": 3
    }
@@ -405,7 +405,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "Grey daylight and light snow between old shipwrecks.",
+  "place": "Clear cold daylight on white snow, between old shipwrecks.",
   "beats": [
    {
     "a": 0.0,
@@ -434,7 +434,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "A dark ice tunnel with long icicles. Golden morning light burns at the far end.",
+  "place": "A dark ice tunnel with long icicles. Bright daylight at the far end.",
   "beats": [
    {
     "a": 0.0,
@@ -464,7 +464,7 @@ const CLIPS=[
    "penguin"
   ],
   "talk": "",
-  "place": "Golden early morning. A vast snowy valley between blue glaciers, with igloos, small wooden houses, lanterns and thousands of penguins.",
+  "place": "A clear bright day. A vast snowy valley between blue glaciers, with igloos, small wooden houses, lanterns and thousands of penguins.",
   "beats": [
    {
     "a": 0.0,
@@ -487,19 +487,19 @@ const CLIPS=[
    "penguin"
   ],
   "talk": "",
-  "place": "A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.",
+  "place": "A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.",
   "beats": [
    {
     "a": 0.0,
     "z": 5.58,
     "text": "Slow flight to the right over a huge tight huddle of dark blue penguins, shoulder to shoulder.",
-    "n": 5
+    "n": 4
    },
    {
     "a": 5.58,
-    "z": 11.0,
+    "z": 10.96,
     "text": "Slow flight along the edge of the ice. One penguin after the other dives into the dark blue water.",
-    "n": 6
+    "n": 5
    }
   ],
   "sounds": "murmuring penguins, wind, splashes",
@@ -517,19 +517,19 @@ const CLIPS=[
    "penguin"
   ],
   "talk": "",
-  "place": "A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.",
+  "place": "A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.",
   "beats": [
    {
     "a": 0.0,
     "z": 5.42,
-    "text": "Half a circle round a group of small grey chicks, coming closer. A few grown-up penguins keep watch.",
-    "n": 7
+    "text": "Slow flight to the right past a group of small grey chicks. A few grown-up penguins keep watch.",
+    "n": 6
    },
    {
     "a": 5.42,
     "z": 11.21,
     "text": "High slow flight over the penguin town: igloos, market stalls with striped roofs, paths and lanterns.",
-    "n": 8
+    "n": 7
    }
   ],
   "sounds": "chirping chicks, a busy small market, wind",
@@ -538,24 +538,24 @@ const CLIPS=[
  },
  {
   "id": "16",
-  "title": "The flight",
+  "title": "The whole valley",
   "scene": "Into the light",
   "num": "4",
-  "dur": 8,
+  "dur": 6,
   "who": [
    "penguin"
   ],
   "talk": "",
-  "place": "A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.",
+  "place": "A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.",
   "beats": [
    {
     "a": 0.0,
-    "z": 8.0,
-    "text": "One long fast flight without a cut, like a racing drone: down an icy path between ice walls, low through the market street, over the huddle of penguins, who look up. Then up toward the glacier.",
-    "n": 9
+    "z": 5.79,
+    "text": "From very high above, one slow calm glide to the right over the whole valley: the town, the paths, the pond and the glaciers all round it. Nothing hurries.",
+    "n": 8
    }
   ],
-  "sounds": "rushing wind, chirps flying past",
+  "sounds": "soft high wind, thousands of penguins far below",
   "best": true,
   "screen": false
  },
@@ -740,7 +740,7 @@ const CLIPS=[
   "title": "Someone is watching",
   "scene": "Someone is watching",
   "num": "7",
-  "dur": 7,
+  "dur": 6,
   "who": [
    "voyager",
    "bird"
@@ -750,13 +750,13 @@ const CLIPS=[
   "beats": [
    {
     "a": 0.0,
-    "z": 3.96,
+    "z": 3.38,
     "text": "Inside the cabin: the voyager sleeps in bed under a blue quilt. The camera moves slowly closer.",
     "n": 1
    },
    {
-    "a": 3.96,
-    "z": 6.79,
+    "a": 3.38,
+    "z": 6.21,
     "text": "Outside, from behind a dark bird on a wooden pole. First the small lit cabin far away is sharp, then the bird in front.",
     "n": 2
    }
@@ -840,7 +840,7 @@ const CLIPS=[
   "title": "The Elder waves",
   "scene": "The Elder waves",
   "num": "8",
-  "dur": 12,
+  "dur": 11,
   "who": [
    "elder",
    "voyager"
@@ -850,19 +850,19 @@ const CLIPS=[
   "beats": [
    {
     "a": 0.0,
-    "z": 2.62,
+    "z": 2.33,
     "text": "Wide side view: the voyager on the left waves. The Elder on the right notices him and turns round.",
     "n": 1
    },
    {
-    "a": 2.62,
-    "z": 5.25,
+    "a": 2.33,
+    "z": 4.96,
     "text": "Over the voyager's shoulder: the Elder hops and waves back with one flipper.",
     "n": 2
    },
    {
-    "a": 5.25,
-    "z": 11.54,
+    "a": 4.96,
+    "z": 11.25,
     "text": "Close on the voyager's face. He nods to himself and gets a brave little smile. He talks to himself.",
     "n": 3
    }
@@ -883,17 +883,17 @@ const CLIPS=[
    "chick"
   ],
   "talk": "penguin mother",
-  "place": "A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.",
+  "place": "A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.",
   "beats": [
    {
     "a": 0.0,
-    "z": 2.96,
+    "z": 2.54,
     "text": "Over the voyager's shoulder: he waves to two penguin parents, they turn and wave back. Far behind them the two chicks play on the ice.",
     "n": 1
    },
    {
-    "a": 2.96,
-    "z": 9.0,
+    "a": 2.54,
+    "z": 8.58,
     "text": "Side view, sliding slowly: the penguin mother on the left talks to the voyager on the right.",
     "n": 2
    }
@@ -912,7 +912,7 @@ const CLIPS=[
    "mother"
   ],
   "talk": "penguin father",
-  "place": "A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.",
+  "place": "A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.",
   "beats": [
    {
     "a": 0.0,
@@ -933,7 +933,7 @@ const CLIPS=[
   "dur": 9,
   "who": [],
   "talk": "",
-  "place": "A giant blue glacier wall at the end of a wide icy bay. Evening light: pink and purple sky.",
+  "place": "A giant blue glacier wall at the end of a wide icy bay. A clear bright morning, blue sky.",
   "beats": [
    {
     "a": 0.0,
@@ -954,7 +954,7 @@ const CLIPS=[
   "dur": 9,
   "who": [],
   "talk": "",
-  "place": "Seen from above: a dark icy bay in evening light with a big white sheet of sea ice, blue puddles and a dark crack.",
+  "place": "Seen from above: a dark blue icy bay on a clear bright morning with a big white sheet of sea ice, blue puddles and a dark crack.",
   "beats": [
    {
     "a": 0.0,
@@ -979,7 +979,7 @@ const CLIPS=[
    "chick"
   ],
   "talk": "",
-  "place": "A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.",
+  "place": "A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.",
   "beats": [
    {
     "a": 0.0,
@@ -1009,7 +1009,7 @@ const CLIPS=[
    "mother"
   ],
   "talk": "",
-  "place": "A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.",
+  "place": "A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.",
   "beats": [
    {
     "a": 0.0,
@@ -1036,7 +1036,7 @@ const CLIPS=[
   "dur": 6,
   "who": [],
   "talk": "",
-  "place": "A wide icy bay under a huge blue glacier. Evening light: pink and purple sky. An icicle as tall as a tower hangs from the glacier.",
+  "place": "A wide icy bay under a huge blue glacier. A clear bright morning, blue sky. An icicle as tall as a tower hangs from the glacier.",
   "beats": [
    {
     "a": 0.0,
@@ -1066,7 +1066,7 @@ const CLIPS=[
    "mother"
   ],
   "talk": "",
-  "place": "A wide icy bay in evening light: pink and purple sky. A huge fallen wall of bright blue ice lies across it. Ice dust hangs in the air.",
+  "place": "A wide icy bay on a clear bright morning under a blue sky. A huge fallen wall of bright blue ice lies across it. Ice dust hangs in the air.",
   "beats": [
    {
     "a": 0.0,
@@ -1096,7 +1096,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "penguin mother",
-  "place": "The shore of an icy bay in evening light: pink and purple sky. A huge fallen wall of bright blue ice behind.",
+  "place": "The shore of an icy bay on a clear bright morning under a blue sky. A huge fallen wall of bright blue ice behind.",
   "beats": [
    {
     "a": 0.0,
@@ -1120,7 +1120,7 @@ const CLIPS=[
    "penguin"
   ],
   "talk": "",
-  "place": "The shore of an icy bay in evening light: pink and purple sky. Black water between the shore and a high wall of bright blue ice.",
+  "place": "The shore of an icy bay on a clear bright morning under a blue sky. Black water between the shore and a high wall of bright blue ice.",
   "beats": [
    {
     "a": 0.0,
@@ -1149,7 +1149,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "On a high fallen wall of bright blue ice across an icy bay. Evening light: pink and purple sky with soft green southern lights.",
+  "place": "On a high fallen wall of bright blue ice across an icy bay. A clear bright morning, blue sky.",
   "beats": [
    {
     "a": 0.0,
@@ -1179,7 +1179,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "White sea ice behind a high wall of bright blue ice, at the foot of a glacier. Evening light: pink and purple sky.",
+  "place": "White sea ice behind a high wall of bright blue ice, at the foot of a glacier. A clear bright morning, blue sky.",
   "beats": [
    {
     "a": 0.0,
@@ -1209,7 +1209,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "White sea ice behind a high wall of bright blue ice, at the foot of a glacier. Evening light: pink and purple sky.",
+  "place": "White sea ice behind a high wall of bright blue ice, at the foot of a glacier. A clear bright morning, blue sky.",
   "beats": [
    {
     "a": 0.0,
@@ -1240,7 +1240,7 @@ const CLIPS=[
    "voyager"
   ],
   "talk": "",
-  "place": "The shore of an icy bay in evening light: pink and purple sky. A high wall of bright blue ice stands in dark water.",
+  "place": "The shore of an icy bay on a clear bright morning under a blue sky. A high wall of bright blue ice stands in dark water.",
   "beats": [
    {
     "a": 0.0,
@@ -1278,7 +1278,7 @@ const CLIPS=[
    "penguin"
   ],
   "talk": "",
-  "place": "The snowy shore of an icy bay in evening light: pink and purple sky with soft green southern lights. A high wall of bright blue ice behind.",
+  "place": "The snowy shore of an icy bay on a clear bright morning under a blue sky. A high wall of bright blue ice behind.",
   "beats": [
    {
     "a": 0.0,
@@ -1308,22 +1308,22 @@ const CLIPS=[
   "title": "The shadow",
   "scene": "The shadow",
   "num": "11",
-  "dur": 9,
+  "dur": 8,
   "who": [
    "bear"
   ],
   "talk": "",
-  "place": "Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.",
+  "place": "Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.",
   "beats": [
    {
     "a": 0.0,
-    "z": 6.0,
+    "z": 5.33,
     "text": "Low between barrels and planks: a huge dark bear with glowing red eyes walks past us, slow and heavy, one paw after the other. More bears with red eyes wait behind him.",
     "n": 1
    },
    {
-    "a": 6.0,
-    "z": 9.12,
+    "a": 5.33,
+    "z": 8.46,
     "text": "From the ground up at his face, closer and closer. His jaw opens: he speaks in a deep growl.",
     "n": 2
    }
@@ -1343,7 +1343,7 @@ const CLIPS=[
    "bird"
   ],
   "talk": "",
-  "place": "Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.",
+  "place": "Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.",
   "beats": [
    {
     "a": 0.0,
@@ -1372,7 +1372,7 @@ const CLIPS=[
    "bear"
   ],
   "talk": "",
-  "place": "Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.",
+  "place": "Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.",
   "beats": [
    {
     "a": 0.0,
@@ -1519,7 +1519,7 @@ const CLIPS=[
    "emperor"
   ],
   "talk": "",
-  "place": "Bright day turning to a clear dark blue evening in the penguin town.",
+  "place": "Bright day in the penguin town.",
   "beats": [
    {
     "a": 0.0,

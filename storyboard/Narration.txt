@@ -8,36 +8,36 @@ Created by MocaCad
 
 ==============================================================================
 SCENE 1   PROLOGUE: ABOARD THE EARTH VOYAGER
-Sunset, at sea. The cruise ship Earth Voyager in the Southern Ocean, then the captain's wooden cabin.
+Day, at sea. The cruise ship Earth Voyager in the Southern Ocean, then the captain's wooden cabin.
 ==============================================================================
 
 The captain welcomes five young voyagers and tells them where they are going. He is funny and warm, and never quite sure about anything ("Probably").
 
-1.1  The ship at sunset   (0:00.0 to 0:07.4)
-     (After the card "They sailed to THE END OF THE WORLD", the white ship glides past icebergs in orange light.)
+1.1  The ship at sea   (0:00.0 to 0:04.2)
+     (The white ship glides past icebergs under a clear blue sky.)
      ON SCREEN: The Earth Voyager, somewhere in the Southern Ocean...
 
-1.2  "Ahoy, voyagers!"   (0:07.5 to 0:16.8)
+1.2  "Ahoy, voyagers!"   (0:04.3 to 0:13.7)
      (The captain tips his hat, then waves. The cabin rolls gently from side to side.)
      THE CAPTAIN: [cheerful] [boastful] Ahoy, voyagers! Welcome aboard the Earth Voyager. I'm your captain: best sailor on the seven seas, and the only one who remembered snacks.
 
-1.3  The Earth Foundation   (0:16.8 to 0:31.3)
+1.3  The Earth Foundation   (0:13.7 to 0:28.2)
      (He waves them closer. The voyagers cheer and jump.)
      THE CAPTAIN: [proud] [warm] This voyage is backed by The Earth Foundation: people who help young voyagers like you bring good change to the world. And Antarctica is only our first stop. We're sailing all around the globe, helping wherever we're needed!
 
-1.4  The coldest place on Earth   (0:31.3 to 0:40.8)
+1.4  The coldest place on Earth   (0:28.2 to 0:37.6)
      (He points. The voyager looks shocked at the number.)
      THE CAPTAIN: [dramatic] [amused] First stop: Antarctica, the coldest place on Earth. A research station there once measured -89.2 °C. Bring a jacket. Actually, bring three.
 
-1.5  Tough little birds   (0:40.8 to 0:50.0)
+1.5  Tough little birds   (0:37.6 to 0:46.8)
      (The voyager listens with big, amazed eyes. The captain gives a thumbs up and winks.)
      THE CAPTAIN: [amazed] [fond] And yet it's packed with life! Emperor penguins raise their chicks right through the dark winter, out on the sea ice. Tough little birds.
 
-1.6  The dock is here   (0:50.0 to 0:56.0)
+1.6  The dock is here   (0:46.8 to 0:52.8)
      (He waves them over. The voyagers point at the window.)
      THE CAPTAIN: [excited] [sheepish] And here's the dock! Everybody off. I'll swing back to pick you up later. Probably.
 
-1.7  "Off you hop, then!"   (0:56.0 to 1:02.9)
+1.7  "Off you hop, then!"   (0:52.8 to 0:59.8)
      (Hat tip, big wave. Everybody cheers. On "Hold on!" the ship bumps the dock: the cabin shakes and the picture fades to black.)
      THE CAPTAIN: [playful] [caring] Off you hop, then! Stay warm, stick together, and don't pet anything with teeth!
 
@@ -47,7 +47,7 @@ SCENE 2   THE DOCK: LEFT BEHIND
 Day, then a blizzard. A wooden pier on the coast of Antarctica, old shipwrecks, a red hut far away.
 ==============================================================================
 
-The ship leaves. A white wall of snow rolls in. The other voyagers run for the hut and nobody waits for him. It ends with the film's title.
+The ship leaves. A white wall of snow rolls in. The other voyagers run for the hut and nobody waits for him.
 
 2.1  Goodbye   (0:00.0 to 0:05.4)
      (The captain tips his hat, waves and winks. Behind him the ship starts to pull away.)
@@ -70,22 +70,19 @@ The ship leaves. A white wall of snow rolls in. The other voyagers run for the h
 2.6  Swallowed   (0:19.0 to 0:21.8)
      (Far away the white wall swallows the friends one by one, and then the hut.)
 
-2.7  All alone   (0:21.8 to 0:23.4)
+2.7  All alone   (0:21.8 to 0:23.3)
      (The ground shakes under him. He is the only one left.)
 
-2.8  He falls   (0:23.4 to 0:25.1)
+2.8  He falls   (0:23.3 to 0:25.0)
      (He trips and falls flat on his face on the pier.)
 
-2.9  The world rolls over   (0:25.1 to 0:27.8)
+2.9  The world rolls over   (0:25.0 to 0:27.7)
      (The snow cloud swallows him. Fade to black.)
-
-2.10  Title card   (0:27.8 to 0:32.6)
-     (EARTH VOYAGERS, and under it: CHAPTER ONE · ANTARCTICA)
 
 
 ==============================================================================
 SCENE 3   WAKING UP
-Grey daylight, light snow. The snow, between the wrecks.
+Day. The snow, between the wrecks.
 ==============================================================================
 
 He opens his eyes. Two chicks are looking at him. They get scared and run. From here the player walks.
@@ -99,7 +96,7 @@ He opens his eyes. Two chicks are looking at him. They get scared and run. From 
 
 ==============================================================================
 SCENE 4   INTO THE LIGHT
-Early morning, golden light. A dark ice tunnel, then the Valley of Emperors.
+Day. A dark ice tunnel, then the Valley of Emperors.
 ==============================================================================
 
 The big reveal. He walks out of a dark tunnel into the light and sees that nobody is alone here.
@@ -113,27 +110,24 @@ The big reveal. He walks out of a dark tunnel into the light and sees that nobod
 4.3  The Valley of Emperors   (0:09.8 to 0:14.9)
      (A whole valley opens below him: glaciers, a town, thousands of penguins. On screen: "The Valley of Emperors · Antarctica, winter breeding grounds".)
 
-4.4  Story card   (0:14.9 to 0:17.7)
-     ("They were NOT ALONE")
-
-4.5  The fathers   (0:17.7 to 0:23.3)
+4.4  The fathers   (0:14.9 to 0:20.6)
      (Hundreds of fathers stand in one big huddle.)
      ON SCREEN: The fathers huddle together. Each one balances an egg on his feet.
 
-4.6  The mothers   (0:23.3 to 0:28.8)
+4.5  The mothers   (0:20.6 to 0:26.0)
      (Mothers dive into the dark blue water.)
      ON SCREEN: The mothers dive at the ice edge to catch fish.
 
-4.7  The crèche   (0:28.8 to 0:34.2)
+4.6  The crèche   (0:26.0 to 0:31.4)
      (Grey chicks wait together. A few adults keep watch.)
      ON SCREEN: The chicks wait together in a crèche while a few adults keep watch.
 
-4.8  The town   (0:34.2 to 0:40.0)
+4.7  The town   (0:31.4 to 0:37.2)
      (Igloos, market stalls, roads and lanterns.)
      ON SCREEN: And look: they have built a whole town. Homes, a market, and roads between them.
 
-4.9  The flight   (0:40.0 to 0:48.1)
-     (Penguins look up as we fly past.)
+4.8  The whole valley   (0:37.2 to 0:43.1)
+     (The town, the pond, the paths and the glaciers all round it. A calm end.)
 
 
 ==============================================================================
@@ -255,7 +249,7 @@ A small, quiet moment: they trust him now.
 
 ==============================================================================
 SCENE 9   THE ICEQUAKE
-Late light: a pink and purple sky with southern lights over the glacier. The big blue bay under the glacier.
+Morning, clear and bright. The big blue bay under the glacier.
 ==============================================================================
 
 The biggest scene of the chapter. A chat about the melting ice turns into the thing itself: the ice breaks, a giant icicle falls, and the two chicks are cut off from their parents.
@@ -324,7 +318,7 @@ The biggest scene of the chapter. A chat about the melting ice turns into the th
 
 ==============================================================================
 SCENE 10   ON TOP OF THE ICE
-The same strange evening light. The top of the fallen icicle, the far side, and the shore.
+The same morning. The top of the fallen icicle, the far side, and the shore.
 ==============================================================================
 
 He made it up. He brings the chicks back, and a family is together again.
@@ -372,7 +366,7 @@ He made it up. He brings the chicks back, and a family is together again.
 
 ==============================================================================
 SCENE 11   THE SHADOW
-Night. The plateau, by the junk from the wrecks.
+Late dusk, cold blue light. The plateau, by the junk from the wrecks.
 ==============================================================================
 
 The villain. Straight after the happiest moment: someone in this land hates humans.
@@ -405,7 +399,7 @@ Day. The orange hut on stilts at the edge of the colony.
 
 The first main quest after the rescue. The hut has been empty for years, but its big screen blinks.
 
-12a.1  The orange hut   (0:00.4 to 0:06.2)
+12a.1  The orange hut   (0:00.0 to 0:05.3)
      (The dark screen on the roof types one word: "...hello?" Title on screen: "The Sleeping Computer".)
 
 
@@ -423,6 +417,7 @@ He has read the note of the last keeper ("be kind to her") and wiped the dust of
 
 12b.1  Click. Click.   (0:00.0 to 0:00.9)
      (He presses the power button. Nothing.)
+     THE VOYAGER: [nervous] [shivering] Hello? Is anybody home? Brr, it's colder in here than outside!
 
 12b.2  An idea   (0:00.9 to 0:05.8)
      (He remembers the generator from the note.)
@@ -460,10 +455,10 @@ The computer starts for the first time in 1127 days. The loading bar gets stuck,
 12d.1  Switched on   (0:00.0 to 0:01.5)
      (Black glass. A click. A white line opens into a picture.)
 
-12d.2  System check   (0:01.5 to 0:07.9)
+12d.2  System check   (0:01.5 to 0:07.8)
      (Green lines type themselves: memory, keyboard ("found 3 pebbles"), penguin counter, weather, "Radio: NO SIGNAL", "Last user: 1127 days ago".)
 
-12d.3  The loading bar   (0:07.9 to 0:24.2)
+12d.3  The loading bar   (0:07.8 to 0:24.1)
      (The TEF globe, and a bar of twenty blocks. The messages under it are silly. It asks which colour the screen should be, and if it is cold in here.)
      ON SCREEN: Setting up your computer
      THE COMPUTER (LETTERS ON THE SCREEN): Pick the colour of your screen
@@ -474,22 +469,22 @@ The computer starts for the first time in 1127 days. The loading bar gets stuck,
      THE VOYAGER:  Yes, very!
      THE VOYAGER (or):  I can see my breath!
 
-12d.4  Stuck at 71 %   (0:24.2 to 0:26.9)
+12d.4  Stuck at 71 %   (0:24.1 to 0:26.8)
      ("Making room for one user..." The bar does not move any more.)
 
-12d.5  ERROR   (0:26.9 to 0:30.8)
+12d.5  ERROR   (0:26.8 to 0:30.6)
      (The bar goes backwards. "Could not make room for a new user." Then: "Somebody already lives in here.")
 
-12d.6  "...hello?"   (0:30.8 to 0:36.7)
+12d.6  "...hello?"   (0:30.6 to 0:36.5)
      (One word types itself, letter by letter.)
      TEFFY: [scared] [hopeful] ...Hello?
      THE VOYAGER: [surprised] [careful] Hello?
      THE VOYAGER (or): [frightened] [curious] Who's there?
 
-12d.7  Two eyes   (0:36.7 to 0:38.5)
+12d.7  Two eyes   (0:36.5 to 0:38.3)
      (Two eyes open, first a little, then wide. They look left, then at us.)
 
-12d.8  The talk   (0:38.5 to 1:50.2)
+12d.8  The talk   (0:38.3 to 1:50.1)
      (Teffy tells who she is and asks how he has been. Then he asks her, and nobody ever asks her that.)
      TEFFY: [amazed] [overjoyed] You can hear me? You can really hear me? Nobody has answered me for one thousand, one hundred and twenty-seven days!
      THE VOYAGER: [stunned] [impressed] You counted every single day?
@@ -510,25 +505,25 @@ The computer starts for the first time in 1127 days. The loading bar gets stuck,
      TEFFY: [determined] [excited] First, I finish waking up. I know where everything is, so this won't take long. And then I'm going to say good morning to the whole valley. Watch this!
      THE VOYAGER: [excited] [amazed] I'm watching!
 
-12d.9  "I know where everything is"   (1:50.2 to 1:54.5)
+12d.9  "I know where everything is"   (1:50.1 to 1:54.3)
      (Now she does the setup herself. The bar runs from 64 to 100 %. READY.)
 
-12d.10  The dark screen   (1:54.8 to 1:57.5)
+12d.10  The dark screen   (1:54.6 to 1:57.3)
      (Penguins stand about. Above them the dark screen says "...hello?")
 
-12d.11  She opens her eyes   (1:57.5 to 2:00.9)
+12d.11  She opens her eyes   (1:57.3 to 2:00.8)
      (Static. Then two huge eyes open over the colony. "Good morning, everybody! I'm back!")
      TEFFY: [joyful] [proud] Good morning, everybody! I'm back!
 
-12d.12  The whole valley looks up   (2:00.9 to 2:05.7)
+12d.12  The whole valley looks up   (2:00.8 to 2:05.5)
      (The penguins turn round, jump and wave. Hearts. The screen says GOOD MORNING!)
 
-12d.13  "Will you help me?"   (2:06.0 to 2:16.1)
+12d.13  "Will you help me?"   (2:05.8 to 2:15.9)
      (Teffy laughs. She has no hands, and he has two.)
      TEFFY: [laughing] [hopeful] Did you see them? They all looked up! I watch over the ice, the krill and every penguin in this valley. But I have no hands, and you have two! Will you help me?
      THE VOYAGER: [happy] [determined] Of course, Teffy!
 
-12d.14  Quest complete   (2:16.1 to 2:19.5)
+12d.14  Quest complete   (2:15.9 to 2:19.3)
      (A wooden sign on chains drops into the picture: QUEST COMPLETE.)
 
 

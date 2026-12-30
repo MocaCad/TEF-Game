@@ -8,16 +8,16 @@ Add in Higgsfield, Image:  Image 1 = LOOK start.jpg
 Redraw @Image 1 as one frame of a finished film. Keep the framing, the camera angle, the place, the number of people and where everybody stands exactly the same.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: a vast snowy valley between blue glaciers in golden early morning light, with igloos, small wooden houses, lanterns and thousands of penguins.
+Place: a vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.
 The kid in front, seen from behind, is one small boy with a big cube head, a blue hat with ear flaps, an orange jacket and a short green cape.
 
 No words, letters or symbols in the picture. 16:9.
 
 
 ======================================================================
-CLIP 01   The ship at sunset   (one of the 13 biggest moments)
+CLIP 01   The ship at sea   (one of the 13 biggest moments)
 Scene: Prologue: aboard the Earth Voyager
-Length: 7 s   Shape: 16:9
+Length: 4 s   Shape: 16:9
 Add in this order: Video 1 = clip_01.mp4, Image 1 = Ship angle.jpg, Image 2 = LOOK.jpg
 ======================================================================
 
@@ -27,7 +27,7 @@ Add in this order: Video 1 = clip_01.mp4, Image 1 = Ship angle.jpg, Image 2 = LO
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: The Southern Ocean at sunset: orange sky, dark calm water, white icebergs.
+Place: The Southern Ocean on a clear day: blue sky, deep blue water, white icebergs.
 
 One shot, no cuts: The white cruise ship glides past icebergs while the camera slowly rises along its side.
 
@@ -50,7 +50,7 @@ Add in this order: Video 1 = clip_02.mp4, Image 1 = Captain front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
+Place: A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
 
 One shot, no cuts: Seen over the voyagers' shoulders. The captain tips his cap, then waves and talks cheerfully. The room rolls gently with the waves.
 When the captain talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -74,7 +74,7 @@ Add in this order: Video 1 = clip_03.mp4, Image 1 = Captain front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
+Place: A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
 
 One shot, no cuts: The captain waves everybody closer and talks proudly. The voyagers cheer and hop.
 When the captain talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -97,7 +97,7 @@ Add in this order: Video 1 = clip_04.mp4, Image 1 = Captain front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows. The globe stands in front on the right.
+Place: A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows. The globe stands in front on the right.
 
 One shot, no cuts: The captain points at the globe and talks dramatically, with wide eyes.
 When the captain talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -121,7 +121,7 @@ Add in this order: Video 1 = clip_05.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A warm wooden captain's cabin at sunset: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
+Place: A warm wooden captain's cabin in warm daylight: a ship's wheel, a globe, a swinging lamp, sea outside the windows.
 
 One shot, no cuts: Seen past the captain's white cap: the voyager listens with big amazed eyes.
 When the captain talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -263,7 +263,7 @@ Add in this order: Video 1 = clip_11.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Grey daylight and light snow between old shipwrecks.
+Place: Clear cold daylight on white snow, between old shipwrecks.
 
 Shot 1 (0 to 5 s): Seen through the voyager's own eyes, lying on his back, blurry at first: two baby penguins with red hats lean over him, very close. They tilt their heads left and right.
 Shot 2 (5 to 8 s): From behind the voyager, who is dizzy and gets up from the snow: the two chicks jump back in fright and run away.
@@ -285,7 +285,7 @@ Add in this order: Video 1 = clip_12.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A dark ice tunnel with long icicles. Golden morning light burns at the far end.
+Place: A dark ice tunnel with long icicles. Bright daylight at the far end.
 
 Shot 1 (0 to 6 s): The camera sits low in the dark tunnel. The voyager walks toward us as a small dark shape with the bright light behind him.
 Shot 2 (6 to 10 s): Close on his face: white light floods the picture. He squeezes his eyes shut, opens them slowly, and his mouth falls open in wonder.
@@ -308,7 +308,7 @@ Add in this order: Video 1 = clip_13.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Golden early morning. A vast snowy valley between blue glaciers, with igloos, small wooden houses, lanterns and thousands of penguins.
+Place: A clear bright day. A vast snowy valley between blue glaciers, with igloos, small wooden houses, lanterns and thousands of penguins.
 
 One shot, no cuts: Over the voyager's shoulder. The camera rises and pulls back, and the whole valley opens up below him, huge and beautiful.
 
@@ -329,7 +329,7 @@ Add in this order: Video 1 = clip_14.mp4, Image 1 = Penguin front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.
+Place: A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.
 
 Shot 1 (0 to 5.5 s): Slow flight to the right over a huge tight huddle of dark blue penguins, shoulder to shoulder.
 Shot 2 (5.5 to 11 s): Slow flight along the edge of the ice. One penguin after the other dives into the dark blue water.
@@ -352,9 +352,9 @@ Add in this order: Video 1 = clip_15.mp4, Image 1 = Grey chick front.jpg, Image 
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.
+Place: A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.
 
-Shot 1 (0 to 5.5 s): Half a circle round a group of small grey chicks, coming closer. A few grown-up penguins keep watch.
+Shot 1 (0 to 5.5 s): Slow flight to the right past a group of small grey chicks. A few grown-up penguins keep watch.
 Shot 2 (5.5 to 11 s): High slow flight over the penguin town: igloos, market stalls with striped roofs, paths and lanterns.
 
 Sound: chirping chicks, a busy small market, wind. No music. No voices.
@@ -362,9 +362,9 @@ Signs stay blank. Everybody keeps the same size, clothes and colours the whole t
 
 
 ======================================================================
-CLIP 16   The flight   (one of the 13 biggest moments)
+CLIP 16   The whole valley   (one of the 13 biggest moments)
 Scene: Into the light
-Length: 8 s   Shape: 16:9
+Length: 6 s   Shape: 16:9
 Add in this order: Video 1 = clip_16.mp4, Image 1 = Penguin front.jpg, Image 2 = Penguin angle.jpg, Image 3 = LOOK.jpg
 ======================================================================
 
@@ -374,11 +374,11 @@ Add in this order: Video 1 = clip_16.mp4, Image 1 = Penguin front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A vast snowy valley between blue glaciers in soft golden morning light, with igloos, small wooden houses, lanterns and thousands of penguins.
+Place: A vast snowy valley between blue glaciers on a clear bright day, with igloos, small wooden houses, lanterns and thousands of penguins.
 
-One shot, no cuts: One long fast flight without a cut, like a racing drone: down an icy path between ice walls, low through the market street, over the huddle of penguins, who look up. Then up toward the glacier.
+One shot, no cuts: From very high above, one slow calm glide to the right over the whole valley: the town, the paths, the pond and the glaciers all round it. Nothing hurries.
 
-Sound: rushing wind, chirps flying past. No music. No voices.
+Sound: soft high wind, thousands of penguins far below. No music. No voices.
 Signs stay blank. Everybody keeps the same size, clothes and colours the whole time. No words, letters, subtitles, speech bubbles or symbols in the picture.
 
 
@@ -526,7 +526,7 @@ Signs stay blank. Everybody keeps the same size, clothes and colours the whole t
 ======================================================================
 CLIP 23   Someone is watching
 Scene: Someone is watching
-Length: 7 s   Shape: 16:9
+Length: 6 s   Shape: 16:9
 Add in this order: Video 1 = clip_23.mp4, Image 1 = Voyager boy front.jpg, Image 2 = Voyager boy side.jpg, Image 3 = Voyager boy back.jpg, Image 4 = Bird front.jpg, Image 5 = Bird side.jpg, Image 6 = LOOK.jpg
 ======================================================================
 
@@ -539,8 +539,8 @@ Do not use the plain background of the character pictures.
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
 Place: Night. A small wooden cabin with a warm lamp inside, deep blue snow outside.
 
-Shot 1 (0 to 4 s): Inside the cabin: the voyager sleeps in bed under a blue quilt. The camera moves slowly closer.
-Shot 2 (4 to 7 s): Outside, from behind a dark bird on a wooden pole. First the small lit cabin far away is sharp, then the bird in front.
+Shot 1 (0 to 3.5 s): Inside the cabin: the voyager sleeps in bed under a blue quilt. The camera moves slowly closer.
+Shot 2 (3.5 to 6 s): Outside, from behind a dark bird on a wooden pole. First the small lit cabin far away is sharp, then the bird in front.
 
 Sound: quiet breathing, night wind, an old wooden creak. No music. No voices.
 Signs stay blank. Everybody keeps the same size, clothes and colours the whole time. No words, letters, subtitles, speech bubbles or symbols in the picture.
@@ -595,7 +595,7 @@ Signs stay blank. Everybody keeps the same size, clothes and colours the whole t
 ======================================================================
 CLIP 26   The Elder waves
 Scene: The Elder waves
-Length: 12 s   Shape: 16:9
+Length: 11 s   Shape: 16:9
 Add in this order: Video 1 = clip_26.mp4, Image 1 = Elder front.jpg, Image 2 = Elder angle.jpg, Image 3 = Voyager boy front.jpg, Image 4 = Voyager boy side.jpg, Image 5 = Voyager boy back.jpg, Image 6 = LOOK.jpg
 ======================================================================
 
@@ -609,8 +609,8 @@ Look: High-end 3D animated film. Everybody and everything is still built from cu
 Place: A bright clear morning outside the cabin. White snow, blue ice cliffs.
 
 Shot 1 (0 to 2.5 s): Wide side view: the voyager on the left waves. The Elder on the right notices him and turns round.
-Shot 2 (2.5 to 5.5 s): Over the voyager's shoulder: the Elder hops and waves back with one flipper.
-Shot 3 (5.5 to 12 s): Close on the voyager's face. He nods to himself and gets a brave little smile. He talks to himself.
+Shot 2 (2.5 to 5 s): Over the voyager's shoulder: the Elder hops and waves back with one flipper.
+Shot 3 (5 to 11 s): Close on the voyager's face. He nods to himself and gets a brave little smile. He talks to himself.
 
 Sound: soft wind, one happy penguin call. No music. No voices.
 Signs stay blank. Everybody keeps the same size, clothes and colours the whole time. No words, letters, subtitles, speech bubbles or symbols in the picture.
@@ -631,10 +631,10 @@ Add in this order: Video 1 = clip_27.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.
+Place: A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.
 
-Shot 1 (0 to 3 s): Over the voyager's shoulder: he waves to two penguin parents, they turn and wave back. Far behind them the two chicks play on the ice.
-Shot 2 (3 to 9 s): Side view, sliding slowly: the penguin mother on the left talks to the voyager on the right.
+Shot 1 (0 to 2.5 s): Over the voyager's shoulder: he waves to two penguin parents, they turn and wave back. Far behind them the two chicks play on the ice.
+Shot 2 (2.5 to 9 s): Side view, sliding slowly: the penguin mother on the left talks to the voyager on the right.
 When the penguin mother talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
 
 Sound: dripping and running water, small waves, happy chirps far away. No music. No voices.
@@ -654,7 +654,7 @@ Add in this order: Video 1 = clip_28.mp4, Image 1 = Penguin front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.
+Place: A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.
 
 One shot, no cuts: Close on the two penguin parents. The father looks down at the ice under his feet and talks quietly.
 When the penguin father talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -674,7 +674,7 @@ Add in this order: Video 1 = clip_29.mp4, Image 1 = LOOK.jpg
 @Image 1 shows the finished look. Copy only its surfaces, light and colours, not its place or people.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A giant blue glacier wall at the end of a wide icy bay. Evening light: pink and purple sky.
+Place: A giant blue glacier wall at the end of a wide icy bay. A clear bright morning, blue sky.
 
 One shot, no cuts: The camera rises slowly from the water up the glacier wall. Waterfalls of meltwater pour off the ice.
 
@@ -693,7 +693,7 @@ Add in this order: Video 1 = clip_30.mp4, Image 1 = LOOK.jpg
 @Image 1 shows the finished look. Copy only its surfaces, light and colours, not its place or people.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Seen from above: a dark icy bay in evening light with a big white sheet of sea ice, blue puddles and a dark crack.
+Place: Seen from above: a dark blue icy bay on a clear bright morning with a big white sheet of sea ice, blue puddles and a dark crack.
 
 One shot, no cuts: The camera drifts slowly over the cracked ice sheet. Water glitters in the crack.
 
@@ -716,7 +716,7 @@ Add in this order: Video 1 = clip_31.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.
+Place: A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.
 
 Shot 1 (0 to 7.5 s): Side view of the voyager and the penguin parents. The ground trembles a little; they stop talking, look round and listen.
 Shot 2 (7.5 to 13 s): High and wide, tilting and shaking hard: the big sheet of ice breaks off with a crack and drifts away. The two chicks stand on the ice near the glacier.
@@ -739,7 +739,7 @@ Add in this order: Video 1 = clip_32.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay in evening light: pink and purple sky with soft green southern lights, a huge blue glacier, snowy shore.
+Place: A wide icy bay on a clear bright morning under a blue sky, a huge blue glacier, snowy shore.
 
 Shot 1 (0 to 5 s): Close, shaky, on the voyager's frightened face staring at the water.
 Shot 2 (5 to 7 s): The two penguin parents and the voyager look up past us, jump back, arms and flippers up. The background stretches. Then the camera whips up.
@@ -759,7 +759,7 @@ Add in this order: Video 1 = clip_33.mp4, Image 1 = LOOK.jpg
 @Image 1 shows the finished look. Copy only its surfaces, light and colours, not its place or people.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay under a huge blue glacier. Evening light: pink and purple sky. An icicle as tall as a tower hangs from the glacier.
+Place: A wide icy bay under a huge blue glacier. A clear bright morning, blue sky. An icicle as tall as a tower hangs from the glacier.
 
 Shot 1 (0 to 2.5 s): Cracks race down the giant icicle. Chips and snow rain down. It jolts: it is loose.
 Shot 2 (2.5 to 6 s): Wide from high up: it drops, its tip bursts on the ice, and it tips over, faster and faster, and crashes across the bay like a wall.
@@ -782,7 +782,7 @@ Add in this order: Video 1 = clip_34.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: A wide icy bay in evening light: pink and purple sky. A huge fallen wall of bright blue ice lies across it. Ice dust hangs in the air.
+Place: A wide icy bay on a clear bright morning under a blue sky. A huge fallen wall of bright blue ice lies across it. Ice dust hangs in the air.
 
 Shot 1 (0 to 2 s): The camera rises over the fallen wall of ice: on the far side two tiny chicks with red hats huddle together.
 Shot 2 (2 to 4 s): Very close and shaky at the water: the two penguin parents run up and down, flapping, calling for their chicks.
@@ -805,7 +805,7 @@ Add in this order: Video 1 = clip_35.mp4, Image 1 = Penguin front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: The shore of an icy bay in evening light: pink and purple sky. A huge fallen wall of bright blue ice behind.
+Place: The shore of an icy bay on a clear bright morning under a blue sky. A huge fallen wall of bright blue ice behind.
 
 One shot, no cuts: Over the voyager's shoulder: the two parents turn to him. Then closer and closer on the parents, who look straight at us and beg him for help.
 When the penguin mother talks, the mouth moves, but there is no voice. In the last second everybody keeps nearly still.
@@ -828,7 +828,7 @@ Add in this order: Video 1 = clip_36.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: The shore of an icy bay in evening light: pink and purple sky. Black water between the shore and a high wall of bright blue ice.
+Place: The shore of an icy bay on a clear bright morning under a blue sky. Black water between the shore and a high wall of bright blue ice.
 
 Shot 1 (0 to 3 s): Low, from behind a wooden crate with two ice axes on it: the voyager runs up and grabs both axes.
 Shot 2 (3 to 10 s): Side view: he runs, raises both axes over his head and jumps over the black water. In the middle of the jump time almost stops and the camera swings half round him. Then he drives both axes into the ice wall. Close on his brave face.
@@ -850,7 +850,7 @@ Add in this order: Video 1 = clip_37.mp4, Image 1 = Voyager boy front.jpg, Image
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: On a high fallen wall of bright blue ice across an icy bay. Evening light: pink and purple sky with soft green southern lights.
+Place: On a high fallen wall of bright blue ice across an icy bay. A clear bright morning, blue sky.
 
 Shot 1 (0 to 1 s): Wide side view: the voyager pulls himself over the edge.
 Shot 2 (1 to 5 s): Straight down from above, rising and slowly turning: he lies flat on his back on the ice, arms wide, out of breath.
@@ -873,7 +873,7 @@ Add in this order: Video 1 = clip_38.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: White sea ice behind a high wall of bright blue ice, at the foot of a glacier. Evening light: pink and purple sky.
+Place: White sea ice behind a high wall of bright blue ice, at the foot of a glacier. A clear bright morning, blue sky.
 
 Shot 1 (0 to 4 s): Sudden fast zoom onto the two chicks huddled together, looking up and squeaking.
 Shot 2 (4 to 7 s): Wide side view: the voyager climbs down the ice wall with his two axes and jumps the last bit.
@@ -896,7 +896,7 @@ Add in this order: Video 1 = clip_39.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: White sea ice behind a high wall of bright blue ice, at the foot of a glacier. Evening light: pink and purple sky.
+Place: White sea ice behind a high wall of bright blue ice, at the foot of a glacier. A clear bright morning, blue sky.
 
 Shot 1 (0 to 2.5 s): The voyager ties a rope round the two chicks. They look up at him.
 Shot 2 (2.5 to 6 s): Wide side view, rising with him: he climbs back up the ice wall with the two chicks hanging on the rope behind him.
@@ -920,7 +920,7 @@ Add in this order: Video 1 = clip_40.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: The shore of an icy bay in evening light: pink and purple sky. A high wall of bright blue ice stands in dark water.
+Place: The shore of an icy bay on a clear bright morning under a blue sky. A high wall of bright blue ice stands in dark water.
 
 Shot 1 (0 to 2 s): The two chicks slide down the wall of ice on their bellies and dive into the water.
 Shot 2 (2 to 4 s): Low by the water: they paddle across and hop out to their parents.
@@ -946,7 +946,7 @@ Add in this order: Video 1 = clip_41.mp4, Image 1 = Chick front.jpg, Image 2 = C
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: The snowy shore of an icy bay in evening light: pink and purple sky with soft green southern lights. A high wall of bright blue ice behind.
+Place: The snowy shore of an icy bay on a clear bright morning under a blue sky. A high wall of bright blue ice behind.
 
 Shot 1 (0 to 4 s): One slow circle round the family: the two parents fold their flippers round the two chicks.
 Shot 2 (4 to 7 s): Over the voyager's shoulder: the whole family looks at him, thankful.
@@ -959,7 +959,7 @@ Signs stay blank. Everybody keeps the same size, clothes and colours the whole t
 ======================================================================
 CLIP 42   The shadow   (one of the 13 biggest moments)
 Scene: The shadow
-Length: 9 s   Shape: 16:9
+Length: 8 s   Shape: 16:9
 Add in this order: Video 1 = clip_42.mp4, Image 1 = Bear front.jpg, Image 2 = Bear side.jpg, Image 3 = LOOK.jpg
 ======================================================================
 
@@ -969,10 +969,10 @@ Add in this order: Video 1 = clip_42.mp4, Image 1 = Bear front.jpg, Image 2 = Be
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.
+Place: Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.
 
-Shot 1 (0 to 6 s): Low between barrels and planks: a huge dark bear with glowing red eyes walks past us, slow and heavy, one paw after the other. More bears with red eyes wait behind him.
-Shot 2 (6 to 9 s): From the ground up at his face, closer and closer. His jaw opens: he speaks in a deep growl.
+Shot 1 (0 to 5.5 s): Low between barrels and planks: a huge dark bear with glowing red eyes walks past us, slow and heavy, one paw after the other. More bears with red eyes wait behind him.
+Shot 2 (5.5 to 8 s): From the ground up at his face, closer and closer. His jaw opens: he speaks in a deep growl.
 
 Sound: heavy slow steps in snow, deep breathing, wind. No music. No voices.
 Signs stay blank. Everybody keeps the same size, clothes and colours the whole time. No words, letters, subtitles, speech bubbles or symbols in the picture.
@@ -992,7 +992,7 @@ Add in this order: Video 1 = clip_43.mp4, Image 1 = Bear front.jpg, Image 2 = Be
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.
+Place: Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.
 
 Shot 1 (0 to 2 s): In front of the bear: the dark bird with yellow eyes glides in, flares its wings and lands on his shoulder.
 Shot 2 (2 to 5 s): Closer on both: the bird leans to the bear's ear and whispers.
@@ -1014,7 +1014,7 @@ Add in this order: Video 1 = clip_44.mp4, Image 1 = Bear front.jpg, Image 2 = Be
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Night at old shipwrecks: dark blue snow, broken planks, red barrels, torn ship sails.
+Place: Late dusk at old shipwrecks: cold blue light on the snow, broken planks, red barrels, torn ship sails.
 
 Shot 1 (0 to 6 s): Wide: the bear turns his back and walks to his soldiers, who turn their heads as he passes.
 Shot 2 (6 to 10 s): The camera rises slowly. The dark bears walk away in a line and disappear in the night.
@@ -1126,7 +1126,7 @@ Add in this order: Video 1 = clip_49.mp4, Image 1 = Penguin front.jpg, Image 2 =
 Do not use the plain background of the character pictures.
 
 Look: High-end 3D animated film. Everybody and everything is still built from cubes and straight blocks, with the same big cube heads and proportions as in the pictures, like finely made toys. Soft knitted wool, feathers and worn wood on the blocks, sparkling snow, light glowing through blue ice, soft shadows, breath in the cold air.
-Place: Bright day turning to a clear dark blue evening in the penguin town.
+Place: Bright day in the penguin town.
 
 Shot 1 (0 to 3.5 s): Straight down from above, slowly turning: penguins run in from every side and make a circle round the table.
 Shot 2 (3.5 to 7 s): From the ground looking up: the giant dark penguin king walks into the picture. The ground shakes with every step.

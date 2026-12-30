@@ -2,6 +2,8 @@
 
 Game, story and characters by MocaCad, made for The Earth Foundation (TEF) community. Use the name MocaCad in credits.
 
+Made from version 46 of the game (the original cutscenes: clear daylight, no title cards, one tune per scene). Clips made from an older copy of this pack do not fit the game any more.
+
 ## The job
 Turn the 55 rough game clips in `guide-videos/` into finished animated clips with whatever video tool is connected. Save each one as `finished/clip_XX.mp4`.
 
@@ -29,5 +31,5 @@ Tool builds film from code or 3D (Remotion, Blender, three.js): use the .glb mod
 - 16:9, 1080p for the finished clip, MP4 (H.264), the length from `prompts.json`
 - No words or letters in the picture, no music, no voices. The game adds those.
 - Everything is original. Do not add characters, music or designs from other games or films.
-- The title cards, the computer screen with Teffy's words and the moments when the player presses something stay in the game
+- The computer screen with Teffy's words and the moments when the player presses something stay in the game
 - This branch holds only the cutscene pack. Never merge it into the game.
