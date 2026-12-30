@@ -22,15 +22,16 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 132 |
+| The voyager (girl) | 156 |
 | The Captain | 7 |
 | The Great Emperor | 2 |
-| The Elder | 9 |
+| The Elder | 10 |
 | Fin | 5 |
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| TEF Station (the computer) | 14, already recorded |
+| Teffy, the AI in the TEF Station | 27, already recorded |
+| The last keeper (a note) | 1, already recorded |
 | TEF Headquarters (on the station radio) | 3, already recorded |
 | Penguin mother | 4 |
 | Penguin father | 3 |
@@ -59,7 +60,8 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 | `girl_final_1.mp3` | (answering: "The whole colony is talking about you. The pond is clean, th...") | [proud] [touched] Thank you, Elder! |
 | `girl_rest_1.mp3` | (answering: "Go rest in that cabin. (pointing at the cabin)") | [relieved] [tired] Great! I will rest in the cabin. Thanks, Elder! |
 | `girl_elder_morning_1.mp3` | (answering: "Good morning, young voyager! Did you sleep well? The little...") | [refreshed] [cheerful] I slept so well! Good morning, Elder! |
-| `girl_elder_day_1.mp3` | (answering: "You saved the little ones! The whole colony saw it. And the...") | [curious] [eager] I'll go and see! |
+| `girl_elder_day_1.mp3` | (answering: "...the big screen on the orange hut blinked. Nobody has lived in there...") | [curious] [eager] I'll go and see! |
+| `girl_elder_day2_1.mp3` | (answering: "The big screen said good morning to me today!...") | [amused] [proud] That's Teffy. She's my friend! |
 | `girl_melt1_1.mp3` | (answering: "Oh, hello! You're the voyager everyone is talking about. Our...") | [charmed] [happy] They look so happy out there! |
 | `girl_melt2_1.mp3` | (answering: "Enjoy it while it lasts. This ice isn't what it used to be.") | [puzzled] [concerned] What do you mean? |
 | `girl_melt3_1.mp3` | (answering: "Look at the glacier. It never used to drip like that. Now th...") | [shocked] [sad] The glacier is melting! |
@@ -94,60 +96,73 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 
 ## The TEF Station
 
-The old computer inside the TEF Station speaks as **TEF Station**. Its lines, and the ones from Headquarters, are already in this folder: a friendly woman's computer voice, made with Kokoro (an open text-to-speech model, Apache 2.0). If a friend wants to be the computer instead, upload a file with the same name and it takes the place of that line. Each quest's lines are named after the quest. When the radio is fixed, **TEF Headquarters** speaks over it. The voyager's answers follow the same rule as everywhere else: `girl_` plus the line's name plus the answer number. The "Go on..." button is silent.
+**Teffy** is the AI who lives in the old computer inside the TEF Station. Her lines, the note of the last keeper, and the ones from Headquarters are already in this folder. Teffy is a friendly woman's computer voice, made with Kokoro (an open text-to-speech model, Apache 2.0), and so are the others. If a friend wants to read one of them instead, upload a file with the same name and it takes the place of the old one.
 
 | File name | Who | Line |
 |---|---|---|
-| `station_hello.mp3` | TEF Station | [surprised] [warm] Oh! Hello there, voyager! I'm the computer of the TEF Station. I saw your little dot on my map on the night of the storm, and I hoped you would walk in one day. How have you been? |
-| `girl_station_hello_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
-| `girl_station_hello_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
-| `girl_station_hello_3.mp3` | Voyager | [startled] [amused] Wait, a computer that talks?! |
-| `station_hello_talk.mp3` | TEF Station | [amused] [caring] I do! Mostly to the penguins, and they never answer. So you are a very nice change. Now tell me, how have you been? |
-| `girl_station_hello_talk_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
-| `girl_station_hello_talk_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
-| `station_hello_ok.mp3` | TEF Station | [impressed] [caring] A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works! |
-| `girl_station_hello_ok_1.mp3` | Voyager | [touched] [curious] Thank you! And how have you been? |
-| `station_hello_miss.mp3` | TEF Station | [gentle] [hopeful] Of course you do. I miss the voices on my radio too, ever since the storm. Until we find them again, you have the whole valley. And you have me! |
-| `girl_station_hello_miss_1.mp3` | Voyager | [comforted] [curious] That helps. And how have you been? |
-| `station_hello_me.mp3` | TEF Station | [surprised] [happy] Nobody ever asks me that! A bit lonely, and my radio only plays snow. But today is a good day, because you are here. |
-| `girl_station_hello_me_1.mp3` | Voyager | [happy] [curious] What do you do in here? |
-| `station_hello_tef.mp3` | TEF Station | [proud] [friendly] I belong to The Earth Foundation, TEF for short. I watch over the ice, the krill and every penguin in this valley. And when somebody out there needs a hand, I look for a voyager. |
-| `girl_station_hello_tef_1.mp3` | Voyager | [surprised] [determined] You found one! (then, when the feast is next: Who needs help?) |
-| `station_hello_later.mp3` | TEF Station | [happy] [encouraging] Then I'm lucky! Right now, the penguins outside need you most. Help them first, and then come back and see me. (when you meet it before the ice rescue) |
-| `girl_station_hello_later_1.mp3` | Voyager | [cheerful] [determined] Will do! |
-| `station_hello_back.mp3` | TEF Station | [happy] [sorry] There you are, voyager! You help everybody in this valley, and I never even asked you. How have you been? (first visit in an older saved game) |
-| `girl_station_hello_back_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
-| `girl_station_hello_back_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
-| `station_locked.mp3` | TEF Station | [bright] [encouraging] TEF Station here! We heard there's a voyager in the valley. Help the penguins first, then come back and see us. |
-| `girl_station_locked_1.mp3` | Voyager | [eager] [polite] Will do! |
-| `station_wait.mp3` | TEF Station | [playful] [encouraging] You still have a job to finish, voyager. Your task board shows you the next step! |
+| `note_keeper.mp3` | The last keeper (the note on the computer) | [hurried] [kind] To whoever finds this. The sea is freezing, and the last ship leaves in ten minutes. I have to be on it, and I can't take her with me. So please, be kind to her. Her screen gets dusty. The generator is outside, on the left side of the hut, and it needs a strong pull. And be patient with the loading bar. She always wakes up slowly. The keeper of this station. P.S. She likes it when people ask how she is. |
+| `teffy_hello.mp3` | Teffy | [scared] [hopeful] ...Hello? |
+| `girl_teffy_hello_1.mp3` | Voyager | [surprised] [careful] Hello? |
+| `girl_teffy_hello_2.mp3` | Voyager | [frightened] [curious] Who's there? |
+| `teffy_wake.mp3` | Teffy | [amazed] [overjoyed] You can hear me? You can really hear me? Nobody has answered me for one thousand, one hundred and twenty-seven days! |
+| `girl_teffy_wake_1.mp3` | Voyager | [stunned] [impressed] You counted every single day? |
+| `girl_teffy_wake_2.mp3` | Voyager | [startled] [amazed] Wait, are you inside the computer?! |
+| `teffy_count.mp3` | Teffy | [proud] [playful] Every single one! There isn't much else to do in the dark. I tried counting penguins too, but they kept moving. |
+| `girl_teffy_count_1.mp3` | Voyager | [amused] [curious] Who are you? |
+| `teffy_inside.mp3` | Teffy | [laughing] [warm] I am! It's bigger in here than it looks. And don't worry, I'm not a ghost. I'm an AI, and this is my home. |
+| `girl_teffy_inside_1.mp3` | Voyager | [relieved] [curious] Do you have a name? |
+| `teffy_name.mp3` | Teffy | [proud] [cheeky] My name is Teffy! That's T, E, F, for The Earth Foundation. And then a Y, because I always ask why. |
+| `girl_teffy_name_1.mp3` | Voyager | [charmed] [concerned] Nice to meet you, Teffy! But why were you all alone? |
+| `teffy_keeper.mp3` | Teffy | [sad] [quiet] My keeper had to leave with the last ship, before the sea froze. Then the generator stopped. So I kept one tiny light on, and I waited. |
+| `girl_teffy_keeper_1.mp3` | Voyager | [moved] [worried] In the dark? Weren't you scared? |
+| `teffy_dot.mp3` | Teffy | [shy] [happy] A little. But on the night of the storm, a small dot came up on my map. It was you! So I blinked and blinked, and you came. How have you been? |
+| `girl_teffy_dot_1.mp3` | Voyager | [tired] [brave] It's been a lot. But I'm okay! |
+| `girl_teffy_dot_2.mp3` | Voyager | [quiet] [homesick] Honestly? I miss my friends. |
+| `teffy_ok.mp3` | Teffy | [impressed] [caring] A storm, a cliff and a valley full of strangers, and you say you're okay. That's brave. If it ever gets too much, come and sit with me. My heater works again! |
+| `girl_teffy_ok_1.mp3` | Voyager | [touched] [curious] Thank you! And how have you been? |
+| `teffy_miss.mp3` | Teffy | [gentle] [hopeful] Of course you do. I know how it feels to wait for somebody. Until we find them, you have the whole valley. And now you have me! |
+| `girl_teffy_miss_1.mp3` | Voyager | [comforted] [curious] That helps. And how have you been? |
+| `teffy_me.mp3` | Teffy | [surprised] [happy] You asked! Nobody ever asks me that. Well, dusty. And lonely. But today is a very good day, because you are here. |
+| `girl_teffy_me_1.mp3` | Voyager | [happy] [eager] What do we do now, Teffy? |
+| `teffy_go.mp3` | Teffy | [determined] [excited] First, I finish waking up. I know where everything is, so this won't take long. And then I'm going to say good morning to the whole valley. Watch this! |
+| `girl_teffy_go_1.mp3` | Voyager | [excited] [amazed] I'm watching! |
+| `teffy_valley.mp3` | Teffy (on the big screen) | [joyful] [proud] Good morning, everybody! I'm back! |
+| `q_wake_outro_1.mp3` | Teffy | [laughing] [hopeful] Did you see them? They all looked up! I watch over the ice, the krill and every penguin in this valley. But I have no hands, and you have two! Will you help me? |
+| `girl_q_wake_outro_1_1.mp3` | Voyager | [happy] [determined] Of course, Teffy! |
+| `station_wait.mp3` | Teffy | [playful] [encouraging] You still have a job to finish, voyager. Your task board shows you the next step! |
 | `girl_station_wait_1.mp3` | Voyager | [caught out] [determined] On it! |
-| `station_empty.mp3` | TEF Station | [proud] [friendly] Great work, voyager! New quests are on their way to the station. Check back soon. |
+| `station_empty.mp3` | Teffy | [proud] [friendly] Great work, voyager! New quests are on their way to the station. Check back soon. |
 | `girl_station_empty_1.mp3` | Voyager | [cheerful] [friendly] See you soon! |
 | `girl_station_empty_2.mp3` | Voyager | [happy] [determined] Can I do a job again? |
-| `station_again.mp3` | TEF Station | [delighted] [curious] Of course you can! There is always somebody in this valley who is happy to see you. Which one would you like to do again? |
-| `girl_look_questkiosk.mp3` | Voyager (tap line) | [curious] [eager] An old computer! And it's talking. I wonder what it needs help with. |
-| `q_feast_intro_1.mp3` | TEF Station | [impressed] [cheerful] TEF Station here! The whole valley is talking about how you saved those chicks. |
-| `q_feast_intro_2.mp3` | TEF Station | [excited] [hopeful] Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them? |
-| `q_feast_intro_3.mp3` | TEF Station | [helpful] [eager] Look for the bubbling fishing spots along the ice edge, and cast your rod there. |
+| `station_again.mp3` | Teffy | [delighted] [curious] Of course you can! There is always somebody in this valley who is happy to see you. Which one would you like to do again? |
+| `girl_look_oldcomputer.mp3` | Voyager (tap line, while it is still asleep) | [surprised] [curious] An old computer. There's a tiny orange light on it. Is it still on? |
+| `girl_look_questkiosk.mp3` | Voyager (tap line) | [fond] [curious] That's where Teffy lives. I wonder what she's thinking about. |
+| `girl_wk_in.mp3` | Voyager (walking into the dark hut) | [nervous] [shivering] Hello? Is anybody home? Brr, it's colder in here than outside! |
+| `girl_wk_note.mp3` | Voyager (after the keeper's note) | [puzzled] [curious] Be kind to her? But there's nobody here. Only an old computer. |
+| `girl_wk_dead.mp3` | Voyager (the power button does nothing) | [disappointed] [determined] Nothing happens. The keeper wrote about a generator outside... |
+| `girl_wk_gen.mp3` | Voyager (the generator runs) | [thrilled] [eager] It works! Now let's go and wake somebody up. |
+| `girl_wk_off.mp3` | Voyager (using the computer before its quest) | [sad] [curious] It's dark, and so dusty. Somebody left this computer a long time ago. |
+| `q_feast_intro_1.mp3` | Teffy | [excited] [cheerful] Our first job together! The whole valley is talking about how you saved those chicks. |
+| `q_feast_intro_2.mp3` | Teffy | [excited] [hopeful] Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them? |
+| `q_feast_intro_3.mp3` | Teffy | [helpful] [eager] Look for the bubbling fishing spots along the ice edge, and cast your rod there. |
 | `girl_q_feast_intro_3_1.mp3` | Voyager | [excited] [determined] I'll do it! |
 | `girl_q_feast_intro_3_2.mp3` | Voyager | [apologetic] [tired] Not now |
-| `q_feast_outro_1.mp3` | TEF Station | [delighted] [grateful] That's a feast fit for an Emperor! Thank you, voyager. |
-| `q_feast_outro_2.mp3` | TEF Station | [curious] [serious] Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all. |
+| `q_feast_outro_1.mp3` | Teffy | [delighted] [grateful] That's a feast fit for an Emperor! Thank you, voyager. |
+| `q_feast_outro_2.mp3` | Teffy | [curious] [serious] Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all. |
 | `girl_q_feast_outro_2_1.mp3` | Voyager | [amazed] [grateful] Thanks! |
-| `q_fixes_intro_1.mp3` | TEF Station | [busy] [concerned] TEF Station again. Some penguins have sent us requests! The chicks' slide has a flat buoy, a few igloos have holes, two fishers are hungry, and some chicks have wandered off. |
-| `q_fixes_intro_2.mp3` | TEF Station | [polite] [hopeful] Could you help them out? |
+| `q_fixes_intro_1.mp3` | Teffy | [cheerful] [concerned] Mail for us! Some penguins have sent requests. The chicks' slide has a flat buoy, a few igloos have holes, two fishers are hungry, and some chicks have wandered off. |
+| `q_fixes_intro_2.mp3` | Teffy | [polite] [hopeful] Could you help them out? |
 | `girl_q_fixes_intro_2_1.mp3` | Voyager | [caring] [determined] I'll do it! |
 | `girl_q_fixes_intro_2_2.mp3` | Voyager | [apologetic] [hesitant] Not now |
 | `girl_q_fixes_intro_2_3.mp3` | Voyager | [polite] [hopeful] Can I do an old job again? |
-| `q_fixes_outro_1.mp3` | TEF Station | [proud] [joyful] Every penguin on our list is smiling. You're a natural, voyager! |
+| `q_fixes_outro_1.mp3` | Teffy | [proud] [joyful] Every penguin on our list is smiling. You're a natural, voyager! |
 | `girl_q_fixes_outro_1_1.mp3` | Voyager | [proud] [happy] Thanks! |
-| `q_radio_intro_1.mp3` | TEF Station | [worried] [urgent] Bad news, voyager: the station's radio broke in the storm, so we can't reach TEF Headquarters. |
-| `q_radio_intro_2.mp3` | TEF Station | [focused] [determined] We need three parts: an antenna from the old wreck by the bay, a battery that rolled into the ice cave, and a coil of wire from the builders' ice pile. |
+| `q_radio_intro_1.mp3` | Teffy | [worried] [urgent] Bad news, voyager: the station's radio broke in the storm, so we can't reach TEF Headquarters. |
+| `q_radio_intro_2.mp3` | Teffy | [focused] [determined] We need three parts: an antenna from the old wreck by the bay, a battery that rolled into the ice cave, and a coil of wire from the builders' ice pile. |
 | `girl_q_radio_intro_2_1.mp3` | Voyager | [serious] [determined] I'll do it! |
 | `girl_q_radio_intro_2_2.mp3` | Voyager | [apologetic] [unsure] Not now |
 | `girl_q_radio_intro_2_3.mp3` | Voyager | [polite] [hopeful] Can I do an old job again? |
-| `q_radio_tune_1.mp3` | TEF Station | [thrilled] [encouraging] The parts fit! Now turn my dial slowly, and listen for Headquarters. I know you can find them. |
+| `q_radio_tune_1.mp3` | Teffy | [thrilled] [encouraging] The parts fit! Now turn my dial slowly, and listen for Headquarters. I know you can find them. |
 | `girl_q_radio_tune_1_1.mp3` | Voyager | [excited] [focused] I'm listening! |
 | `q_radio_outro_1.mp3` | TEF Headquarters | [astonished] [hopeful] This is TEF Headquarters. We hear you! Voyager, is that you? |
 | `girl_q_radio_outro_1_1.mp3` | Voyager | [overjoyed] [relieved] Yes! It's me! |
@@ -254,7 +269,8 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `end.mp3` | The Elder | [gentle] [grateful] You earned every word of it. Rest now, young voyager, and stay with us as long as you like. |
 | `rest.mp3` | The Elder | [kind] [tired] Go rest in that cabin. (pointing at the cabin) |
 | `elder_morning.mp3` | The Elder | [cheerful] [caring] Good morning, young voyager! Did you sleep well? The little ones are playing on the ice at the end of the bay. |
-| `elder_day.mp3` | The Elder | [thrilled] [curious] You saved the little ones! The whole colony saw it. And the computer in the TEF Station has been beeping all morning. I think it wants you next. |
+| `elder_day.mp3` | The Elder | [proud] [mysterious] You saved the little ones! The whole colony saw it. And last night, the big screen on the orange hut blinked. Nobody has lived in there for a very long time. |
+| `elder_day2.mp3` | The Elder | [amazed] [amused] The big screen said good morning to me today! In all my winters, no hut has ever done that. |
 | `melt1.mp3` | Penguin mother | [warm] [proud] Oh, hello! You're the voyager everyone is talking about. Our little ones love playing out on the ice. |
 | `melt2.mp3` | Penguin father | [quiet] [worried] Enjoy it while it lasts. This ice isn't what it used to be. |
 | `melt3.mp3` | Penguin father | [worried] [sad] Look at the glacier. It never used to drip like that. Now the meltwater pours off it all day long. |
