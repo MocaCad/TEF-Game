@@ -18,7 +18,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, music, voices, the film look (Full, Scenes only or Off) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -71,6 +71,14 @@ The weather changes by itself: clear skies, clouds, snowfall, mist, rain and bli
 Everybody has a soft shade under their feet, and warm breath shows in the cold. Skates, sleds and the slide throw up little chips of ice, and the view opens up a bit when you go fast (not if your device asks for less motion). In the ice cave and the Emperor's igloo your steps echo.
 
 On **Low** graphics the game draws less detail far away, so it stays smooth on a tablet. **High** adds more glow, shadows and reflections.
+
+## The film look
+
+The game is drawn through a lens, like a film. What a scene is about stays sharp, and everything nearer or further away goes soft. Bright things glow a little: lanterns, the southern lights, the sun behind the ice. A fast camera move leaves a short streak. And every place has its own colours: orange for the sunset, grey for the storm, blue-green for the night.
+
+The story has its own sky, too. The ship sails into the sunset, a grey storm hangs over the wrecks, you walk out of the ice arch into the evening sun, and the icequake comes at dusk. After that the normal day and night go on. Between the scenes a few story cards appear on black.
+
+While you play by day, the snow stays bright and nothing is blurred. **Options > Film look** has three choices: **Full**, **Scenes only** and **Off**. If a device is too slow for it, the game keeps it for the scenes only and tells you.
 
 ## Day and night
 
@@ -227,5 +235,5 @@ The dialogue can be voiced, including the player's own answers when they play as
 - Block and prop models: [KayKit](https://kaylousberg.com) by Kay Lousberg and [Quaternius](https://quaternius.com), CC0
 - The TEF computer's and TEF Headquarters' voices: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open text-to-speech model, Apache 2.0 licence
 - Music and maths sounds: made from functions for this game. The idea comes from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg. The curves `tan(x³/20)` and `sin(8/x)` are after Sound Factory (@Sound-Factory-x8t), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Font: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), SIL Open Font Licence
+- Fonts: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), and for the story cards [Jost](https://fonts.google.com/specimen/Jost) and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond), all SIL Open Font Licence
 - Story, characters, penguin town and code: MocaCad, built with Claude
