@@ -2322,12 +2322,39 @@ let tipT=null,tipQ='';function tip(t){if(cut){tipQ=t;return;}$('tip').classList.
 let cut=null;
 // Scenes you should see once: the storm, the valley, and saving the chicks have no Skip button the first time. After that it is back.
 const SKIPLOCK=true,cutSeen=k=>store.get('ev_seen_'+k)==='1';
-function runCut(steps,done,key,score){shotReset();const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
-function skipCut(){if(!cut||dOpen||cut.lock)return;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
+function runCut(steps,done,key,score){shotReset();clipStop();for(const s of steps)if(s.clip)clipLoad(s.clip);const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
+function skipCut(){if(!cut||dOpen||cut.lock)return;clipStop();const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
 $('skip').addEventListener('click',e=>{e.stopPropagation();skipCut();$('c').focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cut&&!dOpen)skipCut();});
-function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);if(!cut)return;const st=cut.steps[cut.i];cut.t+=dt;st.update&&st.update.call(st,cut.t,dt);
-  if((st.dur!=null&&cut.t>=st.dur)||(st.until&&st.until())){cut.i++;cut.t=0;shotReset();if(cut.i>=cut.steps.length){const d=cut.done;cut=null;d&&d();}else{const n=cut.steps[cut.i];n.start&&n.start.call(n);}}}
+function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);if(!cut)return;const st=cut.steps[cut.i];if(st.clip&&cut.t===0)clipPlay(st);cut.t=clipTime(cut.t+dt);st.update&&st.update.call(st,cut.t,dt);
+  if(CLIP.st===st&&!CLIP.hold?CLIP.end:(st.dur!=null&&cut.t>=st.dur)||(st.until&&st.until())){cut.i++;cut.t=0;shotReset();clipNext(cut.steps[cut.i]);if(cut.i>=cut.steps.length){const d=cut.done;cut=null;d&&d();}else{const n=cut.steps[cut.i];n.start&&n.start.call(n);}}}
+// ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
+// The live scene keeps running underneath, so titles, captions, music and Skip work as always, and if a clip is missing, late or stuck
+// the player simply sees the live version. Clips show the voyager in the standard clothes: anyone dressed differently keeps the live scene.
+const CLIPS={'13':{kid:true}};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
+const KIDS={girl:{hair:'long',hat:'muffs',jacket:'sweater',jacketC:5,badge:'heart',cape:'none',boots:'fur'},boy:{hair:'short',hat:'chullo',jacket:'parka',jacketC:0,badge:'tree',cape:'tef',boots:'snow'}};
+for(const k in KIDS)Object.assign(KIDS[k],{skin:2,hairC:0,hatC:4,bootsC:0});
+const CLIP={v:$('clip'),url:{},st:null,on:false,end:false,hold:false,at:0,seen:0,n:0};
+function clipFile(id){const c=CLIPS[id];if(!c)return null;if(!c.kid)return `clips/clip_${id}.mp4`;
+  const K=KIDS[CFG.body];return K&&!(CFG.acc||[]).length&&Object.keys(K).every(k=>CFG[k]===K[k])?`clips/clip_${id}_${CFG.body}.mp4`:null;}
+// fetched whole when its scene starts, so it never stops half way to load (and not at all for players who asked their browser to save data)
+function clipLoad(id){const f=clipFile(id);if(!f||f in CLIP.url||(navigator.connection&&navigator.connection.saveData))return;CLIP.url[f]=null;
+  fetch(f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP.url[f]=URL.createObjectURL(b);clipReady(f);}).catch(()=>{delete CLIP.url[f];});}
+function clipReady(f){const u=CLIP.url[f];if(u&&!CLIP.st&&CLIP.v.getAttribute('src')!==u){CLIP.v.src=u;CLIP.v.load();}}   // its first picture is waiting before the scene gets there
+function clipVol(){const v=CLIP.v,k=Math.min(1,SET.sfx*SFXV);if(v.volume!==k)v.volume=k;if(k<=0)v.muted=true;}
+function clipPlay(st){const v=CLIP.v,f=clipFile(st.clip);if(!CLIP.url[f])return;clipReady(f);const on=v.readyState>=2;Object.assign(CLIP,{st,on,end:false,hold:false,at:0,seen:performance.now(),n:0});
+  v.classList.toggle('on',on);v.muted=false;clipVol();const no=()=>{if(CLIP.st===st)clipStop();};v.play().catch(()=>{if(CLIP.st!==st)return;v.muted=true;v.play().catch(no);});}   // (some browsers only allow silent films)
+// while a clip is on, the scene's clock follows the film. No new picture for over a second (and a dozen frames, so a slow device
+// is not mistaken for a stuck film): back to the live scene
+function clipTime(t){const v=CLIP.v,now=performance.now();if(!CLIP.st||CLIP.hold)return t;clipVol();
+  if(v.ended){CLIP.end=true;return Math.max(t,v.currentTime);}
+  if(v.currentTime>CLIP.at){CLIP.at=v.currentTime;CLIP.seen=now;CLIP.n=0;if(!CLIP.on&&v.readyState>=2){CLIP.on=true;v.classList.add('on');}}
+  else if(++CLIP.n>12&&now-CLIP.seen>1200){clipStop();return t;}
+  return CLIP.on?v.currentTime:t;}
+// the last picture stays up through a short fade to black, so the live scene never peeks out
+function clipNext(n){if(!CLIP.st)return;if(!CLIP.hold&&CLIP.on&&n&&!n.clip&&n.dur<=0.5){CLIP.hold=true;return;}clipStop();}
+function clipStop(){if(!CLIP.st)return;const v=CLIP.v;Object.assign(CLIP,{st:null,on:false,end:false,hold:false});v.classList.remove('on');v.pause();v.removeAttribute('src');v.load();}
+document.addEventListener('visibilitychange',()=>{if(!CLIP.st||CLIP.hold)return;CLIP.seen=performance.now();if(document.hidden)CLIP.v.pause();else CLIP.v.play().catch(clipStop);});
 const fwdOf=a=>new THREE.Vector3(Math.sin(a),0,Math.cos(a)),rightOf=a=>new THREE.Vector3(-Math.cos(a),0,Math.sin(a));
 function headPos(){return P.head.getWorldPosition(new THREE.Vector3());}
 function camFront(back,side=0,up=0){const hp=headPos(),f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y);camCut.pos.copy(hp).addScaledVector(f,back).addScaledVector(r,side);camCut.pos.y+=up;camCut.look.copy(hp);}
@@ -2455,7 +2482,7 @@ function archCine(){
       update(t){camFront(2.4,0.25,0.02);}},
     {dur:2.0,start(){flash(0);},update(t){flashB=Math.max(0,1-t/1.6);coverEyes=Math.max(0,1-t/1.1);if(t>0.9)face='awe';camFront(2.4-t*0.15,0.25,0.02);}},
     // the reveal over his shoulder: a whole valley below
-    {dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
+    {clip:'13',dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
         areaTitle('The Valley of Emperors','Antarctica · winter breeding grounds');},
       update(t){const k=ease(t/4.6),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+3.6*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}},
     {dur:0.35,start(){fade(1,300);face=null;}},
@@ -6824,7 +6851,7 @@ function frame(now){
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
-  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now())renderer.render(scene,camera);requestAnimationFrame(frame);
+  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on)renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));
