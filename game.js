@@ -21,11 +21,10 @@ const LITE=GFXQ?GFXQ==='low':GFXS?GFXS==='low':AUTOLOW;
 window.__gfx={lite:LITE,mode:GFXQ||GFXS||'auto',set(m){store.set('ev_gfx',m);}};
 // player settings from the Options menu (sound, music, voices, film look), kept on this device
 const MUSIC0=0.39;   // how loud the music is until somebody moves the slider
-const SET=Object.assign({sfx:1,music:MUSIC0,voice:1,film:true},(()=>{try{return JSON.parse(store.get('ev_set')||'{}');}catch(e){return {};}})());
+const SET=Object.assign({sfx:1,music:MUSIC0,voice:1,film:true},(()=>{try{return JSON.parse(store.get('ev_set')||'{}');}catch(e){return {};}})());SET.film=!!SET.film;   // (versions 43 to 45 saved a number here)
 // settings saved before the slider hold the old start value, 1. That goes to the new one; Off and Low were chosen, so they stay
 if(!SET.mv){if(SET.music===1)SET.music=MUSIC0;SET.mv=1;}
 if(!(SET.music>=0&&SET.music<=1))SET.music=MUSIC0;
-if(SET.film===true)SET.film=2;if(SET.film===false)SET.film=0;if(![0,1,2].includes(SET.film))SET.film=2;   // 2 always, 1 only in scenes, 0 off
 const saveSet=()=>store.set('ev_set',JSON.stringify(SET));
 let renderer=null,lastErr=null;
 for(const opt of(LITE?[{antialias:false,powerPreference:'low-power'},{antialias:false,powerPreference:'low-power',precision:'mediump'}]:[{antialias:devicePixelRatio<2},{antialias:false},{antialias:false,powerPreference:'low-power',precision:'mediump'}])){
@@ -1619,7 +1618,7 @@ function putPart(k,m,ty){const n=PN[k]++;m.toArray(IM[k].instanceMatrix.array,n*
 function drawColony(){for(const k in PN)PN[k]=0;PDRAW.full=PDRAW.mid=PDRAW.far=0;let nf=0;
   camera.updateMatrixWorld();PFR.setFromProjectionMatrix(PVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/0.51,lim=Math.min(scene.fog.far+6,420),arr=PIMP.im.instanceMatrix.array;
   if(!(curRoom&&stage==='play'))for(let i=0;i<NP;i++){const a=PG[i];if(a.hide)continue;const dx=a.x-c.x,dy=a.y+1-c.y,dz=a.z-c.z,d0=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d0>lim)continue;
-    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;if(!PFR.intersectsSphere(PSP))continue;if(cut&&d0<14&&inShot(a.x,a.z,c))continue;   // (close by, leave room for shadows falling into view)
+    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;if(!PFR.intersectsSphere(PSP))continue;   // (close by, leave room for shadows falling into view)
     const d=d0*zoom,ty=PKIND[i];
     if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
     const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
@@ -2308,7 +2307,7 @@ const STARS=[];for(let i=0;i<3;i++){const sp=new THREE.Sprite(new THREE.SpriteMa
 let flashB=0;
 function setEyes(l,r){const L=Math.max(0,Math.min(1,l)),Rr=Math.max(0,Math.min(1,r));
   $('eL').setAttribute('ry',(L*78).toFixed(1));$('eL').setAttribute('rx',(26+L*44).toFixed(1));$('eR').setAttribute('ry',(Rr*78).toFixed(1));$('eR').setAttribute('rx',(26+Rr*44).toFixed(1));
-  $('eyes').style.display=L>=1&&Rr>=1?'none':'block';let b=(1-(L+Rr)/2)*6;if(FILM.active){FILM.eye=b>.05?Math.min(1,b/3.4):0;b=0;}else FILM.eye=0;$('c').style.filter=b>0.05?`blur(${b.toFixed(1)}px)`:'';}
+  $('eyes').style.display=L>=1&&Rr>=1?'none':'block';const b=(1-(L+Rr)/2)*6;$('c').style.filter=b>0.05?`blur(${b.toFixed(1)}px)`:'';}
 function bars(on){document.body.classList.toggle('cine',on);}
 function fade(to,ms=400){const f=$('fade');f.style.transition=`opacity ${ms}ms`;f.style.opacity=to;}
 function flash(on){const f=$('flash');f.style.transition=on?'opacity .18s':'opacity 1.6s';f.style.opacity=on?1:0;}
@@ -2340,16 +2339,16 @@ const INT={ph:'',t:0,exit:-1,lineT:0};
 const GEST=[['tip','happy'],['come','happy'],['point','talk'],['thumb','wink'],['come','happy'],['tip','happy']];
 function startIntro(){MENU.started=true;capI=0;setStage('intro');Object.assign(INT,{ph:'ext',t:0,exit:-1,lineT:0});
   enterCabin();CABIN.visible=false;ship.visible=true;ship.rotation.set(0,0,0);ship.position.set(520,-0.6,150);shipV=4.2;cap3.visible=true;bubble.visible=false;
-  INT.t=-3.1;document.body.classList.add('introExt');bars(true);fade(1,0);storyCard('They sailed to','THE END OF THE WORLD',2700);camCut.fov=44;audioOn();windSnd(7);}
+  document.body.classList.add('introExt');bars(true);fade(0,900);camCut.fov=44;caption('The Earth Voyager, somewhere in the Southern Ocean...',3600);audioOn();windSnd(4);}
 function introInside(){INT.ph='in';INT.t=0;ship.visible=false;CABIN.visible=true;shipV=0;document.body.classList.remove('introExt');bars(false);caption('');fade(0,500);capLine();$('capNext').focus();}
 function capLine(){const[mood,,,text]=CAP[capI];voice('captain_intro_'+(capI+1));const[g,f]=GEST[capI];capMood=mood;capFace=f;capAnim=g;capNextAnim=g==='tip'?['wave',1.5]:null;introShot(capI);INT.lineT=0;
   VOY.forEach(v=>v.st=capI===1?'cheer':capI===4?'point':capI===5?'cheer':'idle');face=capI===2?'shocked':capI===3?'awe':null;
   $('capNext').textContent=capI===CAP.length-1?'Hold on!':'Next';capFin=typeText($('capTxt'),text);const d=$('capDlg');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');}
 function tickIntro(dt){INT.t+=dt;INT.lineT+=dt;
-  if(INT.ph==='ext'){const t=Math.max(0,INT.t),k=ease(Math.min(1,t/4.4)),sp=ship.position;if(INT.t<0)sp.x=520;else if(!INT.go){INT.go=1;fade(0,1100);caption('The Earth Voyager, somewhere in the Southern Ocean...',3600);}
+  if(INT.ph==='ext'){const t=INT.t,k=ease(Math.min(1,t/4.4)),sp=ship.position;
     camCut.pos.set(sp.x+34-20*k,0.9+11*k,sp.z+27-7*k);camCut.look.set(sp.x+2-6*k,7.6-0.8*k,sp.z);camCut.hand=0.5;   // crane up from the waterline
    
-    if(t>3.9&&!INT.f){INT.f=1;fade(1,450);}if(t>4.45){INT.f=0;INT.go=0;introInside();}return;}
+    if(t>3.9&&!INT.f){INT.f=1;fade(1,450);}if(t>4.45){INT.f=0;introInside();}return;}
   // the ship rolls and pitches; the lamp keeps hanging straight down
   const bump=INT.exit>=0?Math.sin(INT.exit*14)*0.05*Math.max(0,1-INT.exit):0;
   CABIN.rotation.set(Math.sin(time*0.47)*0.014,0,Math.sin(time*0.71)*0.032+bump);
@@ -2412,11 +2411,8 @@ function dockScene(){
     {dur:1.6,start(){tumble=0;player.rotation.y=-Math.PI/2;player.position.x=99.2;player.position.z=DOCK.z;},update(t){tumble=t;camCut.roll=-0.55*ease(t/1.6);camCut.hand=1.2;blzS=-14+t*6.2;const p=player.position;camCut.pos.set(p.x-1.0,p.y+1.25+t*0.25,p.z+3.9);camCut.look.set(p.x-1.0,p.y+0.5,p.z);if(t>0.6&&!this.pf){this.pf=1;puff(p.x-1.4,0.45,p.z,8,1.6);rumbleSnd(0.6,0.12);}}},
     // 7. the white cloud swallows him
     {dur:1.8,start(){camCut.roll=-0.55;$('white').classList.add('on');shake=0.4;storm=1;blzS=8;whooshSnd();},update(t){camCut.roll=-0.55-Math.PI*1.7*ease(t/1.8);}},   // the whole world rolls over
-    {dur:0.8,start(){fade(1,500);}},
-    // black. The film's title, before he opens his eyes
-    {dur:0.4,start(){$('white').classList.remove('on');storm=0;}},
-    cardStep('','',3.9,'CHAPTER ONE \u00b7 ANTARCTICA',true),{dur:0.5}
-  ],()=>{cardOff();$('white').classList.remove('on');reachOut=0;startWake();},'storm','dock');
+    {dur:0.8,start(){fade(1,500);}}
+  ],()=>{$('white').classList.remove('on');reachOut=0;startWake();},'storm','dock');
 }
 
 // ---------- chapter 1: waking up; the chicks are scared of him ----------
@@ -2461,23 +2457,20 @@ function archCine(){
     // the reveal over his shoulder: a whole valley below
     {dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
         areaTitle('The Valley of Emperors','Antarctica · winter breeding grounds');},
-      update(t){const k=ease(t/4.6),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+5.2*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}},
+      update(t){const k=ease(t/4.6),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+3.6*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}},
     {dur:0.35,start(){fade(1,300);face=null;}},
-    cardStep('They were','NOT ALONE',2.7),
     // drone shots, gliding slowly to the right
     {dur:5.2,start(){fade(0,450);camCut.fov=42;caption('The fathers huddle together. Each one balances an egg on his feet.',4800);},update(t){slide([HUD.x,GY+1,HUD.z],-Math.PI/2,24,9,14,t/5.2);}},
     {dur:0.35,start(){fade(1,300);}},
     {dur:5.0,start(){fade(0,450);camCut.fov=42;caption('The mothers dive at the ice edge to catch fish.',4600);},update(t){slide([-181,GY+0.6,6],-Math.PI/2-0.35,15,5.5,12,t/5);}},
     {dur:0.35,start(){fade(1,300);}},
-    {dur:5.0,start(){fade(0,450);camCut.fov=42;caption('The chicks wait together in a crèche while a few adults keep watch.',4600);},update(t){orbitAt(new THREE.Vector3(CRE.x+2,GY+0.8,CRE.z+3),Math.PI-2.4-0.8+1.7*ease(t/5),18-3*ease(t/5),7);}},   // half a circle round the chicks
+    {dur:5.0,start(){fade(0,450);camCut.fov=42;caption('The chicks wait together in a crèche while a few adults keep watch.',4600);},update(t){slide([CRE.x+3,GY+0.6,CRE.z+5],-2.4,20,8,12,t/5);}},
     {dur:0.35,start(){fade(1,300);}},
     {dur:5.4,start(){fade(0,450);camCut.fov=44;caption('And look: they have built a whole town. Homes, a market, and roads between them.',5000);},update(t){slide([PLAZA.x,GY+1.5,PLAZA.z],-2.3,30,13,22,t/5.4);}},
     {dur:0.35,start(){fade(1,300);}},
-    {dur:7.6,start(){fade(0,450);camCut.fov=reduce?50:74;caption('');windSnd(7);const P0=[0.03,0.16,0.32,0.5,0.68,0.84,0.97].map(u=>{const q=trailPt(TLEN*u);return [q.x,groundY(q.x,q.z)+8.5-2*u,q.z];}).filter((q,i)=>i%2===0);   // (every other bend: a drone cuts the corners)
-        this.fly=fpvPath(P0.concat([[PLAZA.x+16,GY+7.5,PLAZA.z+3],[PLAZA.x-10,GY+8,PLAZA.z-2],[HUD.x+26,GY+7,HUD.z+3],[HUD.x+15,GY+7.5,HUD.z+3]]));},
-      update(t){if(reduce)slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/7.6);else this.fly(0.02+0.9*(0.35*k01(t,7.6)+0.65*ease(t/7.6)));}},
+    {dur:5.4,start(){fade(0,450);camCut.fov=50;caption('');},update(t){slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/5.4);}},
     {dur:0.35,start(){fade(1,300);}},
-  ],()=>{cardOff();startSlide();},'valley','arch');
+  ],()=>{startSlide();},'valley','arch');
 }
 // ---------- chapter 3: the chicks belly-slide down the icy path into the valley, and so do you ----------
 const SL={s:4.6,v:0,cam:new THREE.Vector3(),look:new THREE.Vector3(),pf:0};let slideP=false;
@@ -2522,7 +2515,7 @@ function startSlide(){
 // ---------- chapter 4: the Great Emperor's igloo ----------
 const LEADP=[[-56,10],[-66,0],[-76,-12],[-84,-21],[IG.x+IGR+3.4,IG.z]];
 function iglooCine(){
-  chapter='iglooCine';SKYS.out=false;inputLock=true;bars(true);camMode='cut';glanceOn=false;hideSelf=false;
+  chapter='iglooCine';inputLock=true;bars(true);camMode='cut';glanceOn=false;hideSelf=false;
   const ENT=new THREE.Vector3(IG.x+IGR+1.5,GY,IG.z),GH=()=>GI.head.getWorldPosition(new THREE.Vector3()),W=-Math.PI/2;
   runCut([
     {dur:0.3,start(){fade(1,250);}},
@@ -2540,14 +2533,14 @@ function iglooCine(){
     {until:()=>!dOpen,start(){fade(0,350);player.position.set(IG.x+2.7,GY,IG.z);player.rotation.y=W;giantLean=0.32;giantLook=0;talk('giant1');},
       update(){const g=GH(),h=headPos(),m=g.clone().lerp(h,0.5);camCut.pos.set(m.x+0.25,m.y-0.3,IG.z+4.3);camCut.look.set(m.x+0.25,m.y-0.2,IG.z);camCut.fov=50;}},
     {dur:0.3,start(){fade(1,250);}},
-    {dur:0.1,start(){SKYS.out=true;DAY.t=1174;fade(0,400);giantLean=0;player.position.set(ENT.x+1.4,GY,IG.z+0.6);elder.visible=true;elder.position.set(IG.x+6,GY,IG.z-9.5);}},
+    {dur:0.1,start(){fade(0,400);giantLean=0;player.position.set(ENT.x+1.4,GY,IG.z+0.6);elder.visible=true;elder.position.set(IG.x+6,GY,IG.z-9.5);}},
     {dur:3.0,start(){elderWalk=true;eMarkSet('?','#3a86ff');eMark.visible=true;elderMood='question';},
       update(t){const k=ease(Math.min(1,t/2.4));elder.position.set(IG.x+6+2.6*k,GY,IG.z-9.5+3.6*k);player.rotation.y=lerpA(player.rotation.y,Math.atan2(elder.position.x-player.position.x,elder.position.z-player.position.z),0.08);if(t>2.4)elderWalk=false;
         camCut.pos.set(player.position.x+4.2,GY+3.2,player.position.z+3.6);camCut.look.set(elder.position.x,GY+1.6,elder.position.z);camCut.fov=46;}},
     {until:()=>!dOpen,start(){elderWalk=false;talk('elder1');},update(){const p=player.position,e=elder.position;camCut.pos.set(p.x+4.0,GY+3.0,p.z+3.6);camCut.look.set((e.x+p.x)/2,GY+1.8,(e.z+p.z)/2);camCut.fov=48;}}
   ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;face=null;eMark.visible=false;elderMood='neutral';elderHome=elder.position.clone();startFree();},null,'igloo');
 }
-function startFree(){if(chapter==='iglooCine'&&!SKYS.out)DAY.t=1174;chapter='free';glanceOn=true;
+function startFree(){chapter='free';glanceOn=true;
   cubs.forEach((c,i)=>{const s=i?1:-1,g=c.g.position;c.seq=null;c.settled=true;c.spot=new THREE.Vector3(IG.x+IGR+3.4,GY,IG.z+s*1.8);c.runIn=null;
     // chicks inside the igloo walk out through the tunnel instead of sliding through the wall
     if(Math.hypot(g.x-IG.x,g.z-IG.z)<IGR+1.8){c.runIn=new THREE.Vector3(IG.x+IGR-1.6,GY,IG.z+s*0.5);c.runPath=[new THREE.Vector3(IG.x+IGR+1.9,GY,IG.z+s*0.5),c.spot.clone()];c.runOut=true;}c.heartS=emote('\u2665','#ff4f87');c.heartS.scale.set(0.6,0.6,1);c.g.add(c.heartS);});
@@ -2800,7 +2793,7 @@ let CREDITS={title:'Earth Voyagers: Antarctica',sections:[
   {heading:'Secret party song',names:['Disco, Disco! Party, Party! (Wrecked Reality Prog Remix) by Discoparty Brothers']},
   {heading:'Maths music',names:['Every tune and maths sound: made from functions, for this game only','Idea from the maths videos by Sound Factory (@Sound-Factory-x8t), Sound Labs (@sound.labs8), theglobely, MathNovaTutor and offsrambledegg','The curves tan(x³/20) and sin(8/x): after Sound Factory (@Sound-Factory-x8t), CC BY 4.0']},
   {heading:'3D models',names:['KayKit by Kay Lousberg (CC0)','Quaternius (CC0)']},
-  {heading:'Engine and fonts',names:['three.js (MIT licence)','Pixelify Sans, Jost and Cormorant Garamond (SIL Open Font Licence)']},
+  {heading:'Engine and font',names:['three.js (MIT licence)','Pixelify Sans (SIL Open Font Licence)']},
   {heading:'Code help',names:['Claude by Anthropic']}]};
 fetch('credits.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.sections))CREDITS=j;}).catch(()=>{});
 
@@ -2811,7 +2804,7 @@ const MI=()=>[...document.querySelectorAll('#mList button:not([hidden])')];
 function mSel(b){MI().forEach(x=>x.classList.toggle('on',x===b));}
 function openMenu(paused){let shot=null;if(paused){if(!reduce)shot=frameShot(scene,camera);MENU.paused=true;MENU.back=stage;saveGame();}hideYou();stopVoice();closePanel();closeRegions();fitSig='';setStage('menu');const sv=loadSave();$('mStartT').textContent=MENU.paused||sv?'CONTINUE':'START';$('mNew').hidden=!(MENU.paused||sv||MENU.started);
   $('mDev').hidden=!DEV.on;mSel(MI()[0]);setTimeout(()=>MI()[0].focus(),30);
-  if(shot){fitMenu();MENU.frame(0.016);filmDraw(MENU.scene,MENU.cam);slideAway(shot,-1,[$('mHead'),$('mList'),$('mBrand'),$('mHint'),$('mVer')].filter(Boolean));}animNote();}   // the game slides up and away, the menu follows it from below
+  if(shot){fitMenu();MENU.frame(0.016);renderer.render(MENU.scene,MENU.cam);slideAway(shot,-1,[$('mHead'),$('mList'),$('mBrand'),$('mHint'),$('mVer')].filter(Boolean));}animNote();}   // the game slides up and away, the menu follows it from below
 function closePanel(){$('mPanel').hidden=true;$('menu').classList.remove('panel');}
 function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$('mPanel').hidden=false;$('menu').classList.add('panel');$('mpB').scrollTop=0;setTimeout(()=>$('mpBack').focus(),30);}
 function startGame(){MENU.started=true;ss.set('ev_live','1');lastCP=null;startIntro();}
@@ -2837,12 +2830,12 @@ const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']],volText=()=>SET.music<=0?'
 $('mpB').addEventListener('input',e=>{const s=e.target;if(s.id!=='musVol')return;audioOn();SET.music=s.value/100;s.style.setProperty('--v',s.value+'%');$('musVolT').textContent=volText();s.setAttribute('aria-valuetext',volText());saveSet();applySet();musVol(.05);});
 function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+opts.map(([v,t])=>`<button type="button" class="chip" data-set="${k}" data-v="${v}" aria-pressed="${String(SET[k])===v}">${t}</button>`).join('')+'</div>';
   panel('Options',`<h4>Graphics</h4><div class="row"><button type="button" class="chip" data-gfx="low" aria-pressed="${LITE}">Low (faster)</button><button type="button" class="chip" data-gfx="high" aria-pressed="${!LITE}">High (prettier)</button></div>`+
-    row('sfx','Sound effects',LEVELS)+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look',[['2','Full'],['1','Scenes only'],['0','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
+    row('sfx','Sound effects',LEVELS)+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;const go=()=>{saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();};if(MENU.started)askBox('Changing the graphics reloads the game. You will carry on from your last save.',go,'Change it');else go();return;}
   if(b.dataset.anim){if((b.dataset.anim==='off')!==reduce)animChoose(b.dataset.anim);return;}
-  if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;SET[k]=+v;saveSet();applySet();clickSnd();drawOptions();}});
+  if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;SET[k]=k==='film'?v==='true':+v;saveSet();applySet();clickSnd();drawOptions();}});
 function animChoose(v){const go=()=>{saveGame();store.set('ev_anim',v);location.reload();};if(MENU.started)askBox('Changing this reloads the game. You will carry on from your last save.',go,'Change it');else go();}
 // the device has animations switched off: say so once on the menu, and offer to turn them on for this game only
 function animNote(){let n=$('animNote');if(!devCalm||animSet||n)return;n=document.createElement('div');n.id='animNote';n.innerHTML='<span>Your device has animations switched off.</span><button type="button">Turn them on here</button><button type="button">Keep off</button>';$('menu').appendChild(n);const B=n.querySelectorAll('button');B[0].addEventListener('click',()=>animChoose('on'));B[1].addEventListener('click',()=>{store.set('ev_anim','off');n.remove();});}
@@ -3725,13 +3718,13 @@ const Q2STARS=(()=>{const n=600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){c
 // The daytime look is the soft, bluish snow (k about 0.33); night goes dark blue with stars, glowing lanterns and the moon.
 const DAY={t:60,len:1200},DAYK=0.36,NIGHTK=0.93,SUNSETC=new THREE.Color(0xff9e72);
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
-function cycleOn(){return stage==='intro'||(stage==='play'&&chapter!=='dock'&&chapter!=='none');}   // (in the prologue the ship sails into the sunset: storySky, p84_film)
-function cycleK(){const t=((skyHour()%DAY.len)+DAY.len)%DAY.len;
+function cycleOn(){return stage==='play'&&chapter!=='dock'&&chapter!=='none';}
+function cycleK(){const t=((DAY.t%DAY.len)+DAY.len)%DAY.len;
   if(t<540)return DAYK;if(t<600)return DAYK+(NIGHTK-DAYK)*sstep(540,600,t);if(t<1140)return NIGHTK;return NIGHTK+(DAYK-NIGHTK)*sstep(1140,1200,t);}
-function sunsetGlow(){const t=((skyHour()%DAY.len)+DAY.len)%DAY.len,b=(c,w)=>Math.max(0,1-Math.abs(t-c)/w);return Math.max(b(570,55),b(1170,55),b(-30,55));}
+function sunsetGlow(){const t=((DAY.t%DAY.len)+DAY.len)%DAY.len,b=(c,w)=>Math.max(0,1-Math.abs(t-c)/w);return Math.max(b(570,55),b(1170,55),b(-30,55));}
 function isNight(){return NIGHT.k>0.6;}
-function nightTick(dt){if(cycleOn()&&!cut&&NIGHT.force==null&&!storySky())DAY.t=(DAY.t+dt)%DAY.len;
-  const tgt=NIGHT.force!=null?NIGHT.force:cycleOn()?cycleK():0;{const s=storySky();if(s!==SKYS.last){SKYS.snap=!!cut||stage==='intro';SKYS.last=s;}}NIGHT.k+=(tgt-NIGHT.k)*(SKYS.snap&&NIGHT.force==null?1:Math.min(1,dt*(NIGHT.force!=null?3:1.2)));const k=NIGHT.k;
+function nightTick(dt){if(cycleOn()&&!cut&&NIGHT.force==null)DAY.t=(DAY.t+dt)%DAY.len;
+  const tgt=NIGHT.force!=null?NIGHT.force:cycleOn()?cycleK():0;NIGHT.k+=(tgt-NIGHT.k)*Math.min(1,dt*(NIGHT.force!=null?3:1.2));const k=NIGHT.k;
   rimLight.intensity=RIM0;if(HEMI)HEMI.intensity=HEMI0;sky.material.uniforms.top.value.copy(DAYTOP);
   if(k<0.003){if(Q2STARS.visible){Q2STARS.visible=false;MOON.intensity=0;rimLight.intensity=RIM0;sky.material.uniforms.top.value.copy(DAYTOP);if(HEMI)HEMI.intensity=HEMI0;}return;}
   const nk=sstep(0.4,1,k),glow=NIGHT.force==null&&cycleOn()?sunsetGlow():0;
@@ -3763,7 +3756,7 @@ function makeBear(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0),C=0x2a2f3c,C2=0x1
   box(b,1.6,1.3,2.6,C,0,1.45,0);const legs=[[-0.55,0.85],[0.55,0.85],[-0.55,-0.85],[0.55,-0.85]].map(([x,z])=>{const L=grp(b,x,1.0,z);box(L,0.5,1.0,0.55,C2,0,-0.5,0);box(L,0.54,0.14,0.66,0x141720,0,-0.94,0.05);return L;});
   const h=grp(b,0,1.95,1.5);box(h,1.0,0.9,0.95,C,0,0,0);box(h,0.55,0.45,0.5,C2,0,-0.15,0.6);box(h,0.25,0.2,0.1,0x07080b,0,-0.03,0.86);
   box(h,0.26,0.26,0.16,C2,-0.38,0.52,-0.1);box(h,0.26,0.26,0.16,C2,0.38,0.52,-0.1);
-  const eyeM=new THREE.MeshBasicMaterial({color:0xff4a34,fog:false,toneMapped:false});for(const s of[-1,1]){const e=new THREE.Mesh(BOX,eyeM);e.scale.set(0.18,0.085,0.05);e.position.set(s*0.24,0.16,0.49);e.rotation.z=s*0.3;h.add(e);}
+  const eyeM=new THREE.MeshBasicMaterial({color:0xff5a3c,toneMapped:false});for(const s of[-1,1]){const e=new THREE.Mesh(BOX,eyeM);e.scale.set(0.16,0.07,0.05);e.position.set(s*0.24,0.16,0.49);e.rotation.z=s*0.3;h.add(e);}
   const teeth=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:0xeeeeee,toneMapped:false}));teeth.scale.set(0.42,0.08,0.05);teeth.position.set(0,-0.3,0.86);h.add(teeth);
   outline(b,0.05);return {g,b,h,teeth,legs,shoulder:new THREE.Vector3(0.62,2.12,0.4)};}
 // a bear's walk. One paw after the other (hind left, front left, hind right, front right), and most of the time three of them carry the weight. So the
@@ -4299,7 +4292,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
   const floeShot=()=>{camCut.pos.set(-176,GY+8.5,43);camCut.look.set(-192,GY+0.2,31);camCut.fov=50;};
   const turnAll=(x,z)=>{parentsFace(x,z,0.06);player.rotation.y=lerpA(player.rotation.y,Math.atan2(x-player.position.x,z-player.position.z),0.08);};
   runCut([
-    {dur:0.5,start(){fade(1,0);setTimeout(()=>fade(0,900),60);player.position.set(M.x,GY,M.z);player.rotation.y=Math.atan2(MO.x-M.x,MO.z-M.z);}},
+    {dur:0.5,start(){player.position.set(M.x,GY,M.z);player.rotation.y=Math.atan2(MO.x-M.x,MO.z-M.z);}},
     // you wave to the parents, they turn and wave back
     {dur:2.6,start(){ownPose=wavePose;},update(t){lookAtP();PARENTS.forEach((o,i)=>parentWave(o,t>0.9,time+i));
       camCut.pos.set(M.x+3.2,GY+3.0,M.z+4.6);camCut.look.set(MO.x-6,GY+1.8,MO.z-1);camCut.fov=50;}},
@@ -4481,7 +4474,7 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
     // the parents hug their chicks
     {dur:4.2,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
         o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
-      {const e=CRACKW.east(z);if(reduce){camCut.pos.set(e+8.4,GY+2.7,z+0.8);camCut.look.set(e+1.4,GY+0.8,z+0.4);}else{const a=Math.PI+0.3-(Math.PI+0.55)*ease(t/4.2);orbitAt(new THREE.Vector3(e+1.4,GY+0.8,z),a,6.6,2.0+3.0*Math.max(0,Math.cos(a)));}camCut.fov=48;}}},   // round the family, from the water's edge to behind you
+      {const e=CRACKW.east(z);if(reduce){camCut.pos.set(e+8.4,GY+2.7,z+0.8);camCut.look.set(e+1.4,GY+0.8,z+0.4);}else{const a=Math.PI-0.05-(Math.PI+0.2)*ease(t/4.2);orbitAt(new THREE.Vector3(e+1.4,GY+0.8,z),a,6.6,2.0+3.0*Math.max(0,Math.cos(a)));}camCut.fov=48;}}},   // round the family, from the water's edge to behind you
     {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
       update(){const pp=player.position;PARENTS.concat(cubs).forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(pp.x-o.g.position.x,pp.z-o.g.position.z),0.08);});const m=new THREE.Vector3(CRACKW.east(z)+1.5,GY,z+0.9);const d=new THREE.Vector3(m.x-pp.x,0,m.z-0.4-pp.z).normalize();camCut.pos.set(pp.x-d.x*4.4+2.6,GY+4.1,pp.z-d.z*4.4);camCut.look.set(m.x+0.2,GY+0.6,m.z-0.2);camCut.fov=48;}},   // over your shoulder
     // the penguins nearby clap their flippers
@@ -4502,12 +4495,12 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
     {dur:0.7,start(){fade(1,600);}},
     // night on the plateau: the shadow lumbers up the path to the junk from the wreck
     {dur:5.4,start(){BEAR.g.visible=true;bearStill();soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
-        NIGHT.force=NIGHT.k=0.80;fade(0,800);rumbleSnd(1.8,0.1);},
+        NIGHT.force=Math.max(cycleK(),0.6);fade(0,800);rumbleSnd(1.8,0.1);},
       update(t,dt){if(walkTo(B0,1.8,dt,this)<0.06){BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*4));bearStill();}
         const c=J.clone().addScaledVector(sd,-6.5).addScaledVector(f,-2.5);camCut.pos.set(c.x,J.y+2.2,c.z);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(0,1.3,0));camCut.fov=50;camCut.roll=0.15;camCut.hand=0.9;BEAR.teeth.visible=(t*3|0)%2===0;}},
     // he stares at the barrels and planks the humans left behind
     {until:()=>!dOpen,start(){BEAR.g.position.copy(B0);BEAR.g.rotation.y=yaw;bearStill();BEAR.teeth.visible=true;talk('bear1');},
-      update(t){const D=5.0-1.0*ease(t/7),c=B0.clone().addScaledVector(f,D).addScaledVector(sd,D*0.03);camCut.pos.set(c.x,Math.max(B0.y+2.35,groundY(c.x,c.z)+0.5),c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.3,0));camCut.fov=48;camCut.roll=0.06;}},   // from the ground, looking up at him, closer and closer
+      update(t){const D=5.0-1.0*ease(t/7),c=B0.clone().addScaledVector(f,D).addScaledVector(sd,D*0.2);camCut.pos.set(c.x,Math.max(B0.y+0.6,groundY(c.x,c.z)+0.5),c.z);camCut.look.copy(B0).add(new THREE.Vector3(0,2.2,0));camCut.fov=48;camCut.roll=0.06;}},   // from the ground, looking up at him, closer and closer
     // the bird from last night flies in, head first, and lands on his shoulder
     {dur:1.9,start(){BIRD.g.visible=true;BIRD.b.scale.setScalar(0.9);BIRD.h.rotation.set(0,0,0);this.a=B0.clone().addScaledVector(f,7).add(new THREE.Vector3(0,7,0)).addScaledVector(sd,-4);},
       update(t,dt){const k=ease(Math.min(1,t/1.5)),to=shoulder();BIRD.g.position.lerpVectors(this.a,to,k);this.ph=(this.ph||0)+dt*(k<0.6?17:25);
@@ -4528,7 +4521,7 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
     {dur:0.7,start(){fade(1,600);}},
     {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;soldiersShow(false);bearStill();NIGHT.force=null;fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
   ],done,null,'bear');}
-function finishRescue(){NIGHT.force=null;DAY.t=1174;BEAR.g.visible=false;soldiersShow(false);bearStill();BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
+function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;soldiersShow(false);bearStill();BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
   inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);cubs.forEach(c=>{c.mode=null;c.flopK=0;});
   // if the scene was skipped part-way, put everything where it ends up
   if(CL.ev){scene.remove(CL.ev.m);CL.ev=null;}CL.on=false;if(HLD.cur)HLD.cur.cancel();
@@ -4933,15 +4926,15 @@ const GLOWM=[...Object.values(TMAT),BK.ice.mat,BK.iceD.mat].filter(m=>m.emissive
 const SUNDIR=new THREE.Vector3(-6,16,9).normalize(),SUNT=new THREE.Vector3(),SUN0=SUNDIR.clone(),SUNCOL=sun.color.clone(),SUNLOW=new THREE.Color(0xffa566),HEMIC=HEMI?HEMI.color.clone():null,AURC=new THREE.Color(0x63e6a0),GREY=new THREE.Color(),LIT=new THREE.Color(),TMPC=new THREE.Color();
 function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9,k);
   // choose the weather
-  if(WEA.force){WEA.k=WEA.force;}else if(!free){const ss=storySky(),wk=ss?ss.wx:'clear';if((ss||!(stage==='play'&&chapter==='free'&&!cut))&&WEA.k!==wk){WEA.k=wk;WEA.t=60;}}else{WEA.t-=dt;if(WEA.t<=0){const [n,t]=wxNext();setWeather(n,t);}}
-  const T=WXDEF[WEA.k],sp=Math.min(1,dt/(free||WEA.force?6.5:2));for(const q in c)c[q]+=(T[q]-c[q])*(SKYS.snap&&!free?1:sp);
+  if(WEA.force){WEA.k=WEA.force;}else if(!free){if(!(stage==='play'&&chapter==='free'&&!cut)&&WEA.k!=='clear'){WEA.k='clear';WEA.t=60;}}else{WEA.t-=dt;if(WEA.t<=0){const [n,t]=wxNext();setWeather(n,t);}}
+  const T=WXDEF[WEA.k],sp=Math.min(1,dt/(free||WEA.force?6.5:2));for(const q in c)c[q]+=(T[q]-c[q])*sp;
   const show=stage==='play'&&!pauseSky(),dark=c.dark;
   // where the sun is: it rises over the sea, crosses the valley and sets behind the western hills
-  const ST=storySky(),t=((skyHour()%DAY.len)+DAY.len)%DAY.len,u=t>1140?(t-1170)/600:(t+30)/600,cyc=cycleOn()&&NIGHT.force==null;let sunUp=0;
-  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();if(ST&&ST.az!=null)SUNT.set(Math.cos(ST.az),0,Math.sin(ST.az));const lo=Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
+  const t=((DAY.t%DAY.len)+DAY.len)%DAY.len,u=t>1140?(t-1170)/600:(t+30)/600,cyc=cycleOn()&&NIGHT.force==null;let sunUp=0;
+  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();const lo=Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
     const vis=(u<0||u>1)?-.06:el*.95-.02;SKYU.sunD.value.set(SUNT.x,0,SUNT.z).normalize().multiplyScalar(Math.cos(vis)).setY(Math.sin(vis));sunUp=sstep(-.05,.06,vis);}
   else if(cyc){SUNT.copy(MOON.position).normalize();SKYU.sunD.value.y=-.3;}else{SUNT.copy(SUN0);SKYU.sunD.value.set(-6,9,9).normalize();sunUp=1-k;}
-  SUNDIR.lerp(SUNT,SKYS.snap?1:Math.min(1,dt*.8)).normalize();SKYS.snap=false;
+  SUNDIR.lerp(SUNT,Math.min(1,dt*.8)).normalize();
   const glow=cyc?sunsetGlow():0,clr=clamp(1-(c.cloud-.3)*1.35,0,1);
   sun.color.copy(SUNCOL).lerp(SUNLOW,glow*.8);sun.intensity*=(1-.62*dark)*(1-.35*clamp(c.cloud-.4,0,1));if(HEMI){HEMI.intensity=HEMI.intensity*(1+.16*clamp(c.cloud-.4,0,1))+.13*nk;HEMI.color.copy(HEMIC);}
   // the southern lights: best on clear nights, waxing and waning slowly
@@ -4994,7 +4987,7 @@ function shelterMode(){if(!wxFree()&&!(stage==='play'&&chapter==='free'))return 
 // ======================================================================
 const SHOT={ts:1,blur:0,focus:null,fr:0.2,fx:0.5,fy:0.5,fk:0,el:null};
 camCut.roll=0;camCut.hand=0;
-function shotReset(){camCut.roll=0;camCut.hand=0;SHOT.ts=1;SHOT.blur=0;SHOT.focus=null;SHOT.mood=null;}   // called whenever a scene moves to its next step (p6_story)
+function shotReset(){camCut.roll=0;camCut.hand=0;SHOT.ts=1;SHOT.blur=0;SHOT.focus=null;}   // called whenever a scene moves to its next step (p6_story)
 const outExpo=k=>k>=1?1:1-Math.pow(2,-10*k),mixN=(a,b,k)=>a+(b-a)*k,k01=(t,d)=>Math.max(0,Math.min(1,t/d));
 // put the camera on a circle round a point: angle a, distance d, height h
 function orbitAt(c,a,d,h,lookUp){camCut.pos.set(c.x+Math.sin(a)*d,c.y+h,c.z+Math.cos(a)*d);camCut.look.set(c.x,c.y+(lookUp||0),c.z);}
@@ -5008,10 +5001,6 @@ function whipPan(a,b,snd){return {dur:reduce?0.05:0.3,start(){this.a=a();this.b=
     camCut.pos.lerpVectors(A.pos,B.pos,k);const y=lerpA(ya,yb,k),h=mixN(Math.hypot(la.x,la.z),Math.hypot(lb.x,lb.z),k);camCut.look.set(camCut.pos.x+Math.sin(y)*h,camCut.pos.y+mixN(la.y,lb.y,k),camCut.pos.z+Math.cos(y)*h);camCut.fov=mixN(A.fov,B.fov,k);SHOT.blur=Math.sin(Math.min(1,k)*Math.PI);}};}
 const camNow=()=>({pos:camCut.pos.clone(),look:camCut.look.clone(),fov:camCut.fov});
 const camSet=(p,l,f)=>()=>({pos:p.clone(),look:l.clone(),fov:f});
-// an FPV drone flying along a list of points, banking into its turns
-function fpvPath(pts){const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'centripetal'),a=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3();
-  return (k,ahead=0.12)=>{c.getPointAt(Math.min(0.999,k),a);c.getPointAt(Math.min(1,k+ahead),b);camCut.pos.copy(a);camCut.pos.y=Math.max(a.y,groundY(a.x,a.z)+2.2);camCut.look.copy(b);camCut.look.y+=1.6;if(k+ahead>1){c.getTangentAt(1,d);camCut.look.addScaledVector(d,(k+ahead-1)*60);}
-    const t0=c.getTangentAt(Math.max(0,Math.min(1,k))),t1=c.getTangentAt(Math.min(1,k+0.06));camCut.roll=clamp((t0.x*t1.z-t0.z*t1.x)*1.3,-0.42,0.42);};}
 function whooshSnd(){if(!ac)return;try{const t=ac.currentTime,b=AMB.buf||(AMB.buf=(()=>{const q=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=q.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return q;})()),s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(2400,t+0.14);f.frequency.exponentialRampToValueAtTime(400,t+0.34);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.12);g.gain.exponentialRampToValueAtTime(0.0001,t+0.36);s.connect(f).connect(g).connect(acOut());s.start(t);s.stop(t+0.4);}catch(e){}}
 // rack focus: everything goes soft except a circle round the thing you should look at; moving the focus moves the eye
@@ -5023,8 +5012,8 @@ let blurOn=false;const _fp=new THREE.Vector3();
 function shotTick(dt){const on=(camMode==='cut'&&!!cut)||(stage==='intro'&&INT.ph==='ext');if(!on&&SHOT.ts!==1)SHOT.ts=1;
   if(on&&!reduce){const h=camCut.hand;if(h>0){const t=time;camera.rotateY((Math.sin(t*1.7)+Math.sin(t*3.1+1.3)*0.55+Math.sin(t*7.3)*0.16)*0.011*h);camera.rotateX((Math.sin(t*2.1+0.7)+Math.sin(t*3.9)*0.5+Math.sin(t*8.1+2)*0.16)*0.009*h);camera.rotateZ(Math.sin(t*1.3+2.2)*0.010*h);}
     if(camCut.roll)camera.rotateZ(camCut.roll);}
-  const bl=on&&!reduce&&SHOT.blur>0.08&&!FILM.active;if(bl!==blurOn){blurOn=bl;$('c').style.filter=bl?'url(#whipB)':'';}
-  const E=SHOT.el,want=on&&SHOT.focus&&!reduce&&!FILM.active?1:0;SHOT.fk+=(want-SHOT.fk)*Math.min(1,dt*9);
+  const bl=on&&!reduce&&SHOT.blur>0.08;if(bl!==blurOn){blurOn=bl;$('c').style.filter=bl?'url(#whipB)':'';}
+  const E=SHOT.el,want=on&&SHOT.focus&&!reduce?1:0;SHOT.fk+=(want-SHOT.fk)*Math.min(1,dt*9);
   if(want||SHOT.fk>0.02){if(SHOT.focus){camera.updateMatrixWorld();_fp.copy(SHOT.focus).project(camera);const x=_fp.x*0.5+0.5,y=0.5-_fp.y*0.5,k=SHOT.fk<0.15?1:Math.min(1,dt*6);SHOT.fx+=(x-SHOT.fx)*k;SHOT.fy+=(y-SHOT.fy)*k;}
     const m=`radial-gradient(circle ${(SHOT.fr*2.1*100).toFixed(0)}vmin at ${(SHOT.fx*100).toFixed(1)}% ${(SHOT.fy*100).toFixed(1)}%,transparent 42%,#000 100%)`;E.style.display='block';E.style.opacity=SHOT.fk.toFixed(2);E.style.webkitMaskImage=m;E.style.maskImage=m;}
   else if(E.style.display!=='none'){E.style.display='none';E.style.opacity=0;}}
@@ -5515,7 +5504,7 @@ let farI=0;const _farP=new THREE.Vector3(1e9,0,0);function farTick(){const c=cam
 // ---------- 4. the resolution follows the device's speed ----------
 const RES={t:0,n:0,cap:PERF.ratio,min:Math.max(0.55,PERF.ratio*0.55),good:0,bad:9};
 function resTick(raw){if(!ADAPT||document.hidden||raw>0.4){RES.t=RES.n=0;return;}RES.t+=raw;RES.n++;if(RES.t<1.6)return;const ms=RES.t/RES.n*1000;RES.t=RES.n=0;let r=PERF.ratio;
-  if(ms>27){if(r<=RES.min+.01&&ms>34)filmSlow();RES.good=0;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
+  if(ms>27){RES.good=0;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
   else if(ms<18.5){if(++RES.good>5&&r<RES.cap){const up=Math.min(RES.cap,r+0.1);if(up<RES.bad-0.01||RES.good>24){r=up;RES.good=0;if(up>=RES.bad)RES.bad=9;}}}else RES.good=0;
   if(Math.abs(r-PERF.ratio)>0.01){PERF.ratio=r;renderer.setPixelRatio(r);}}
 if(LITE)renderer.shadowMap.autoUpdate=false;
@@ -5562,7 +5551,7 @@ function boardDrop(){if(typeof HUD2==='undefined')return;HUD2.board.classList.re
 function boardUp(){HUD2.board.classList.remove('down');HUD2.t=0;}
 // ---------- the clock: one day lasts 20 minutes ----------
 const CK={t:0,s:''},SUNUP=(6.5+1170/50)%24,SUNDN=6.5+570/50,hhmm=h=>{h=((h%24)+24)%24;const m=Math.floor(h*60+0.01);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
-const dayHour=()=>(6.5+(((skyHour()%DAY.len)+DAY.len)%DAY.len)/50)%24;
+const dayHour=()=>(6.5+(((DAY.t%DAY.len)+DAY.len)%DAY.len)/50)%24;
 function dayPart(h){return h>=SUNUP-0.8&&h<SUNUP+0.8?'Sunrise':h>=SUNDN-0.8&&h<SUNDN+0.8?'Sunset':h<12&&h>=6?'Morning':h>=12&&h<SUNDN?'Afternoon':h>=SUNDN&&h<22?'Evening':'Night';}
 function clockTick(dt){CK.t-=dt;if(CK.t>0)return;CK.t=0.5;const h=dayHour(),q=Math.floor(h*6)/6,s=dayPart(h)+' '+hhmm(q);if(s===CK.s)return;CK.s=s;$('ckT').textContent=s;$('ckS').innerHTML=`<i class="up"></i>${hhmm(SUNUP)} <i class="dn"></i>${hhmm(SUNDN)}`;
   $('ckArc').setAttribute('role','img');$('ckArc').setAttribute('aria-label',`${s}. Sunrise ${hhmm(SUNUP)}, sunset ${hhmm(SUNDN)}`);
@@ -5581,7 +5570,7 @@ function clockTick(dt){CK.t-=dt;if(CK.t>0)return;CK.t=0.5;const h=dayHour(),q=Ma
   let acc=0;$('c').addEventListener('wheel',e=>{if(stage!=='play'||chapter!=='free'||cut||dOpen||BINO.on)return;acc+=Math.sign(e.deltaY);if(Math.abs(acc)>=1){pickSlot(selSlot+(acc>0?1:-1));acc=0;}},{passive:true});}
 // ---------- the menu slides up over the game, and back down again ----------
 // a still picture of what is on the screen now, laid over the page: it slides away while the next screen follows it in
-function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{filmDraw(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
+function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{renderer.render(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
 // dir -1: up and away (the menu comes up from below); dir 1: down again
 function slideAway(cv,dir,follow){const off=dir<0?'-104%':'104%';if(cv)uiAnim(cv,[{transform:'none'},{transform:`translateY(${dir<0?3:-3}%)`,offset:0.16,easing:'cubic-bezier(.55,0,.2,1)'},{transform:`translateY(${off})`}],900,'ease-out',()=>cv.remove());
   if(follow)for(const el of follow)uiAnim(el,[{translate:`0 ${dir<0?78:-78}vh`},{translate:`0 ${dir<0?80:-80}vh`,offset:0.16,easing:'cubic-bezier(.45,0,.15,1)'},{translate:`0 ${dir<0?-1.6:1.6}vh`,offset:0.88,easing:'ease-out'},{translate:'0 0'}],1000,'ease-out');whooshSnd();}
@@ -5959,28 +5948,24 @@ function musStop(fadeS=1.2){const c=MUS.cur;if(!c)return;MUS.cur=null;MUS.pos[c.
 function musPlay(n,level,fadeS=2,from=null){const B=MUS.buf[n];if(!B)return;musStop(Math.max(.5,fadeS));const t=ac.currentTime+0.05,s=ac.createBufferSource(),g=ac.createGain(),old=MUS.pos[n],off=from!=null?from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from there
   s.buffer=B.b;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(level,t,fadeS/4);s.connect(g).connect(musOut());s.start(t,off);MUS.cur={n,s,g,level,t0:t-off,len:B.b.duration};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
-// how loud the music is, compared with the slider: silent in scenes and while people talk, quiet while you are busy, loud when you stand still
+// how loud the music is, compared with the slider: soft under speech in scenes, silent while people talk in the valley, quiet while you are busy, loud when you stand still
 const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36},IDLE=10000,BANG=['dance','rush','run','climb'];
-// ---------- the score: which tune belongs to which moment of a scene. The number is the step of the scene (the pictures in p6, p70, p73, p74), and a tune plays on until the next one ----------
+// ---------- the score: every scene has ONE tune, from its first picture to its last. Only two scenes have a second one, because there the story turns from calm to danger.
+// The number is the step of the scene (the pictures in p6, p70, p73, p74) where a tune begins. A tune never changes while somebody speaks ----------
 const SCORE={
-  dock:[[0,'sea',.62],[3,'thrill',1],[5,'lone',1.05],[7,'quake',.95],[10,null],[12,'title',1.2]],                            // goodbye · the blizzard · "Wait for me!" · the ground shakes · black · the title
-  arch:[[0,'rise',1],[1,'reveal',1.15]],                                                                                      // toward the light · the valley
-  slide:[[0,'slide',.75]],
-  igloo:[[0,'curious',.8],[2,'emperor',1.05],[7,'valley',.7]],                                                                // in after the chicks · the Great Emperor · the Elder is kinder
-  night:[[0,'night',.8],[3,'mystery',1],[8,'steps',.7]],                                                                      // asleep · someone is watching · morning
-  wave:[[0,'valley',.7]],
-  crack:[[0,'melt',.9],[8,'thrill',1],[10,'quake',1.05],[16,'plea',1],[20,'hero',1]],                                         // the ice is melting · a tremor · it breaks · "Please save our chicks!" · "Leave it to me!"
-  top:[[0,'home',.85],[4,'hero',.9],[10,'slide',.75],[13,'home',.95]],                                                        // on top at last · down to the chicks · whoosh · together again
-  bear:[[0,'villain',1.1]],
-  bed:[[0,'night',.7],[4,'steps',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],
-  gen:[[0,'curious',.7]],wake:[[0,'mystery',.8],[2,'reveal',1.05]]};                                                          // the generator · the dark screen · two eyes open, and the whole valley looks up
-// the tune for the step the scene is at now: [name, how loud], null for silence, or undefined if the scene has no tunes of its own
-function sceneCue(){const s=cut&&cut.score&&SCORE[cut.score];if(!s)return undefined;let q=null;for(const c of s)if(cut.i>=c[0])q=c;return q&&q[1]?q:null;}
+  dock:[[0,'sea',.62],[3,'thrill',.95]],     // goodbye · from the moment the blizzard comes
+  arch:[[0,'reveal',1]],slide:[[0,'slide',.75]],igloo:[[0,'emperor',.95]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
+  crack:[[0,'melt',.9],[10,'thrill',.95]],   // the talk about the melting ice · from the moment the ice breaks
+  top:[[0,'home',.85]],bear:[[0,'villain',1.1]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]]};
+// somebody is speaking right now
+const talking=()=>dOpen||voiceOn()||!!SAY.k||!!ROBO.u||$('capSay').classList.contains('on');
+// the tune for the scene that is on now: [step, name, how loud], or undefined if the scene has no tune of its own. While somebody speaks, it stays what it was
+function sceneCue(){const s=cut&&cut.score&&SCORE[cut.score];if(!s)return undefined;let q=s[0];for(const c of s)if(cut.i>=c[0])q=c;if(cut.cue&&cut.cue!==q&&talking())q=cut.cue;return cut.cue=q;}
 // what will be needed soon, so it is worked out before its moment comes (that takes a few seconds on a slow device)
-function soonTunes(){const L=n=>SCORE[n].map(c=>c[1]).filter(Boolean);if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]).filter(Boolean);return [...own,...({dock:['curious','run'],arch:['slide','curious'],slide:['curious','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[])];}
-  if(stage==='intro')return ['sea','thrill','lone','quake','title'];if(stage!=='play')return [];
-  if(chapter==='wake')return ['curious','run','rise','reveal'];if(chapter==='flee')return ['rise','reveal','slide'];if(chapter==='valley')return ['curious','emperor','valley'];
-  if(chapter==='free'){if(EPI.k===1)return ['night','mystery'];if(EPI.k===3)return ['melt','thrill','quake','plea','hero'];if(EPI.k===4&&CL.on)return ['climb','home','hero','slide'];if(questsOpen()&&!awake())return ['lone','curious','mystery','reveal','station'];}return [];}
+function soonTunes(){if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]);return [...own,...({dock:['curious','run'],arch:['slide','emperor'],slide:['valley','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[]),MUS.turn%2?'valley':'steps'];}
+  if(stage==='intro')return ['sea','thrill'];if(stage!=='play')return [];
+  if(chapter==='wake')return ['curious','run','reveal'];if(chapter==='flee')return ['reveal','slide'];if(chapter==='valley')return ['valley','emperor'];
+  if(chapter==='free'){if(EPI.k===1)return ['night'];if(EPI.k===3)return ['melt','thrill'];if(EPI.k===4&&CL.on)return ['climb','home'];if(questsOpen()&&!awake())return ['lone','curious','mystery','station'];}return [];}
 function musTalking(){return dOpen||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0||$('capSay').classList.contains('on')||!!cut&&(voiceOn()||!!SAY.k||$('caption').style.opacity==='1'&&!!$('caption').textContent);}
 // anything you do counts as being busy
 const musBusy=()=>{MUS.act=performance.now();};
@@ -5988,16 +5973,16 @@ for(const e of['keydown','pointerdown','pointerup','touchmove','wheel'])addEvent
 addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)musBusy();},{capture:true,passive:true});
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
-  if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return dOpen||voiceOn()||SAY.k||$('capSay').classList.contains('on')?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+  if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
+function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
   if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(MUS.bang&&stage==='play')return [MUS.bang,1,0];
-  if(cut&&stage==='play'){const q=sceneCue();if(q!==undefined)return q&&[q[1],q[2],0];}   // every moment of a scene has its own tune (SCORE)
+  if(cut&&stage==='play'){const q=sceneCue();if(q!==undefined)return [q[1],q[2],0];if(MUS.cur)return [MUS.cur.n,MUS.cur.level,0];}   // one tune for the whole scene (SCORE). A short shot without a tune of its own keeps what is playing
   if(DISCO.on||DISCO.k>.3||TUNE.on)return null;                                       // the secret party and the radio dial have their own sound
   if(stage==='menu')return ['menu',.85,0];if(stage==='creator')return ['menu',.6,0];
-  if(stage==='net')return ['steps',.5,0];if(stage==='intro')return INT.ph==='ext'?['home',1.3,0]:['sea',.62,0];if(stage!=='play')return null;
+  if(stage==='net')return ['steps',.5,0];if(stage==='intro')return ['sea',INT.ph==='ext'?1:.62,0];if(stage!=='play')return null;
   if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['curious',.8,0];if(chapter==='arch')return ['reveal',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['emperor',.8,0];if(chapter==='flee')return ['run',.7,0];
   if(chapter!=='free')return ['valley',.6,0];
   if(EPI.k===4)return CL.on?['climb',.72,0]:CL.top?['home',.85,0]:['storm',.68,0];
@@ -6021,7 +6006,7 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   // ten seconds without doing anything: a banger. The first move brings the quiet music back
   const idle=musIdle();if(idle>IDLE*.4&&!MUS.bang)musNeed(BANG[MUS.bi%BANG.length]);
   if(idle>IDLE&&!MUS.bang&&MUS.buf[BANG[MUS.bi%BANG.length]]&&SET.music>0){MUS.bang=BANG[MUS.bi++%BANG.length];MUS.pos={};}
-  else if(MUS.bang&&idle<IDLE){MUS.bang=null;if(MUS.cur)musStop(1);}
+  else if(MUS.bang&&idle<IDLE){MUS.bang=null;if(MUS.cur&&!cut)musStop(1);}
   else if(MUS.bang&&MUS.cur&&MUS.cur.n===MUS.bang&&ac.currentTime-MUS.cur.t0>MUS.cur.len*(MUS.cur.len<50?2:1)-2){const n=BANG[MUS.bi%BANG.length];if(musNeed(n)){MUS.bang=n;MUS.bi++;}}   // still there? then the next one
   musVol();
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
@@ -6032,12 +6017,12 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   if(!musNeed(key))return;
   if(!Object.keys(MUS.wait).length){const n=soonTunes().find(q=>!MUS.buf[q]);if(n)musNeed(n);}   // have the next tunes ready before their moment
   if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
-  if(cue){const late=MUS.cueN===key?(now-MUS.cueT)/1000:0;musPlay(key,w[1],{title:.12,quake:.2,reveal:.15,villain:1.2,thrill:.5}[key]||.8,late<2.5?late:0);return;}   // on the beat: if the tune comes a moment late, it starts that much further on
+  if(cue){if(MUS.cur&&talking())return;musPlay(key,w[1],{thrill:1.2,villain:1.4}[key]||1.8,0);return;}   // a tune that is ready a moment late waits until nobody speaks
   if(!MUS.force&&!MUS.bang&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
   musPlay(key,w[1],MUS.force?.5:MUS.bang?1.2:2);}
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
-function musFrame(){if(!ac||stage!=='play')return;{const q=cut?sceneCue():undefined,n=q?q[1]:q===null?'-':'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
+function musFrame(){if(!ac||stage!=='play')return;{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
   const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
   if(chapter!=='free')return;const n=NIGHT.k>.5,a=WEA.aur>.35&&!curRoom,k=WEA.k;
   if(MUS.night&&!n)mfx('dawn');if(a&&!MUS.aur)mfx('aurora');if(k==='storm'&&MUS.wx&&MUS.wx!=='storm')mfx('warn',.8);MUS.night=n;MUS.aur=a;MUS.wx=k;}
@@ -6052,11 +6037,11 @@ const TUNEINFO={dance:['Ice Breaker','When you stand still','chords · (1 − e^
   market:['Market Day','The market','y = chord(mod(⌊24x⌋, 3))','One line that jumps between three notes 24 times a beat. Your ear hears a chord.'],storm:['Icequake','Storms and the cracking ice','y = 62 + 5tanh(tan((0.38x)³ / 20))','The siren. The drums are a pitch that drops: 46 + 170e^(−32t).'],
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
   cave:['Crystal Cave','The ice cave','y = P(round(3.4 + 3sin(10x) + 1.5sin(2x/7)))','Drips. The two waves never line up again, so it never repeats itself inside the loop.'],station:['TEF Station','The station','y = chord(mod(⌊24x⌋, 4))','The high beeps spell T E F in Morse code.'],
-  feast:['Dinner Is Ready!','The feast','x = ⌊3t⌋ / 3','Three steps to every beat. That makes a jig.'],home:['Home Again','The valley, and the end of the rescue','y = c(x) + p(3 − |mod(3x, 6) − 3|)','The main theme, slow, with three notes to a beat.']};
+  feast:['Dinner Is Ready!','The feast','x = ⌊3t⌋ / 3','Three steps to every beat. That makes a jig.'],home:['Home Again','The end of the rescue','y = c(x) + p(3 − |mod(3x, 6) − 3|)','The main theme, slow, with three notes to a beat.']};
 // the scene music has its own list
-const SCENEINFO={title:['Earth Voyagers','The title','2, 4, 7 · 6, 5, 4 · 5, 7, 9, 8','One big hit and the start of the main theme. Many scene tunes hide these notes.'],curious:['Two Small Faces','Waking up','y = 2.5 up into the note: m − 3.5e^(−18t)','Tiptoes, and an answer like a chirp: the high voice slides up into every note.'],thrill:['White Wall','The blizzard, and the first tremor','y = r + [0, 0, 1, 0, 0, 3, 1, 0]','Eight short notes over and over. Every bar one more thing starts to move.'],lone:['Left Behind','"Wait for me!"','the main theme in minor','One finger on a soft piano, with a lot of room around it.'],rise:['Toward the Light','In the ice tunnel','how loud = (x / 8)²','Eight beats that only go up. The tune after it is the landing.'],
-  reveal:['Valley of Emperors','The valley opens','W(x) = sin(x) + sin(2x)/2^1.2 + sin(3x)/3^1.2 ...','The main theme, as big as it gets. The valley opens exactly on beat 4.'],emperor:['His Majesty','The Great Emperor','b = 0.45 · louder means brighter','Very low brass. When it gets louder it also gets brighter, like a real horn.'],mystery:['Someone Is Watching','A bird at night','y = c(x) + [0, 4, 7, 9, 7, 4]','A music box in threes. One note is too high for the key, and that makes it strange.'],melt:['Meltwater','The melting ice','y = c(x) + [9, 7, 4, 2, 7, 4, 2, 0]','Every little run of notes goes down, like water.'],
-  quake:['It Breaks!','The icequake','y = 57 + 24(x / 12)²','Drums in 3 + 3 + 2. The siren at the end is x squared.'],plea:['Our Little Ones','"Please save our chicks!"','the main theme in minor, an octave lower','One low string player, and a second one who joins to help.'],hero:['Leave It to Me!','The rescue','a drum at x = 0, 1/2 and 3/4 of every beat','The main theme as a march with a galloping drum.'],villain:['Red Eyes','The bear','y = 0, 1 · two notes side by side','The two closest notes there are, and a slow heart: boom-boom, rest.']};
+const SCENEINFO={title:['Earth Voyagers','Not in the story, only here to listen to','2, 4, 7 · 6, 5, 4 · 5, 7, 9, 8','One big hit and the start of the main theme. Many scene tunes hide these notes.'],curious:['Two Small Faces','Waking up','y = 2.5 up into the note: m − 3.5e^(−18t)','Tiptoes, and an answer like a chirp: the high voice slides up into every note.'],thrill:['White Wall','The blizzard and the icequake','y = r + [0, 0, 1, 0, 0, 3, 1, 0]','Eight short notes over and over. Every bar one more thing starts to move.'],lone:['Left Behind','The empty station','the main theme in minor','One finger on a soft piano, with a lot of room around it.'],rise:['Toward the Light','Not in the story, only here to listen to','how loud = (x / 8)²','Eight beats that only go up. The tune after it is the landing.'],
+  reveal:['Valley of Emperors','Into the valley','W(x) = sin(x) + sin(2x)/2^1.2 + sin(3x)/3^1.2 ...','The main theme, as big as it gets.'],emperor:['His Majesty','The Great Emperor','b = 0.45 · louder means brighter','Very low brass. When it gets louder it also gets brighter, like a real horn.'],mystery:['Someone Is Watching','The sleeping computer','y = c(x) + [0, 4, 7, 9, 7, 4]','A music box in threes. One note is too high for the key, and that makes it strange.'],melt:['Meltwater','The melting ice','y = c(x) + [9, 7, 4, 2, 7, 4, 2, 0]','Every little run of notes goes down, like water.'],
+  quake:['It Breaks!','Not in the story, only here to listen to','y = 57 + 24(x / 12)²','Drums in 3 + 3 + 2. The siren at the end is x squared.'],plea:['Our Little Ones','Not in the story, only here to listen to','the main theme in minor, an octave lower','One low string player, and a second one who joins to help.'],hero:['Leave It to Me!','Not in the story, only here to listen to','a drum at x = 0, 1/2 and 3/4 of every beat','The main theme as a march with a galloping drum.'],villain:['Red Eyes','The bear','y = 0, 1 · two notes side by side','The two closest notes there are, and a slow heart: boom-boom, rest.']};
 Object.assign(TUNEINFO,SCENEINFO);
 const FXINFO={accept:['New quest','y = 67 + step(⌊5x⌋)'],done:['Quest complete','the first notes of the main theme'],found:['Found it','y = 84 + 7e^(−3x) · sin(8/x)'],coin:['Next step','y = 83, then 88'],no:['Not enough','y = 55, then 50'],fall:['Falling icicle','y = 88 − 46x²'],freeze:['Time slows','y = 40 + 30/(1 + 9x)'],resume:['Time runs again','y = 40 + 30x³'],
   emperor:['The Emperor','y = 38 − 3⌊3x⌋'],aurora:['Lights in the sky','y = 5cos(3πx) + 2.5cos(9πx) + 1.2cos(27πx)'],dawn:['Morning','y = 62 + step(⌊8x⌋)'],warn:['Blizzard coming','y = 66 + 5tanh(tan((3.3x)³ / 9))'],zip:['Open the bag','y = 60 + √x'],zoom:['Open the map','y = 62 + 13tanh(4x − 1)']};
@@ -6536,168 +6521,6 @@ function echoTick(){if(!ac||ac.state!=='running')return;const k=curRoom?curRoom.
 const SPD={f:0};function spdTick(dt){const on=stage==='play'&&!devCalm&&!curRoom&&!BINO.on&&(SKATE.on||SLED.on||slideP),t=on?Math.max(0,Math.min(7,(SND.sp-5)*.75)):0;SPD.f+=(t-SPD.f)*Math.min(1,dt*(t>SPD.f?1.8:3));if(SPD.f<.02&&!t)SPD.f=0;}
 
 let betT=0;function betterTick(dt){spdTick(dt);feetTick();chipTick(dt);breathTick(dt);if((betT-=dt)<0){betT=.25;echoTick();}}
-// ======================================================================
-// THE LENS: the look of the cinema teaser, live in the game.
-// The world is drawn into a picture first. Then a few cheap passes do what a film camera does:
-//   focus   what the scene is about stays sharp, everything nearer or further goes soft (scenes, talks and the wardrobe)
-//   glow    bright light spills over its edges a little: lanterns, the aurora, the sun on the ice
-//   motion  a fast camera move leaves a short streak, like a film picture that is open for 1/48 of a second
-//   colour  shadows lean to blue-green, bright parts are creamy and never plain white, and every place and hour has its own mood
-// Options > Film look: Full (always), Scenes only, or Off. Off draws straight to the screen, as it always did.
-// It also holds the story's own sky (sunset over the valley, a grey storm at the wrecks) and the story cards.
-// ======================================================================
-const FILM={ok:!!(renderer.capabilities.isWebGL2||renderer.extensions.has('WEBGL_depth_texture')),active:false,k:0,eye:0,foc:12,ap:0,ap1:0,cp:new THREE.Vector3(1e9,0,0),mood:null,mb:0,slow:0,n:0,seen:null,
-  half:renderer.capabilities.isWebGL2,cur:null,dt:.016};
-// ---------- moods. expo: brightness, ds: how much colour is left in the darkest parts, sat: colour, con: contrast, lift: colour of the shadows, sh/hi: tint of dark and bright parts, glow, th: how bright a thing must be to glow, vig: dark edges, cap: the brightest white ----------
-const MOODS={
-  day:   {expo:1.02,ds:0.9,sat:.97,con:1.03,lift:[.012,.022,.042],sh:[.95,1.00,1.05],hi:[1.01,1.00,.985],glow:.16,th:.82,vig:.20,cap:1.00},
-  sunset:{expo:1.00,ds:0.62,sat:1.06,con:1.05,lift:[.038,.028,.062],sh:[.95,.97,1.08],hi:[1.03,.935,.885],glow:.42,th:.66,vig:.42,cap:.92},
-  storm: {expo:.86,ds:0.55,sat:.80,con:1.05,lift:[.012,.032,.046],sh:[.88,1.01,1.03],hi:[.955,.99,.965],glow:.26,th:.66,vig:.46,cap:.82},
-  night: {expo:.96,ds:0.8,sat:1.02,con:1.10,lift:[.000,.018,.040],sh:[.76,.99,1.06],hi:[1.04,.99,.92],glow:.55,th:.60,vig:.46,cap:.94},
-  ember: {expo:.98,ds:0.34,sat:1.0,con:1.16,lift:[.012,.013,.018],sh:[1.02,.99,.95],hi:[1.10,.95,.76],glow:1.05,th:.55,vig:.55,cap:.97},
-  dusk:  {expo:.95,ds:0.62,sat:1.04,con:1.08,lift:[.030,.022,.070],sh:[.88,.96,1.12],hi:[1.00,.905,1.00],glow:.42,th:.62,vig:.46,cap:.90},
-  teal:  {expo:.95,ds:0.6,sat:.90,con:1.08,lift:[.006,.030,.052],sh:[.84,1.02,1.08],hi:[.95,.99,.98],glow:.28,th:.68,vig:.48,cap:.86},
-  dread: {expo:.66,ds:0.45,sat:.92,con:1.14,lift:[.000,.020,.044],sh:[.74,.98,1.14],hi:[.90,.97,1.04],glow:1.7,th:.36,vig:.78,cap:.80},
-  cold:  {expo:1.00,ds:0.75,sat:.95,con:1.06,lift:[.004,.022,.046],sh:[.86,1.01,1.08],hi:[.97,.99,1.00],glow:.50,th:.58,vig:.44,cap:.93},
-  cabin: {expo:1.00,ds:0.85,sat:1.00,con:1.05,lift:[.026,.020,.034],sh:[.97,.98,1.02],hi:[1.04,.97,.87],glow:.40,th:.66,vig:.46,cap:.93},
-  space: {expo:1.00,ds:0.95,sat:1.02,con:1.04,lift:[.002,.012,.022],sh:[.90,1.02,1.06],hi:[1.00,.985,.95],glow:.50,th:.62,vig:.40,cap:.95}};
-const MKEYS=Object.keys(MOODS.day),moodMix=(a,b,k)=>{for(const q of MKEYS)if(Array.isArray(a[q]))for(let i=0;i<3;i++)a[q][i]+=(b[q][i]-a[q][i])*k;else a[q]+=(b[q]-a[q])*k;return a;},moodCopy=m=>{const o={};for(const q of MKEYS)o[q]=Array.isArray(m[q])?m[q].slice():m[q];return o;};
-FILM.cur=moodCopy(MOODS.day);
-
-// ---------- the story's own sky. Free play keeps the real day and night; the story scenes choose their hour, like a film does ----------
-// t: the hour of the day clock (0 to 1200), wx: the weather, az: where the sun stands (an angle round you), mood: the colours
-function storySky(){if(stage==='intro')return SKYS.ship;if(stage!=='play')return null;
-  if(chapter==='wake'||chapter==='flee')return SKYS.wreck;if(chapter==='arch')return cut&&cut.i<3?SKYS.arch:SKYS.valley;if(chapter==='slide'||chapter==='valley')return SKYS.valley;
-  if(chapter==='iglooCine')return SKYS.out?null:SKYS.valley;
-  if(chapter==='free'&&typeof EPI!=='undefined'&&EPI.k===4&&NIGHT.force==null)return CL.on?SKYS.climb:SKYS.quake;return null;}
-var SKYS={out:false,last:null,ship:{t:562,wx:'clear',az:-2.62,mood:'sunset'},wreck:{t:300,wx:'snow',mood:'storm'},arch:{t:562,wx:'clear',az:.02,mood:'ember'},valley:{t:556,wx:'clear',mood:'sunset'},quake:{t:571,wx:'clear',mood:'dusk'},climb:{t:558,wx:'cloudy',mood:'teal'}};
-function skyHour(){const s=storySky();return s?s.t:DAY.t;}
-
-// ---------- the passes ----------
-const FVS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const FZ=`uniform sampler2D tA,tD;uniform vec2 px,nf;uniform vec4 lens;varying vec2 v;
-float Z(vec2 u){float d=texture2D(tD,u).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}
-float C(float z){float d=z-lens.x,a=clamp(lens.y*max(abs(d)-lens.z,0.)/z,0.,1.);a=max(a,lens.w);return d<0.?-a:a;}   // how far out of focus: 0 sharp, 1 as soft as it gets, below 0 in front of the subject
-`;
-const fMat=(fs,u,d)=>new THREE.ShaderMaterial({vertexShader:FVS,fragmentShader:fs,uniforms:u,defines:d||{},depthTest:false,depthWrite:false,fog:false,toneMapped:false});
-const FU={tA:{value:null},tD:{value:null},tB:{value:null},tG:{value:null},tG2:{value:null},px:{value:new THREE.Vector2()},nf:{value:new THREE.Vector2(.1,1600)},lens:{value:new THREE.Vector4(10,0,.05,0)},ar:{value:1}};
-FILM.fsq=new THREE.Mesh((()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,2,0,0,2]),2));return g;})());
-FILM.fsq.frustumCulled=false;FILM.sc=new THREE.Scene();FILM.sc.add(FILM.fsq);FILM.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);FILM.sc.autoUpdate=false;
-// 1. a quarter-size copy. What is out of focus counts more, so a sharp hat never bleeds into the soft sky behind it
-FILM.mDown=fMat(FZ+`void main(){vec3 s=vec3(0.);float w=0.,cc=0.;for(int i=0;i<4;i++){vec2 u=v+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px;
-  #ifdef DOF
-   float c=C(Z(u)),k=abs(c)+.02;
-  #else
-   float c=0.,k=1.;
-  #endif
-  s+=texture2D(tA,u).rgb*k;w+=k;cc+=c;}gl_FragColor=vec4(s/w,cc*.125+.5);}`,{tA:FU.tA,tD:FU.tD,px:FU.px,nf:FU.nf,lens:FU.lens});
-FILM.mDownS=fMat(FILM.mDown.fragmentShader,FILM.mDown.uniforms);FILM.mDown.defines={DOF:1};
-// 2. the soft round blur of a lens: points on a spiral, and each one only counts if its own blur reaches this far
-FILM.mDisc=fMat(`uniform sampler2D tA;uniform vec2 rad;varying vec2 v;void main(){vec4 c0=texture2D(tA,v);float a0=abs(c0.a*2.-1.);vec3 s=c0.rgb*(.05+a0);float W=.05+a0,n=0.;
-  for(int i=0;i<TAPS;i++){float r=sqrt((float(i)+.6)/float(TAPS)),a=float(i)*2.39996+.7;vec4 q=texture2D(tA,v+vec2(cos(a),sin(a))*r*rad);float c=q.a*2.-1.,w=smoothstep(r-.30,r+.04,abs(c));s+=q.rgb*w;W+=w;if(c<0.)n+=w;}
-  gl_FragColor=vec4(s/W,clamp(n/float(TAPS)*2.4,0.,1.));}`,{tA:{value:null},rad:{value:new THREE.Vector2()}},{TAPS:LITE?12:26});
-// 3. the glow: keep what is bright, then blur it wide
-FILM.mBright=fMat(`uniform sampler2D tA;uniform float th;varying vec2 v;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)c+=texture2D(tA,v+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px).rgb;c*=.25;float b=max(c.r,max(c.g,c.b)),k=max(0.,b-th)/(1.02-th);gl_FragColor=vec4(c*k*k*(3.-2.*k),1.);}`,{tA:{value:null},th:{value:.7},px:{value:new THREE.Vector2()}});
-FILM.mBlur=fMat(`uniform sampler2D tA;uniform vec2 d;varying vec2 v;void main(){vec3 c=texture2D(tA,v).rgb*.227;c+=(texture2D(tA,v+d*1.385).rgb+texture2D(tA,v-d*1.385).rgb)*.316;c+=(texture2D(tA,v+d*3.231).rgb+texture2D(tA,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}`,{tA:{value:null},d:{value:new THREE.Vector2()}});
-// 4. put it together, and develop the film
-const compFS=FZ+`uniform sampler2D tB,tG,tG2;uniform float ar,k,tm,hot,expo,ds,sat,con,glow,vig,cap,grain;uniform vec3 lift,sh,hi;uniform mat4 vpI,vp0;uniform vec4 mb;uniform vec4 me;
-float H(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-void main(){vec3 c;float z=1.;
- #ifdef DEPTH
-  z=Z(v);
- #endif
- #ifdef MOTION
-  vec4 w=vpI*vec4(v*2.-1.,texture2D(tD,v).r*2.-1.,1.);w/=w.w;vec4 q=vp0*w;vec2 vel=(v-(q.xy/q.w*.5+.5))*mb.x;float L=length(vel*vec2(ar,1.));vel*=min(1.,.045/max(L,1e-5))*smoothstep(1.3,2.6,distance(w.xyz,me.xyz));   // whoever the camera follows stays sharp
-  if(L>.0012){vec3 s=vec3(0.);float W=0.,j=H(gl_FragCoord.xy+tm*61.)-.5;for(int i=0;i<MOTION;i++){vec2 u=v+vel*((float(i)+.5+j*.8)/float(MOTION)-.5);float g=Z(u)>z*.72?1.:.06;s+=texture2D(tA,u).rgb*g;W+=g;}c=s/W;}else
- #endif
- c=texture2D(tA,v).rgb;
- #ifdef DOF
-  vec4 b=texture2D(tB,v);float m=max(abs(C(z)),b.a);
-  #ifdef FINE
-   if(m>.02){vec2 o=px*(1.+m*7.);vec3 e=c*.2+(texture2D(tA,v+o*vec2(.9,.4)).rgb+texture2D(tA,v+o*vec2(-.4,.9)).rgb+texture2D(tA,v+o*vec2(-.9,-.4)).rgb+texture2D(tA,v+o*vec2(.4,-.9)).rgb)*.2;c=mix(c,e,smoothstep(.02,.22,m));}
-  #endif
-  c=mix(c,b.rgb,smoothstep(.10,.52,m));
- #endif
- vec3 g=texture2D(tG,v).rgb;
- #ifdef WIDE
-  g=g*.55+texture2D(tG2,v).rgb*.75;
- #endif
- c=1.-(1.-c)*(1.-min(g*glow,.95)*k);
- vec3 a=c;c*=expo;float l=dot(c,vec3(.213,.715,.072));c=mix(vec3(l),c,sat*mix(ds,1.,smoothstep(.02,.34,l)))*mix(sh,hi,smoothstep(.04,.80,l));c=max((c-.40)*con+.40,0.);c+=lift*(1.-smoothstep(0.,.55,l));
- float t0=cap-.22;c=mix(c,t0+.22*(1.-exp(-(c-t0)/.22)),step(t0,c));   // the brightest parts roll off to a creamy white
- if(hot>0.)c=mix(c,min(a*1.15+g*.8,1.),hot*smoothstep(.42,.66,a.r-a.b));   // glowing eyes stay hot in a dark scene
- vec2 e=(v-.5)*vec2(min(ar,1.9),1.);c*=1.-vig*smoothstep(.36,1.12,length(e));
- c+=(H(gl_FragCoord.xy+fract(tm)*vec2(971.,613.))-.5)*grain*(1.-.55*l);
- gl_FragColor=vec4(mix(a,c,k),1.);}`;
-FILM.cu={tA:FU.tA,tD:FU.tD,px:FU.px,nf:FU.nf,lens:FU.lens,tB:FU.tB,tG:FU.tG,tG2:FU.tG2,ar:FU.ar,k:{value:1},tm:{value:0},hot:{value:0},expo:{value:1},ds:{value:1},sat:{value:1},con:{value:1},glow:{value:0},vig:{value:0},cap:{value:1},grain:{value:.05},lift:{value:new THREE.Vector3()},sh:{value:new THREE.Vector3(1,1,1)},hi:{value:new THREE.Vector3(1,1,1)},vpI:{value:new THREE.Matrix4()},vp0:{value:new THREE.Matrix4()},mb:{value:new THREE.Vector4()},me:{value:new THREE.Vector4(1e6,0,0,0)}};
-FILM.mComp={};   // one small shader for each mix of effects, so what is off costs nothing
-function compMat(dof,mot){const id=(dof?'d':'')+(mot?'m':'');if(FILM.mComp[id])return FILM.mComp[id];const D={};if(dof)D.DOF=1;if(dof||mot)D.DEPTH=1;if(mot)D.MOTION=LITE?5:9;if(!LITE){D.FINE=1;D.WIDE=1;}return FILM.mComp[id]=fMat(compFS,FILM.cu,D);}
-
-// ---------- the pictures the passes draw into ----------
-const fRT=(w,h,o)=>new THREE.WebGLRenderTarget(w,h,Object.assign({minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},o||{}));
-const _fs=new THREE.Vector2();
-function filmSize(){renderer.getDrawingBufferSize(_fs);const w=_fs.x,h=_fs.y;if(FILM.w===w&&FILM.h===h&&FILM.A)return;FILM.w=w;FILM.h=h;const q=n=>[Math.max(2,Math.round(w/n)),Math.max(2,Math.round(h/n))];
-  if(FILM.A)for(const k of['A','Q','B','G','G1','W','W1'])if(FILM[k]){if(FILM[k].depthTexture)FILM[k].depthTexture.dispose();FILM[k].dispose();}
-  const ms=!LITE&&renderer.capabilities.isWebGL2&&renderer.getContext().getContextAttributes().antialias,o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false};
-  FILM.A=ms?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);if(ms)FILM.A.samples=4;const d=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;FILM.A.depthTexture=d;
-  FILM.Q=fRT(...q(4));FILM.B=fRT(...q(4));FILM.G=fRT(...q(LITE?10:8));FILM.G1=fRT(...q(LITE?10:8));if(!LITE){FILM.W=fRT(...q(22));FILM.W1=fRT(...q(22));}}
-function pass(m,to){FILM.fsq.material=m;renderer.setRenderTarget(to);renderer.render(FILM.sc,FILM.cam);}
-
-// ---------- what the lens does right now ----------
-const _fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fd=new THREE.Vector3();
-// focus finds the face: whoever stands closest to the middle of the picture; without anybody there, the point the scene looks at
-function autoFocus(){camera.getWorldDirection(_fd);const c=camera.position,cut3=camMode==='cut'||stage==='intro';let best=null,bs=.955;
-  const see=(o,h)=>{if(!o||!o.visible)return;_fa.copy(o.position);_fa.y+=h;_fa.sub(c);const d=_fa.length();if(d<.9||d>26)return;const s=_fa.dot(_fd)/d-d*.0012;if(s>bs){bs=s;best=_fa.dot(_fd);}};
-  if(SHOT.focus&&cut)return Math.max(1,_fa.copy(SHOT.focus).sub(c).dot(_fd));
-  if(!hideSelf){P.head.getWorldPosition(_fb);see({visible:player.visible,position:_fb},0);}for(const q of cubs)see(q.g,.9);see(elder,1.7);if(typeof BEAR!=='undefined')see(BEAR.g,2.2);if(typeof BIRD!=='undefined')see(BIRD.g,.8);if(typeof PARENTS!=='undefined')for(const o of PARENTS)see(o.g,1.7);for(const k in NPC)see(NPC[k].g,1.7);if(cap3.visible){cap3.updateWorldMatrix(true,false);_fb.setFromMatrixPosition(cap3.matrixWorld);see({visible:true,position:_fb},2.2);}
-  if(best!=null)return best;return cut3?Math.max(1,_fa.copy(camCut.look).sub(c).dot(_fd)):12;}
-function filmMood(){const m=FILM.tgt||(FILM.tgt=moodCopy(MOODS.day)),set=(n,k)=>moodMix(m,MOODS[n],k);set('day',1);
-  if(stage==='menu'){set('space',1);return m;}if(stage==='creator'&&!returnToPlay)return m;
-  if(SHOT.mood){set(SHOT.mood,1);return m;}
-  if(stage==='intro'){set(INT.ph==='in'?'cabin':'sunset',1);return m;}
-  if(chapter==='dock'){set('storm',.12+.88*Math.min(1,storm*1.5));return m;}
-  const s=storySky();if(s){set(s.mood,1);if(curRoom)set('cabin',.8);return m;}
-  if(NIGHT.force!=null&&typeof BEAR!=='undefined'&&BEAR.g.visible&&cut){set('dread',1);return m;}
-  const c=WEA.cur;if(!curRoom||cut){set('sunset',sunsetGlow()*(1-clamp(c.cloud-.5,0,1))*.9);set('storm',clamp(c.dark*2.4+c.snow*c.fog*.8,0,.9)*(1-NIGHT.k*.6));set('night',sstep(.45,.88,NIGHT.k));}
-  if(curRoom)set(curRoom.kind==='cave'?'cold':'cabin',.85);return m;}
-const _vp=new THREE.Matrix4(),_vq=new THREE.Quaternion();
-function filmTick(dt){FILM.dt=Math.max(.004,dt);const scene3=(!!cut&&camMode==='cut')||stage==='intro'||(stage==='play'&&wakePhase==='pov'),want=!FILM.ok||!SET.film?0:SET.film===1?(scene3?1:0):1;
-  if(scene3)FILM.k=want;else FILM.k+=(want-FILM.k)*Math.min(1,dt*3);if(Math.abs(want-FILM.k)<.02)FILM.k=want;FILM.active=FILM.k>0;document.body.classList.toggle('lens',FILM.active);if(!FILM.active)return;
-  const jump=FILM.cp.distanceTo(camera.position)>2.2+dt*60;FILM.jump=jump;FILM.cp.copy(camera.position);
-  moodMix(FILM.cur,filmMood(),jump||FILM.was!==stage?1:Math.min(1,dt*2.2));FILM.was=stage;
-  // how wide the lens is open: wide in scenes and close talks, a little in the wardrobe, closed while you play
-  const talk=dOpen&&stage==='play'&&!cut,ap=reduce&&!scene3?0:scene3?(stage==='intro'&&INT.ph==='in'?2.4:4.2):talk?2.2:stage==='creator'?2.6:0;FILM.ap+=(ap-FILM.ap)*(jump?1:Math.min(1,dt*4));if(FILM.ap<.03&&!ap)FILM.ap=0;
-  if(FILM.ap>0){const f=stage==='creator'?camera.position.distanceTo(player.position):autoFocus();FILM.foc+=(f-FILM.foc)*(jump?1:Math.min(1,dt*(SHOT.focus?4:7)));}
-  const f=Math.max(1.6,FILM.foc);FU.lens.value.set(f,FILM.ap/f*Math.pow(.424/Math.tan(camera.fov*Math.PI/360),.6)*FILM.k,.95+f*.07,FILM.eye);}   // (a head is a big block: everything within a metre of it is sharp)
-// extras never walk through a close shot: whoever strolls between the camera and the people talking is left out of the picture
-function inShot(x,z,c){if(camMode!=='cut')return false;const lx=camCut.look.x-c.x,lz=camCut.look.z-c.z,L=Math.hypot(lx,lz);if(L>13||L<1)return false;const u=((x-c.x)*lx+(z-c.z)*lz)/L;if(u<-1.6||u>L*.75)return false;return Math.abs((x-c.x)*lz-(z-c.z)*lx)/L<(u<4.5?2.6:1.5);}
-// ---------- draw one picture ----------
-function filmDraw(sc,cam){if(!FILM.active){renderer.render(sc,cam);return;}
-  try{filmSize();const U=FILM.cu,P=FILM.cur,w=FILM.w,h=FILM.h,main=sc===scene;
-    renderer.setRenderTarget(FILM.A);renderer.render(sc,cam);if(FILM.n<2){const gl=renderer.getContext(),st=gl.checkFramebufferStatus(gl.FRAMEBUFFER);if(st!==gl.FRAMEBUFFER_COMPLETE)throw new Error('lens '+st);}FILM.n++;
-    FU.tA.value=FILM.A.texture;FU.tD.value=FILM.A.depthTexture;FU.px.value.set(1/w,1/h);FU.nf.value.set(cam.near,cam.far);FU.ar.value=w/h;
-    const dof=main&&(FU.lens.value.y>.012||FILM.eye>.01);
-    // motion: where every spot was one picture ago, from the camera alone
-    let mot=false;if(main){_vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);U.vp0.value.copy(FILM.vpOld||_vp);U.vpI.value.copy(_vp).invert();const a=cam.quaternion.angleTo(_vq)/FILM.dt,fast=a>.35||SND.sp>7||(!!cut&&FILM.sp>5);FILM.sp=(FILM.lp?FILM.lp.distanceTo(cam.position):0)/FILM.dt;(FILM.lp||(FILM.lp=new THREE.Vector3())).copy(cam.position);_vq.copy(cam.quaternion);
-      mot=!reduce&&!!FILM.vpOld&&!FILM.jump&&fast&&(!LITE||!!cut||SND.sp>7);(FILM.vpOld||(FILM.vpOld=new THREE.Matrix4())).copy(_vp);U.mb.value.x=Math.min(1.6,.022/FILM.dt)*FILM.k;U.me.value.set(player.position.x,player.position.y+1.5,player.position.z,0);}
-    pass(dof?FILM.mDown:FILM.mDownS,FILM.Q);
-    if(dof){const R=.0175*(1+FILM.eye);FILM.mDisc.uniforms.tA.value=FILM.Q.texture;FILM.mDisc.uniforms.rad.value.set(R/FU.ar.value,R);pass(FILM.mDisc,FILM.B);FU.tB.value=FILM.B.texture;}
-    const M=FILM.mBright.uniforms,L=FILM.mBlur.uniforms,blur=(s,a,b,x)=>{L.tA.value=s;L.d.value.set(x/a.width,0);pass(FILM.mBlur,a);L.tA.value=a.texture;L.d.value.set(0,x/a.height);pass(FILM.mBlur,b);};
-    M.tA.value=FILM.Q.texture;M.th.value=P.th;M.px.value.set(1/FILM.Q.width,1/FILM.Q.height);pass(FILM.mBright,FILM.G);blur(FILM.G.texture,FILM.G1,FILM.G,LITE?1.5:1);FU.tG.value=FILM.G.texture;
-    if(!LITE){L.tA.value=FILM.G.texture;L.d.value.set(1/FILM.G.width,1/FILM.G.height);pass(FILM.mBlur,FILM.W);blur(FILM.W.texture,FILM.W1,FILM.W,1);blur(FILM.W.texture,FILM.W1,FILM.W,1.7);FU.tG2.value=FILM.W.texture;}
-    U.k.value=FILM.k*(main&&!cut&&stage==='play'&&!DEV.fly?.86:1);U.tm.value=reduce?0:(time*24|0)/24%7.3;for(const q of['expo','ds','sat','con','glow','vig','cap'])U[q].value=P[q];U.hot.value=P.expo<.9?clamp((.9-P.expo)*4.2,0,1)*(P.th<.5?1:0):0;U.lift.value.fromArray(P.lift);U.sh.value.fromArray(P.sh);U.hi.value.fromArray(P.hi);U.grain.value=LITE?.035:.05;
-    pass(compMat(dof,mot),null);
-  }catch(e){FILM.ok=false;FILM.active=false;document.body.classList.remove('lens');renderer.setRenderTarget(null);renderer.render(sc,cam);}}
-renderer.autoClearStencil=true;
-// a slow device: if even the lowest sharpness is not enough, the lens rests while you play and only works in scenes
-function filmSlow(){if(SET.film===2&&FILM.active&&!cut&&stage==='play'&&!FILM.told){if(++FILM.slow>4){FILM.told=true;SET.film=1;toast('Film look','now only in scenes, so the game runs smoother here. You can change it in Options');}}}
-
-// ---------- story cards: a few words on black, the way a film tells you where you are ----------
-const CARD=(()=>{const d=document.createElement('div');d.id='card';d.setAttribute('role','status');d.innerHTML='<i></i><b></b><span></span>';document.body.appendChild(d);return {d,t:0};})();
-function storyCard(small,big,ms,sub,logo){const d=CARD.d;d.className=logo?'logo':'';d.children[0].textContent=small||'';d.children[1].innerHTML='';if(logo){d.children[1].innerHTML='<em>EARTH</em> VOYAGERS';}else d.children[1].textContent=big;d.children[2].textContent=sub||'';d.style.setProperty('--ms',ms+'ms');void d.offsetWidth;d.classList.add('on');clearTimeout(CARD.t);CARD.t=setTimeout(cardOff,ms);}
-function cardOff(){CARD.d.classList.remove('on');}
-// a step for a scene: the picture is black, the card comes and goes
-const cardStep=(small,big,s,sub,logo)=>({dur:s,start(){fade(1,0);storyCard(small,big,s*1000-250,sub,logo);if(logo)rumbleSnd(1.6,.05);}});
 
 // pixel portraits for the three named penguins
 function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2c',Y='#ffc22e',G='#ffb627',W='#ffffff',D='#1d1410';
@@ -6727,7 +6550,7 @@ const inShell=(x,z,y)=>{for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.a
 function frame(now){
   const rdt=Math.min((now-last)/1000,0.05),dt=cut?rdt*SHOT.ts:rdt;last=now;time+=dt;   // SHOT.ts: bullet time stops the world while the camera keeps moving
   if(stage==='net'){netFrame(rdt);requestAnimationFrame(frame);return;}   // playing together has its own little world
-  if(stage==='menu'){MENU.frame(dt);filmTick(dt);filmDraw(MENU.scene,MENU.cam);requestAnimationFrame(frame);return;}   // the main menu (the voyage is paused underneath)
+  if(stage==='menu'){MENU.frame(dt);renderer.render(MENU.scene,MENU.cam);requestAnimationFrame(frame);return;}   // the main menu (the voyage is paused underneath)
   const p=player.position,W=WALK[CFG.walk];
   tickCut(rdt);if(tipQ&&!cut){const q=tipQ;tipQ='';tip(q);}
   // ----- player movement (terrain-aware: cannot climb or drop more than half a block at once) -----
@@ -7001,7 +6824,7 @@ function frame(now){
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
-  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()){filmTick(rdt);filmDraw(scene,camera);}requestAnimationFrame(frame);
+  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now())renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));
