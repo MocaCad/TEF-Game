@@ -2637,6 +2637,16 @@ function startSlide(){
     pHappy=Math.max(pHappy,0.6);SL.v=Math.min(15.5,SL.v+(3.2+g*16)*dt);SL.s+=SL.v*dt;const q=trailPt(SL.s),p=player.position;p.x=q.x;p.z=q.z;player.rotation.y=lerpA(player.rotation.y,q.a,Math.min(1,dt*9));
     cubs.forEach((c,i)=>{c.ss=Math.max(c.ss,SL.s+7+i*2.4);});SL.pf+=dt;if(SL.pf>0.09){SL.pf=0;const f=fwdOf(player.rotation.y);puff(p.x-f.x*0.8,p.y+0.15,p.z-f.z*0.8,2,0.45);}};
   const chase=(dt,back,up,k)=>{const p=player.position,f=fwdOf(player.rotation.y);SL.cam.lerp(new THREE.Vector3(p.x-f.x*back,p.y+up,p.z-f.z*back),Math.min(1,dt*k));SL.look.lerp(new THREE.Vector3(p.x+f.x*4,p.y+0.6,p.z+f.z*4),Math.min(1,dt*k*1.4));camCut.pos.copy(SL.cam);camCut.look.copy(SL.look);};
+  const EYES=98;   // how far down the path the camera cuts to the voyager's own eyes
+  const rideShot=function(t,dt){ride(dt);const p=player.position,eyes=SL.s>=EYES&&SL.s<132;hideSelf=eyes;camCut.fov=eyes?80:62;
+      {const d=trailPt(SL.s+7).a-trailPt(SL.s).a,want=clamp(Math.atan2(Math.sin(d),Math.cos(d))*0.55,-0.3,0.3);this.r=(this.r||0)+(want-(this.r||0))*Math.min(1,dt*4);camCut.roll=this.r;}
+      if(eyes){const q=trailPt(SL.s+8),y=p.y+1.05;camCut.pos.set(p.x,y,p.z);camCut.look.set(q.x,groundY(q.x,q.z)+0.9,q.z);SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);}else
+      if(SL.s>58&&SL.s<88){const f=fwdOf(player.rotation.y);camCut.pos.lerp(new THREE.Vector3(p.x-4.6+f.x*1.5,p.y+1.3,p.z+f.z*1.5),Math.min(1,dt*6));camCut.look.set(p.x,p.y+0.6,p.z);SL.cam.copy(camCut.pos);SL.look.set(p.x,p.y,p.z);}
+      else if(SL.s>140&&SL.s<176){camCut.pos.lerp(new THREE.Vector3(p.x+2.5,p.y+7.5,p.z-7),Math.min(1,dt*2.5));camCut.look.lerp(new THREE.Vector3(p.x-6,p.y-1.2,p.z+4),Math.min(1,dt*3));SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);}
+      else chase(dt,5.2,SL.s>184&&SL.s<206?4.4:2.6,4.5);   // (higher round the last bend, to see over the snow bank)
+      if(!eyes)camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.1);   // never inside the snow walls
+      if(SL.s>60&&SL.s<EYES&&!this.c1){this.c1=1;caption('Penguins really do this! It is called tobogganing: belly down, pushing with their feet.',4200);}
+      if(SL.s>142&&!this.c2){this.c2=1;caption('Down below: the whole colony, and a town...',3200);}};
   runCut([
     // the chicks flop onto their bellies and whoosh off down the ice
     {dur:3.2,start(){fade(0,450);camCut.fov=48;caption('The chicks flop onto their bellies...',3000);},
@@ -2646,17 +2656,9 @@ function startSlide(){
     {dur:2.0,start(){face='awe';caption('"Okay, here goes!"',1900);pVoice('slide_here_goes');},update(t){const h=headPos(),q=ease((t-0.55)/0.75);if(!this.h||t<0.7)this.h=h.clone();camFront(3.4+2.6*q,0.4+1.7*q,0.15);camCut.pos.y=this.h.y+0.15+0.75*q;camCut.look.y=mix1(h.y,this.h.y-0.75,q);if(t>0.72&&t<1.2&&!ownPose)ownPose=()=>{const k=ease((this.tt-0.72)/0.4);pb.rotation.set(0.34*k,0,0);P.armL.rotation.set(0.95*k,0,-0.3*k);P.armR.rotation.set(0.95*k,0,0.3*k);P.head.rotation.x=-0.3*k;return -0.1*k;};this.tt=t;   // he crouches, swings his arms back...
         if(t>1.2&&!slideP){ownPose=null;slideP=true;face=null;pHappy=2;const p=player.position;puff(p.x,p.y+0.2,p.z,8,1.2);popSnd();}}},
     // the ride: chase camera, a look back at his face, the valley opening up, then the run-out
-    {until:()=>SL.s>=TLEN-0.5,start(){camCut.fov=62;SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);windSnd(6);caption('Wheeeee!',1600);pVoice('slide_wheee');},
-      update(t,dt){ride(dt);const p=player.position,eyes=SL.s>98&&SL.s<132;hideSelf=eyes;camCut.fov=eyes?80:62;
-        {const d=trailPt(SL.s+7).a-trailPt(SL.s).a,want=clamp(Math.atan2(Math.sin(d),Math.cos(d))*0.55,-0.3,0.3);this.r=(this.r||0)+(want-(this.r||0))*Math.min(1,dt*4);camCut.roll=this.r;}
-        if(eyes){const q=trailPt(SL.s+8),y=p.y+1.05;camCut.pos.set(p.x,y,p.z);camCut.look.set(q.x,groundY(q.x,q.z)+0.9,q.z);SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);}else
-        if(SL.s>58&&SL.s<88){const f=fwdOf(player.rotation.y);camCut.pos.lerp(new THREE.Vector3(p.x-4.6+f.x*1.5,p.y+1.3,p.z+f.z*1.5),Math.min(1,dt*6));camCut.look.set(p.x,p.y+0.6,p.z);SL.cam.copy(camCut.pos);SL.look.set(p.x,p.y,p.z);}
-        else if(SL.s>140&&SL.s<176){camCut.pos.lerp(new THREE.Vector3(p.x+10,p.y+7,p.z+6),Math.min(1,dt*2.5));camCut.look.lerp(new THREE.Vector3(p.x-12,p.y-3,p.z),Math.min(1,dt*3));SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);}
-        else chase(dt,5.2,2.6,4.5);
-        if(!eyes)camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.1);   // never inside the snow walls
-
-        if(SL.s>60&&!this.c1){this.c1=1;caption('Penguins really do this! It is called tobogganing: belly down, pushing with their feet.',4200);}
-        if(SL.s>142&&!this.c2){this.c2=1;caption('Down below: the whole colony, and a town...',3200);}}},
+    {until:()=>SL.s>=EYES,skip(){SL.s=EYES;},start(){camCut.fov=62;SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);windSnd(6);caption('Wheeeee!',1600);pVoice('slide_wheee');},update:rideShot},
+    // from here on it is film: through your own eyes, then the whole valley, down to the bottom
+    {clip:'18',until:()=>SL.s>=TLEN-0.5,skip(){SL.s=TLEN-0.5;},start(){hideSelf=true;camCut.fov=80;},update:rideShot},
     // shooting out onto the valley floor and into a snow drift
     {dur:2.2,start(){camCut.fov=50;},
       update(t,dt){const k=Math.max(0,1-t/1.1),p=player.position,f=fwdOf(player.rotation.y);p.x+=f.x*SL.v*k*dt*0.7;p.z+=f.z*SL.v*k*dt*0.7;camCut.pos.set(p.x+f.x*4.9-f.z*1.3,p.y+1.9,p.z+f.z*4.9+f.x*1.3);camCut.look.set(p.x,p.y+0.85,p.z);   // from ahead, so the stalls never stand in the way
