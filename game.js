@@ -221,6 +221,7 @@ const UIPIX={play:['..##........','..####......','..######....','..########..','
   again:['....####....','..########..','.###....###.','.##......##.','##..........','##......####','##.......###','.##.....#.##','.###...##...','..######....','....###.....'],
   shirt:['...##..##...','.####..####.','############','############','###.####.###','.##.####.##.','....####....','...######...','...######...','...######...','...######...'],
   gear:['.....##.....','..#.####.#..','.##########.','..###..###..','.###....###.','####....####','####....####','.###....###.','..###..###..','.##########.','..#.####.#..','.....##.....'],
+  team:['..##....##..','.####..####.','.####..####.','..##....##..','............','.####..####.','############','############','####.##.####','####.##.####','..##....##..'],   // two friends side by side
   heart:['.###....###.','#####..#####','############','############','############','.##########.','..########..','...######...','....####....','.....##.....'],
   wrench:['.......###..','......##....','.....##...#.','.....##..##.','.....######.','....######..','...####.....','..####......','.####.......','###.........','##..........'],
   eye:['....####....','..########..','.###....###.','###..##..###','##..####..##','###..##..###','.###....###.','..########..','....####....'],
@@ -1499,25 +1500,23 @@ const _q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=n
 // little emote bubbles over penguins that notice the player
 const EMO={note:glyph('\u266a','#f2b134',true),curious:glyph('?','#3a86ff',true),cautious:glyph('\u2026','#6b7280',true),grumpy:glyph('!','#e4572e',true),love:glyph('\u2665','#ff4f87',true)};
 const EP=[];for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:EMO.curious,depthTest:true,depthWrite:false,transparent:true}));s.visible=false;s.renderOrder=9;s.scale.set(0.8,0.8,1);scene.add(s);EP.push({s,a:null,life:0});}
-let epi=0;function pEmote(a,kind){if(stage==='play'&&!a.slp)penguinSay(a,null,.8,15);const e=EP[epi++%EP.length];e.s.material.map=EMO[kind];e.s.material.needsUpdate=true;e.a=a;e.life=2.4;e.s.visible=true;}
+let epi=0;function pEmote(a,kind){if(a.spec)return;if(stage==='play'&&!a.slp)penguinSay(a,null,.8,15);const e=EP[epi++%EP.length];e.s.material.map=EMO[kind];e.s.material.needsUpdate=true;e.a=a;e.life=2.4;e.s.visible=true;}
 let trailGo=false,playerS=0,glanceOn=false,colonyFrame=0,smokeT=0,smi=0;
 const SMK=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex0(),transparent:true,depthWrite:false,opacity:0,color:0xdfe4ea}));s.visible=false;scene.add(s);SMK.push({s,life:0});}
 function cloudTex0(){if(cloudTex0.t)return cloudTex0.t;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return cloudTex0.t=new THREE.CanvasTexture(cv);}
 // walkTo: a penguin that stops getting closer (stuck against something) for 1.8 s counts as there
-function walkTo(a,tx,tz,spd,dt){const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);if(d<0.25){a.stk=0;a.lastD=null;return true;}
-  if(a.lastD!=null&&d>a.lastD-spd*dt*0.3){a.stk=(a.stk||0)+dt;if(a.stk>1.8){a.stk=0;a.lastD=null;return true;}}else a.stk=0;a.lastD=d;const st=Math.min(d,spd*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.yaw=lerpA(a.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));a.mv=spd;return false;}
 // penguins step round each other instead of walking through: walking ones are pushed off any penguin they overlap
 const SEPH=new Map();
 function sepPenguins(){SEPH.clear();for(const a of PG){if(a.hide||a.role==='huddle'||a.role==='slider')continue;const k=Math.floor(a.x)*10007+Math.floor(a.z);let l=SEPH.get(k);if(!l)SEPH.set(k,l=[]);l.push(a);}
   for(const a of PG){if(!(a.mv>0)||a.hide||a.role==='huddle'||a.role==='slider'||a.role==='fisher')continue;const cx=Math.floor(a.x),cz=Math.floor(a.z);let moved=false;
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=SEPH.get((cx+i)*10007+cz+j);if(!l)continue;for(const o of l){if(o===a)continue;const dx=a.x-o.x,dz=a.z-o.z,d=Math.hypot(dx,dz);if(d>=0.8)continue;
-      const ux=d>1e-3?dx/d:Math.cos(a.t),uz=d>1e-3?dz/d:Math.sin(a.t),k=o.mv>0?0.5:1;a.x+=ux*(0.8-d)*k;a.z+=uz*(0.8-d)*k;moved=true;}}
+      const ux=d>1e-3?dx/d:Math.cos(a.t),uz=d>1e-3?dz/d:Math.sin(a.t),k=o.mv>0?0.5:1;const q=(0.8-d)*k;a.x+=(ux-uz*0.7)*q;a.z+=(uz+ux*0.7)*q;moved=true;}}   // a bit to the right as well, so two who meet pass each other
     if(moved)bumpP(a,0.42);}}
 function updateColony(dt){
   const pp=player.position;colonyFrame++;
-  sleepFrame();sepPenguins();
+  sleepFrame();sepPenguins();ROUTES=2;extrasFrame(dt);
   for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
-    if(nightP(a,dt,i))fzT=0.05;else if(a.fol>0&&followP(a,dt))fzT=0.5;else switch(a.role){
+    if(a.spec)specP(a,dt);else if(nightP(a,dt,i))fzT=0.05;else if(extrasHold(a))a.stT=Math.max(a.stT||0,0.5);else if(a.fol>0&&followP(a,dt))fzT=0.5;else switch(a.role){
       case 'hatch':hatchP(a,dt);break;   // a chick that hatched on its father's feet (p74_life)
       case 'huddle':{a.ha+=dt*0.014;const r=a.hr+Math.sin(a.t*0.35+i)*0.07;a.x=HUD.x+Math.cos(a.ha)*r;a.z=HUD.z+Math.sin(a.ha)*r;a.yaw=2.3+Math.sin(a.t*0.2+i)*0.12;
         if(Math.sin(a.t*0.5+i*1.7)>0.97)fzT=0.9;break;}
@@ -1551,14 +1550,14 @@ function updateColony(dt){
       case 'shopper':{const st=STALLS[a.stall],f=rot2(st.x,st.z,st.rot)(Math.sin(i)*0.6,1.9);
         if(a.st==='go'){if(walkTo(a,f[0],f[1],1.25,dt)){a.st='wait';a.stT=3+rnd()*4;}}
         else{a.yaw=lerpA(a.yaw,st.rot+Math.PI,dt*4);a.stT-=dt;if(a.stT<0){a.st='go';a.stall=(a.stall+1+((rnd()*4)|0))%6;if(rnd()<0.3)a.fish=!a.fish;}}break;}
-      case 'road':{const rd=ROADS[a.ri],fwd=rd.a===a.node,pts=fwd?rd.pts:[rd.pts[2],rd.pts[1],rd.pts[0]];a.u+=a.spd*dt/rd.L;
+      case 'road':{const rd=ROADS[a.ri],fwd=rd.a===a.node,pts=fwd?rd.pts:[rd.pts[2],rd.pts[1],rd.pts[0]];a.u+=a.spd*(a.off>1.3?0.25:1)*dt/rd.L;
         if(a.u>=1){const nn=fwd?rd.b:rd.a,opts=ADJ[nn];a.node=nn;a.ri=opts[(rnd()*opts.length)|0];a.u=0;if(rnd()<0.25)a.fish=!a.fish;break;}
         const t=a.u*2,sg=Math.min(1,Math.floor(t)),f=t-sg,A=pts[sg],B=pts[sg+1],side=0.55;const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz)||1;
-        const tx=A[0]+dx*f-dz/L*side,tz=A[1]+dz*f+dx/L*side;a.yaw=lerpA(a.yaw,Math.atan2(tx-a.x,tz-a.z),Math.min(1,dt*8));a.x=tx;a.z=tz;a.mv=a.spd;break;}
+        const tx=A[0]+dx*f-dz/L*side,tz=A[1]+dz*f+dx/L*side;{const ex=tx-a.x,ez=tz-a.z,e=Math.hypot(ex,ez),st=Math.min(e,a.spd*1.7*dt);a.off=e;if(e>1.3){walkTo(a,tx,tz,a.spd*1.5,dt);break;}if(e>0.02)a.yaw=lerpA(a.yaw,Math.atan2(ex,ez),Math.min(1,dt*(e>0.25?7:4)));if(e>1e-4){a.x+=ex/e*st;a.z+=ez/e*st;}}a.mv=a.spd;break;}   // it walks to its place on the road, it never jumps there
       case 'choir':{const b=Math.sin(a.t*3+a.ph);a.bob=Math.abs(b)*0.06;fzT=0.4+Math.abs(Math.sin(a.t*3))*0.9;a.yaw=lerpA(a.yaw,Math.atan2(CHOIR.x-a.x,CHOIR.z-a.z),dt*2);
         if(rnd()<dt*0.12)pEmote(a,'note');break;}
       case 'ball':{const dx=SNOWBALL.x-a.x,dz=SNOWBALL.z-a.z,d=Math.hypot(dx,dz);if(d>0.9){walkTo(a,SNOWBALL.x-dx/d*0.6,SNOWBALL.z-dz/d*0.6,2.1+0.3*Math.sin(i),dt);fzT=1.4;}
-        else{SNOWBALL.vx+=dx/d*2.6;SNOWBALL.vz+=dz/d*2.6;a.x-=dx/d*0.3;a.z-=dz/d*0.3;fzT=2.2;}break;}
+        else{SNOWBALL.vx+=dx/d*2.6;SNOWBALL.vz+=dz/d*2.6;a.kb=0.2;a.kx=-dx/d*1.7;a.kz=-dz/d*1.7;fzT=2.2;}if(a.kb>0){a.kb-=dt;a.x+=a.kx*dt;a.z+=a.kz*dt;}break;}
       case 'icefish':{a.stT-=dt;a.bob=Math.sin(a.t*1.5)*0.03;a.pitch=0.12;if(a.stT<0){a.fish=!a.fish;a.stT=a.fish?2.5:5+rnd()*9;if(a.fish)fzT=2;}break;}
       case 'icebuild':{a.stT-=dt;if(a.stT>0)break;const tx=a.leg?BUILD.x+2.2:ICEPILE.x+1,tz=a.leg?BUILD.z+(i%2?1:-1):ICEPILE.z+1;a.plank=!!a.leg;if(walkTo(a,tx,tz,1.1,dt)){a.leg=1-a.leg;a.stT=1.5;}break;}
       case 'wander':{a.stT-=dt;if(a.stT<0){if(a.st==='idle'){a.st='go';const an=rnd()*6.28,r=rnd()*a.zr;a.tx=a.zx+Math.cos(an)*r;a.tz=a.zz+Math.sin(an)*r;}else{a.st='idle';a.stT=2+rnd()*6;}}
@@ -1578,8 +1577,11 @@ function updateColony(dt){
       a.cd-=dt;if(a.cd<0){a.cd=14+rnd()*12;pEmote(a,a.temper);a.gl=1.4;}
       if(a.temper==='grumpy'&&a.gl>0)fzT=0.9+Math.abs(Math.sin(a.t*14))*0.5;}
     const inParty=DISCO.k>0.4&&a.role!=='fisher'&&(a.x-DISCO.x)*(a.x-DISCO.x)+(a.z-DISCO.z)*(a.z-DISCO.z)<1600;if(inParty)fzT=1.1+Math.sin(time*7.7+i)*0.7;
-    a.hy+=(hyT-a.hy)*Math.min(1,dt*5);a.fz+=(fzT-a.fz)*Math.min(1,dt*8);
-    const mvng=a.mv>0;a.roll=mvng?Math.sin(a.t*(a.chick?13:9))*0.1:0;a.bob=mvng?Math.abs(Math.sin(a.t*(a.chick?13:9)))*0.06:0;
+    // the waddle follows how fast it REALLY moves: a penguin that is held up stands still instead of walking on the spot
+    if(a.px==null){a.px=a.x;a.pz=a.z;a.rv=0;a.wk=0;a.wa=0;}{const v=Math.hypot(a.x-a.px,a.z-a.pz)/Math.max(dt,1e-3);a.px=a.x;a.pz=a.z;if(v<9)a.rv+=(v-a.rv)*Math.min(1,dt*9);}
+    const S=a.spec&&a.spec.at?specPose(a):null;if(S)fzT=S[0];else if(a.spec)fzT=0.7;
+    a.hy+=(hyT-a.hy)*Math.min(1,dt*5);a.fz+=(fzT-a.fz)*Math.min(1,dt*(S?14:8));
+    a.wa+=((a.mv>0&&a.rv>0.25?1:0)-a.wa)*Math.min(1,dt*9);a.wk+=dt*Math.min(a.rv,4.5)*(a.chick?8.5:6.6);const sw=Math.sin(a.wk);a.roll=sw*0.1*a.wa;a.bob=Math.abs(sw)*0.06*a.wa;if(S){a.bob+=S[1];a.roll+=S[2];a.pitch=S[3];}
     if(a.role==='slider'&&a.st==='slide'){a.roll=0;a.bob=0.3;}   // lying on its belly
     if(inParty){a.bob+=Math.abs(Math.sin(time*Math.PI*2+i*0.7))*0.3*DISCO.k;a.roll=Math.sin(time*Math.PI+i)*0.18*DISCO.k;}
     a.hpv=(a.hpv||0)+((a.hpT||0)-(a.hpv||0))*Math.min(1,dt*3);a.hpT=0;   // the head bows when asleep
@@ -1618,10 +1620,10 @@ function putPart(k,m,ty){const n=PN[k]++;m.toArray(IM[k].instanceMatrix.array,n*
 function drawColony(){for(const k in PN)PN[k]=0;PDRAW.full=PDRAW.mid=PDRAW.far=0;let nf=0;
   camera.updateMatrixWorld();PFR.setFromProjectionMatrix(PVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/0.51,lim=Math.min(scene.fog.far+6,420),arr=PIMP.im.instanceMatrix.array;
   if(!(curRoom&&stage==='play'))for(let i=0;i<NP;i++){const a=PG[i];if(a.hide)continue;const dx=a.x-c.x,dy=a.y+1-c.y,dz=a.z-c.z,d0=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d0>lim)continue;
-    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;if(!PFR.intersectsSphere(PSP))continue;   // (close by, leave room for shadows falling into view)
+    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;const vis=PFR.intersectsSphere(PSP);let xs=1;if(EXS.on||a.xh||a.xs<1)xs=extraSeen(a,c,vis);if(!vis||xs<=0.02)continue;   // (close by, leave room for shadows falling into view)
     const d=d0*zoom,ty=PKIND[i];
-    if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
-    const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
+    if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s*xs;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
+    const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s*xs;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
     _H.copy(_M).multiply(_T.makeTranslation(0,1.32,0)).multiply(_R.makeRotationY(a.hy)).multiply(_R.makeRotationX(a.hpv||0)).multiply(_T.makeTranslation(0,-1.32,0));
     _FL.copy(_M).multiply(_T.makeTranslation(-0.49,1.55,0)).multiply(_R.makeRotationZ(-a.fz)).multiply(_T.makeTranslation(0.49,-1.55,0));
     _FR.copy(_M).multiply(_T.makeTranslation(0.49,1.55,0)).multiply(_R.makeRotationZ(a.fz)).multiply(_T.makeTranslation(-0.49,-1.55,0));
@@ -2872,7 +2874,7 @@ let saveT=3,lastCP=null;
 function saveGame(){if(!MENU.started||MENU.wiping)return;const cp=stage==='intro'?'start':CP_OF[chapter];if(!cp)return;const sv={v:1,cp,t:Date.now()};
   if(cp==='free'){const q=swimming?lastLand:player.position;
     sv.free={tasks:TASKS.map(t=>({id:t.id,state:t.state,got:t.got,stage:t.stage||''})),inv:INV.map(s=>s?{id:s.id,n:s.n}:null),sel:selSlot,
-      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)],quests:questSave(),epi:EPI.k===4?3:EPI.k,eco:ecoSave()};}
+      taken:PICK.map((o,i)=>o.taken?i:-1).filter(i=>i>=0),pins:PINS.map(p=>({key:p.key,n:p.n,p:p.p})),story:storyDone,pos:[+q.x.toFixed(2),+q.z.toFixed(2),+player.rotation.y.toFixed(2)],quests:questSave(),epi:EPI.k===4?3:EPI.k,eco:ecoSave(),sky:[...STARG.found]};}
   store.set('ev_save',JSON.stringify(sv));lastCP=cp;ss.set('ev_live','1');}
 function tickSave(dt){if(!MENU.started||(stage!=='play'&&stage!=='intro'))return;const cp=stage==='intro'?'start':CP_OF[chapter];
   if(cp&&cp!==lastCP){saveGame();return;}if(cp==='free'){saveT-=dt;if(saveT<=0){saveT=3;saveGame();}}}
@@ -2886,7 +2888,7 @@ function applyFree(f){
   if(T('bram').state==='done')fixWindbreak();
   for(const k in NPC)if(T(k)&&T(k).state!=='locked')swapMark(NPC[k],null);
   PINS.length=0;(f.pins||[]).slice(0,MAXPINS).forEach(p=>{if(p&&Array.isArray(p.p))PINS.push({key:p.key==='mark'?'mark':'custom',n:String(p.n||'Your pin'),p:[+p.p[0]||0,+p.p[1]||0]});});
-  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,f.epi|0):1):0;ecoLoad(f.eco);epiRestore();questLoad(f.quests||{});
+  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,f.epi|0):1):0;ecoLoad(f.eco);STARG.found=new Set((f.sky||[]).filter(id=>SKYC.some(c=>c.id===id)));STARG.tip=STARG.found.size>0;epiRestore();questLoad(f.quests||{});
   if(storyDone){eMark.visible=false;setObj(questObj()||'Explore the valley');}
   else if(TASKS.every(t=>t.state==='done')){eMarkSet('?','#ffcf3a');eMark.visible=true;setObj('Go back and talk to the Elder');}
   else refreshObj();
@@ -3711,8 +3713,6 @@ for(const k of['silverfish','squid','krill','antenna','battery','wire','axes','t
 const NIGHT={k:0,force:null},NIGHTC=new THREE.Color(0x0b1430),NSKYT=new THREE.Color(0x050a1c),NSKYB=new THREE.Color(0x16245a),DAYTOP=sky.material.uniforms.top.value.clone();
 const HEMI0=HEMI?HEMI.intensity:0.55;   // HEMI is the sky light from p4
 const RIM0=rimLight.intensity,MOON=new THREE.DirectionalLight(0x9db8ff,0);MOON.position.set(-30,40,10);scene.add(MOON);
-const Q2STARS=(()=>{const n=600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*Math.PI*2,v=Math.random()*0.5+0.06,R=800;pos[i*3]=Math.cos(u)*Math.cos(v)*R;pos[i*3+1]=Math.sin(v)*R;pos[i*3+2]=Math.sin(u)*Math.cos(v)*R;}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:0,depthWrite:false}));m.frustumCulled=false;m.visible=false;scene.add(m);return m;})();
 // ---------- the day and night cycle: 10 real minutes of day, then 10 of night ----------
 // DAY.t runs from 0 to 1200 seconds: sunrise around 0, day until 540, sunset 540-600, night 600-1140, dawn 1140-1200.
 // The daytime look is the soft, bluish snow (k about 0.33); night goes dark blue with stars, glowing lanterns and the moon.
@@ -4185,9 +4185,12 @@ const AXSPOT=grp(scene,LAKE.axes.x,GY,LAKE.axes.z);AXSPOT.visible=false;box(AXSP
 function axeMesh(){const g=new THREE.Group();box(g,0.07,0.75,0.07,0x6d4429,0,0,0);box(g,0.08,0.1,0.48,0x9aa3ad,0,0.36,0.12);box(g,0.06,0.06,0.16,0x5d6673,0,0.36,-0.14);return g;}
 {const a=axeMesh(),b=axeMesh();a.rotation.z=1.4;a.position.set(-0.2,0.66,0);b.rotation.z=1.6;b.position.set(0.25,0.66,0.12);AXSPOT.add(a,b);AXSPOT.userData.ax=[a,b];}
 let HANDAX=null;
+const axesHide=on=>{if(HANDAX)HANDAX.forEach(m=>{m.visible=!on;});};   // in a close-up of the face the handles would cover the eyes
 function holdAxes(on){if(HANDAX){HANDAX.forEach(m=>m.parent&&m.parent.remove(m));HANDAX=null;}if(!on)return;HANDAX=[axeMesh(),axeMesh()];
   HANDAX[0].position.set(0,-0.7,0.18);HANDAX[0].rotation.x=1.2;P.armL.add(HANDAX[0]);HANDAX[1].position.set(0,-0.7,0.18);HANDAX[1].rotation.x=1.2;P.armR.add(HANDAX[1]);}
-const ROPE=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3)),new THREE.LineBasicMaterial({color:0xd9a86a}));ROPE.visible=false;ROPE.frustumCulled=false;scene.add(ROPE);
+const ROPE=(()=>{const n=48,im=new THREE.InstancedMesh(BOX,new THREE.MeshLambertMaterial({color:0xd9a86a,emissive:0x2a1c0c}),n);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;im.visible=false;im.userData.noDev=true;scene.add(im);im.n=n;im.len=[2.7,3.5];return im;})();
+// each chick wears a loop with a knot on its back
+cubs.forEach(c=>{const g=c.loop=grp(c.b,0,0.4,0),m=new THREE.MeshLambertMaterial({color:0xd9a86a,emissive:0x2a1c0c}),q=(w,h,d,x,y,z)=>{const e=new THREE.Mesh(BOX,m);e.scale.set(w,h,d);e.position.set(x,y,z);g.add(e);};q(0.88,0.1,0.76,0,0,0);q(0.2,0.2,0.12,0,0.02,-0.42);g.visible=false;});
 // the penguins who used to stand along this shore have moved up the coast (they would be in the glacier, the crack and the wall)
 for(const a of PG)if(a.x<-160&&a.z>36)a.gone=true;
 // the mothers who used to dive there now dive along the big bay's east shore, where the bay was made bigger
@@ -4345,7 +4348,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
         camCut.pos.set(BAY.X0+40,GY+28,20);camCut.look.set(BAY.X0-3,GY+9+Math.max(0,1.2-t)*5,58);camCut.fov=56;camCut.hand=0.8;}},
     // the dust settles: the chicks are stuck on the far side, and their parents can't get across
     {dur:2.2,start(){icicleRest();placeCrown(true);CRACKW.setOpen(1);bayColliders(2);face='frightened';cubs.forEach(c=>{c.mode='huddle';const m=emote('!','#e4572e');m.position.y=1.9;m.scale.set(0.7,0.7,1);c.g.add(m);c.alarm=m;});chirp(12);
-        PARENTS.forEach((o,i)=>{const z=ZC+(i?1.4:-0.6);o.g.position.set(CRACKW.east(z)+1.3,GY,z);o.g.rotation.y=-Math.PI/2;});},
+        PARENTS.forEach((o,i)=>{const z=ZC+(i?1.4:-0.6);o.g.position.set(CRACKW.east(z)+1.3,GY,z);o.g.rotation.y=-Math.PI/2;});rescueCrowd('worried');},
       update(t){if(t<1.2&&t%0.3<0.02)puff(footX(ZC+(rnd()-.5)*10,true)+0.5,GY+0.5,ZC+(rnd()-.5)*10,2,1.0);
         PARENTS.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*15+i));o.flipL.rotation.z=-0.6-f*1.1;o.flipR.rotation.z=0.6+f*1.1;}o.b.position.y=Math.abs(Math.sin(time*8+i))*0.2;o.b.rotation.x=0;});
         const k=ease(Math.min(1,t/2.2));camCut.pos.set(WXC-16,GY+13+14*k,29+4*k);camCut.look.set(WXC+2,GY+1,50);camCut.fov=56;}},
@@ -4372,10 +4375,10 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
         else{player.position.copy(this.c);this.raise=1;if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-1.2,this.c.y+2.6,this.c.z,8,0.6);}}
         camCut.pos.set(LAKE.bank()+10,GY+4.6,ZC+8);camCut.look.set(LAKE.bank()-3,GY+3,ZC);camCut.fov=52;
         if(HD){const u=k01(rt-H0+0.25,0.45),v=1-k01(rt-H0-HD,0.35),w=ease(Math.min(u,v));if(w>0){const c=player.position,a=0.25+2.55*ease(k01(rt-H0,HD)),P1=new THREE.Vector3(c.x+Math.sin(a)*5.2,c.y+1.5+0.7*Math.sin(a*1.1),c.z+Math.cos(a)*5.2);camCut.pos.lerp(P1,w);camCut.look.lerp(new THREE.Vector3(c.x,c.y+1.3,c.z),w);camCut.fov=52-6*w;}}}},
-    {dur:1.5,start(){face='squint';ownPose=()=>{climbPose();P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
+    {dur:1.5,start(){face='squint';axesHide(true);ownPose=()=>{climbPose();P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
      ,update(){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.25,p.z+2.4);camCut.look.set(h.x,h.y-0.1,h.z);camCut.fov=40;}},
     {dur:1.3,start(){face=null;setPMood('determined');whooshSnd();},update(t){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.15,p.z+2.4);camCut.look.copy(h);crashZoom(48,27,t,0.12);}}
-  ],()=>{bars(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();},'rescue1','crack');}
+  ],()=>{bars(false);axesHide(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();},'rescue1','crack');}
 // ---------- step 4: the climb, dodging ice that breaks off the top ----------
 // screen sides: the camera looks west at the wall, so screen-left is south (+z) and screen-right is north (-z). Q dodges left, E dodges right.
 const CL={on:false,top:false,phi:0,z:ZC,evs:[],i:0,ev:null,ts:1,dz:0,dashT:0,slipT:0,first:true,climbT:0,ok:0,hits:0,Z0:ZC-2.2,Z1:ZC+3.8,ZMIN:42.9,ZMAX:ZC+6.4};
@@ -4426,67 +4429,134 @@ function climbUpdate(dt){const k=keys;let iy=0,ix=0;const w=wallAt(CL.z);
   const me=facePt(CL.z,CL.phi,1.2),cp=facePt(CL.z,CL.phi-0.2,9.6),cl=e&&e.state==='crack'?facePt(e.z0,Math.PI/2-0.02,0.6).lerp(me,0.3):e&&e.state==='drop'?e.m.position.clone().lerp(me,0.4):facePt(CL.z,CL.phi+0.34,0.3);cp.y=Math.max(cp.y,GY+2.2);camCut.pos.lerp(cp,Math.min(1,dt*4));camCut.look.lerp(cl,Math.min(1,dt*3));camCut.fov=58;
   if(!CL.top&&CL.phi>=Math.PI/2-0.07&&!CL.ev&&CL.i>=CL.evs.length){CL.top=true;topScene();}}
 // ---------- step 5: rest on top, climb down to the chicks, rope them, climb back up, and let them go ----------
-let CROWD=[];
+// ---------- moving on the ice, one swing of the axe at a time ----------
+// HAUL is the stroke that is going on: an arm reaches, the axe bites, both arms pull and the body follows. The next stroke is the other arm's.
+const HAUL={st:-1,f:0,side:0,bit:false,dn:false,look:0,slip:0,free:0};
+function haulStep(t,T,n,dn,off){const u=Math.min(n-1e-4,Math.max(0,t/T*n)),i=u|0,f=u-i;if(i!==HAUL.st){HAUL.st=i;HAUL.bit=false;}HAUL.side=(i+(off||0))%2;HAUL.f=f;HAUL.dn=!!dn;if(f>0.34&&!HAUL.bit){HAUL.bit=true;axeBite();}return (i+ease(k01(f-0.42,0.5)))/n;}
+function axeBite(k){const h=(HAUL.side?P.armR:P.armL).localToWorld(new THREE.Vector3(0,-0.95,0.3));puff(h.x,h.y,h.z,3+(k||0),0.45);iceSnap(0.055*(1+(k||0)*0.2));shake=Math.max(shake,0.035);}
+function haulPose(){const f=HAUL.f,s=HAUL.side?1:-1,pull=ease(k01(f-0.42,0.5)),re=ease(k01(f,0.3)),hit=k01(f-0.3,0.08);let cur,oth;
+  if(HAUL.dn){cur=f<0.42?mixN(-2.95,-2.2,re):mixN(-2.2,-2.58,pull);oth=mixN(-2.58,-2.95,pull);}   // letting yourself down: one axe comes out and bites again lower
+  else{cur=f<0.42?mixN(-1.9,-3.2,re)+0.34*hit:mixN(-2.86,-2.38,pull);oth=mixN(-2.38,-1.9,pull);}
+  const out=Math.sin(Math.min(1,f/0.36)*Math.PI)*0.42,A=HAUL.side?[oth,cur]:[cur,oth],leg=Math.sin(k01(f-0.4,0.5)*Math.PI),br=Math.sin(time*7)*0.012;
+  P.armL.rotation.set(A[0],0,-0.12-(HAUL.side?0:out));P.armR.rotation.set(A[1],0,0.12+(HAUL.side?out:0));
+  P.legL.rotation.set(0.12+(HAUL.side?0.75*leg:-0.12*leg),0,0);P.legR.rotation.set(0.12+(HAUL.side?-0.12*leg:0.75*leg),0,0);
+  pb.rotation.set(-0.05*Math.sin(f*Math.PI),0,s*0.09*Math.sin(k01(f-0.2,0.8)*Math.PI));pb.scale.set(1-br,1+br+0.03*Math.sin(pull*Math.PI),1);
+  P.head.rotation.set(HAUL.dn?0.1:-0.34-0.12*re*(1-pull),s*0.16*(1-pull)+HAUL.look,0);return 0;}
+const walkPose=v=>{const w=Math.sin(time*10)*0.7*v;P.legL.rotation.set(w,0,0);P.legR.rotation.set(-w,0,0);P.armL.rotation.set(-w*0.8,0,-0.1);P.armR.rotation.set(w*0.8,0,0.1);pb.rotation.set(0.05*v,0,0);return Math.abs(Math.sin(time*10))*0.05*v;};
+// the chicks' faces, and what they do on the rope: tied to you, belly to the ice, scrambling along
+function chickMood(c,m){const e=m==='scared'?[1.12,1.28]:m==='strain'?[1.05,0.28]:m==='happy'?[1.1,0.34]:[1,1];c.eyes.forEach(q=>q.scale.set(e[0],e[1],1));c.mood=m;}
+function chickReset(){cubs.forEach(c=>{chickMood(c);c.g.rotation.order='XYZ';c.g.rotation.x=c.g.rotation.z=0;c.h.rotation.set(0,0,0);c.b.rotation.set(0,0,0);c.b.position.set(0,0,0);c.l.rotation.set(0,0,0);c.r.rotation.set(0,0,0);c.flopK=0;c.loop.visible=false;});}
+function chickHaul(c,i,z,ph,dt,pullK,o={}){const w=wallAt(z),L=ROPE.len[i]/w.r,want=Math.min(phiFoot(z,false)-0.02,ph+L);if(c.ph==null||o.set)c.ph=want;const was=c.ph;c.ph+=(want-c.ph)*Math.min(1,dt*(o.fast?14:6.5));const v=clamp((was-c.ph)/Math.max(dt,0.001)*w.r/2.4,-1,1.4),t=time*9+i*2.4,up=Math.max(0,v);
+  const sw=Math.sin(time*1.9+i*2)*0.16*(1-0.5*up),zz=z+(i?0.72:-0.72)+sw;c.g.rotation.order='YXZ';c.g.position.copy(facePt(zz,c.ph,0.78));c.g.rotation.set(Math.PI-c.ph,Math.PI/2,0);
+  c.b.rotation.set(0,0,Math.sin(time*1.9+i*2+0.6)*0.13+Math.sin(t)*0.10*up);c.b.position.set(0,Math.abs(Math.sin(t))*0.09*(0.25+up),0);
+  const sc=0.35+0.65*up;c.l.rotation.set(-1.5-Math.sin(t)*0.9*sc,0,-0.35);c.r.rotation.set(-1.5+Math.sin(t)*0.9*sc,0,0.35);   // flippers paddle at the ice, one after the other
+  c.h.rotation.set(o.down&&i?0.35:-0.42,o.down&&i?0.5:Math.sin(time*0.9+i*3)*0.12,0);chickMood(c,o.mood||(up>0.35?'strain':i?'scared':null));}
+// the rope: two curves from your belt to the knots. It hangs when it is loose, straightens when you pull, and never runs through the ice
+const _ra=new THREE.Vector3(),_rb=new THREE.Vector3(),_rc=new THREE.Vector3(),_rd=new THREE.Vector3(),_rz=new THREE.Vector3(0,0,1);
+function ropeTick(){pb.updateWorldMatrix(true,false);const N=ROPE.n/2;let k=0;cubs.forEach((c,i)=>{c.b.updateWorldMatrix(true,false);_ra.set(i?0.1:-0.1,0.86,-0.34).applyMatrix4(pb.matrixWorld);_rb.set(0,0.42,-0.46).applyMatrix4(c.b.matrixWorld);const d=_ra.distanceTo(_rb),sag=clamp((ROPE.len[i]-d)*0.45,0.04,0.95);
+    const at=(q,v)=>{v.lerpVectors(_ra,_rb,q);v.y-=sag*4*q*(1-q);const w=wallAt(v.z),dx=v.x-WXC,dy=v.y-w.cy,r=Math.hypot(dx,dy),m=w.r+0.42;if(r<m&&r>0.1&&v.z>38){v.x=WXC+dx/r*m;v.y=w.cy+dy/r*m;}if(v.y<GY+0.06)v.y=GY+0.06;return v;};
+    at(0,_rc);for(let j=0;j<N;j++){at((j+1)/N,_rd);const l=_rc.distanceTo(_rd);_sv.subVectors(_rd,_rc).normalize();_sq.setFromUnitVectors(_rz,_sv);_sm.compose(_sv.copy(_rc).lerp(_rd,0.5),_sq,_ss.set(0.085,0.085,l*1.06));ROPE.setMatrixAt(k++,_sm);_rc.copy(_rd);}});ROPE.instanceMatrix.needsUpdate=true;}
+// ---------- the penguins who come to watch: they stand on their own side of the water, away from the camera, and never in a row ----------
+function rescueCrowd(mood){const S=[[2.6,-9.0],[4.8,9.0],[4.3,-10.7],[3.0,10.4],[5.8,-8.9],[6.5,10.7],[3.3,-12.4],[4.5,12.2]].slice(0,LITE?6:8);crowdCall(S.map(([x,z])=>[CRACKW.east(ZC+z)+x,ZC+z]),{look:()=>player.position,mood,from:[13,0],wait:0.2,spread:1.6});}
+// ---------- step 5: rest on top, climb down to the chicks, rope them, climb back up, and let them go ----------
 function onWall(z,phi,east){const p=facePt(z,phi,CLOFF);player.position.copy(p);player.rotation.order='YXZ';player.rotation.set(east?phi:Math.PI-phi,east?-Math.PI/2:Math.PI/2,0);}
-function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.cancel();const z=CL.z,w=wallAt(z),top=facePt(z,Math.PI/2,0.6),pW=phiFoot(z,false),side=new THREE.Vector3(top.x+14,top.y+4,z+8);
-  const chickAt=i=>CHICKSPOT[i].clone();
+function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.cancel();if(!SPC.L.length)rescueCrowd('worried');const z=CL.z,w=wallAt(z),top=facePt(z,Math.PI/2,0.6),pW=phiFoot(z,false),side=new THREE.Vector3(top.x+14,top.y+4,z+8),EDGE=Math.PI/2+0.17,GR=new THREE.Vector3(footX(z,false)-1.1,GY,z);
+  const chirps=n=>chirp(n);
   runCut([
-    {dur:1.0,start(){this.a=player.position.clone();},update(t){const k=ease(Math.min(1,t/0.9));player.position.lerpVectors(this.a,top,k);player.rotation.set(CL.phi*(1-k),-Math.PI/2,0);camCut.pos.copy(side);camCut.look.copy(top);camCut.fov=50;}},
+    {dur:1.0,start(){this.a=player.position.clone();ownPose=haulPose;HAUL.look=0;face='strain';},update(t){const k=haulStep(t,0.95,1);player.position.lerpVectors(this.a,top,k);player.rotation.set(CL.phi*(1-k),-Math.PI/2,0);camCut.pos.copy(side);camCut.look.copy(top);camCut.fov=50;}},
     // "Oh... Finally." Lying flat on top of the ice, out of breath
-    {start(){ownPose=()=>{const b=Math.sin(time*9)*0.04;pb.scale.set(1+b,1-b,1+b);P.armL.rotation.set(0,0,-1.2);P.armR.rotation.set(0,0,1.2);P.legL.rotation.set(0,0,-0.3);P.legR.rotation.set(0,0,0.3);return 0;};
+    {start(){ownPose=()=>{const b=Math.sin(time*9)*0.04;pb.rotation.set(0,0,0);pb.scale.set(1+b,1-b,1+b);P.head.rotation.set(0,0,0);P.armL.rotation.set(0,0,-1.2);P.armR.rotation.set(0,0,1.2);P.legL.rotation.set(0,0,-0.3);P.legR.rotation.set(0,0,0.3);return 0;};
         player.rotation.order='YXZ';player.rotation.set(-Math.PI/2,0,0);player.position.set(top.x,top.y+0.12,z+1.3);face='squint';youSay('st_top');},
       until(){return this.tt>1.6&&!SAY.k;},update(t){this.tt=t;const up=4.4+6.5*ease(t/4.5);camCut.pos.set(top.x+0.04,top.y+up,z+0.5);camCut.look.set(top.x,top.y,z+0.5);camCut.fov=50;camCut.roll=0.25+0.1*t;}},
-    {dur:0.9,start(){pb.scale.set(1,1,1);player.rotation.set(0,Math.PI/2,0);player.position.copy(top);ownPose=null;face=null;}},
+    // you sit up, get to your feet and turn to the far side
+    {dur:1.9,start(){pb.scale.set(1,1,1);const S=this;S.a=0;S.b=0;face='relief';ownPose=()=>{const a=S.a,b=S.b,m=Math.sin(b*Math.PI);pb.rotation.set(0.34*m,0,0);pb.scale.set(1,1,1);P.legL.rotation.set(-1.5*a*(1-b),0,-0.3*(1-a));P.legR.rotation.set(-1.5*a*(1-ease(k01(b,0.7))),0,0.3*(1-a));P.armL.rotation.set(-0.5*a*(1-b)-0.3*m,0,-1.2*(1-a)-0.25*m);P.armR.rotation.set(-0.5*a*(1-b)-0.3*m,0,1.2*(1-a)+0.25*m);P.head.rotation.set(0.12*a*(1-b),0,0);return 0;};},
+      update(t){const a=this.a=ease(k01(t,0.75)),b=this.b=ease(k01(t-0.75,0.6)),c=ease(k01(t-1.35,0.5)),an=Math.PI/2*(1-a),hy=top.y+0.12+0.08*a,hz=z+0.58;player.rotation.order='YXZ';player.rotation.set(-an,-Math.PI/2*c,0);player.position.set(top.x,mixN(hy-0.72*Math.cos(an),top.y,b),mixN(hz+0.72*Math.sin(an),z,b));if(t>1.2&&face==='relief')face=null;
+        camCut.pos.set(top.x-3.4,top.y+1.7,z+5.2);camCut.look.set(top.x,top.y+0.7+0.6*b,z+0.2);camCut.fov=46;}},
     // the chicks below, huddled and squeaking
-    {start(){player.rotation.set(0,-Math.PI/2,0);cubs.forEach(c=>c.lookP=true);youSay('st_kiddos');},until(){return this.tt>1.4&&!SAY.k;},
+    {start(){player.rotation.set(0,-Math.PI/2,0);player.position.copy(top);ownPose=null;face=null;cubs.forEach(c=>c.lookP=true);youSay('st_kiddos');},until(){return this.tt>1.4&&!SAY.k;},
       update(t){this.tt=t;if(t%0.6<0.02)chirp(9);const H=new THREE.Vector3(-201.6,GY,ZC);camCut.pos.set(H.x+3.0,GY+1.8,ZC+0.9);camCut.look.set(H.x,GY+0.8,ZC+0.1);crashZoom(98,56,t,0.3);if(t>0.3&&!this.z){this.z=1;whooshSnd();}}},   // the chicks huddled at the foot of the far side, looking up at you
-    // climb down the far side
-    {dur:2.6,start(){ownPose=climbPose;},update(t){const k=ease(Math.min(1,t/2.4));CL.climbT+=0.016*7;onWall(z,Math.PI/2+(pW-0.12-Math.PI/2)*k,false);
-        camCut.pos.set(WXC-27,GY+8,z+8);camCut.look.set(WXC-9,GY+4+(1-k)*7,z);camCut.fov=52;}},
-    {dur:0.8,start(){ownPose=null;this.a=player.position.clone();this.b=new THREE.Vector3(footX(z,false)-1.1,GY,z);player.rotation.order='XYZ';},update(t){const k=ease(Math.min(1,t/0.7));player.position.lerpVectors(this.a,this.b,k);player.rotation.set(0,-Math.PI/2,0);
-        camCut.pos.set(WXC-25,GY+5,z+7);camCut.look.set(WXC-15,GY+1.2,z);camCut.fov=48;}},
+    // no jumping: you turn your back to the drop, get down on your knees, plant both axes and let your legs over the edge
+    {dur:2.9,start(){const S=this;S.c=S.d=S.e=0;S.a=facePt(z,Math.PI/2+0.06,0.6);S.b=facePt(z,EDGE,CLOFF);setPMood('determined');ownPose=()=>{const c=S.c,d=S.d,e=S.e;if(e>0)return haulPose();const q=c*(1-d),st=Math.sin(time*11)*S.w;pb.rotation.set(0.62*q,0,0);P.legL.rotation.set(st*0.6-1.05*q+0.12*d,0,0);P.legR.rotation.set(-st*0.6+0.95*q+0.12*d,0,0);
+          P.armL.rotation.set(mixN(-1.5*c,-2.58,d)+st*0.4,0,-0.12);P.armR.rotation.set(mixN(-1.5*c,-2.95,d)-st*0.4,0,0.12);P.head.rotation.set(mixN(0.15*c,0.1,d),HAUL.look,0);return -0.34*q;};},
+      update(t){const y=ease(k01(t,0.75)),c=this.c=ease(k01(t-0.75,0.5)),d=this.d=ease(k01(t-1.3,0.7)),e=this.e=k01(t-2.05,0.02);this.w=Math.sin(k01(t,0.75)*Math.PI);if(t>1.32&&!this.p){this.p=1;HAUL.side=0;axeBite(3);}if(t>1.5&&!this.q){this.q=1;HAUL.side=1;axeBite(3);}
+        HAUL.look=-1.9*Math.sin(k01(t-1.75,1.15)*Math.PI);   // a look over the shoulder: how far down is it?
+        player.rotation.order='YXZ';if(e<=0){player.rotation.set((Math.PI/2-(EDGE-Math.PI/2))*d,-Math.PI/2+Math.PI*y,0);player.position.lerpVectors(top,this.a,y).lerp(this.b,d);}else{const k=haulStep(t-2.05,0.85,1,true);onWall(z,EDGE+0.11*k,false);}
+        if(t>1.7)face='strain';camCut.pos.set(top.x-6.2,top.y+2.5-0.6*ease(t/2.9),z+5.6);camCut.look.set(top.x-0.9*d-1.0*this.e,top.y+0.8-0.6*d,z);camCut.fov=48;}},
+    // further down, axe by axe
+    {dur:2.3,start(){HAUL.st=-1;HAUL.look=0;ownPose=haulPose;face='strain';},update(t){const k=haulStep(t,2.2,3,true);onWall(z,pW-0.66+0.42*k,false);HAUL.look=-0.5*Math.sin(k01(t-0.9,1.1)*Math.PI);
+        const p=player.position;camCut.pos.set(p.x-7.5,p.y+1.6,z+7.2);camCut.look.set(p.x-0.6,p.y+0.2,z);camCut.fov=48;}},
+    // the last bit: let go, land with bent knees, turn round to the chicks
+    {dur:1.5,start(){this.a=player.position.clone();const S=this;S.q=S.k=0;HAUL.look=0;ownPose=()=>{const f=S.k,q=S.q;pb.rotation.set(0.28*q,0,0);pb.scale.set(1+0.12*q,1-0.2*q,1+0.12*q);P.armL.rotation.set(mixN(-2.7,-0.5*q,f),0,-0.12-0.9*Math.sin(f*Math.PI)-0.5*q);P.armR.rotation.set(mixN(-2.7,-0.5*q,f),0,0.12+0.9*Math.sin(f*Math.PI)+0.5*q);P.legL.rotation.set(-0.5*Math.sin(f*Math.PI),0,0);P.legR.rotation.set(0.35*Math.sin(f*Math.PI),0,0);P.head.rotation.set(0.1*q,0,0);return 0;};},
+      update(t){const f=k01(t,0.42);this.k=ease(f);player.position.set(mixN(this.a.x,GR.x,ease(f)),mixN(this.a.y,GY,f*f),z);player.rotation.set(player.rotation.x*(1-f),Math.PI/2,0);if(f>=1&&!this.h){this.h=1;puff(GR.x,GY+0.2,z,7,0.9);popSnd();shake=Math.max(shake,0.08);face=null;pHappy=1.6;chirp(8);}
+        this.q=f<1?0:Math.sin(k01(t-0.42,0.34)*Math.PI);const y=ease(k01(t-0.78,0.55));player.rotation.y=Math.PI/2+Math.PI*y;camCut.pos.set(WXC-25,GY+4.6,z+7);camCut.look.set(WXC-14.4,GY+1.4+1.2*(1-f),z);camCut.fov=46;}},
     // tie the ropes round the chicks
-    {start(){this.done=false;cubs.forEach(c=>c.mode='huddle');holdPrompt({label:'HOLD TO TIE THE ROPES',dur:1.6,onDone:()=>{this.done=true;}});},until(){return this.done;},
-      update(t){const p=player.position,cx=-201.6,mx=cx+(p.x-cx)*0.4;camCut.pos.set(p.x+1.4,GY+3.4,p.z+5.6);camCut.look.set(cx+0.4,GY+0.7,p.z-0.6);camCut.fov=48;}},   // over your shoulder: the chicks look up at you
-    {dur:0.6,start(){ROPE.visible=true;popSnd();chirp(6);}},
-    // climb back up, hauling the chicks up behind you
-    {dur:3.0,start(){ownPose=climbPose;cubs.forEach(c=>c.mode='rope');player.rotation.order='YXZ';},update(t){const k=ease(Math.min(1,t/2.8)),ph=pW-0.12+(Math.PI/2-(pW-0.12))*k;CL.climbT+=0.016*7;onWall(z,ph,false);
-        cubs.forEach((c,i)=>{const cp=facePt(z+(i?0.8:-0.8),Math.min(pW,ph+0.45),0.9);if(k<0.12){c.g.position.lerp(cp,0.15);}else c.g.position.copy(cp);c.g.rotation.y=Math.PI/2;});
-        camCut.pos.set(WXC-27,GY+6+k*8,z+9);camCut.look.set(WXC-7,GY+3+k*8,z);camCut.fov=52;}},
-    {dur:1.2,start(){ownPose=null;player.rotation.order='XYZ';player.position.copy(top);player.rotation.set(0,-Math.PI/2,0);cubs.forEach(c=>c.mode='top');},
-      update(t){cubs.forEach((c,i)=>{c.g.position.copy(facePt(z+(i?1.2:-1.2),Math.PI/2,0.6));c.g.rotation.y=Math.PI/2;});camCut.pos.set(top.x+8,top.y+3.2,z-6);camCut.look.set(top.x,top.y+0.8,z);camCut.fov=46;}},
-    // loosen the rope: the chicks whoosh down the ice and dive into the water...
-    {dur:2.0,start(){ROPE.visible=false;popSnd();cubs.forEach(c=>{c.mode='dive';c.flopK=1.3;});chirp(12);PARENTS.forEach((o,i)=>{const zz=z+(i?3.8:-3.4);o.g.position.set(CRACKW.east(zz)+2.2,GY,zz);o.g.rotation.y=-Math.PI/2;});},   // the parents wait on the bank, out of the way
-      update(t){const k=Math.min(1,t/1.5);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),ph=Math.PI/2+(phiFoot(zz,true)-Math.PI/2)*ease(k);
-          if(k<1)c.g.position.copy(facePt(zz,ph,0.8));else{c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25,zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.g.rotation.y=Math.PI/2;c.lookP=false;});
+    {start(){this.done=false;player.rotation.order='XYZ';player.rotation.set(0,-Math.PI/2,0);player.position.copy(GR);pb.scale.set(1,1,1);const S=this;S.k=0;ownPose=()=>{const w=HLD.cur&&HLD.cur.p>0?1:0.25,q=S.k;pb.rotation.set(0.42*q,0,0);P.legL.rotation.set(-1.1*q,0,0);P.legR.rotation.set(0.9*q,0,0);P.armL.rotation.set(-1.05*q+Math.sin(time*10)*0.3*w,0,0.28*q);P.armR.rotation.set(-1.05*q-Math.sin(time*10)*0.3*w,0,-0.28*q);P.head.rotation.set(-0.1*q,Math.sin(time*2)*0.08,0);return -0.4*q;};   // down on one knee, both hands busy with the knot
+        cubs.forEach(c=>{c.mode='huddle';c.ph=null;});holdPrompt({label:'HOLD TO TIE THE ROPES',dur:1.6,onDone:()=>{this.done=true;}});},until(){return this.done;},
+      update(t){this.k=ease(k01(t,0.45));const p=player.position,cx=-201.6;camCut.pos.set(p.x+1.4,GY+3.4,p.z+5.6);camCut.look.set(cx+0.4,GY+0.7,p.z-0.6);camCut.fov=48;}},   // over your shoulder: the chicks look up at you
+    // tied: the chicks hop, you nod, stand up, turn to the wall and hook the first axe in
+    {dur:2.1,start(){ROPE.visible=true;popSnd();chirp(6);pHappy=1.0;cubs.forEach(c=>chickMood(c,'happy'));const S=this;S.u=S.s=0;ownPose=()=>{const q=1-S.u,w=Math.sin(time*11)*S.s,g=S.g||0;pb.rotation.set(0.42*q,0,0);P.legL.rotation.set(-1.1*q+w*0.6,0,0);P.legR.rotation.set(0.9*q-w*0.6,0,0);P.armL.rotation.set(mixN(-1.05*q,-2.38,g),0,0.28*q-0.12*g);P.armR.rotation.set(mixN(-1.05*q,-1.9,g),0,-0.28*q+0.12*g);P.head.rotation.set(0.3*Math.sin(k01(time-S.t0,0.5)*Math.PI),0,0);return -0.4*q;};S.t0=time;S.w=facePt(z,pW-0.10,CLOFF);},
+      update(t){cubs.forEach((c,i)=>{c.b.position.y=Math.abs(Math.sin(time*9+i))*0.16;});const u=this.u=ease(k01(t-0.55,0.4)),y=ease(k01(t-0.85,0.55)),g=this.g=ease(k01(t-1.35,0.6));this.s=Math.sin(k01(t-0.85,0.8)*Math.PI);if(t>1.2&&!this.d){this.d=1;setPMood('determined');}
+        player.rotation.order='YXZ';player.rotation.set((Math.PI-pW+0.10)*g,-Math.PI/2+Math.PI*y,0);player.position.lerpVectors(GR,this.w,g);player.position.y+=Math.sin(g*Math.PI)*0.25;if(g>=1&&!this.h){this.h=1;HAUL.side=0;axeBite(3);}
+        camCut.pos.set(GR.x-5.2,GY+2.6,z+6.4);camCut.look.set(GR.x-1.2,GY+1.4,z);camCut.fov=48;}},
+    // hauling: reach, bite, pull. The rope goes tight and the chicks come scrambling after you
+    {dur:4.3,start(){HAUL.st=-1;HAUL.look=0;ownPose=haulPose;cubs.forEach(c=>{c.mode='haul';c.ph=null;c.a=c.g.position.clone();c.y0=c.g.rotation.y;});},update(t,dt){const k=haulStep(t,4.2,5),ph=pW-0.10-0.52*k;onWall(z,ph,false);face=HAUL.f>0.36&&HAUL.f<0.95?'strain':null;if(!face)setPMood('determined');
+        cubs.forEach((c,i)=>{const on=ease(k01(t-0.35-i*0.25,0.8));chickHaul(c,i,z,ph,dt||0.016);if(on<1){const q=c.g.rotation.x;c.g.position.lerpVectors(c.a,c.g.position.clone(),on);c.g.position.y+=Math.sin(on*Math.PI)*0.5;c.g.rotation.x=q*on;c.g.rotation.y=lerpA(c.y0,Math.PI/2,on);}});if(HAUL.f>0.42&&this.c!==HAUL.st){this.c=HAUL.st;chirps(4);}
+        const p=player.position,q=ease(t/4.3);camCut.pos.set(p.x-8.0+0.8*q,p.y+1.3,z+7.4-1.6*q);camCut.look.set(p.x-0.6,p.y+0.05,z);camCut.fov=50;}},
+    // half way up an axe slips! You hang by one arm, look down at the two of them... and swing it back in
+    {dur:4.0,start(){HAUL.st=-1;HAUL.look=0;cubs.forEach(c=>{c.ph=null;});const S=this;S.sl=0;S.sw=0;S.bk=0;ownPose=()=>{haulPose();if(S.sl>0){const s=S.sl*(1-S.bk),q=S.sw;P.armR.rotation.set(mixN(P.armR.rotation.x,-0.35+Math.sin(time*13)*0.4,s),0,mixN(0.12,0.95+Math.sin(time*11)*0.25,s));P.armL.rotation.set(mixN(P.armL.rotation.x,-3.05,s),0,-0.1);P.legL.rotation.x=mixN(P.legL.rotation.x,Math.sin(time*12)*0.6,s);P.legR.rotation.x=mixN(P.legR.rotation.x,-Math.sin(time*12)*0.6,s);pb.rotation.z=q;P.head.rotation.set(0.05,HAUL.look,0);}return 0;};},
+      update(t,dt){const T0=0.52,M=2.52;let ph=M;if(t<T0){HAUL.side=1;HAUL.f=t/T0*0.42;HAUL.dn=false;}else HAUL.f=mixN(0.42,0.98,ease(k01(t-2.95,0.75)));
+        const sl=this.sl=k01(t-T0,0.10),fall=outExpo(k01(t-T0,0.55)),bk=this.bk=ease(k01(t-2.55,0.35));if(t>=T0&&!this.h){this.h=1;whooshSnd();iceSnap(0.16);shake=Math.max(shake,0.26);chirp(14);face='frightened';const h=P.armR.localToWorld(new THREE.Vector3(0,-0.9,0.3));puff(h.x,h.y,h.z,9,0.8);}
+        this.sw=t<T0?0:0.42*Math.sin((t-T0)*5.2)*Math.exp(-(t-T0)*1.15)*(1-bk);if(t>2.72&&!this.b){this.b=1;HAUL.side=1;axeBite(6);}if(t>2.35&&face==='frightened'){face='strain';setPMood('determined');}
+        ph=M+fall*0.085-0.20*ease(k01(t-3.05,0.7));onWall(z,ph,false);HAUL.look=-2.3*ease(k01(t-1.0,0.3))*(1-ease(k01(t-2.3,0.25)));
+        cubs.forEach((c,i)=>chickHaul(c,i,z,ph,dt||0.016,0,{set:!this.st,fast:t>T0&&t<1.1,mood:t>T0&&t<2.7?'scared':undefined,down:t<T0}));this.st=1;
+        const p=player.position,h=headPos();if(t<1.02||t>2.5){camCut.pos.set(p.x-7.4,p.y+1.6,z+6.6);camCut.look.set(p.x-0.5,p.y+0.15,z);camCut.fov=49;}axesHide(t>=1.02&&t<=2.5);if(t>=1.02&&t<=2.5){camCut.pos.set(h.x-3.1,h.y+0.75,z+2.7);camCut.look.set(h.x+0.1,h.y-0.15,h.z);camCut.fov=42;camCut.hand=0.5;}}},
+    // the last pulls: you come up over the edge toward us, get up, turn round and pull the chicks up hand over hand
+    {dur:5.4,start(){HAUL.st=-1;HAUL.look=0;cubs.forEach(c=>{c.ph=null;c.up=0;});const S=this;S.g=S.r=0;ownPose=()=>{if(S.g<=0)return haulPose();const g=S.g,m=Math.sin(g*Math.PI),r=S.r;const w=Math.sin(time*9);pb.rotation.set(0.45*m-0.12*r,0,0);pb.scale.set(1,1,1);P.legL.rotation.set(-0.95*m-0.2*r,0,0);P.legR.rotation.set(0.6*m+0.25*r,0,0);P.armL.rotation.set(mixN(-2.38*(1-g),-1.25+w*0.45,r),0,mixN(-0.12,0.25,r));P.armR.rotation.set(mixN(-1.9*(1-g),-1.25-w*0.45,r),0,mixN(0.12,-0.25,r));P.head.rotation.set(-0.25*(1-g)+0.12*r,0,0);return -0.3*m;};},
+      update(t,dt){const A=Math.PI/2+0.40,B=Math.PI/2+0.10,g=this.g=ease(k01(t-2.0,0.85));let ph=A;if(t<2.0){ph=mixN(A,B,haulStep(t,1.98,3));onWall(z,ph,false);this.p0=player.position.clone();this.x0=player.rotation.x;face=HAUL.f>0.36?'strain':null;}
+        else{ph=B;const y=ease(k01(t-2.9,0.5));player.rotation.order='YXZ';player.rotation.set(this.x0*(1-g),Math.PI/2-Math.PI*y,0);player.position.lerpVectors(this.p0,facePt(z,Math.PI/2,0.6),g);this.r=ease(k01(t-3.2,0.3))*(1-ease(k01(t-4.75,0.3)));face=this.r>0.5?'strain':t>4.75?'relief':null;}
+        cubs.forEach((c,i)=>{const u=k01(t-3.55-i*0.6,0.62);if(u<=0){chickHaul(c,i,z,ph-(ROPE.len[i]-1.6)/w.r*ease(k01(t-2.6,0.9)),dt||0.016,0,{set:!this.st});c.e=c.g.position.clone();c.ex=c.g.rotation.x;}
+          else{const E=facePt(z+(i?1.2:-1.2),Math.PI/2,0.6),k=ease(u);c.g.position.lerpVectors(c.e,E,k);c.g.position.y+=Math.sin(u*Math.PI)*1.1;c.g.rotation.set(c.ex*(1-k),Math.PI/2,0);c.b.rotation.set(0,0,0);c.h.rotation.set(0,0,0);c.l.rotation.set(0,0,-0.4-Math.abs(Math.sin(time*17+i))*1.2*(1-u)-0.3);c.r.rotation.set(0,0,0.7+Math.abs(Math.sin(time*17+i))*1.2*(1-u));chickMood(c,u<1?'scared':'happy');if(u>=1&&!c.up){c.up=1;puff(E.x,E.y,E.z,5,0.7);popSnd();chirp(7+i*3);}if(u>=1)c.b.position.y=Math.abs(Math.sin(time*8+i*1.4))*0.12;}});this.st=1;
+        const k=ease(t/5.4);camCut.pos.set(top.x+5.6+1.2*k,top.y+1.5+1.5*k,z+3.6-1.0*k);camCut.look.set(top.x-1.6+1.0*k,top.y+0.5+0.4*k,z);camCut.fov=48;}},
+    // everybody is on top: you wipe your forehead
+    {dur:2.1,start(){face='relief';pHappy=0;const S=this;ownPose=()=>{const k=Math.sin(k01(time-S.t0-0.45,1.5)*Math.PI),b=Math.sin(time*6)*0.02;pb.rotation.set(0,0,0);pb.scale.set(1+b,1-b,1);P.armR.rotation.set(-2.55*k,0,(-0.55+Math.sin(time*7)*0.28)*k);P.armL.rotation.set(-0.15,0,-0.12);P.legL.rotation.set(0,0,0);P.legR.rotation.set(0,0,0);P.head.rotation.set(0.12*k,0.1*Math.sin(time*7)*k,0);return 0;};S.t0=time;player.rotation.order='XYZ';player.position.copy(top);player.rotation.set(0,-Math.PI/2,0);cubs.forEach((c,i)=>{c.mode='top';c.g.rotation.order='XYZ';c.g.rotation.set(0,Math.PI/2,0);chickMood(c,'happy');});},
+      update(t){player.rotation.y=-Math.PI/2+Math.PI*ease(k01(t,0.5));cubs.forEach((c,i)=>{c.g.position.copy(facePt(z+(i?1.2:-1.2),Math.PI/2,0.6));c.g.rotation.y=Math.PI/2;c.b.position.y=Math.abs(Math.sin(time*8+i*1.4))*0.13;c.l.rotation.z=-0.5-Math.abs(Math.sin(time*10+i))*0.7;c.r.rotation.z=0.5+Math.abs(Math.sin(time*10+i))*0.7;});camCut.pos.set(top.x+6.8,top.y+2.1,z+2.0);camCut.look.set(top.x,top.y+1.1,z);camCut.fov=44;}},
+    // loosen the rope: the chicks whoosh down the ice head first and dive into the water...
+    {dur:2.0,start(){ROPE.visible=false;popSnd();face=null;pHappy=1.6;ownPose=null;SPC.mood='cheer';SPC.look=()=>cubs[0].g.position;cubs.forEach(c=>{c.mode='dive';c.flopK=0;c.splash=0;c.b.position.y=0;c.g.rotation.order='YXZ';});chirp(12);PARENTS.forEach((o,i)=>{const zz=z+(i?3.8:-3.4);o.g.position.set(CRACKW.east(zz)+2.2,GY,zz);o.g.rotation.y=-Math.PI/2;});},   // the parents wait on the bank, out of the way
+      update(t){cubs.forEach((c,i)=>{const k=k01(t-i*0.16,1.45),zz=z+(i?1.2:-1.2),f=phiFoot(zz,true),e=k*k*(1.6-0.6*k),ph=Math.PI/2+(f-Math.PI/2)*e;
+          if(k<1){c.g.position.copy(facePt(zz,ph,0.62));c.g.rotation.set(mixN(0,Math.PI-ph,ease(k01(k,0.16))),Math.PI/2,0);c.l.rotation.set(-2.6,0,-0.5);c.r.rotation.set(-2.6,0,0.5);}   // flat on the belly, nose first, flippers out in front
+          else{c.g.rotation.set(0.5,Math.PI/2,0);c.g.position.set(CRACKW.east(zz)-CRACKW.W*0.75,GY-0.25-0.7*Math.sin(k01(t-1.45-i*0.16,0.4)*Math.PI),zz);if(!c.splash){c.splash=1;puff(c.g.position.x,GY+0.3,zz,9,1.2);popSnd();}}c.lookP=false;});
         const q=cubs[0].g.position.clone().lerp(cubs[1].g.position,0.5);camCut.pos.set(CRACKW.east(z)+10,GY+9.5-5*ease(k01(t,1.7)),z+4);camCut.look.set(q.x,q.y+0.5,q.z);camCut.fov=54;}},   // following them down
     // ...and swim across to their parents
-    {dur:2.2,start(){cubs.forEach(c=>{c.flopK=0;c.splash=0;});},update(t){const k=Math.min(1,t/2.0);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),x0=CRACKW.east(zz)-CRACKW.W*0.75,x1=CRACKW.east(zz)+0.9;
+    {dur:2.2,start(){cubs.forEach(c=>{c.flopK=0;c.splash=0;c.g.rotation.order='XYZ';c.g.rotation.set(0,Math.PI/2,0);c.l.rotation.set(0,0,0);c.r.rotation.set(0,0,0);});},update(t){const k=Math.min(1,t/2.0);cubs.forEach((c,i)=>{const zz=z+(i?1.2:-1.2),x0=CRACKW.east(zz)-CRACKW.W*0.75,x1=CRACKW.east(zz)+0.9;
           if(k<0.8){c.g.position.set(x0+(x1-0.9-x0)*(k/0.8),GY-0.25+Math.sin(time*9+i)*0.06,zz);if(time%0.3<0.02)puff(c.g.position.x,GY+0.1,zz,1,0.3);}
           else{const h=(k-0.8)/0.2;c.g.position.set(x1-0.9+0.9*h,GY-0.25+Math.sin(h*Math.PI)*0.8+0.25*h,zz);}const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);c.l.rotation.z=-0.6-Math.abs(Math.sin(time*12))*0.6;c.r.rotation.z=0.6+Math.abs(Math.sin(time*12))*0.6;});
         PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.12);});   // the parents watch their chicks swim to them
         camCut.pos.set(CRACKW.east(z)+7,GY+4.2,z-6);camCut.look.set(CRACKW.east(z)-1,GY+0.4,z);camCut.fov=50;}},
-    // you slide down the wall and jump the crack after them
-    {dur:2.4,start(){slideP=true;pHappy=2;cubs.forEach(c=>{c.mode='safe';});},update(t){const k=Math.min(1,t/2.2);
-        if(k<0.55){const ph=Math.PI/2+(phiFoot(z,true)+0.2-Math.PI/2)*ease(k/0.55);player.position.copy(facePt(z,ph,1.0));player.rotation.set(0,Math.PI/2,0);}
-        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+1.0,GY,z+4.1);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
-        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.15);});{const q=player.position;camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(q.x,q.y+1,q.z-1);camCut.fov=50;}}},
-    // the parents hug their chicks
-    {dur:4.2,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
+    // you sit down, slide down the wall on your back, kick off and jump the crack after them
+    {dur:3.3,start(){const S=this;S.f=S.q=0;S.fly=0;face='awe';holdAxes(false);cubs.forEach(c=>{c.mode='safe';chickMood(c,'happy');});SPC.look=()=>player.position;player.rotation.order='YXZ';S.fe=0.14;S.end=new THREE.Vector3(LAKE.bank()+1.0,GY,z+6.2);
+        ownPose=()=>{const y=S.fly,q=S.q,m=Math.sin(y*Math.PI),w=Math.sin(time*15)*0.2;pb.rotation.set(0.35*q,0,0);pb.scale.set(1+0.14*q,1-0.24*q,1+0.14*q);P.armL.rotation.set(mixN(-2.8+w,-0.4,ease(k01(y-0.7,0.3))),0,-0.35-0.4*m-0.5*q);P.armR.rotation.set(mixN(-2.8-w,-0.4,ease(k01(y-0.7,0.3))),0,0.35+0.4*m+0.5*q);P.legL.rotation.set(mixN(-0.55+w*0.5,0,y)-0.9*m,0,0);P.legR.rotation.set(mixN(-0.55-w*0.5,0,y)-0.3*m,0,0);P.head.rotation.set(mixN(0.42,0,y)+0.1*q,0,0);return 0;};},
+      update(t){const T=1.85,k=k01(t-0.12,T-0.12),e=k*k*(1.6-0.6*k),r=w.r,on=(ph)=>{const m=facePt(z,ph,0.42);return m.add(new THREE.Vector3(Math.sin(ph)*0.95,-Math.cos(ph)*0.95,0));};   // the middle of the back lies on the ice, the feet are out in front
+        if(t<T){const ph=Math.PI/2+0.05+(this.fe-Math.PI/2-0.05)*e;player.position.copy(on(ph));player.rotation.set(-ph,Math.PI/2,0);if(!this.w1){this.w1=1;whooshSnd();}if(t%0.12<0.03)puff(player.position.x,player.position.y,player.position.z,1,0.5);}
+        else{const h=k01(t-T,0.78),a=on(this.fe),b=this.end;this.fly=h;player.position.set(mixN(a.x,b.x,h),mixN(a.y,b.y,h*h*0.55+h*0.45)+Math.sin(h*Math.PI)*1.5,mixN(a.z,b.z,h));player.rotation.set(-this.fe*(1-ease(k01(h,0.3))),mixN(Math.PI/2,Math.PI*0.94,ease(h)),0);
+          if(h>=1&&!this.h){this.h=1;face=null;pHappy=2.6;puff(b.x,GY+0.2,b.z,10,1.1);thudSnd();shake=Math.max(shake,0.12);chirp(9);}this.q=h<1?0:Math.sin(k01(t-T-0.78,0.36)*Math.PI);}
+        cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.15);});{const q=player.position;if(t<0.95){camCut.pos.set(top.x+3.4,top.y+1.9,z+5.6);camCut.look.set(q.x+0.4,q.y+0.9,q.z);camCut.fov=46;}else{camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(q.x,q.y+1,q.z-1);camCut.fov=50;}}}},
+    // the parents hug their chicks, and you walk over
+    {dur:4.2,start(){ownP=true;face=null;pb.scale.set(1,1,1);player.rotation.order='XYZ';const S=this;S.v=0;ownPose=()=>S.v>0.02?walkPose(S.v):null;S.a=player.position.clone();S.b=new THREE.Vector3(CRACKW.east(z)+1.6,GY,z+4.1);S.y=player.rotation.y;},update(t,dt){const k=Math.min(1,(dt||0.016)*4);{const q=ease(k01(t-0.55,1.3));this.v=Math.sin(k01(t-0.55,1.3)*Math.PI);player.position.lerpVectors(this.a,this.b,q);player.rotation.set(0,lerpA(player.rotation.y,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),k),0);if(q>=1&&pHappy<0.3)pHappy=1;}
+      cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
         o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
       {const e=CRACKW.east(z);if(reduce){camCut.pos.set(e+8.4,GY+2.7,z+0.8);camCut.look.set(e+1.4,GY+0.8,z+0.4);}else{const a=Math.PI-0.05-(Math.PI+0.2)*ease(t/4.2);orbitAt(new THREE.Vector3(e+1.4,GY+0.8,z),a,6.6,2.0+3.0*Math.max(0,Math.cos(a)));}camCut.fov=48;}}},   // round the family, from the water's edge to behind you
-    {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
+    {until:()=>!dOpen,start(){ownP=false;ownPose=null;cubs.forEach(c=>chickMood(c));player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.set(0,Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z),0);talk('parents_thanks');},
       update(){const pp=player.position;PARENTS.concat(cubs).forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(pp.x-o.g.position.x,pp.z-o.g.position.z),0.08);});const m=new THREE.Vector3(CRACKW.east(z)+1.5,GY,z+0.9);const d=new THREE.Vector3(m.x-pp.x,0,m.z-0.4-pp.z).normalize();camCut.pos.set(pp.x-d.x*4.4+2.6,GY+4.1,pp.z-d.z*4.4);camCut.look.set(m.x+0.2,GY+0.6,m.z-0.2);camCut.fov=48;}},   // over your shoulder
-    // the penguins nearby clap their flippers
-    {dur:3.2,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.set(0,0,0);o.flipR.rotation.set(0,0,0);}});CROWD=[];const cx=CRACKW.east(z)+7;for(let i=0;i<7;i++){const a=-1.1+i*0.37,x=cx+Math.cos(a)*5,zz=z+Math.sin(a)*6;CROWD.push(blockPenguin(x,zz,Math.atan2(cx-2-x,z-zz),1+(i%3)*0.08));}chirp(14);},
-      update(t){CROWD.forEach((o,i)=>{if(o.flipL){const f=Math.abs(Math.sin(time*14+i));o.flipL.rotation.z=-0.4-f*1.2;o.flipR.rotation.z=0.4+f*1.2;}o.b.position.y=Math.abs(Math.sin(time*7+i))*0.15;});if(t%0.4<0.02)heart(player.position,6);
-        {const k=ease(t/3.2);camCut.pos.set(CRACKW.east(z)+11+9*k,GY+3.6+7*k,z+3+2*k);camCut.look.set(CRACKW.east(z)+3,GY+1,z);camCut.fov=54;}}}   // pulling out and up
-  ],()=>{CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bearScene(finishRescue);},'rescue2','top');}
+    // the penguins who came to watch clap their flippers, everybody in their own way
+    {dur:3.4,start(){PARENTS.forEach(o=>{if(o.flipL){o.flipL.rotation.set(0,0,0);o.flipR.rotation.set(0,0,0);}});SPC.mood='cheer';SPC.look=()=>player.position;chirp(14);pHappy=3;},
+      update(t){if(t%0.4<0.02)heart(player.position,6);if(((t*3.2)|0)!==this.n){this.n=(t*3.2)|0;chirp(5+this.n%6);}
+        {const k=ease(t/3.4);camCut.pos.set(CRACKW.east(z)+10.5+6.5*k,GY+3.8+7*k,z+8.5+6*k);camCut.look.set(CRACKW.east(z)+2.5,GY+1,z-0.4+2.8*k);camCut.fov=54;}}}   // pulling out and up
+  ],()=>{crowdGo();chickReset();pb.scale.set(1,1,1);ownPose=null;face=null;player.rotation.order='XYZ';bearScene(finishRescue);},'rescue2','top');}
 // ---------- the shadow on the plateau, by the junk the shipwreck left behind (just outside the ice arch into the valley) ----------
 const BEARAT=(()=>{const x=16.5,z=zc(16.5)+1.0,tx=12.4,tz=zc(12.4)+3.2;return {p:new THREE.Vector3(x,groundY(x,z),z),yaw:Math.atan2(tx-x,tz-z),from:new THREE.Vector3(24.6,0,zc(24.6)-0.4),junk:new THREE.Vector3(tx,groundY(tx,tz),tz),meet:new THREE.Vector3(25.6,0,zc(25.6)+0.1)};})();
 // his soldiers: three more bears waiting in the dark further along the plateau, where he came from and where he goes back to
 const SOLDIERS=[[27.4,1.7],[28.3,-1.7],[29.9,0.2]].map(([x,dz])=>{const B=makeBear(),z=zc(x)+dz;B.g.visible=false;B.home=new THREE.Vector3(x,groundY(x,z),z);B.g.scale.setScalar(0.92);return B;});
-function soldiersShow(on){SOLDIERS.forEach(B=>{B.g.visible=on;if(on){B.g.position.copy(B.home);B.g.rotation.y=-Math.PI/2+(hsh(B.home.x*3|0,5)-0.5)*0.4;bearStill(B);B.ph=0;}});}
+function soldiersShow(on){if(on)crowdGo();SOLDIERS.forEach(B=>{B.g.visible=on;if(on){B.g.position.copy(B.home);B.g.rotation.y=-Math.PI/2+(hsh(B.home.x*3|0,5)-0.5)*0.4;bearStill(B);B.ph=0;}});}
 function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT.p,yaw=BEARAT.yaw,f=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),sd=new THREE.Vector3(f.z,0,-f.x),J=BEARAT.junk;
   const shoulder=()=>BEAR.g.position.clone().add(BEAR.shoulder.clone().applyAxisAngle(new THREE.Vector3(0,1,0),BEAR.g.rotation.y));
   const walkTo=(goal,sp,dt,st)=>{const g=BEAR.g,want=Math.atan2(goal.x-g.position.x,goal.z-g.position.z);g.rotation.y=lerpA(g.rotation.y,want,Math.min(1,dt*5));
@@ -4521,7 +4591,7 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
     {dur:0.7,start(){fade(1,600);}},
     {dur:0.8,start(){BEAR.g.visible=false;BIRD.g.visible=false;soldiersShow(false);bearStill();NIGHT.force=null;fade(0,800);camFront(4,0.6,0.6);},update(){camFront(4,0.6,0.6);camCut.fov=50;}}
   ],done,null,'bear');}
-function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;soldiersShow(false);bearStill();BIRD.g.visible=false;CROWD.forEach(o=>scene.remove(o.g));CROWD=[];bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
+function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;soldiersShow(false);bearStill();BIRD.g.visible=false;crowdGo();chickReset();pb.scale.set(1,1,1);bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);
   inputLock=false;ownP=false;ownPose=null;slideP=false;face=null;holdAxes(false);ROPE.visible=false;player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);cubs.forEach(c=>{c.mode=null;c.flopK=0;});
   // if the scene was skipped part-way, put everything where it ends up
   if(CL.ev){scene.remove(CL.ev.m);CL.ev=null;}CL.on=false;if(HLD.cur)HLD.cur.cancel();
@@ -4532,8 +4602,8 @@ function finishRescue(){NIGHT.force=null;BEAR.g.visible=false;soldiersShow(false
 function rescueChicks(dt){meltTick(dt);if(EPI.k<3||EPI.k>=5)return;cubs.forEach((c,i)=>{if(c.ownY!==true)return;const t=time+i*1.7,home=CHICKSPOT[i];
   if(c.mode==='play'){c.g.position.set(home.x+Math.sin(t*0.7)*1.6,GY+0.05,home.z+Math.cos(t*0.9)*1.3);c.g.rotation.y=t*0.7;c.b.position.y=Math.abs(Math.sin(t*9))*0.12;}
   else if(c.mode==='huddle'){c.g.position.lerp(new THREE.Vector3(-201.6+(i?0.1:-0.1),GY+0.05,ZC+(i?0.45:-0.45)),Math.min(1,dt*3));c.g.rotation.y=c.lookP?lerpA(c.g.rotation.y,Math.atan2(player.position.x-c.g.position.x,player.position.z-c.g.position.z),Math.min(1,dt*6)):(i?Math.PI:0);c.b.position.y=Math.abs(Math.sin(time*18+i))*0.05;c.l.rotation.z=-1.3;c.r.rotation.z=1.3;}
-  if(c.flopK)c.b.rotation.x=c.flopK;else if(c.mode!=='dive')c.b.rotation.x=0;});
-  if(ROPE.visible){const a=player.position.clone().add(new THREE.Vector3(0,1.6,0)),arr=ROPE.geometry.attributes.position.array;cubs.forEach((c,i)=>{const b=c.g.position;arr.set([a.x,a.y,a.z,b.x,b.y+0.6,b.z],i*6);});ROPE.geometry.attributes.position.needsUpdate=true;}
+  if(c.mode==='haul')return;if(c.flopK)c.b.rotation.x=c.flopK;else if(c.mode!=='dive')c.b.rotation.x=0;});
+  cubs.forEach(c=>{c.loop.visible=ROPE.visible;});if(ROPE.visible)ropeTick();
   if(EPI.k===3&&!cut&&!dOpen&&stage==='play'&&chapter==='free'&&Math.hypot(player.position.x-LAKE.meet.x,player.position.z-LAKE.meet.z)<7)crackScene();
   if(CL.on)climbUpdate(dt);}
 
@@ -4762,6 +4832,70 @@ function lifeTick(dt){bedTick(dt);hatchTick(dt);digTick(dt);
   if(BINO.on&&(cut||dOpen||curRoom||swimming||chapter!=='free'||!invCount('binoculars')))binoToggle();
   if(SKATE.on&&(cut||swimming||chapter!=='free'||!invCount('skates')))skateToggle();}
 // ======================================================================
+// EXTRAS: how the penguins of the colony get about, and what they do while a scene plays.
+//   route()      finds a way round houses, stalls and water (A* on a small grid, only when the straight way is blocked)
+//   crowdCall()  spectators: penguins who are really there walk over, stop, watch, worry or cheer, and go home again
+//   EXS          during a scene nobody strolls through the picture: penguins near the subject stand still and look, and the ones in front of the lens step out of it
+// ======================================================================
+const PB={x:0,z:0};let ROUTES=2;
+function freeAt(x,z,r,wet){PB.x=x;PB.z=z;bumpP(PB,r);return Math.abs(PB.x-x)+Math.abs(PB.z-z)<0.02&&(wet||!isWater(x,z))&&Math.hypot(x-IG.x,z-IG.z)>IGR+0.4+r;}
+function segFree(x0,z0,x1,z1,r,wet){const d=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(d/0.5));for(let i=1;i<=n;i++){const k=i/n;if(!freeAt(x0+(x1-x0)*k,z0+(z1-z0)*k,r,wet))return false;}return true;}
+// the shortest way from A to B for somebody r wide. Gives a list of corners, or null if there is none within reach
+function route(A,B,r,o={}){const C=o.cell||0.8,M=o.margin||9,x0=Math.min(A.x,B.x)-M,z0=Math.min(A.z,B.z)-M,W=Math.min(70,Math.ceil((Math.abs(A.x-B.x)+2*M)/C)),H=Math.min(70,Math.ceil((Math.abs(A.z-B.z)+2*M)/C)),N=W*H;
+  const wet=isWater(A.x,A.z)||isWater(B.x,B.z),px=i=>x0+(i%W+0.5)*C,pz=i=>z0+((i/W|0)+0.5)*C,id=(x,z)=>clamp(Math.floor((x-x0)/C),0,W-1)+W*clamp(Math.floor((z-z0)/C),0,H-1);
+  const ok=new Int8Array(N),free=i=>ok[i]||(ok[i]=freeAt(px(i),pz(i),r,wet)&&(!o.no||!o.no(px(i),pz(i)))?1:-1),near=i=>{if(free(i)>0)return i;let b=-1,bd=1e9;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const x=i%W+a,z=(i/W|0)+c;if(x<0||z<0||x>=W||z>=H)continue;const j=x+z*W,d=a*a+c*c;if(d<bd&&free(j)>0){bd=d;b=j;}}return b;};
+  const s=near(id(A.x,A.z)),e=near(id(B.x,B.z));if(s<0||e<0)return null;
+  const g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),done=new Uint8Array(N),Q=[],ex=e%W,ez=e/W|0,h=i=>{const a=Math.abs(i%W-ex),b=Math.abs((i/W|0)-ez);return Math.max(a,b)+0.414*Math.min(a,b);};
+  const push=(i,f)=>{let k=Q.length;Q.push([f,i]);while(k){const p=k-1>>1;if(Q[p][0]<=f)break;Q[k]=Q[p];k=p;}Q[k]=[f,i];},pop=()=>{const t=Q[0],l=Q.pop();if(Q.length){let k=0;for(;;){let c=2*k+1;if(c>=Q.length)break;if(c+1<Q.length&&Q[c+1][0]<Q[c][0])c++;if(Q[c][0]>=l[0])break;Q[k]=Q[c];k=c;}Q[k]=l;}return t[1];};
+  g[s]=0;push(s,h(s));let n=0;while(Q.length&&n++<2600){const i=pop();if(i===e)break;if(done[i])continue;done[i]=1;const ix=i%W,iz=i/W|0;
+    for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const x=ix+a,z=iz+c;if(x<0||z<0||x>=W||z>=H)continue;const j=x+z*W;if(done[j]||free(j)<0)continue;if(a&&c&&(free(ix+a+iz*W)<0||free(ix+(iz+c)*W)<0))continue;const q=g[i]+(a&&c?1.414:1);if(q<g[j]){g[j]=q;from[j]=i;push(j,q+h(j));}}}
+  if(e!==s&&from[e]<0)return null;const L=[];for(let i=e;i>=0;i=from[i])L.push({x:px(i),z:pz(i)});L.reverse();if(freeAt(B.x,B.z,r,wet))L.push({x:B.x,z:B.z});L[0]={x:A.x,z:A.z};
+  // pull the string tight: leave out every corner that can be cut
+  const S=[L[0]];for(let i=0;i<L.length-1;){let j=L.length-1;while(j>i+1&&!(segFree(L[i].x,L[i].z,L[j].x,L[j].z,r,wet)&&(!o.no||segNo(L[i],L[j],o.no))))j--;S.push(L[j]);i=j;}return S;}
+function segNo(a,b,no){for(let k=1;k<10;k++)if(no(a.x+(b.x-a.x)*k/10,a.z+(b.z-a.z)*k/10))return false;return true;}
+// a point s metres along a list of corners, and which way it goes there (corners are rounded, so nobody turns on the spot)
+function onRoute(L,s){let q=s;for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],d=Math.hypot(b.x-a.x,b.z-a.z);if(q<=d||i===L.length-2){const k=Math.min(1,q/(d||1));return {x:a.x+(b.x-a.x)*k,z:a.z+(b.z-a.z)*k,yaw:Math.atan2(b.x-a.x,b.z-a.z)};}q-=d;}return {...L[0],yaw:0};}
+const routeLen=L=>L.reduce((s,p,i)=>i?s+Math.hypot(p.x-L[i-1].x,p.z-L[i-1].z):0,0);
+// walk to a place. Gives true once there. Goes round what is in the way, queues up behind somebody who is already standing there, and gives up when it really cannot get through
+function walkTo(a,tx,tz,spd,dt){
+  if(a.gx==null||Math.hypot(tx-a.g0x,tz-a.g0z)>0.9){a.g0x=tx;a.g0z=tz;a.way=undefined;a.stk=0;a.tries=0;PB.x=tx;PB.z=tz;bumpP(PB,0.46);a.gx=PB.x;a.gz=PB.z;}   // a goal inside a wall moves to the nearest free place
+  const there=()=>{a.stk=0;a.gx=null;a.way=undefined;return true;},D=Math.hypot(a.gx-a.x,a.gz-a.z);if(D<0.28||(D<1.9&&a.stk>(a.role==='slider'?1.6:0.3)))return there();
+  if(a.way===undefined&&ROUTES>0){ROUTES--;a.way=segFree(a.x,a.z,a.gx,a.gz,0.42,isWater(a.x,a.z))?null:route(a,{x:a.gx,z:a.gz},0.5);a.wi=1;}
+  let gx=a.gx,gz=a.gz;if(a.way){let q=a.way[a.wi];if(q&&a.wi<a.way.length-1&&Math.hypot(q.x-a.x,q.z-a.z)<0.5)q=a.way[++a.wi];if(q){gx=q.x;gz=q.z;}}
+  const dx=gx-a.x,dz=gz-a.z,d=Math.hypot(dx,dz)||1,st=Math.min(d,spd*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.yaw=lerpA(a.yaw,Math.atan2(dx,dz),Math.min(1,dt*7));a.mv=spd;
+  a.stk=a.rv<spd*0.35?(a.stk||0)+dt:Math.max(0,(a.stk||0)-dt*2);if(a.stk>0.9){a.stk=0;a.way=undefined;if(++a.tries>2)return there();}return false;}
+
+// ---------- spectators ----------
+const SPC={L:[],look:null,mood:'calm'};
+const SPCROLE={wander:1,commute:1,road:1,shopper:1,builder:1,family:1,icebuild:1};
+// spots = [[x,z],...]. The nearest penguins who are free come running. The ones who live far away start just out of sight
+function crowdCall(spots,o={}){SPC.look=o.look||SPC.look;SPC.mood=o.mood||'calm';const used=new Set(SPC.L);
+  spots.forEach(([x,z],k)=>{if(!freeAt(x,z,0.5)){const q=[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2.2,0],[0,2.2],[0,-2.2]].find(([a,b])=>freeAt(x+a,z+b,0.5));if(!q)return;x+=q[0];z+=q[1];}
+    let a=SPC.L[k];if(!a){let bd=1e9;for(const p of PG){if(!SPCROLE[p.role]||used.has(p)||p.hide||p.gone||p.fol>0)continue;const d=(p.x-x)*(p.x-x)+(p.z-z)*(p.z-z);if(d<bd){bd=d;a=p;}}if(!a)return;used.add(a);SPC.L[k]=a;
+      if(bd>30*30){const from=o.from||[14,0];for(let q=0;q<6;q++){const X=x+from[0]+q*1.7,Z=z+from[1]+(k%3-1)*1.6;if(freeAt(X,Z,0.5)){a.x=X;a.z=Z;a.y=groundY(X,Z);a.px=null;break;}}}}
+    a.slp=false;a.fish=false;a.plank=false;a.gx=null;a.spec={x,z,d:(o.wait||0)+((k*0.37)%1)*(o.spread==null?1.3:o.spread),at:false,run:o.run||(a.chick?2.3:2.6),o:((k*0.61)%1-0.5)*0.5,ph:k*1.93,n:0.4+((k*0.53)%1)*1.6,on:0,f:8+(k%4)*0.9};});}
+function crowdGo(){for(const a of SPC.L)if(a&&a.spec){a.spec=null;a.gx=null;a.stT=1+rnd()*5;}SPC.L=[];SPC.look=null;SPC.mood='calm';}
+function specP(a,dt){const s=a.spec;if(s.d>0){s.d-=dt;return;}
+  if(!s.at){if(walkTo(a,s.x,s.z,s.run,dt))s.at=true;return;}
+  const T=SPC.look&&SPC.look();if(T){let r=Math.atan2(T.x-a.x,T.z-a.z)+s.o-a.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));if(Math.abs(r)>0.45)s.tn=1;if(Math.abs(r)<0.06)s.tn=0;if(s.tn)a.yaw+=clamp(r,-2.2*dt,2.2*dt);}   // the head follows first, the feet only when it gets uncomfortable
+  s.n-=dt;if(s.n<0){s.on=s.on?0:1;const m=SPC.mood;s.n=m==='cheer'?(s.on?0.9+rnd()*1.1:0.25+rnd()*0.8):m==='worried'?(s.on?0.35+rnd()*0.5:1.2+rnd()*2.6):(s.on?0.4+rnd()*0.4:3+rnd()*5);}}
+// what a standing spectator does with its body: [flippers, hop, sway, lean]. Everybody has their own rhythm and their own breaks
+function specPose(a){const s=a.spec,t=a.t,m=SPC.mood,w=Math.sin(t*1.1+s.ph)*0.025;if(m==='cheer')return s.on?[0.7+Math.abs(Math.sin(t*s.f+s.ph))*1.5,Math.abs(Math.sin(t*s.f*0.62+s.ph))*0.26,Math.sin(t*s.f*0.62+s.ph)*0.06,-0.05]:[0.35,0,w,0];
+  if(m==='worried')return s.on?[0.75+Math.abs(Math.sin(t*13+s.ph))*0.5,0,Math.sin(t*7+s.ph)*0.05,0.12]:[0.3,0,w,0.07];return s.on?[0.55,0,w*2,0]:[0.15,0,w,0];}
+
+// ---------- the picture belongs to the actors ----------
+const EXS={cut:null,i:-1,L:99,zone:null,F:new THREE.Frustum(),V:new THREE.Matrix4(),S:new THREE.Sphere(new THREE.Vector3(),1.5)};
+const stageZone=(x,z,r)=>{EXS.zone={x,z,r};};   // a scene that brings its own actors keeps everybody else out of this circle
+function extrasFrame(dt){EXS.dt=dt||0.03;const on=!!cut&&camMode==='cut'&&stage==='play';if(cut!==EXS.cut){EXS.cut=cut;EXS.i=-1;if(!cut)EXS.zone=null;}EXS.on=on;if(on){EXS.i=cut.i;EXS.L=camCut.pos.distanceTo(camCut.look);}else EXS.L=99;}
+// does a stroller stand still now, because a scene is played close by?
+function extrasHold(a){return EXS.on&&EXS.L<15&&SPCROLE[a.role]&&Math.hypot(a.x-camCut.look.x,a.z-camCut.look.z)<24;}
+function hidesActor(a,c){const lx=camCut.look.x-c.x,lz=camCut.look.z-c.z,L=Math.hypot(lx,lz);if(EXS.L>=15||L<0.8)return false;const dx=a.x-c.x,dz=a.z-c.z,u=(dx*lx+dz*lz)/L;if(u<-1.8||u>L*0.85)return false;return Math.abs(dx*lz-dz*lx)/L<(u<5?2.9:2.0);}
+// how much of this penguin is drawn (1 = all of it). It only comes back when nobody is looking, or when the scene is over
+function extraSeen(a,c,view){if(EXS.on){const z=EXS.zone;if(z&&!a.spec&&(a.x-z.x)*(a.x-z.x)+(a.z-z.z)*(a.z-z.z)<z.r*z.r){a.xs=0;a.xh=true;return 0;}
+    const d2=(a.x-c.x)*(a.x-c.x)+(a.z-c.z)*(a.z-c.z)+(a.y+1-c.y)*(a.y+1-c.y);if(d2<6.8||hidesActor(a,c)){if(a.xs===undefined||cut.t<0.12)a.xs=0;a.xh=true;}else if(a.xh&&!view)a.xh=false;}
+  else if(a.xh&&(!view||!cut))a.xh=false;
+  if(a.xs===undefined)a.xs=1;a.xs=clamp(a.xs+(a.xh?-1:1)*(view?EXS.dt*5:1),0,1);return a.xs;}
+// ======================================================================
 // THE CAMERA: look anywhere with the mouse (click to grab it, like Minecraft; Esc lets go) or by dragging on the
 // screen. Two views, changed with the View button or V: behind you and first person (plus a free camera that flies, with
 // the dev tools only). Leave the view alone for a few seconds and it eases back behind you (or level, in first person).
@@ -4978,6 +5112,100 @@ function lightTick(){camera.updateMatrixWorld();EVU.evCam.value=camera.matrixWor
 // ---------- the colony takes shelter in bad weather (see p74_life for how they settle down) ----------
 function shelterMode(){if(!wxFree()&&!(stage==='play'&&chapter==='free'))return null;return WEA.k==='storm'&&WEA.cur.wind>.45?'storm':WEA.k==='rain'&&WEA.cur.rain>.3?'rain':null;}
 // ======================================================================
+// THE NIGHT SKY: the real southern stars, seen from 64 degrees south (where the emperors of Snow Hill Island live)
+// Every star of a constellation sits at its true place (right ascension in hours, declination in degrees, brightness).
+// The sky turns once a game day around the south pole of the sky, just like the real one. The Milky Way and the two
+// Magellanic Clouds are painted in the sky shader. Look at a constellation for a moment and its lines and its name light up.
+// ======================================================================
+const SKYLAT=-64*Math.PI/180;
+const SKYC=[
+ {id:'crux',n:'The Southern Cross',r:4.5,f:'The smallest of all 88 constellations. Make its long side four and a half times longer and you find the south pole of the sky.',
+  s:[[12.4433,-63.099,.76,1],[12.7953,-59.689,1.25,1],[12.5194,-57.113,1.63,3],[12.2524,-58.749,2.79,1],[12.356,-60.401,3.59,2]],l:[[0,2],[1,3]]},
+ {id:'cen',n:'The Centaur',r:12,f:'Its brightest light, Alpha Centauri, is our nearest neighbour after the Sun. Even so, its light travels for more than four years to reach you.',
+  s:[[14.6601,-60.834,-.27,2],[14.0637,-60.373,.61,1],[13.6648,-53.466,2.3,1],[13.9257,-47.288,2.55,1],[14.5918,-42.158,2.31,1],[13.8269,-42.474,3.2,1],[14.1114,-36.37,2.06,2],[13.3433,-36.712,2.73,1],[12.6919,-48.96,2.17,1],[12.1393,-50.722,2.6,1]],l:[[1,2],[0,2],[2,3],[3,4],[3,5],[5,6],[5,7],[2,8],[8,9]]},
+ {id:'car',n:'The Keel',r:14,f:'The bottom of an old sailing ship. Its lamp, Canopus, is the second brightest star of the night. Space probes use it to find their way.',
+  s:[[6.3992,-52.696,-.74,0],[7.9463,-52.982,3.46,1],[8.3752,-59.51,1.86,2],[9.2848,-59.275,2.21,0],[9.785,-65.072,2.92,0],[10.7159,-64.394,2.74,1],[10.229,-70.038,3.29,1],[9.22,-69.717,1.67,1]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,4]]},
+ {id:'ori',n:'Orion, the Hunter',r:9,f:'In the far south the great hunter stands on his head! Three stars in a straight row are his belt.',
+  s:[[5.9195,7.407,.5,3],[5.2423,-8.202,.13,1],[5.4189,6.35,1.64,1],[5.5334,-.299,2.23,1],[5.6036,-1.202,1.69,1],[5.6793,-1.943,1.77,1],[5.7959,-9.67,2.09,1],[5.5856,9.934,3.33,1]],l:[[0,2],[2,3],[3,4],[4,5],[5,0],[3,1],[5,6],[1,6],[0,7],[2,7]]},
+ {id:'cma',n:'The Great Dog',r:8,f:'Sirius shines here, the brightest star of the whole night sky. Only the Moon and some planets are brighter.',
+  s:[[6.7525,-16.716,-1.46,1],[6.3783,-17.956,1.98,1],[7.0504,-23.833,3.02,1],[7.1399,-26.393,1.84,0],[6.9771,-28.972,1.5,1],[7.4016,-29.303,2.45,1],[6.3386,-30.063,3.02,1]],l:[[0,1],[0,2],[2,3],[3,4],[3,5],[4,6]]},
+ {id:'sco',n:'The Scorpion',r:13,f:'Its red heart is Antares, a giant star. If it stood where our Sun is, it would swallow the Earth and Mars.',
+  s:[[16.0906,-19.806,2.62,1],[16.0056,-22.622,2.29,1],[15.9809,-26.114,2.89,1],[16.3531,-25.593,2.88,1],[16.4901,-26.432,1.06,3],[16.5981,-28.216,2.82,1],[16.8361,-34.293,2.29,2],[16.8645,-38.047,3.04,1],[16.9097,-42.361,3.62,2],[17.2026,-43.239,3.33,0],[17.622,-42.998,1.86,0],[17.7931,-40.127,3.03,0],[17.7081,-39.03,2.39,1],[17.5601,-37.104,1.62,1],[17.5127,-37.296,2.7,1]],l:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14]]},
+ {id:'sgr',n:'The Archer’s Teapot',r:7,f:'Eight stars of the Archer look like a teapot. The middle of our whole galaxy lies just in front of its spout, 26,000 light years away.',
+  s:[[18.0968,-30.424,2.99,2],[18.4029,-34.385,1.85,1],[18.3499,-29.828,2.7,2],[18.4662,-25.422,2.81,2],[18.7609,-26.991,3.17,1],[18.9211,-26.297,2.05,1],[19.1157,-27.67,3.32,2],[19.0435,-29.88,2.59,1]],l:[[0,1],[0,2],[2,1],[2,3],[3,4],[4,2],[4,5],[5,6],[6,7],[7,4],[7,1]]},
+ {id:'gru',n:'The Crane',r:9,f:'A bird with a long neck. It flies with a flock: the peacock, the toucan and the phoenix are right beside it.',
+  s:[[22.1372,-46.961,1.74,1],[22.7111,-46.885,2.11,3],[21.8988,-37.365,3.01,1],[22.4878,-43.496,3.97,2],[22.8093,-51.317,3.49,1],[23.0146,-52.754,4.12,2]],l:[[2,3],[3,1],[0,3],[1,4],[4,5]]},
+ {id:'pav',n:'The Peacock',r:9,f:'Its brightest star is simply called Peacock. Pilots and sailors learn that name, because the star shows them the way.',
+  s:[[20.4275,-56.735,1.94,1],[20.7493,-66.203,3.42,1],[20.1455,-66.182,3.56,2],[17.7622,-64.724,3.62,3],[21.4407,-65.366,4.22,0],[18.7173,-71.428,4.01,2],[20.0099,-72.911,3.96,1]],l:[[0,1],[1,2],[1,4],[4,0],[2,3],[2,5],[1,6],[6,5]]},
+ {id:'tra',n:'The Southern Triangle',r:5,f:'Three stars, almost equally far apart. Sailors who dared to go far south drew it on their maps more than 400 years ago.',
+  s:[[16.8111,-69.028,1.91,3],[15.9191,-63.431,2.83,0],[15.3152,-68.68,2.87,1]],l:[[0,1],[1,2],[2,0]]}];
+// other bright stars that belong to the picture
+const SKYS=[[1.6286,-57.237,.46,1],[22.9608,-29.622,1.16,0],[13.4199,-11.161,.97,1],[7.655,5.225,.34,0],[4.5987,16.509,.85,3],[18.9,-26.3,9,0],[.4381,-42.306,2.4,2],[1.1014,-46.718,3.31,2],[1.4728,-43.318,3.41,3],[22.3084,-60.26,2.86,2],[8.1589,-47.337,1.78,1],[8.7451,-54.709,1.93,1],[9.3686,-55.011,2.47,1],[9.1333,-43.433,2.21,3],[8.0597,-40.003,2.25,1],[12.2634,-17.542,2.59,1],[12.5731,-23.397,2.65,2],[9.4598,-8.659,1.98,3],[20.6261,-47.292,3.11,2],[17.5307,-49.876,2.95,1],[14.6988,-47.388,2.3,1],[2.971,-40.305,3.24,1]];
+const SKYDIR=(ra,dec)=>{const a=ra*Math.PI/12,d=dec*Math.PI/180;return new THREE.Vector3(Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d));};
+// from the sky's own numbers to galactic ones: x towards the middle of the galaxy, z towards its north pole
+const GALM=[-.0548756,-.8734371,-.4838350,.4941094,-.4448296,.7469822,-.8676661,-.1980764,.4559838];
+const galOf=v=>new THREE.Vector3(GALM[0]*v.x+GALM[1]*v.y+GALM[2]*v.z,GALM[3]*v.x+GALM[4]*v.y+GALM[5]*v.z,GALM[6]*v.x+GALM[7]*v.y+GALM[8]*v.z);
+const equOf=g=>new THREE.Vector3(GALM[0]*g.x+GALM[3]*g.y+GALM[6]*g.z,GALM[1]*g.x+GALM[4]*g.y+GALM[7]*g.z,GALM[2]*g.x+GALM[5]*g.y+GALM[8]*g.z);
+const STARU={tm:{value:0},op:{value:0},px:{value:2},on:{value:SKYC.map(()=>0)},base:{value:.14}};
+const Q2STARS=(()=>{const G=new THREE.Group();G.material=new THREE.Material();G.material.opacity=0;G.visible=false;G.matrixAutoUpdate=true;scene.add(G);
+  let sd=20261;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},P=[],A=[],C=[],RR=790,COL=[[1,.97,.88],[.78,.87,1],[1,.90,.70],[1,.68,.45]];
+  const put=(v,m,c,k)=>{P.push(v.x*RR,v.y*RR,v.z*RR);A.push(m,R()*6.28,k);C.push(...COL[c]);};
+  SKYC.forEach((c,k)=>{c.d=new THREE.Vector3();c.s.forEach(s=>{const v=SKYDIR(s[0],s[1]);c.d.add(v);s.v=v;put(v,s[2],s[3],k);});c.d.normalize();});
+  SKYS.forEach(s=>{if(s[2]<6)put(SKYDIR(s[0],s[1]),s[2],s[3],-1);});
+  const N=LITE?520:900,M=LITE?420:900;for(let i=0;i<N;i++){const z=R()*2-1,a=R()*6.2832,q=Math.sqrt(1-z*z);put(new THREE.Vector3(q*Math.cos(a),q*Math.sin(a),z),3.7+2.3*Math.sqrt(R()),R()<.5?1:R()<.6?0:R()<.7?2:3,-1);}
+  for(let i=0;i<M;i++){const l=(R()+R()+R()-1.5)*2.1*1.35,b=(R()+R()-1)*.16*(1+.7*Math.exp(-l*l*3)),v=equOf(new THREE.Vector3(Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)));put(v,4.7+1.4*R(),R()<.6?1:R()<.6?0:2,-1);}   // the crowded band of the Milky Way
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('q',new THREE.Float32BufferAttribute(A,3));g.setAttribute('col',new THREE.Float32BufferAttribute(C,3));
+  const hz='float hz(vec3 w){return smoothstep(.015,.17,w.y);}';
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:STARU,
+    vertexShader:`attribute vec3 q,col;uniform float tm,op,px,on[${SKYC.length}];varying vec4 vc;varying float vb;${hz}
+void main(){vec3 w=normalize(mat3(modelMatrix)*position);float a=hz(w),hot=0.;for(int i=0;i<${SKYC.length};i++)if(abs(q.z-float(i))<.5)hot=on[i];
+ float b=clamp((6.2-q.x)/6.,0.,1.3),tw=1.-(.30-.16*w.y)*(.5+.5*sin(tm*(2.1+fract(q.y*7.)*2.6)+q.y*9.))*step(.02,a);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=max(1.,px*(1.05+4.3*b*b*b+1.1*hot));vb=smoothstep(.72,.95,b);vc=vec4(col*(1.+.5*hot),a*op*tw*clamp(.34+b*1.25,0.,1.));if(a<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
+    fragmentShader:'varying vec4 vc;varying float vb;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float sq=step(max(p.x,p.y),.98),pl=step(min(p.x,p.y),.24)*(1.-.55*max(p.x,p.y))+step(max(p.x,p.y),.52);float a=mix(sq,min(pl,1.),vb);if(a<.02)discard;vec3 c=mix(vc.rgb,vec3(1.),vb*step(max(p.x,p.y),.5)*.55);gl_FragColor=vec4(c,vc.a*a);}'});
+  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=-8;G.add(pts);
+  // the lines are thin ribbons that stop just before each star
+  const LP=[],LK=[],LI=[];SKYC.forEach((c,k)=>c.l.forEach(([a,b])=>{const A0=c.s[a].v,B0=c.s[b].v,ang=A0.angleTo(B0),gap=Math.min(.0105/ang,.3),n=Math.max(1,Math.round(ang/.07)),u=new THREE.Vector3().crossVectors(A0,B0).normalize().multiplyScalar(.0015);let o=LP.length/3;
+    for(let i=0;i<=n;i++){const t=gap+(1-2*gap)*i/n,v=A0.clone().lerp(B0,t).normalize();for(const s of[-1,1]){LP.push((v.x+u.x*s)*RR,(v.y+u.y*s)*RR,(v.z+u.z*s)*RR);LK.push(k);}if(i<n)LI.push(o,o+1,o+2,o+1,o+3,o+2);o+=2;}}));
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(LP,3));lg.setAttribute('k',new THREE.Float32BufferAttribute(LK,1));lg.setIndex(LI);
+  const lm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:STARU,
+    vertexShader:`attribute float k;uniform float op,base,on[${SKYC.length}];varying float a;${hz}
+void main(){float h=0.;for(int i=0;i<${SKYC.length};i++)if(abs(k-float(i))<.5)h=on[i];a=hz(normalize(mat3(modelMatrix)*position))*op*(base+.6*h);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:'varying float a;void main(){gl_FragColor=vec4(.52,.72,1.,a);}'});
+  const ln=new THREE.Mesh(lg,lm);ln.frustumCulled=false;ln.renderOrder=-9;G.add(ln);G.traverse(o=>{o.userData.noDev=true;o.userData.keep=true;});return G;})();
+// the Milky Way and the Magellanic Clouds, drawn by the sky itself (costs nothing by day)
+Object.assign(SKYU,{galM:{value:new THREE.Matrix3()},starK:{value:0}});
+const LMC=galOf(SKYDIR(5.393,-69.756)),SMC=galOf(SKYDIR(.877,-72.8)),SAC=galOf(SKYDIR(12.85,-63.2)),V3S=v=>`vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`;
+sky.material.fragmentShader=sky.material.fragmentShader.replace('void main(){',`uniform mat3 galM;uniform float starK;uniform sampler2D evNoise;
+vec3 milky(vec3 r){vec3 g=galM*r;float b=g.z,ce=smoothstep(-.75,1.,g.x),l=atan(g.y,g.x),n=texture2D(evNoise,vec2(l*.477465,b*1.7+.3)).r,n2=texture2D(evNoise,vec2(l*1.432394,b*4.6)).g;
+ float w=mix(.085,.175,ce*ce)*(.75+.6*n),I=exp(-b*b/(w*w))*(.16+.84*ce*ce)*(.45+1.1*n2);
+ float ln=abs(b-.012-(n-.5)*.10),dk=smoothstep(.055,.0,ln)*smoothstep(-.25,.75,g.x)*smoothstep(.30,.62,n2+.16);I*=1.-.80*dk;I*=1.-.75*smoothstep(.085,.025,(n2-.5)*.07+distance(g*vec3(1.,1.,1.4),${V3S(SAC)}*vec3(1.,1.,1.4)));
+ vec3 c=mix(vec3(.50,.62,1.),vec3(1.,.84,.70),ce*ce*exp(-b*b*26.))*I*.36;
+ float d1=distance(g,${V3S(LMC)}),d2=distance(g,${V3S(SMC)});c+=vec3(.72,.80,1.)*(exp(-d1*d1*260.)*.20+exp(-d2*d2*900.)*.15)*(.35+1.2*texture2D(evNoise,g.xy*3.1).g);
+ return c*smoothstep(.02,.30,r.y);}
+void main(){`).replace("c+=vec3(.55,.65,.95)*moonK","if(starK>.01)c+=milky(r)*starK*cl;c+=vec3(.55,.65,.95)*moonK");
+sky.material.needsUpdate=true;
+// the name that appears beside a constellation
+const SKYN=(()=>{const cv=document.createElement('canvas');cv.width=768;cv.height=96;const tx=new THREE.CanvasTexture(cv);tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}));s.visible=false;s.renderOrder=5;s.userData.noDev=true;scene.add(s);
+  return {s,k:-1,a:0,draw(k){this.k=k;const x=cv.getContext('2d'),n=SKYC[k].n;x.clearRect(0,0,768,96);x.textAlign='center';x.textBaseline='middle';let z=58;do{x.font=`700 ${z}px "Pixelify Sans",monospace`;z-=3;}while(x.measureText(n).width>740);x.shadowColor='#5aa0ff';x.shadowBlur=16;x.fillStyle='#dcebff';x.fillText(n,384,50);tx.needsUpdate=true;}};})();
+ICONS.stars=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),r=(f,a,b,w,h)=>{x.fillStyle=f;x.fillRect(a,b,w||1,h||1);};r('#0b1430',0,0,16,16);r('#5a86d8',8,3,1,10);r('#5a86d8',4,7,9,1);for(const [a,b] of[[8,2],[8,13],[3,8],[13,6]]){r('#ffffff',a-1,b,3,1);r('#ffffff',a,b-1,1,3);}r('#8fb4ff',2,2);r('#8fb4ff',13,12);r('#8fb4ff',4,13);return c.toDataURL();})();
+const STARG={found:new Set(),look:-1,t:0,ck:0,wait:0,tip:false,L:new THREE.Matrix4(),q:new THREE.Matrix3(),f:new THREE.Vector3(),v:new THREE.Vector3(),
+  lst(){return 6+(DAY.t-570)/DAY.len*24;}};   // day and night are equally long here, so it is the equinox: the Sun sets when it is six o'clock among the stars
+// is the sky free in this direction, or is there a mountain (or a roof) in front of it?
+function skyOpen(f){if(f.y<.13)return false;const c=camera.position;for(let s=6;s<260;s*=1.16){const y=c.y+f.y*s;if(y>GY+75)break;if(gH(c.x+f.x*s,c.z+f.z*s)>y)return false;}return true;}
+function starTick(dt){const G=Q2STARS,op=G.visible?G.material.opacity:0;STARU.op.value=op*(1-.3*WEA.aur);SKYU.starK.value=op*(1-.45*WEA.aur);if(op<.01){SKYN.s.visible=false;STARG.look=-1;STARU.on.value.fill(0);return;}
+  if(!reduce)STARU.tm.value=time;STARU.px.value=Math.max(1.15,renderer.domElement.height/430);
+  const L=STARG.lst()*Math.PI/12,cp=Math.cos(SKYLAT),sp=Math.sin(SKYLAT),cl=Math.cos(L),sl=Math.sin(L);   // east = +x, up = +y, south = +z
+  STARG.L.set(-sl,cl,0,0, cp*cl,cp*sl,sp,0, sp*cl,sp*sl,-cp,0, 0,0,0,1);G.quaternion.setFromRotationMatrix(STARG.L);
+  STARG.q.set(...GALM);const e=STARG.L.elements,W=STARG.wi||(STARG.wi=new THREE.Matrix3());W.set(e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10]);SKYU.galM.value.multiplyMatrices(STARG.q,W);
+  const play=stage==='play'&&!cut&&!dOpen&&!curRoom&&op>.55;STARU.base.value+=((cut?.16:.27)-STARU.base.value)*Math.min(1,dt*3);
+  STARG.ck-=dt;if(STARG.ck<=0){STARG.ck=.12;let best=-1,bs=1;if(play){camera.getWorldDirection(STARG.f);SKYC.forEach((c,k)=>{STARG.v.copy(c.d).applyQuaternion(G.quaternion);const a=STARG.v.angleTo(STARG.f)*57.3/(c.r*.75+3.5);if(a<bs&&skyOpen(STARG.v)){bs=a;best=k;}});}
+    if(best!==STARG.look){STARG.look=best;STARG.t=0;}}
+  const k=STARG.look;STARG.t+=dt;STARG.wait-=dt;STARU.on.value.forEach((v,i)=>{STARU.on.value[i]=v+((i===k&&STARG.t>.35?1:0)-v)*Math.min(1,dt*5);});
+  const N=SKYN;if(k>=0&&STARG.t>.35&&N.k!==k&&N.a<.03)N.draw(k);N.a+=((N.k===k&&k>=0&&STARG.t>.35?1:0)-N.a)*Math.min(1,dt*6);if(N.k!==k&&N.a<.03)N.a=0;N.s.visible=N.a>.02;
+  if(N.s.visible){const c=SKYC[N.k],v=STARG.v.copy(c.d).applyQuaternion(G.quaternion);N.s.position.copy(camera.position).addScaledVector(v,700);const up=Math.tan(Math.min(c.r,camera.fov*.36)/57.3)*700,w=700*Math.tan(camera.fov/114.6)*.95;N.s.position.addScaledVector(STARG.f.set(0,1,0).applyQuaternion(camera.quaternion),-up);N.s.scale.set(w,w/8,1);N.s.material.opacity=N.a*op;}
+  if(k>=0&&STARG.t>1.3&&STARG.wait<=0&&!STARG.found.has(SKYC[k].id)){STARG.found.add(SKYC[k].id);STARG.wait=6.5;foundSnd();const n=STARG.found.size;toast(SKYC[k].n,SKYC[k].f+' <b style="display:inline;white-space:nowrap">('+n+' of '+SKYC.length+')</b>','stars');}
+  if(play&&chapter==='free'&&!STARG.tip&&op>.9&&DAY.t>665&&DAY.t<1000&&!inputLock){STARG.tip=true;tip('Look up! Keep your view on a group of stars to learn its name.');}}
+// ======================================================================
 // THE CAMERA KIT: the moves a film camera makes, used by the story scenes.
 //   tension: push in, dolly zoom, dutch angle, handheld      reveal: pull out, crane up, bird's eye, rack focus
 //   hero:    orbit, arc, worm's eye, bullet time             energy: whip pan, crash zoom, barrel roll, FPV dive
@@ -5122,20 +5350,24 @@ const FBELL={g:null,b:null,ring:0};
 function bellSet(){if(FBELL.g)return;const g=grp(scene,FEAST.x+3.1,GY,FEAST.z+1.5);box(g,0.16,2.3,0.16,0x6d4429,0,1.15,0);box(g,0.9,0.14,0.14,0x6d4429,0.36,2.24,0);const b=grp(g,0.66,2.12,0);box(b,0.34,0.3,0.34,0xf2c14e,0,-0.22,0);box(b,0.5,0.14,0.5,0xffd96b,0,-0.42,0);box(b,0.1,0.14,0.1,0x6b4a12,0,-0.54,0);box(g,0.03,0.7,0.03,0xe9dcc0,0.66,1.3,0);g.userData.noDev=true;Object.assign(FBELL,{g,b});}
 function dingSnd(){if(!ac)return;try{const t=ac.currentTime;[1320,2640,3310].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.13/(i+1),t);g.gain.exponentialRampToValueAtTime(0.0004,t+1.3-i*0.3);o.connect(g).connect(acOut());o.start(t);o.stop(t+1.4);});}catch(e){}}
 let FRING=[];
-function feastScene(next){QS.score='feast';feastTable(true);bellSet();const C=new THREE.Vector3(FEAST.x,GY+1.0,FEAST.z),food=FEASTG.children.slice(-8),n=LITE?8:11,G0=giant.position.clone(),GR=giant.rotation.y,E0=new THREE.Vector3(FEAST.x-13,GY,FEAST.z-1.5),E1=new THREE.Vector3(FEAST.x-5.4,GY,FEAST.z-0.6);
-  FRING.forEach(o=>scene.remove(o.g));FRING=[];for(let i=0;i<n;i++){const a=(i+0.5)/n*Math.PI*1.62-2.35,o=blockPenguin(FEAST.x+Math.sin(a)*15,FEAST.z+Math.cos(a)*15,a+Math.PI,0.9+(i%3)*0.07);o.a=a;o.d=0.12*((i*5)%n);o.r=3.5+(i%2)*0.5;FRING.push(o);}
-  const seat=(o,k)=>{const q=mixN(15,o.r,k);o.g.position.set(FEAST.x+Math.sin(o.a)*q,GY,FEAST.z+Math.cos(o.a)*q*0.86);};FRING.forEach(o=>seat(o,0));
+// what a guest at the table does: eats, looks up, cheers. Everybody has their own appetite. m: 1 eating and cheering, 2 cheering, 0 chatting afterwards
+function guestPose(o,t,m){const u=((t/o.q+o.ph)%3+3)%3,act=m===2?(u<2?2:0):m===1?(u<1.3?1:u<2.3?2:0):(u<0.35?2:0);let bx=0,y=0,w=0.16+Math.sin(t*1.3+o.ph)*0.04;if(act===1)bx=Math.max(0,Math.sin(t*o.f*0.62+o.ph))*0.42;else if(act===2){y=Math.abs(Math.sin(t*o.f*0.7+o.ph))*0.2;w=m?1.1+Math.abs(Math.sin(t*o.f+o.ph))*0.9:0.5+Math.abs(Math.sin(t*o.f+o.ph))*0.4;if(!m)y*=0.4;}
+  const s=0.22;o.b.rotation.x+=(bx-o.b.rotation.x)*s*1.6;o.b.position.y+=(y-o.b.position.y)*s*1.6;o.b.rotation.z=Math.sin(t*1.1+o.ph)*0.02;o.flipL.rotation.z+=(-w-o.flipL.rotation.z)*s*1.6;o.flipR.rotation.z+=(w-o.flipR.rotation.z)*s*1.6;}
+function feastScene(next){QS.score='feast';feastTable(true);bellSet();const C=new THREE.Vector3(FEAST.x,GY+1.0,FEAST.z),food=FEASTG.children.slice(-8),n=LITE?8:11,G0=giant.position.clone(),GR=giant.rotation.y,E1=new THREE.Vector3(FEAST.x-5.3,GY,FEAST.z+1.9),EA=new THREE.Vector3(FEAST.x-19,GY,FEAST.z+0.6),EW=route(EA,E1,1.9,{margin:6})||[EA,{x:FEAST.x-9.8,z:FEAST.z+3},E1],EL=routeLen(EW),EG=Math.min(EL,11);stageZone(FEAST.x,FEAST.z,17);   // the Great Emperor walks round the soup stall, never through it
+  FRING.forEach(o=>scene.remove(o.g));FRING=[];for(let i=0;i<n;i++){const N0=LITE?2:3,a=i<N0?-2.75+i*0.4:-0.72+(i-N0)/(n-N0-1)*3.3,o=blockPenguin(FEAST.x+Math.sin(a)*15,FEAST.z+Math.cos(a)*15,a+Math.PI,0.9+(i%3)*0.07);o.a=a;o.d=0.12*((i*5)%n);o.r=3.5+(i%2)*0.5;o.f=7+((i*0.61)%1)*4;o.ph=i*1.93;o.q=1.5+((i*0.37)%1)*1.3;
+      const S={x:FEAST.x+Math.sin(a)*o.r,z:FEAST.z+Math.cos(a)*o.r*0.86};o.way=null;for(let q=0;q<9&&!o.way;q++){const b=a+(q+1>>1)*(q%2?0.16:-0.16),A={x:FEAST.x+Math.sin(b)*15,z:FEAST.z+Math.cos(b)*15};if(freeAt(A.x,A.z,0.45))o.way=route(A,S,0.45,{margin:5});}if(!o.way)o.way=[S,S];o.len=routeLen(o.way);FRING.push(o);}   // nobody sits where the Emperor is going to stand
+  const seat=(o,k)=>{const q=onRoute(o.way,o.len*k);o.g.position.set(q.x,GY,q.z);o.g.rotation.y=k<=0?q.yaw:lerpA(o.g.rotation.y,k>=1||k>0.96?Math.atan2(FEAST.x-q.x,FEAST.z-q.z):q.yaw,k>=1?1:0.25);};FRING.forEach(o=>seat(o,0));
   const bell=player.position.clone();
   qPlay([{dur:3.1,start(){food.forEach(m=>m.visible=false);player.position.set(FEAST.x,GY,FEAST.z+2.0);player.rotation.y=Math.PI;caption('Silverfish, squid and krill...',2600);},update(t){food.forEach((m,i)=>{const k=k01(t-0.25-i*0.27,0.22);if(k>0&&!m.visible){m.visible=true;popSnd();}m.position.y=1.07+(1-k)*0.9;});const k=ease(t/3.1);camCut.pos.set(FEAST.x-3.2+5.8*k,GY+2.9,FEAST.z-3.5);camCut.look.set(FEAST.x-1.9+3.6*k,GY+1.35,FEAST.z+0.4);camCut.fov=50;}},   // truck along the table
     {dur:2.2,start(){food.forEach(m=>{m.visible=true;m.position.y=1.07;});player.position.set(FEAST.x+5.0,GY,FEAST.z+1.7);player.rotation.y=Math.PI+0.45;ownPose=()=>{P.armR.rotation.set(-2.7+Math.sin(time*13)*0.35,0,0.1);return null;};this.n=0;},update(t){const k=[0.5,0.95,1.4];if(this.n<3&&t>k[this.n]){this.n++;dingSnd();FBELL.ring=1;}FBELL.ring=Math.max(0,FBELL.ring-0.02);FBELL.b.rotation.z=Math.sin(t*17)*0.55*FBELL.ring;const b=FBELL.g.position;camCut.pos.set(b.x-0.6,GY+1.9,b.z-4.6);camCut.look.set(b.x+1.15,GY+1.75,b.z+0.2);crashZoom(58,40,t,0.42);}},
     {dur:3.6,start(){FBELL.b.rotation.z=0;ownPose=null;player.position.set(FEAST.x+0.3,GY,FEAST.z+3.3);player.rotation.y=Math.PI;caption('Dinner is ready!',2600);chirp(10);},update(t){FRING.forEach((o,i)=>{const k=ease(k01(t-o.d,2.3));seat(o,k);const mv=k>0&&k<1;o.b.position.y=mv?Math.abs(Math.sin(t*14+i))*0.2:0;o.b.rotation.z=mv?Math.sin(t*14+i)*0.12:0;o.flipL.rotation.z=mv?-1.2:-0.15;o.flipR.rotation.z=mv?1.2:0.15;});const k=ease(t/3.6);camCut.pos.set(FEAST.x+0.02,GY+21-9*k,FEAST.z+0.5+7*k*k);camCut.look.set(FEAST.x,GY+0.6,FEAST.z);camCut.fov=52;camCut.roll=reduce?0:0.35*(1-k);}},   // bird's eye: they come running from everywhere
-    {dur:3.4,start(){FRING.forEach(o=>{seat(o,1);o.b.rotation.z=0;});giant.position.copy(E0);giant.visible=true;giantLook=0;caption('Even the Great Emperor has come outside.',3000);},update(t){const k=k01(t,2.8);giant.position.lerpVectors(E0,E1,k);giant.rotation.y=Math.PI/2;giant.position.y=GY+(k<1?Math.abs(Math.sin(t*5))*0.14:0);const s=Math.floor(t*5/Math.PI);if(k<1&&s!==this.s){this.s=s;shake=Math.max(shake,0.05);puff(giant.position.x,GY+0.2,giant.position.z,5,1.2);thudSnd();}
-        const g=giant.position;camCut.pos.set(mixN(FEAST.x-1.5,FEAST.x-2.6,k),GY+0.75,FEAST.z-3.9);camCut.look.set(g.x,GY+3.2,g.z);camCut.fov=62-8*k;}},   // worm's eye
-    {dur:5.0,start(){giant.position.copy(E1);chirp(14);giantLean=0.22;caption('A feast fit for an Emperor!',3600);},update(t){const k=ease(t/5);FRING.forEach((o,i)=>{const e=Math.sin(t*5+i*1.7);o.b.rotation.x=Math.max(0,e)*0.45;o.b.position.y=e<0?Math.abs(Math.sin(t*9+i))*0.2:0;const w=e<0?1.5+Math.sin(t*15+i)*0.5:0.2;o.flipL.rotation.z=-w;o.flipR.rotation.z=w;});if(((t*5)|0)!==this.n){this.n=(t*5)|0;heart(FRING[(this.n*3)%n].g.position,5);}food.forEach((m,i)=>{m.visible=t<1.2+i*0.42;});pHappy=1;orbitAt(C,0.5+2.7*k,8.4-1.0*Math.sin(k*Math.PI),3.0-0.8*Math.sin(k*Math.PI),0.7);camCut.fov=52;}},   // round the table
-    {dur:3.4,start(){giantLean=0;caption('Nobody in the valley goes to bed hungry tonight.',3400);},update(t){const k=ease(t/3.4);FRING.forEach((o,i)=>{o.b.rotation.x=0;o.b.position.y=Math.abs(Math.sin(t*8+i))*0.16;});camCut.pos.set(FEAST.x+3+4*k,GY+3+13*k,FEAST.z+8+15*k);camCut.look.set(FEAST.x,GY+1+4*k*k,FEAST.z-6*k);camCut.fov=52;}}   // pull out over the town
+    {dur:4.8,start(){FRING.forEach(o=>{seat(o,1);o.b.rotation.z=0;o.b.position.y=0;o.flipL.rotation.z=-0.15;o.flipR.rotation.z=0.15;});const q=onRoute(EW,EL-EG);giant.position.set(q.x,GY,q.z);giant.rotation.y=q.yaw;giant.visible=true;giantLook=0;caption('Even the Great Emperor has come outside.',3000);},update(t){const k=k01(t,4.1),q=onRoute(EW,EL-EG+EG*k);giant.position.x=q.x;giant.position.z=q.z;giant.rotation.y=lerpA(giant.rotation.y,k>0.88?Math.atan2(FEAST.x-q.x,FEAST.z-q.z):q.yaw,0.09);FRING.forEach((o,i)=>{const w=k01(t-0.9-o.d*0.6,0.4);o.g.rotation.y=lerpA(o.g.rotation.y,w>0?Math.atan2(q.x-o.g.position.x,q.z-o.g.position.z):o.g.rotation.y,0.12);});giant.position.y=GY+(k<1?Math.abs(Math.sin(t*5))*0.14:0);const s=Math.floor(t*5/Math.PI);if(k<1&&s!==this.s){this.s=s;shake=Math.max(shake,0.05);puff(giant.position.x,GY+0.2,giant.position.z,5,1.2);thudSnd();}
+        const g=giant.position,e=ease(k);camCut.pos.set(mixN(FEAST.x-0.1,FEAST.x+0.1,e),GY+0.85,mixN(FEAST.z+5.0,FEAST.z+5.9,e));camCut.look.set(mixN(g.x,g.x+0.7,e),GY+2.6,g.z);camCut.fov=44+14*e;}},   // worm's eye, from the open square: he comes along in front of the soup stall
+    {dur:5.0,start(){giant.position.copy(E1);chirp(14);giantLean=0.22;caption('A feast fit for an Emperor!',3600);},update(t){const k=ease(t/5);FRING.forEach((o,i)=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(FEAST.x-o.g.position.x,FEAST.z-o.g.position.z),0.1);guestPose(o,t,1);});if(((t*5)|0)!==this.n){this.n=(t*5)|0;heart(FRING[(this.n*3)%n].g.position,5);}food.forEach((m,i)=>{m.visible=t<1.2+i*0.42;});pHappy=1;orbitAt(C,2.2-1.45*k,8.8-0.9*Math.sin(k*Math.PI),3.1-0.8*Math.sin(k*Math.PI),0.7+0.3*k);camCut.fov=52;}},   // round the table
+    {dur:3.4,start(){giantLean=0;caption('Nobody in the valley goes to bed hungry tonight.',3400);},update(t){const k=ease(t/3.4);FRING.forEach(o=>guestPose(o,t+5,2));camCut.pos.set(FEAST.x+3+4*k,GY+3+13*k,FEAST.z+8+15*k);camCut.look.set(FEAST.x,GY+1+4*k*k,FEAST.z-6*k);camCut.fov=52;}}   // pull out over the town
   ],()=>{giant.position.copy(G0);giant.rotation.y=GR;giantLean=0;food.forEach(m=>{m.visible=false;});FBELL.b.rotation.z=0;FRING.forEach(o=>{seat(o,1);o.b.rotation.set(0,0,0);});player.position.set(FEAST.x+0.3,GY,FEAST.z+4.4);player.rotation.y=Math.PI;next();});}
 // the guests stay and chat for a while, and go home once you have left
-function feastTick(){if(!FRING.length)return;const p=player.position;if(!cut&&Math.hypot(p.x-FEAST.x,p.z-FEAST.z)>38){FRING.forEach(o=>scene.remove(o.g));FRING=[];return;}if(cut)return;FRING.forEach((o,i)=>{const b=Math.sin(time*2+i);o.b.position.y=b>0.6?Math.abs(Math.sin(time*9))*0.1:0;o.flipL.rotation.z=-0.2-Math.max(0,b)*0.3;o.flipR.rotation.z=0.2+Math.max(0,b)*0.3;});}
+function feastTick(){if(!FRING.length)return;const p=player.position;if(!cut&&Math.hypot(p.x-FEAST.x,p.z-FEAST.z)>38){FRING.forEach(o=>scene.remove(o.g));FRING=[];return;}if(cut)return;FRING.forEach(o=>guestPose(o,time*0.6,0));}
 // ---------- quest 3: the antenna goes up, and the radio wakes ----------
 const ANT=(()=>{const R=CSTN,g=grp(scene,R.x+1.1,R.y+3.7,R.z-0.7),m=grp(g,0,-3.4,0);box(m,0.16,3.4,0.16,0x9aa3ad,0,1.7,0);for(let i=0;i<4;i++)box(m,1.7-i*0.34,0.08,0.08,0xc9d2de,0,1.5+i*0.52,0);box(m,0.26,0.26,0.26,0xe4572e,0,3.5,0);const L=[];for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,6,32),new THREE.MeshBasicMaterial({color:0x5cf59b,transparent:true,opacity:0,depthWrite:false,fog:false}));t.rotation.x=Math.PI/2;t.visible=false;g.add(t);L.push(t);}g.userData.noDev=true;m.visible=false;return {g,m,L,on:false};})();
 function antWaves(t){ANT.L.forEach((r,i)=>{const k=((t*0.55+i/4)%1);r.visible=true;r.position.y=0.2+k*0.6;r.scale.setScalar(0.4+k*7.5);r.material.opacity=(1-k)*0.85;});}
@@ -6201,14 +6433,16 @@ function tvTick(dt){TV.t+=dt;if((TV.next-=dt)>0)return;const c=camera.position,d
 // No screen, no network and no timers in here. That is why it can be tested, and why the practice room can run without a server.
 // ====================================================================
 const NETS=(()=>{
-const V=1,TICK=30,DT=1/TICK,SNAP=2,REWIND=300,STEPUP=0.56,RAD=0.42,HIGH=2.1,SPD=5.2,BALLV=17,BALLG=9,KEEP=20000;
+const V=2,TICK=30,DT=1/TICK,SNAP=2,REWIND=300,STEPUP=0.56,RAD=0.42,HIGH=2.1,SPD=5.2,BALLV=17,BALLG=9,KEEP=20000;
 const {floor,abs,min,max,sqrt,hypot,round}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,int=(v,a,b)=>Number.isFinite(v)?clamp(round(v),a,b):0;
-const lerpAng=(a,b,k)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*k;};
+const wrap=a=>a-2*Math.PI*round(a/(2*Math.PI)),lerpAng=(a,b,k)=>{let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*k;};
 
 // ---------- maps: a map is only numbers, so the server knows every wall and step. The new valley will be added here ----------
 // box = [x, z, width, depth, bottom, top] · cyl = [x, z, radius, bottom, top] · ice = [x, z, radius] · spawn = [x, z, yaw]
 const MAPS={};
 function addMap(id,m){m={half:30,floor:0,box:[],cyl:[],ice:[],spawn:[[0,0,0]],max:12,need:1,...m,id};m.B=m.box.map(b=>({x0:b[0]-b[2]/2,x1:b[0]+b[2]/2,z0:b[1]-b[3]/2,z1:b[1]+b[3]/2,y0:b[4],y1:b[5]}));m.C=m.cyl.map(c=>({x:c[0],z:c[1],r:c[2],y0:c[3],y1:c[4]}));MAPS[id]=m;return m;}
+// a map with a job changes while you play (a gate opens, a bridge gets built), so every room and every player's game gets its own copy of it
+function inst(id){const m=MAPS[id];if(!m||!m.job)return m;const q={...m,B:m.B.map(b=>({...b}))};m.job.make(q);return q;}
 // is there something in the way here, at this height? (things you can step on do not count)
 function blocked(m,x,z,y,r){if(abs(x)>m.half-r||abs(z)>m.half-r)return true;for(const b of m.B)if(b.y1>y+STEPUP&&b.y0<y+HIGH&&x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true;for(const c of m.C)if(c.y1>y+STEPUP&&c.y0<y+HIGH){const dx=x-c.x,dz=z-c.z,R=c.r+r;if(dx*dx+dz*dz<R*R)return true;}return false;}
 function ground(m,x,z,y){let g=typeof m.ground==='function'?m.ground(x,z):m.floor;for(const b of m.B)if(b.y1>g&&b.y1<=y+STEPUP&&x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2)g=b.y1;for(const c of m.C)if(c.y1>g&&c.y1<=y+STEPUP){const dx=x-c.x,dz=z-c.z,R=c.r+.15;if(dx*dx+dz*dz<R*R)g=c.y1;}return g;}
@@ -6217,7 +6451,8 @@ const newState=(x=0,z=0,y=0)=>({x,y,z,vx:0,vy:0,vz:0,fz:0,cd:0});
 // one step. i.mx and i.mz are the stick, -100 to 100
 function step(s,i,m){let mx=i.mx/100,mz=i.mz/100;const l=mx*mx+mz*mz;if(l>1){const q=sqrt(l);mx/=q;mz/=q;}const f=s.fz>0?.35:1,ice=s.y<m.floor+.1&&icy(m,s.x,s.z),k=ice?.055:.42;if(s.fz>0)s.fz--;if(s.cd>0)s.cd--;
   s.vx+=(mx*SPD*f*(ice?1.35:1)-s.vx)*k;s.vz+=(mz*SPD*f*(ice?1.35:1)-s.vz)*k;if(abs(s.vx)<.004)s.vx=0;if(abs(s.vz)<.004)s.vz=0;
-  const nx=s.x+s.vx*DT,nz=s.z+s.vz*DT;if(!blocked(m,nx,s.z,s.y,RAD))s.x=nx;else s.vx=0;if(!blocked(m,s.x,nz,s.y,RAD))s.z=nz;else s.vz=0;
+  const nx=s.x+s.vx*DT,nz=s.z+s.vz*DT,pit=m.job&&s.y<m.floor-STEPUP,edge=(x,z)=>pit&&m.ground(x,z)>s.y+STEPUP;   // down in the crack, its sides are walls
+  if(!blocked(m,nx,s.z,s.y,RAD)&&!edge(nx,s.z))s.x=nx;else s.vx=0;if(!blocked(m,s.x,nz,s.y,RAD)&&!edge(s.x,nz))s.z=nz;else s.vz=0;
   const g=ground(m,s.x,s.z,s.y);if(s.y<=g){s.y=g;s.vy=0;}else{s.vy-=22*DT;s.y+=s.vy*DT;if(s.y<g){s.y=g;s.vy=0;}}return s;}
 
 // ---------- names: picked from two lists, so nobody types their real name ----------
@@ -6249,15 +6484,16 @@ function cleanLook(l){const o={};if(l&&typeof l==='object')for(const k of['body'
 // ====================================================================
 const rid=n=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';const r=globalThis.crypto.getRandomValues(new Uint8Array(n));for(const b of r)s+=A[b%A.length];return s;};
 class Room{
-  constructor(map,o={}){this.map=MAPS[map];this.id=o.id||rid(6);this.priv=!!o.priv;this.code=o.priv?this.id:null;this.P=new Map();this.balls=[];this.ev=[];this.tk=0;this.nid=1;this.bid=1;this.empty=0;this.log=o.log||(()=>{});this.goAt=0;this.said=[];}
+  constructor(map,o={}){this.map=inst(map);this.job=this.map.job||null;this.W=this.job?this.job.fresh():null;this.wk='';this.sn=o.sn||0;this.look=o.look||(()=>({}));this.hist=[];this.id=o.id||rid(6);this.priv=!!o.priv;this.code=o.priv?this.id:null;this.P=new Map();this.balls=[];this.ev=[];this.tk=0;this.nid=1;this.bid=1;this.empty=0;this.log=o.log||(()=>{});this.goAt=0;this.said=[];}
   get count(){let n=0;for(const p of this.P.values())if(p.on)n++;return n;}
   get size(){return this.P.size;}
-  roster(p){return [p.id,p.name,p.look,p.tags];}
+  get real(){let n=0;for(const p of this.P.values())if(!p.bot)n++;return n;}   // players who are people
+  roster(p){return [p.id,p.name,p.look,p.tags,p.bot?1:0];}
   all(m,but){for(const p of this.P.values())if(p.on&&p!==but)p.send(m);}
   join(send,hello,now){const sp=this.map.spawn[(this.nid-1)%this.map.spawn.length],id=this.nid++;let base=NAMEA[int(hello.name?.[0],0,NAMEA.length-1)]+' '+NAMEB[int(hello.name?.[1],0,NAMEB.length-1)],name=base,q=2;const used=new Set([...this.P.values()].map(p=>p.name));while(used.has(name))name=base+' '+q++;
-    const p={id,name,look:cleanLook(hello.look),send,on:true,tok:rid(16),st:newState(sp[0],sp[1],ground(this.map,sp[0],sp[1],9)),yaw:sp[2]||0,q:[],ack:0,bud:4,hist:[],gone:0,tags:0,mv:0,said:{n:3,t:now},rep:new Set(),shut:0};this.P.set(id,p);
+    const p={id,name,look:cleanLook(hello.look),send,on:true,tok:rid(16),st:newState(sp[0],sp[1],ground(this.map,sp[0],sp[1],9)),yaw:sp[2]||0,q:[],ack:0,bud:4,hist:[],gone:0,tags:0,mv:0,said:{n:3,t:now},rep:new Set(),shut:0,bot:!!hello.bot,auto:!!hello.auto,im:0,iz:0};this.P.set(id,p);
     this.hello(p,now);this.all({t:'in',p:this.roster(p)},p);if(!this.goAt&&this.count>=this.map.need){this.goAt=now+(this.map.need>1?4000:0);this.all({t:'go',at:this.goAt});}return p;}
-  hello(p,now){p.send({t:'hi',v:V,id:p.id,tok:p.tok,room:this.id,code:this.code,map:this.map.id,n:now,go:this.goAt,need:this.map.need,m:this.me(p),y:round(p.yaw*1000),ps:[...this.P.values()].filter(o=>o!==p&&o.on).map(o=>this.roster(o))});}
+  hello(p,now){p.send({t:'hi',v:V,id:p.id,tok:p.tok,room:this.id,code:this.code,map:this.map.id,n:now,go:this.goAt,need:this.map.need,...(this.sn?{sn:this.sn}:{}),...(this.W?{w:this.job.wire(this.W)}:{}),m:this.me(p),y:round(p.yaw*1000),ps:[...this.P.values()].filter(o=>o!==p&&o.on).map(o=>this.roster(o))});}
   drop(p,now){if(!p.on)return;p.on=false;p.gone=now;p.q=[];this.all({t:'out',id:p.id});}
   back(p,send,now){p.on=true;p.send=send;p.q=[];p.ack=0;p.bud=4;p.tok=rid(16);this.hello(p,now);this.all({t:'in',p:this.roster(p)},p);}
   // what a player pressed: [number, stick x, stick z, facing, buttons, the time they were looking at, aim up or down]
@@ -6271,15 +6507,17 @@ class Room{
   moveBall(b,ms){const d=ms/1000,n=max(1,Math.ceil(BALLV*d/.3)),q=d/n;for(let k=0;k<n&&!b.dead;k++){b.vy-=BALLG*q;b.x+=b.vx*q;b.y+=b.vy*q;b.z+=b.vz*q;b.t+=q*1000;
       for(const p of this.P.values()){if(!p.on||p.id===b.o)continue;const s=this.at(p,b.t),dx=b.x-s.x,dz=b.z-s.z;if(dx*dx+dz*dz<.42&&b.y>s.y&&b.y<s.y+HIGH){b.dead=1;p.st.fz=14;const o=this.P.get(b.o);if(o)o.tags++;this.ev.push(['h',b.id,b.o,p.id,round(b.x*100),round(b.y*100),round(b.z*100)]);return;}}
       if(b.y<ground(this.map,b.x,b.z,b.y+.2)||blocked(this.map,b.x,b.z,b.y-STEPUP,.1)||b.t>b.end){b.dead=1;this.ev.push(['p',b.id,round(b.x*100),round(b.y*100),round(b.z*100)]);}}}
-  tick(now){this.tk++;
+  tick(now){this.tk++;if(this.job)this.job.tick(this,now);
     for(const p of this.P.values()){if(!p.on){if(now-p.gone>KEEP)this.P.delete(p.id);continue;}
       p.bud=min(p.bud+1.02,8);let n=p.q.length>5?3:p.q.length>2?2:1;   // one step for each tick. The small extra lets a player catch up after a hiccup, but nobody can run faster by sending more
-      while(n-->0&&p.q.length&&p.bud>=1){const i=p.q.shift();p.bud--;p.ack=i.n;p.yaw=i.yaw;if(this.goAt&&now<this.goAt){i.mx=i.mz=0;i.b=0;}step(p.st,i,this.map);p.mv=i.mx||i.mz?1:0;if(i.b&1&&p.st.cd<=0&&p.st.fz<=0)this.throwBall(p,i,now);}
+      while(n-->0&&p.q.length&&p.bud>=1){const i=p.q.shift();p.bud--;p.ack=i.n;p.yaw=i.yaw;if(this.goAt&&now<this.goAt){i.mx=i.mz=0;i.b=0;}step(p.st,i,this.map);p.mv=i.mx||i.mz?1:0;p.im=i.mx;p.iz=i.mz;if(i.b&1&&p.st.cd<=0&&p.st.fz<=0)this.throwBall(p,i,now);}
       p.hist.push({t:now,x:p.st.x,y:p.st.y,z:p.st.z});while(p.hist.length>TICK+4)p.hist.shift();}
     for(const b of this.balls)this.moveBall(b,now-b.t);this.balls=this.balls.filter(b=>!b.dead);
-    if(this.tk%SNAP===0)this.snap(now);this.empty=this.count?0:this.empty||now;}
+    if(this.tk%(this.sn?max(1,round(this.sn/1000*TICK)):SNAP)===0)this.snap(now);this.empty=this.real?this.count?0:this.empty||now:this.empty||now;}
   me(p){const s=p.st;return [s.x,s.y,s.z,s.vx,s.vy,s.vz].map(v=>round(v*1e5)/1e5).concat(s.fz,s.cd);}
-  snap(now){const L=[];for(const p of this.P.values())if(p.on)L.push([p.id,round(p.st.x*100),round(p.st.y*100),round(p.st.z*100),round(p.yaw*100),p.mv|(p.st.fz>0?2:0)]);const e=this.ev;this.ev=[];for(const p of this.P.values())if(p.on)p.send({t:'s',n:now,a:p.ack,m:this.me(p),p:L.filter(a=>a[0]!==p.id),...(e.length?{e}:{})});}
+  snap(now){const L=[];for(const p of this.P.values())if(p.on)L.push([p.id,round(p.st.x*100),round(p.st.y*100),round(p.st.z*100),round(p.yaw*100),p.mv|(p.st.fz>0?2:0)]);const e=this.ev;this.ev=[];let w=null;if(this.W){w=this.job.wire(this.W);const k=w.join();if(k===this.wk&&now-(this.wt||0)<900)w=null;else{this.wk=k;this.wt=now;}}
+    if(this.sn){const k=JSON.stringify(L);if(!e.length&&!w&&k===this.lk&&now-(this.lt||0)<1000)return;this.lk=k;this.lt=now;}   // nobody moves: once a second is enough
+    for(const p of this.P.values())if(p.on)p.send({t:'s',n:now,a:p.ack,m:this.me(p),p:L.filter(a=>a[0]!==p.id),...(e.length?{e}:{}),...(w?{w}:{})});}
   // chat: at most 3 messages at once and then one every two seconds. The server checks every word itself
   say(p,m,now){const c=p.said;c.n=min(3,c.n+(now-c.t)/2000);c.t=now;if(now<p.shut){p.send({t:'no',why:'shut'});return;}if(c.n<1){p.send({t:'no',why:'fast'});return;}
     let out;if(m.q!=null){const q=int(m.q,0,PHRASES.length-1);out={t:'say',id:p.id,q};}else{const r=cleanChat(m.x);if(!r.ok){c.n-=.5;p.send({t:'no',why:r.why});return;}out={t:'say',id:p.id,x:r.text};}
@@ -6292,11 +6530,12 @@ class Room{
 // THE LOBBY (on the server): who goes where
 // ====================================================================
 class Lobby{
-  constructor(o={}){this.R=new Map();this.log=o.log||(()=>{});this.maxRooms=o.maxRooms||60;}
-  open(map,priv){if(!MAPS[map]||this.R.size>=this.maxRooms)return null;const r=new Room(map,{priv,log:this.log});this.R.set(r.id,r);return r;}
+  constructor(o={}){this.R=new Map();this.log=o.log||(()=>{});this.maxRooms=o.maxRooms||60;this.look=o.look;this.sn=o.sn||0;}
+  open(map,priv){if(!MAPS[map]||this.R.size>=this.maxRooms)return null;const r=new Room(map,{priv,log:this.log,look:this.look,sn:this.sn});this.R.set(r.id,r);return r;}
   // quick match: the fullest open room that still has a place. If there is none, a new one opens
-  find(map){let b=null;for(const r of this.R.values())if(!r.priv&&r.map.id===map&&r.size<r.map.max&&(!b||r.count>b.count))b=r;return b||this.open(map,false);}
-  enter(c,r,m,now){if(!r){c.send({t:'no',why:'room'});return;}if(r.size>=r.map.max){c.send({t:'no',why:'full'});return;}this.leave(c,now);c.room=r;c.p=r.join(c.send,m,now);}
+  find(map){let b=null;for(const r of this.R.values())if(!r.priv&&r.map.id===map&&r.real<r.map.max&&(!b||r.count>b.count))b=r;return b||this.open(map,false);}
+  enter(c,r,m,now){if(!r){c.send({t:'no',why:'room'});return;}if(r.real>=r.map.max){c.send({t:'no',why:'full'});return;}this.leave(c,now);if(r.size>=r.map.max)for(const b of r.P.values())if(b.bot){r.drop(b,now);r.P.delete(b.id);break;}   // a helper makes room for a person
+    c.room=r;c.p=r.join(c.send,{name:m.name,look:m.look,auto:m.auto},now);}
   leave(c,now,gone){if(!c.room)return;c.room.drop(c.p,now);if(gone)c.room.P.delete(c.p.id);c.room=c.p=null;}
   on(c,m,now){if(!m||typeof m!=='object')return;
     // a player who sends far too much is shown the door
@@ -6304,6 +6543,8 @@ class Lobby{
     switch(m.t){
       case 'ping':c.send({t:'pong',c:Number(m.c)||0,n:now});break;
       case 'i':if(c.p)c.room.input(c.p,m.l);break;
+      case 'auto':if(c.p&&c.room.job){c.p.auto=!!m.on;c.p.q=[];}break;
+      case 'again':if(c.p&&c.room.job)c.room.job.again(c.room,now);break;
       case 'say':if(c.p)c.room.say(c.p,m,now);break;
       case 'rep':if(c.p)c.room.report(c.p,m.id,now);break;
       case 'quick':case 'make':case 'code':if(m.v!==V){c.send({t:'no',why:'old'});return;}
@@ -6318,42 +6559,110 @@ class Lobby{
 // THE CLIENT (in the game)
 // ====================================================================
 class Client{
-  constructor(o){this.send=o.send;this.now=o.now||(()=>performance.now());this.on=o.on||(()=>{});this.id=0;this.map=null;this.st=newState();this.pr=newState();this.seq=0;this.pend=[];this.out=[];this.O=new Map();this.err={x:0,y:0,z:0};this.off=null;this.rtt=0;this.jit=0;this.S=[];this.lastPing=-1e9;this.pings=0;this.lag=130;this.lastSnap=0;this.go=0;this.stat={fix:0,big:0,snaps:0};}
+  constructor(o){this.send=o.send;this.now=o.now||(()=>performance.now());this.on=o.on||(()=>{});this.id=0;this.map=null;this.st=newState();this.pr=newState();this.seq=0;this.pend=[];this.out=[];this.O=new Map();this.err={x:0,y:0,z:0};this.off=null;this.rtt=0;this.jit=0;this.S=[];this.lastPing=-1e9;this.pings=0;this.lag=130;this.lastSnap=0;this.go=0;this.stat={fix:0,big:0,snaps:0};this.sn=SNAP*1000*DT;this.W=null;}
   // CLOCK SYNC: ask the server for its time. Half the trip there and back is the delay. The quickest answers are the most exact, so only those count
   get server(){return this.now()+(this.off||0);}
   ping(){const n=this.now();if(n-this.lastPing<(this.pings<6?160:2000))return;this.lastPing=n;this.pings++;this.send({t:'ping',c:n});}
   pong(m){const n=this.now(),rtt=n-m.c;if(rtt<0||rtt>10000)return;this.S.push({rtt,off:m.n+rtt/2-n});if(this.S.length>12)this.S.shift();const b=[...this.S].sort((a,b)=>a.rtt-b.rtt).slice(0,Math.ceil(this.S.length/3)),o=b.reduce((s,q)=>s+q.off,0)/b.length;this.rtt+=(rtt-this.rtt)*(this.S.length<3?1:.2);if(this.off==null||this.pings<=6||abs(o-this.off)>250)this.off=o;else this.off+=(o-this.off)*.25;}   // small corrections are spread out, so time never jumps
   msg(m){switch(m.t){
     case 'pong':this.pong(m);break;
-    case 'hi':{this.id=m.id;this.tok=m.tok;this.code=m.code;this.room=m.room;this.map=MAPS[m.map];this.go=m.go;this.need=m.need;this.O.clear();for(const p of m.ps)this.add(p);this.seq=0;this.pend=[];this.out=[];this.set(m.m);this.pr={...this.st};this.err={x:0,y:0,z:0};if(this.off==null)this.off=m.n-this.now();this.on('hi',m);break;}
+    case 'hi':{this.id=m.id;this.tok=m.tok;this.code=m.code;this.room=m.room;this.map=inst(m.map);this.sn=m.sn||SNAP*1000*DT;this.W=m.w||null;if(m.w)this.map.job.apply(this.map,m.w);this.go=m.go;this.need=m.need;this.O.clear();for(const p of m.ps)this.add(p);this.seq=0;this.pend=[];this.out=[];this.set(m.m);this.pr={...this.st};this.err={x:0,y:0,z:0};if(this.off==null)this.off=m.n-this.now();this.on('hi',m);break;}
     case 'in':this.add(m.p);this.on('in',m.p);break;
     case 'out':this.on('out',this.O.get(m.id));this.O.delete(m.id);break;
     case 's':this.snap(m);break;
     case 'go':this.go=m.at;this.on('go',m);break;
     default:this.on(m.t,m);}}
-  add(p){this.O.set(p[0],{id:p[0],name:String(p[1]),look:cleanLook(p[2]),tags:p[3]|0,b:[]});}
+  add(p){this.O.set(p[0],{id:p[0],name:String(p[1]),look:cleanLook(p[2]),tags:p[3]|0,bot:!!p[4],b:[]});}
   set(a){const s=this.st;[s.x,s.y,s.z,s.vx,s.vy,s.vz,s.fz,s.cd]=a;}
   // PREDICTION: your own steps happen at once, with the same rules as the server, and are remembered until the server has answered
-  step(i){if(!this.map||!this.id)return;if(this.go&&this.server<this.go)i={...i,mx:0,mz:0,b:0};this.pr={...this.st};i.n=++this.seq;this.pend.push(i);if(this.pend.length>90)this.pend.shift();step(this.st,i,this.map);const shot=i.b&1&&this.st.cd<=0&&this.st.fz<=0;if(shot)this.st.cd=14;
-    this.out.push([i.n,i.mx,i.mz,round(i.yaw*1000),i.b,round(this.view),round((i.up||0)*1000)]);if(this.out.length>=2||shot){this.send({t:'i',l:this.out});this.out=[];}return shot;}
+  step(i){if(!this.map||!this.id)return;{const s=this.st,q=!i.mx&&!i.mz&&!i.b&&!s.vx&&!s.vz&&!s.vy&&!s.fz&&!s.cd&&i.yaw===this.ly;this.rest=q?(this.rest||0)+1:0;this.ly=i.yaw;if(this.rest>14){if(this.out.length){this.send({t:'i',l:this.out});this.out=[];}this.pr={...this.st};return false;}}if(this.go&&this.server<this.go)i={...i,mx:0,mz:0,b:0};this.pr={...this.st};i.n=++this.seq;this.pend.push(i);if(this.pend.length>90)this.pend.shift();step(this.st,i,this.map);const shot=i.b&1&&this.st.cd<=0&&this.st.fz<=0;if(shot)this.st.cd=14;
+    this.out.push([i.n,i.mx,i.mz,round(wrap(i.yaw)*1000),i.b,round(this.view),round((i.up||0)*1000)]);if(this.out.length>=(this.sn>100?6:2)||shot){this.send({t:'i',l:this.out});this.out=[];}return shot;}
   // RECONCILIATION: start from what the server says, repeat the steps it has not seen yet, and hide what is left of the difference
-  snap(m){this.stat.snaps++;const n=this.now();if(this.lastSnap){const g=abs(n-this.lastSnap-SNAP*1000*DT);this.jit+=(g-this.jit)*.08;}this.lastSnap=n;
-    const x=this.st.x,y=this.st.y,z=this.st.z;while(this.pend.length&&this.pend[0].n<=m.a)this.pend.shift();this.set(m.m);for(const i of this.pend){step(this.st,i,this.map);if(i.b&1&&this.st.cd<=0&&this.st.fz<=0)this.st.cd=14;}
+  snap(m){this.stat.snaps++;this.acked=m.a;const n=this.now();if(this.lastSnap){const g=abs(n-this.lastSnap-this.sn);this.jit+=(g-this.jit)*.08;}this.lastSnap=n;
+    const x=this.st.x,y=this.st.y,z=this.st.z;if(m.w&&this.map.job){this.W=m.w;this.map.job.apply(this.map,m.w);this.on('w',m.w);}while(this.pend.length&&this.pend[0].n<=m.a)this.pend.shift();this.set(m.m);for(const i of this.pend){step(this.st,i,this.map);if(i.b&1&&this.st.cd<=0&&this.st.fz<=0)this.st.cd=14;}
     const dx=x-this.st.x,dy=y-this.st.y,dz=z-this.st.z,d=hypot(dx,dy,dz);if(d>.002){this.stat.fix++;this.stat.big=max(this.stat.big,d);this.pr.x-=dx;this.pr.y-=dy;this.pr.z-=dz;if(d<3){this.err.x+=dx;this.err.y+=dy;this.err.z+=dz;}else this.err={x:0,y:0,z:0};}
     for(const a of m.p){const o=this.O.get(a[0]);if(!o)continue;o.b.push({t:m.n,x:a[1]/100,y:a[2]/100,z:a[3]/100,yaw:a[4]/100,f:a[5]});while(o.b.length>40)o.b.shift();}if(m.e)for(const e of m.e)this.on('ev',e);}
   // INTERPOLATION: everybody else is shown a moment in the past, between two places the server really told us about
   get view(){return this.server-this.lag;}
-  frame(dt){this.ping();const want=clamp(2.2*SNAP*1000*DT+2.5*this.jit,120,280);this.lag+=(want-this.lag)*min(1,dt*.8);const k=Math.exp(-dt*11);this.err.x*=k;this.err.y*=k;this.err.z*=k;}
+  frame(dt){this.ping();const want=clamp(2.2*this.sn+2.5*this.jit,120,max(280,2.7*this.sn));this.lag+=(want-this.lag)*min(1,dt*.8);const k=Math.exp(-dt*11);this.err.x*=k;this.err.y*=k;this.err.z*=k;}
   see(o){const b=o.b,t=this.view;if(!b.length)return null;if(t<=b[0].t)return {...b[0],v:0};for(let i=b.length-1;i>=0;i--)if(b[i].t<=t){const a=b[i],c=b[i+1];if(!c){const p=b[i-1],e=min(120,t-a.t);if(!p||e<=0)return {...a,v:0};const q=(a.t-p.t)||1;return {x:a.x+(a.x-p.x)/q*e,y:a.y,z:a.z+(a.z-p.z)/q*e,yaw:a.yaw,f:a.f,v:hypot(a.x-p.x,a.z-p.z)/q*1000};}const k=(t-a.t)/((c.t-a.t)||1);return {x:a.x+(c.x-a.x)*k,y:a.y+(c.y-a.y)*k,z:a.z+(c.z-a.z)*k,yaw:lerpAng(a.yaw,c.yaw,k),f:c.f,v:hypot(c.x-a.x,c.z-a.z)/((c.t-a.t)||1)*1000};}return {...b[0],v:0};}
   // where to draw yourself: between your last two steps, plus the difference that is still fading away
   self(k){const a=this.pr,b=this.st,e=this.err;return {x:a.x+(b.x-a.x)*k+e.x,y:a.y+(b.y-a.y)*k+e.y,z:a.z+(b.z-a.z)*k+e.z,v:hypot(b.vx,b.vz)};}
 }
 
+// ====================================================================
+// TEAMWORK: a job that nobody can do alone. Four friends bring a heavy sledge with a warm-air generator over the ice to the TEF flag.
+//   1  THE GATE     two ice plates hold it open, but only while somebody stands on both. A third one runs through and pulls the lever
+//   2  THE BRIDGE   four planks lie around. Everybody carries one, together they make a bridge over the crack
+//   3  THE SLEDGE   one alone cannot move it. The more friends push, the faster it goes
+// The room owns all of this. Empty places are filled with helpers, who leave the most important part to you, tell you what they do,
+// and step in if you need a hand. So it works alone, with friends, and as something to watch.
+// ====================================================================
+const TEAMSAY=['I will stand on the left plate!','I will take the right plate!','The gate is open! Pull the lever!','I will get the lever!','It stays open now. Good work!','Four planks, one for each of us!','I have a plank!','This one fits here!','One more plank and we can cross!','The bridge is ready!','Everybody behind the sledge!','Push! All together!','It is too heavy for me alone!','It is moving! Keep going!','We did it together!','Watch the edge!','Wait, somebody is in front of the sledge!','I will help you with that one.'];
+const TEAM={PL:[[-6,16.5],[6,16.5]],LV:[-5.2,8.2],GZ:12,PK:[[-7.6,9.4],[7.8,8.4],[-8.2,2.2],[8.3,2.6]],ORD:[1,2,0,3],Z0:-4.2,Z1:-1,SX:1.75,SL0:5.4,SL1:-16.6,FLAG:[0,-19.6],SP:[0,0,.75,1.35,2.1],
+  // stage, gate open, lever 0-100, plates, 4 planks (0 lies there, -1 is in the bridge, a number: who carries it), sledge, how many push, start, end, someone in the way
+  fresh(){return {s:0,g:0,lv:0,pl:0,pk:[0,0,0,0],n:0,sz:this.SL0,pu:0,bl:0,t0:0,t1:0,st:0,gt:0,said:{},moved:0};},
+  wire(W){return [W.s,W.g,round(W.lv),W.pl,...W.pk,round(W.sz*100),W.pu,round(W.t0),round(W.t1),W.bl];},
+  make(m){const T=this;m.gate={x0:-2.05,x1:2.05,z0:T.GZ-.4,z1:T.GZ+.4,y0:0,y1:2.7};m.sled={x0:-T.SX,x1:T.SX,z0:T.SL0-1.2,z1:T.SL0+1.2,y0:0,y1:1.05};m.B.push(m.gate,m.sled);m.br=[0,0,0,0];
+    m.ground=(x,z)=>{if(z<=T.Z0||z>=T.Z1)return m.floor;for(let i=0;i<4;i++)if(m.br[i]&&abs(x-(i-1.5))<.62)return m.floor;return m.floor-9;};},
+  apply(m,w){this.set(m,w[1],[w[4],w[5],w[6],w[7]],w[8]/100);},
+  set(m,g,pk,sz){m.gate.y1=g?-1:2.7;m.gate.y0=g?-2:0;let n=0;for(const p of pk)if(p<0)n++;for(let i=0;i<4;i++)m.br[this.ORD[i]]=i<n?1:0;m.sled.z0=sz-1.2;m.sled.z1=sz+1.2;},
+  again(R,now){if(R.W.s<3)return;R.W=this.fresh();R.wk='';let k=0;for(const p of R.P.values()){const s=R.map.spawn[k++%R.map.spawn.length];p.st=newState(s[0],s[1],0);p.yaw=s[2];p.ai=null;p.did=null;p.q=[];p.hist=[];}R.ev.push(['new']);},
+  tick(R,now){const W=R.W,T=this,L=[...R.P.values()].filter(p=>p.on);
+    // helpers fill the empty places while there is at least one person
+    if(R.real&&R.tk%15===1){const f=R.map.max-L.length;if(f>0&&R.P.size<R.map.max)R.join(()=>{},{name:[(R.nid*5+3)%16,(R.nid*7+1)%16],look:R.look(R.nid),bot:1},now);}
+    if(!W.t0)W.t0=now;if(!W.st)W.st=now;const near=(p,x,z,r)=>{const a=p.st.x-x,b=p.st.z-z;return a*a+b*b<r*r;},go=s=>{W.s=s;W.st=now;R.ev.push(['st',s]);};
+    // 1: the plates, the gate and the lever
+    let pl=0;T.PL.forEach((q,i)=>{if(L.some(p=>near(p,q[0],q[1],1.25)))pl|=1<<i;});if(pl!==W.pl){W.pl=pl;R.ev.push(['pl',pl]);}
+    for(const p of L){const d=p.did||(p.did=[0,0,0,0]);if(W.s===0)for(const q of T.PL)if(near(p,q[0],q[1],1.25))d[0]++;}
+    const g=W.lv>=100||pl===3||W.g&&L.some(p=>abs(p.st.x)<2.6&&abs(p.st.z-T.GZ)<1.1)?1:0;if(g!==W.g){W.g=g;W.gt=now;R.ev.push(['g',g]);}
+    if(W.lv<100){const lv=L.find(p=>near(p,T.LV[0],T.LV[1],1.45)),on=!!lv;if(lv)lv.did[3]++;W.lv=clamp(W.lv+(on?100/(1.3*TICK):-3),0,100);if(W.lv>=100&&W.s===0)go(1);}
+    // 2: the planks
+    T.PK.forEach((q,i)=>{const w=W.pk[i];if(w===0){const p=L.find(p=>near(p,q[0],q[1],1.15)&&!W.pk.includes(p.id));if(p){W.pk[i]=p.id;R.ev.push(['pk',p.id]);}}
+      else if(w>0){const p=R.P.get(w);if(!p||!p.on){W.pk[i]=0;return;}if(W.s>=1&&p.st.z<T.Z1+1.5&&p.st.z>T.Z1-.2&&abs(p.st.x)<2.7&&p.st.y>-.2){W.pk[i]=-1;p.did[1]++;W.n=W.pk.filter(v=>v<0).length;R.ev.push(['br',p.id,W.n]);}}});
+    if(W.s===1&&W.pk.every(v=>v<0))go(2);
+    for(const p of L)if(p.st.y<-3.4){const z=p.lz!=null&&p.lz<T.Z0?T.Z0-1.2:T.Z1+1.4;p.st=newState(clamp(p.st.x,-9,9),z,0);p.st.fz=12;R.ev.push(['fall',p.id]);}else if(p.st.y>-.3)p.lz=p.st.z;
+    // 3: the sledge
+    let n=0,bl=0;if(W.s===2){for(const p of L){if(p.mv&&p.iz<-35&&abs(p.st.x)<T.SX+.35&&p.st.z>W.sz+1.2&&p.st.z<W.sz+2.35){n++;p.did[2]++;}if(abs(p.st.x)<T.SX+.5&&p.st.z<W.sz-1.1&&p.st.z>W.sz-2.0){bl=1;p.inway=(p.inway||0)+1;if(p.inway>150){p.inway=0;p.st.x=p.st.x<0?-T.SX-1:T.SX+1;}}else p.inway=0;}   // somebody who stands there for five seconds is moved aside, so nobody can block the team
+      const sp=bl?0:T.SP[min(4,n)];W.sp=(W.sp||0)+(sp-(W.sp||0))*.12;if(W.sp>.02){W.sz=max(T.SL1,W.sz-W.sp*DT);W.moved=1;}if(W.sz<=T.SL1+.001){W.t1=now;go(3);R.ev.push(['res',round(W.t1-W.t0),R.real,...L.map(p=>[p.id,...p.did])]);}}
+    if(n!==W.pu){W.pu=n;}W.bl=bl;T.set(R.map,W.g,W.pk,W.sz);
+    for(const p of L)if(p.bot||p.auto)this.think(R,W,p,L,now);},
+  // ---------- how a helper thinks: which part is still open, how do I get there, and what do I tell the others? ----------
+  say(R,W,p,k,now,once=1){if(once&&W.said[k]||now-(W.last||0)<1100&&!once)return;W.said[k]=1;W.last=now;R.all({t:'say',id:p.id,h:k});},
+  think(R,W,p,L,now){const T=this,s=p.st,A=p.ai||(p.ai={n:0,y:p.yaw,r:null,w:0}),near=(q,x,z,r)=>{const a=q.st.x-x,b=q.st.z-z;return a*a+b*b<r*r;};
+    const H=L.filter(q=>!q.bot&&!q.auto),B=L.filter(q=>q.bot||q.auto),me=B.indexOf(p),age=now-W.st;let tx=s.x,tz=s.z,face=null,stop=.28,hop=0;
+    if(W.s===0){   // everybody picks the nearest part nobody else has. The lever is left to a person, unless nobody goes
+      const free=T.PL.map(q=>!H.some(h=>near(h,q[0],q[1],1.7))),want=[];if(free[0])want.push(0);if(free[1])want.push(1);
+      const R0=B.map(()=>-1);want.forEach(w=>{let b=-1,bd=1e9;B.forEach((q,i)=>{if(R0[i]>=0)return;const d=hypot(q.st.x-T.PL[w][0],q.st.z-T.PL[w][1])+(q.ai&&q.ai.r===w?-3:0);if(d<bd){bd=d;b=i;}});if(b>=0)R0[b]=w;});
+      const r=A.r=R0[me];if(r>=0){[tx,tz]=T.PL[r];face=[0,T.GZ];if(age>600+r*1500)T.say(R,W,p,r,now);if(W.g&&r===0&&now-W.gt>500)T.say(R,W,p,2,now);}
+      else{const first=B.findIndex((q,i)=>R0[i]<0)===me,go=first&&(!H.length||W.g&&now-W.gt>9000||W.lv>0&&H.length===0);tx=1.3+me*.9;tz=T.GZ+2.3;face=[0,T.GZ];if(go&&W.g||s.z<T.GZ&&first){[tx,tz]=T.LV;tx+=.4;face=T.LV;if(H.length)T.say(R,W,p,17,now);else T.say(R,W,p,3,now);}}}
+    else if(W.s===1){if(me===0&&age>500)T.say(R,W,p,4,now);if(me===B.length-1&&age>2300)T.say(R,W,p,5,now);
+      const mine=W.pk.indexOf(p.id);if(mine>=0){tx=clamp(s.x,-1.2,1.2);tz=T.Z1+.75;if(s.z<T.Z1+3)T.say(R,W,p,W.n===2?8:7,now,W.n===2?1:0);else if(A.pk!==mine){A.pk=mine;T.say(R,W,p,6,now);}}
+      else{const open=[0,1,2,3].filter(i=>W.pk[i]===0),carry=B.filter(q=>W.pk.includes(q.id)).length,keep=age>13000?0:Math.min(H.length,open.length),idle=B.filter(q=>!W.pk.includes(q.id)&&!(q.ai&&q.ai.put)),k=idle.indexOf(p);
+        const L2=open.slice().sort((a,b)=>min(...H.map(h=>hypot(h.st.x-T.PK[b][0],h.st.z-T.PK[b][1])),99)-min(...H.map(h=>hypot(h.st.x-T.PK[a][0],h.st.z-T.PK[a][1])),99)),pick=L2.slice(0,Math.max(0,open.length-keep));   // the plank nearest to a person stays for them
+        let tgt=null;if(pick.length){const o=pick.map(i=>[hypot(s.x-T.PK[i][0],s.z-T.PK[i][1])+((i+me)%4)*1.7,i]).sort((a,b)=>a[0]-b[0]);tgt=o[0][1];if(k>=0&&k>=pick.length)tgt=null;}
+        if(tgt!=null&&age>300+me*350){[tx,tz]=T.PK[tgt];if(age>13000)T.say(R,W,p,17,now);}else{tx=(me-1)*1.5-3.4;tz=T.Z1+2.6;face=[0,T.Z1];}}}
+    else if(W.s===2){const slot=[-1.2,-.4,.4,1.2],i=[1,2,0,3][me&3];tx=slot[i];tz=W.sz+1.72;stop=.2;face=[tx,W.sz];if(me===0&&age>400)T.say(R,W,p,10,now);
+      const lined=L.filter(q=>q.st.z>W.sz+1.2&&q.st.z<W.sz+2.5&&abs(q.st.x)<T.SX+.35).length,ready=lined>=L.length||age>9000;if(ready&&abs(s.x-tx)<.4&&s.z<W.sz+2.4&&s.z>W.sz+1.2){A.push=1;if(me===1%B.length&&W.pu>=2)T.say(R,W,p,11,now);if(me===B.length-1&&W.moved&&age>4000)T.say(R,W,p,13,now);if(W.bl&&me===0)T.say(R,W,p,16,now);}else A.push=0;}
+    else{const a=me*1.25-1.6;tx=T.FLAG[0]+Math.sin(a)*3.1;tz=T.FLAG[1]+2.2+Math.cos(a)*1.5;if(tz>W.sz-1.7&&abs(tx)<2.4)tx=tx<0?-2.9:2.9;face=T.FLAG;hop=1;if(me===0&&age>900)T.say(R,W,p,14,now);}
+    // the way there: through the gate, round the sledge, over the bridge
+    let gx=tx,gz=tz;const S=W.sz,inS=(x,z,o)=>abs(x)<T.SX+o&&abs(z-S)<1.2+o;if((s.z>T.GZ+.6)!==(tz>T.GZ)){if(abs(s.x)>1.2){gx=0;gz=T.GZ+(s.z>T.GZ?1.6:-1.6);}else{gx=0;gz=T.GZ+(s.z>T.GZ?-1.6:1.6);}if(!W.g){gz=T.GZ+(s.z>T.GZ?1.8:-1.8);}}
+    else if((s.z>T.Z1-.2)!==(tz>T.Z1-.2)||s.z<T.Z1&&s.z>T.Z0){const N=tz<T.Z1-.2;if(abs(s.x)>1.1&&(s.z>=T.Z1||s.z<=T.Z0)){gx=0;gz=s.z>=T.Z1?T.Z1+.9:T.Z0-.9;}else{gx=clamp(s.x,-1,1);gz=N?T.Z0-1:T.Z1+1;}}
+    if(!A.push&&!(W.s===2&&s.z>S+1.45)){const dx=gx-s.x,dz=gz-s.z,l=hypot(dx,dz)||1;for(let q=.4;q<l&&q<6;q+=.4)if(inS(s.x+dx/l*q,s.z+dz/l*q,.55)){const side=s.x>=0?1:-1;if(abs(s.x)<T.SX+.7){gx=side*(T.SX+1.1);gz=s.z;}else{gx=side*(T.SX+1.1);gz=S+(gz>S?1:-1)*2.3;if(abs(s.z-gz)<.3)gx=tx;}break;}}
+    let mx=gx-s.x,mz=gz-s.z;const l=hypot(mx,mz),v=l<stop?0:l<1.1&&gx===tx&&gz===tz?max(.35,l/1.1)*85:88;if(A.push){mx=clamp((tx-s.x)*60,-25,25);mz=-92;}else if(v){mx=mx/l*v;mz=mz/l*v;}else mx=mz=0;
+    if(s.z<T.Z1+1.3&&s.z>T.Z1&&mz<0&&abs(s.x)>1.6&&!W.pk.includes(p.id))mz=0;   // nobody walks into the crack
+    const yw=mx||mz?Math.atan2(mx,mz):face?Math.atan2(face[0]-s.x,face[1]-s.z):A.y;A.y=wrap(lerpAng(A.y,yw,.22));A.k=(A.k||0)+1;R.input(p,[[max(p.ack,p.q.length?p.q[p.q.length-1].n:0)+1,mx,mz,round(A.y*1000),0,now,0]]);}};
+addMap('team',{name:'The heavy sledge',half:22,max:4,spawn:[[0,20.2,Math.PI],[-2.6,19.6,Math.PI],[2.6,19.6,Math.PI],[0,18,Math.PI]],job:TEAM,
+  box:[[-6.6,12,9.1,.9,0,2.7],[6.6,12,9.1,.9,0,2.7],[-2.4,12,.7,1.5,0,3.4],[2.4,12,.7,1.5,0,3.4],
+    ...[...Array(11)].flatMap((_,i)=>{const z=-20+i*4,a=1.5+((i*7)%5)*.32,b=1.5+((i*5+2)%5)*.32;return [[-11.6-(i%2)*.3,z,2.2,4.1,0,a+.9],[11.6+((i+1)%2)*.3,z,2.2,4.1,0,b+.9]];}),
+    [-6.4,-10.5,2.2,1.6,0,.9],[7,-13.5,1.8,1.8,0,1.3],[6.3,-7.2,1.3,1.3,0,.7]],
+  cyl:[[-8.2,-16,.8,0,2.2],[8.6,-18.4,.6,0,1.5],[-9,19.2,.7,0,1.1],[9,19.6,.8,0,1.6]]});
+
 // ---------- the test ground: a small snowfield to try everything out. It is a stand-in until the new valley's own map arrives ----------
 addMap('test',{name:'Test ground',half:26,max:12,ice:[[9,-8,6.5]],spawn:[[0,14,Math.PI],[-4,15,Math.PI],[4,15,Math.PI],[-8,13,Math.PI],[8,13,Math.PI],[0,18,Math.PI]],
   box:[[-10,0,4,1,0,1.4],[-12,-4,1,7,0,1.4],[4,3,3,1,0,1.2],[-3,-6,6,6,0,.5],[-3,-6,4,4,.5,1],[-3,-6,2,2,1,1.5],[16,8,2,2,0,2.6],[16,4,2,2,0,2.6],[16,6,2,2,2,2.6],[-18,12,3,3,0,1.8]],
   cyl:[[-16,-14,2.4,0,2.4],[2,-18,.6,0,3],[-7,8,.6,0,3],[12,16,1.2,0,1]]});
-return {V,TICK,DT,SNAP,REWIND,KEEP,WORDS,CHARS,PHRASES,NAMEA,NAMEB,MAPS,addMap,step,ground,blocked,icy,newState,cleanChat,cleanLook,Room,Lobby,Client,lerpAng,BALLV,BALLG,RAD};
+return {TEAMSAY,TEAM,inst,V,TICK,DT,SNAP,REWIND,KEEP,WORDS,CHARS,PHRASES,NAMEA,NAMEB,MAPS,addMap,step,ground,blocked,icy,newState,cleanChat,cleanLook,Room,Lobby,Client,lerpAng,BALLV,BALLG,RAD};
 })();
 // ====================================================================
 // PLAYING TOGETHER, part 2: what you see. The rules, the clock, prediction and chat checks are in p82_netshared.
@@ -6362,10 +6671,10 @@ return {V,TICK,DT,SNAP,REWIND,KEEP,WORDS,CHARS,PHRASES,NAMEA,NAMEB,MAPS,addMap,s
 //   onlineOpen('practice')         a room inside this device, with a pretend slow connection and three helpers. No internet needed
 //   onlineOpen('quick'|'make'|'code',{map,code})   the real server, from online.json
 // ====================================================================
-const ONLINE={url:null,map:'test',ready:false};
+const ONLINE={url:null,supa:null,map:'test',ready:false};
 (async()=>{const h=location.hostname;if(/^(localhost|127\.0\.0\.1)$/.test(h)){const q=new URLSearchParams(location.search).get('net');if(q&&/^ws:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)){ONLINE.url=q;return;}}
   if(typeof RELAY==='undefined')return;   // the version inside Claude never talks to the internet
-  try{const r=await fetch('online.json',{cache:'no-store'}),j=r.ok?await r.json():null;if(j&&typeof j.server==='string'&&/^wss:\/\/[a-z0-9.-]+(:\d+)?$/i.test(j.server))ONLINE.url=j.server;}catch(e){}})();
+  try{const r=await fetch('online.json',{cache:'no-store'}),j=r.ok?await r.json():null;if(j&&typeof j.server==='string'&&/^wss:\/\/[a-z0-9.-]+(:\d+)?$/i.test(j.server))ONLINE.url=j.server;const u=j&&j.supabase;if(u&&(u.on===true||new URLSearchParams(location.search).get('friends')==='1')&&/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(u.url)&&/^sb_publishable_[\w-]+$/.test(u.key))ONLINE.supa={url:u.url,key:u.key};}catch(e){}})();
 const NETV={on:false,sc:null,cam:null,C:null,link:null,kind:'',A:new Map(),me:null,balls:[],mine:[],ev:[],yaw:0,pitch:.16,acc:0,keys:{},jx:0,jy:0,jid:null,lid:null,thr:false,face:0,faceT:0,mute:new Set(),lagMs:0,log:[],puffs:[],back:'play',built:'',dbg:true};
 $('menu').insertAdjacentHTML('afterend',`<div id="net" aria-label="Playing together"><div id="netL" aria-hidden="true"></div><div id="netPad"></div><div id="netX" aria-hidden="true"></div>
 <div id="netTop"><b id="netRoom"></b><span id="netPing"></span><button type="button" class="chip" data-n="who">Players</button><button type="button" class="chip" data-n="leave">Leave</button></div>
@@ -6378,12 +6687,13 @@ $('menu').insertAdjacentHTML('afterend',`<div id="net" aria-label="Playing toget
 if(SET.chat==null)SET.chat=2;   // 2 everybody's messages · 1 quick phrases only · 0 off
 
 // ---------- the ways to reach a server ----------
-function practiceLink(C){const L=new NETS.Lobby(),d=()=>NETV.lagMs/2+Math.random()*NETV.lagMs*.12;let up=0,dn=0,dead=false;const later=(f,k)=>{const t=Math.max(performance.now()+d(),k?up:dn);if(k)up=t;else dn=t;setTimeout(()=>dead||f(),t-performance.now());};
+const helperLook=k=>{const pick=o=>o.v?o.v[(Math.random()*o.v.length)|0][0]:(Math.random()*o.sw.length)|0,l={};for(const o of OPTS)if(!o.multi&&o.k!=='body')l[o.k]=pick(o);l.body=k%2?'girl':'boy';return l;};
+function practiceLink(C){const L=new NETS.Lobby({look:helperLook}),d=()=>NETV.lagMs/2+Math.random()*NETV.lagMs*.12;let up=0,dn=0,dead=false;const later=(f,k)=>{const t=Math.max(performance.now()+d(),k?up:dn);if(k)up=t;else dn=t;setTimeout(()=>dead||f(),t-performance.now());};
   const c={room:null,p:null,close(){},send:m=>{const s=JSON.stringify(m);later(()=>C.msg(JSON.parse(s)));}};let next=performance.now(),bots=[];
   const h=setInterval(()=>{const t=performance.now();if(t-next>400)next=t-33;while(next<=t){bots.forEach(b=>botStep(b,next));L.tick(next);next+=1000*NETS.DT;}},16);
-  return {send:m=>{const s=JSON.stringify(m);later(()=>{const j=JSON.parse(s);L.on(c,j,performance.now());if(j.t==='quick'&&c.room&&!bots.length)for(let k=0;k<3;k++)bots.push(botIn(L,c.room,k));},1);},close(){dead=true;clearInterval(h);}};}
+  return {send:m=>{const s=JSON.stringify(m);later(()=>{const j=JSON.parse(s);L.on(c,j,performance.now());if(j.t==='quick'&&c.room&&!c.room.job&&!bots.length)for(let k=0;k<3;k++)bots.push(botIn(L,c.room,k));},1);},close(){dead=true;clearInterval(h);}};}
 // the helpers in the practice room: ordinary players that a few lines of code press the buttons for
-function botIn(L,room,k){const pick=o=>o.v?o.v[(Math.random()*o.v.length)|0][0]:(Math.random()*o.sw.length)|0,look={};for(const o of OPTS)if(!o.multi&&o.k!=='body')look[o.k]=pick(o);look.body=k%2?'girl':'boy';const c={room,p:null,send(){},close(){}};c.p=room.join(c.send,{name:[(Math.random()*16)|0,(Math.random()*16)|0],look},performance.now());return {c,n:0,tx:0,tz:0,t:0,say:4+Math.random()*9,thr:3+Math.random()*4};}
+function botIn(L,room,k){const look=helperLook(k),c={room,p:null,send(){},close(){}};c.p=room.join(c.send,{name:[(Math.random()*16)|0,(Math.random()*16)|0],look},performance.now());return {c,n:0,tx:0,tz:0,t:0,say:4+Math.random()*9,thr:3+Math.random()*4};}
 function botStep(b,now){const p=b.c.p,s=p.st,m=b.c.room.map;b.t-=NETS.DT;if(b.t<0||Math.hypot(b.tx-s.x,b.tz-s.z)<.6){b.t=2+Math.random()*4;const r=m.half-4;b.tx=(Math.random()*2-1)*r;b.tz=(Math.random()*2-1)*r;b.stop=Math.random()<.25;}
   const dx=b.tx-s.x,dz=b.tz-s.z,l=Math.hypot(dx,dz)||1;let yaw=Math.atan2(dx,dz),btn=0;b.thr-=NETS.DT;if(b.thr<0){b.thr=3+Math.random()*5;let q=null,qd=15;for(const o of b.c.room.P.values())if(o!==p){const d=Math.hypot(o.st.x-s.x,o.st.z-s.z);if(d<qd){qd=d;q=o;}}if(q){yaw=Math.atan2(q.st.x-s.x,q.st.z-s.z)+(Math.random()-.5)*.25;btn=1;}}
   b.c.room.input(p,[[++b.n,b.stop?0:Math.round(dx/l*70),b.stop?0:Math.round(dz/l*70),Math.round(yaw*1000),btn,now,30]]);b.say-=NETS.DT;if(b.say<0){b.say=9+Math.random()*16;b.c.room.say(p,{q:(Math.random()*NETS.PHRASES.length)|0},now);}}
@@ -6397,18 +6707,18 @@ function wsLink(C,url){let ws=null,dead=false,tries=0,q=[],t0=performance.now(),
 const NETWHY={room:'There is no room with that code.',full:'That room is full.',old:'The game has been updated. Reload the page first.',long:`Keep it to ${NETS.WORDS} words and ${NETS.CHARS} letters.`,fast:'Wait a moment before you send more.',private:'Keep phone numbers, addresses, links and other apps out of the chat.',words:'Please choose kinder words.',shut:'Other players reported your messages. You can use quick phrases again later.',empty:''};
 const netName=()=>{let n=null;try{n=JSON.parse(store.get('ev_nname')||'null');}catch(e){}if(!Array.isArray(n)||n.length!==2||!NETS.NAMEA[n[0]]||!NETS.NAMEB[n[1]]){n=[(Math.random()*NETS.NAMEA.length)|0,(Math.random()*NETS.NAMEB.length)|0];store.set('ev_nname',JSON.stringify(n));}return n;};
 function netSay(t){const m=$('netMsg');m.hidden=!t;m.querySelector('p').textContent=t||'';}
-function netFirst(){const o=NETV.want;NETV.link.send({t:o.mode==='practice'?'quick':o.mode,v:NETS.V,map:o.map,c:o.code,name:netName(),look:NETS.cleanLook(CFG)});}
-function onlineOpen(mode,o={}){if(NETV.on)return false;if(mode!=='practice'&&!ONLINE.url){toast('No server yet','Follow server/README.md first, then try again','feather');return false;}audioOn();
-  Object.assign(NETV,{on:true,kind:mode,back:stage==='net'?'play':stage,want:{mode,map:o.map||ONLINE.map,code:o.code},log:[],ev:[],balls:[],mine:[],acc:0,thr:false,jx:0,jy:0,keys:{}});NETV.mute.clear();
-  setStage('net');netSay('Connecting...');$('netChat').hidden=$('netWho').hidden=true;$('netLog').textContent='';netWorld(NETV.want.map);
-  const C=NETV.C=new NETS.Client({send:m=>NETV.link&&NETV.link.send(m),on:netOn});NETV.link=mode==='practice'?practiceLink(C):wsLink(C,ONLINE.url);netFirst();SND.cam=NETV.cam;return true;}
+function netFirst(){const o=NETV.want;NETV.link.send({t:o.mode==='practice'?'quick':o.mode,v:NETS.V,map:o.map,c:o.code,name:netName(),look:NETS.cleanLook(CFG),auto:o.auto?1:0});}
+function onlineOpen(mode,o={}){if(NETV.on)return false;const supa=mode!=='practice'&&ONLINE.supa&&(mode==='make'||mode==='code')&&typeof supaLink==='function';if(mode!=='practice'&&!ONLINE.url&&!supa){toast('No server yet','Follow server/README.md first, then try again','feather');return false;}audioOn();
+  Object.assign(NETV,{on:true,kind:mode,back:stage==='net'?'play':stage,want:{mode,map:o.map||ONLINE.map,code:o.code,auto:o.auto?1:0},auto:!!o.auto,log:[],ev:[],balls:[],mine:[],acc:0,thr:false,jx:0,jy:0,keys:{}});NETV.mute.clear();
+  if($('tmE'))$('tmE').hidden=$('tmH').hidden=$('tmW').hidden=true;setStage('net');document.body.classList.toggle('job',!!NETS.MAPS[NETV.want.map].job);netSay('Connecting...');$('netChat').hidden=$('netWho').hidden=true;$('netLog').textContent='';netWorld(NETV.want.map);
+  const C=NETV.C=new NETS.Client({send:m=>NETV.link&&NETV.link.send(m),on:netOn});NETV.pitch=NETS.MAPS[NETV.want.map].job?.36:.16;if(NETV.T){NETV.T.cut=true;NETV.T.ph=0;NETV.T.res=null;}NETV.link=mode==='practice'?practiceLink(C):supa?supaLink(C):wsLink(C,ONLINE.url);if(!supa)netFirst();SND.cam=NETV.cam;return true;}
 function netEnd(why){if(!NETV.on)return;NETV.link&&NETV.link.close();NETV.link=NETV.C=null;NETV.on=false;for(const a of NETV.A.values())netGone(a);NETV.A.clear();if(NETV.me){NETV.sc.remove(NETV.me.g);NETV.me=null;}for(const b of NETV.balls)b.m.visible=false;NETV.balls=[];SND.cam=null;netSay('');$('netI').blur();setStage(NETV.back);if(why)toast('Playing together',why,'feather');}
 function netOn(t,m){const C=NETV.C;if(!C)return;
-  if(t==='hi'){netSay('');for(const a of NETV.A.values())netGone(a);NETV.A.clear();for(const o of C.O.values())netAdd(o);if(!NETV.me){NETV.me=avatarFrom(NETS.cleanLook(CFG));NETV.sc.add(NETV.me.g);}NETV.yaw=m.y/1000;NETV.face=NETV.yaw;$('netRoom').textContent=NETV.kind==='practice'?'Practice room':C.code?'Room code: '+C.code:C.map.name;netWho();}
+  if(t==='hi'){netSay('');for(const a of NETV.A.values())netGone(a);NETV.A.clear();for(const o of C.O.values())netAdd(o);if(!NETV.me){NETV.me=avatarFrom(NETS.cleanLook(CFG));NETV.sc.add(NETV.me.g);}NETV.yaw=m.y/1000;NETV.face=NETV.yaw;$('netRoom').textContent=C.map.job&&!C.code?C.map.name:NETV.kind==='practice'?'Practice room':C.code?'Room code: '+C.code:C.map.name;netWho();}
   else if(t==='in'){const o=C.O.get(m[0]);if(o){netAdd(o);netLine('',o.name+' is here');netWho();}}
   else if(t==='out'){if(m){const a=NETV.A.get(m.id);if(a){netGone(a);NETV.A.delete(m.id);}netLine('',m.name+' left');netWho();}}
   else if(t==='say')netHear(m);
-  else if(t==='ev'){const own=m[0]==='h'&&(m[2]===C.id||m[3]===C.id)||m[0]==='b'&&m[2]===C.id;NETV.ev.push([performance.now()+(own?0:C.lag),m]);}
+  else if(t==='ev'){if(!['b','h','p'].includes(m[0])){NETV.C.map.job&&teamEv(m);return;}const own=m[0]==='h'&&(m[2]===C.id||m[3]===C.id)||m[0]==='b'&&m[2]===C.id;NETV.ev.push([performance.now()+(own?0:C.lag),m]);}
   else if(t==='no'){if(['room','full','old'].includes(m.why)){netEnd(NETWHY[m.why]);return;}$('netC').textContent=NETWHY[m.why]||'';$('netC').classList.add('bad');}
   else if(t==='moved')netEnd('You opened the game somewhere else.');}
 
@@ -6421,25 +6731,28 @@ function netAdd(o){if(NETV.A.has(o.id))netGone(NETV.A.get(o.id));const a=avatarF
 function netGone(a){NETV.sc.remove(a.g);if(a.el)a.el.remove();}
 function avMove(a,s,dt,me){a.g.position.set(s.x,s.y,s.z);a.g.rotation.y=me?NETV.face:s.yaw;const v=Math.min(8,s.v||0);a.amp+=((v>.4?Math.min(1,v/3.5):0)-a.amp)*Math.min(1,dt*10);a.w+=dt*(3+v*1.55);const k=Math.sin(a.w)*a.amp;a.legL.rotation.x=k*.75;a.legR.rotation.x=-k*.75;a.armL.rotation.set(-k*.65,0,-.08);a.armR.rotation.set(k*.65,0,.08);
   a.b.position.y=Math.abs(k)*.07;a.head.position.y=a.headY+Math.sin(time*2.6+a.w*.2)*.04;if(a.cape)a.cape.rotation.x=.08+a.amp*.45;
-  if(a.thr>0){a.thr-=dt;const q=1-a.thr/.34;a.armR.rotation.x=q<.4?-2.9*q/.4:-2.9+3.6*(q-.4)/.6;}if(a.hit>0){a.hit-=dt;a.b.rotation.z=Math.sin(a.hit*38)*.12*Math.max(0,a.hit/.5);}else a.b.rotation.z=0;
+  if(a.thr>0){a.thr-=dt;const q=1-a.thr/.34;a.armR.rotation.x=q<.4?-2.9*q/.4:-2.9+3.6*(q-.4)/.6;}if(a.hit>0){a.hit-=dt;a.b.rotation.z=Math.sin(a.hit*38)*.12*Math.max(0,a.hit/.5);}else a.b.rotation.z=0;if(NETV.C&&NETV.C.map&&NETV.C.map.job)teamPose(a);
   if(Math.sign(k)!==Math.sign(a.k0||0)&&a.amp>.4){const c=NETV.C,ice=NETS.icy(c.map,s.x,s.z)&&s.y<.1,q=ice?'ice':s.y>.2?'path':'snow';if(me)snd1(q,STEPV[q],.9+Math.random()*.2,0,850);else sndAt(q,s.x,s.y,s.z,STEPV[q]*1.1,14);}a.k0=k;}
 
 // ---------- the place, made from the map's numbers ----------
 function netWorld(id){const m=NETS.MAPS[id];if(NETV.built===id){return;}NETV.built=id;const sc=NETV.sc=new THREE.Scene();sc.background=new THREE.Color(0xbfdcf2);sc.fog=new THREE.Fog(0xcfe3f3,34,110);NETV.cam=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
-  sc.add(new THREE.HemisphereLight(0xd6e8ff,0x8aa6c4,.66));const sun=new THREE.DirectionalLight(0xffecd0,.72);sun.position.set(26,40,18);if(!LITE){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera,h=m.half+4;c.left=c.bottom=-h;c.right=c.top=h;c.far=120;sun.shadow.bias=-.0008;}sc.add(sun);
-  const T=topTex.clone();T.wrapS=T.wrapT=THREE.RepeatWrapping;T.repeat.set(m.half/3.5,m.half/3.5);T.needsUpdate=true;const fl=new THREE.Mesh(new THREE.PlaneGeometry(m.half*2,m.half*2),new THREE.MeshLambertMaterial({map:T,color:0xdce9f8}));fl.rotation.x=-Math.PI/2;fl.position.y=m.floor;fl.receiveShadow=true;sc.add(fl);
+  sc.add(new THREE.HemisphereLight(0xd6e8ff,0x8aa6c4,m.job?.56:.66));const sun=new THREE.DirectionalLight(0xffecd0,m.job?.52:.72);sun.position.set(26,40,18);if(!LITE){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera,h=m.half+4;c.left=c.bottom=-h;c.right=c.top=h;c.far=120;sun.shadow.bias=-.0008;}sc.add(sun);
+  const T=topTex.clone();T.wrapS=T.wrapT=THREE.RepeatWrapping;T.repeat.set(m.half/3.5,m.half/3.5);T.needsUpdate=true;const fm=new THREE.MeshLambertMaterial({map:T,color:0xdce9f8});if(m.job)teamFloor(sc,m,fm);else{const fl=new THREE.Mesh(new THREE.PlaneGeometry(m.half*2,m.half*2),fm);fl.rotation.x=-Math.PI/2;fl.position.y=m.floor;fl.receiveShadow=true;sc.add(fl);}
   for(const [x,z,r] of m.ice){const q=new THREE.Mesh(new THREE.CircleGeometry(r,LITE?20:36),new THREE.MeshLambertMaterial({color:0x9fd4f2}));q.rotation.x=-Math.PI/2;q.position.set(x,m.floor+.015,z);q.receiveShadow=true;sc.add(q);const e=new THREE.Mesh(new THREE.RingGeometry(r-.12,r+.1,LITE?20:36),new THREE.MeshLambertMaterial({color:0xf4fbff}));e.rotation.x=-Math.PI/2;e.position.set(x,m.floor+.02,z);sc.add(e);}
   const B=[],ICE=[0x8fc4e8,0x7fb7e0,0x9ccdf0],add=(w,h,d,c,x,y,z)=>B.push([w,h,d,c,x,y,z]);m.B.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0,h=b.y1-b.y0,x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2,cap=Math.min(.18,h*.4);add(w,h-cap,d,ICE[i%3],x,b.y0+(h-cap)/2,z);add(w+.06,cap,d+.06,0xf6faff,x,b.y1-cap/2,z);});
   const H=m.half;for(let i=-H;i<H;i+=2)for(const [x,z] of[[i+1,-H-1],[i+1,H+1],[-H-1,i+1],[H+1,i+1]]){const h=1.6+hsh(Math.round(x*3+90),Math.round(z*5+70))*2.6;add(2,h,2,0xeaf3fb,x,h/2,z);add(2,.8,2,0xb7d6ee,x*1.06,h+.9,z*1.06);}
   const M=mergeBoxes(B);M.receiveShadow=true;sc.add(M);for(const c of m.C){const q=new THREE.Mesh(new THREE.CylinderGeometry(c.r,c.r*1.04,c.y1-c.y0,8),new THREE.MeshLambertMaterial({color:0x8fc4e8}));q.position.set(c.x,(c.y0+c.y1)/2,c.z);q.castShadow=!LITE;q.receiveShadow=true;sc.add(q);const t=new THREE.Mesh(new THREE.CylinderGeometry(c.r*1.05,c.r*1.05,.16,8),new THREE.MeshLambertMaterial({color:0xf6faff}));t.position.set(c.x,c.y1,c.z);sc.add(t);}
+  NETV.T=null;if(m.job)teamWorld(sc,m);
   const g=new THREE.BoxGeometry(.3,.3,.3),w=new THREE.MeshLambertMaterial({color:0xffffff});NETV.bm=[...Array(24)].map(()=>{const q=new THREE.Mesh(g,w);q.visible=false;sc.add(q);return q;});NETV.puffs=[...Array(48)].map(()=>{const q=new THREE.Mesh(g,w);q.visible=false;q.v=new THREE.Vector3();q.l=0;sc.add(q);return q;});}
-function netPuff(x,y,z,n=8){for(const q of NETV.puffs){if(q.l>0)continue;q.l=.55;q.visible=true;q.position.set(x,y,z);q.v.set((Math.random()-.5)*5,1+Math.random()*3,(Math.random()-.5)*5);if(--n<=0)break;}sndAt('snow',x,y,z,.32,24,.8);}
+function netPuff(x,y,z,n=8){for(const q of NETV.puffs){if(q.l>0)continue;q.l=.55;q.visible=true;q.position.set(x,y,z);q.v.set((Math.random()-.5)*5,1+Math.random()*3,(Math.random()-.5)*5);if(--n<=0)break;}if(n!==0)sndAt('snow',x,y,z,.32,24,.8);}
 function netBall(o,x,y,z,vx,vy,vz,id){const m=NETV.bm.find(q=>!q.visible);if(!m)return null;m.visible=true;const b={o,id,x,y,z,vx,vy,vz,m,l:3};NETV.balls.push(b);const a=o===NETV.C.id?NETV.me:NETV.A.get(o);if(a)a.thr=.34;if(ac)sndAt('scrape',x,y,z,.10,20,1.5);return b;}
 
 // ---------- every frame ----------
 function netFrame(dt){sndFrame(dt);ambTick();const C=NETV.C;if(!C)return;C.frame(dt);const K=NETV.keys;let ix=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+NETV.jx,iz=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)-NETV.jy;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;}
   const s=Math.sin(NETV.yaw),c=Math.cos(NETV.yaw),mx=s*iz-c*ix,mz=c*iz+s*ix;NETV.faceT-=dt;if(l>.12&&NETV.faceT<0)NETV.face=lerpA(NETV.face,Math.atan2(mx,mz),Math.min(1,dt*13));
-  if(C.id){NETV.acc=Math.min(.25,NETV.acc+dt);while(NETV.acc>=NETS.DT){NETV.acc-=NETS.DT;let b=0,up=0,yaw=NETV.face;if(NETV.thr&&C.st.cd<=1&&C.st.fz<=0){b=1;[yaw,up]=netAim();NETV.face=yaw;NETV.faceT=.4;NETV.thr=false;}
+  if(NETV.auto&&l>.3)teamJoinIn();
+  if(C.id&&NETV.auto){const p=C.self(1);NETV.pos=p;p.v=Math.hypot(C.st.vx,C.st.vz);if(p.v>.4)NETV.face=lerpA(NETV.face,Math.atan2(C.st.vx,C.st.vz),Math.min(1,dt*8));C.pr={...C.st};if(NETV.me)avMove(NETV.me,p,dt,true);netCam(p,dt);}
+  else if(C.id){NETV.acc=Math.min(.25,NETV.acc+dt);while(NETV.acc>=NETS.DT){NETV.acc-=NETS.DT;let b=0,up=0,yaw=NETV.face;if(NETV.thr&&C.st.cd<=1&&C.st.fz<=0){b=1;[yaw,up]=netAim();NETV.face=yaw;NETV.faceT=.4;NETV.thr=false;}
       const shot=C.step({mx:Math.round(mx*100),mz:Math.round(mz*100),yaw,b,up});if(shot){const q=Math.cos(up),dx=Math.sin(yaw)*q,dz=Math.cos(yaw)*q,B=netBall(C.id,C.st.x+dx*.6,C.st.y+1.5,C.st.z+dz*.6,dx*NETS.BALLV,Math.sin(up)*NETS.BALLV+1.6,dz*NETS.BALLV);if(B)NETV.mine.push(B);}}
     const p=C.self(NETV.acc/NETS.DT);NETV.pos=p;if(NETV.me)avMove(NETV.me,p,dt,true);netCam(p,dt);}
   else netCam(NETV.pos||{x:0,y:0,z:12},dt);
@@ -6448,26 +6761,26 @@ function netFrame(dt){sndFrame(dt);ambTick();const C=NETV.C;if(!C)return;C.frame
     else{const b=NETV.balls.find(b=>b.id===id);if(b)b.l=0;const q=e[0]==='h'?4:2;netPuff(e[q]/100,e[q+1]/100,e[q+2]/100,e[0]==='h'?14:6);if(e[0]==='h'){const a=e[3]===C.id?NETV.me:NETV.A.get(e[3]);if(a)a.hit=.5;if(e[2]===C.id){NETV.hits=(NETV.hits||0)+1;mfx('coin');$('netX').classList.remove('hit');void $('netX').offsetWidth;$('netX').classList.add('hit');}if(e[3]===C.id)shake=.2;}}}
   for(let i=NETV.balls.length-1;i>=0;i--){const b=NETV.balls[i];b.l-=dt;b.vy-=NETS.BALLG*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<NETS.ground(C.map||NETS.MAPS.test,b.x,b.z,b.y+.2))b.m.scale.setScalar(.001);if(b.l<=0||b.y<-2){b.m.visible=false;b.m.scale.setScalar(1);NETV.balls.splice(i,1);continue;}b.m.position.set(b.x,b.y,b.z);b.m.rotation.x+=dt*9;}
   for(const q of NETV.puffs)if(q.l>0){q.l-=dt;q.v.y-=11*dt;q.position.addScaledVector(q.v,dt);q.scale.setScalar(Math.max(.01,q.l*1.1));if(q.l<=0)q.visible=false;}
-  netTags();NETV.cam.aspect=innerWidth/innerHeight;NETV.cam.fov=NETV.cam.aspect<1?76:58;NETV.cam.updateProjectionMatrix();renderer.render(NETV.sc,NETV.cam);netHud(dt);}
-function netCam(p,dt){const c=NETV.cam,cp=Math.cos(NETV.pitch),d0=6.3,y0=p.y+2.35;let d=d0;const fx=Math.sin(NETV.yaw)*cp,fz=Math.cos(NETV.yaw)*cp,fy=-Math.sin(NETV.pitch),m=NETV.C&&NETV.C.map;if(m)for(let q=1;q<=9;q++){const e=d0*q/9,y=y0-fy*e+.35;if(NETS.blocked(m,p.x-fx*e,p.z-fz*e,y-.56,.25)){d=Math.max(1.1,e-.5);break;}}
+  if(C.map&&C.map.job)teamFrame(dt);netTags();NETV.cam.aspect=innerWidth/innerHeight;NETV.cam.fov=NETV.cam.aspect<1?76:58;NETV.cam.updateProjectionMatrix();renderer.render(NETV.sc,NETV.cam);netHud(dt);}
+function netCam(p,dt){if(NETV.auto&&teamCam(dt))return;const c=NETV.cam,cp=Math.cos(NETV.pitch),J=NETV.C&&NETV.C.map&&NETV.C.map.job,d0=J?7.8:6.3,y0=p.y+(J?2.9:2.35);let d=d0;const fx=Math.sin(NETV.yaw)*cp,fz=Math.cos(NETV.yaw)*cp,fy=-Math.sin(NETV.pitch),m=NETV.C&&NETV.C.map;if(m)for(let q=1;q<=9;q++){const e=d0*q/9,y=y0-fy*e+.35;if(NETS.blocked(m,p.x-fx*e,p.z-fz*e,y-.56,.25)){d=Math.max(1.1,e-.5);break;}}
   NETV.cd=NETV.cd==null?d:d<NETV.cd?d:NETV.cd+(d-NETV.cd)*Math.min(1,dt*4);const as=innerWidth/innerHeight,sd=1.15*Math.min(1,NETV.cd/4)*Math.min(1,.3+as*.55),rx=-Math.cos(NETV.yaw)*sd,rz=Math.sin(NETV.yaw)*sd,sh=shake>0?(shake=Math.max(0,shake-dt),(Math.random()-.5)*.12):0;c.position.set(p.x-fx*NETV.cd+rx,Math.max(.4,y0-fy*NETV.cd+.35+sh),p.z-fz*NETV.cd+rz);c.lookAt(c.position.x+fx*10,c.position.y+fy*10,c.position.z+fz*10);c.updateMatrixWorld();}
 // where the cross in the middle of the screen points to, seen from your hand
 function netAim(){const c=NETV.cam,s=NETV.C.st,cp=Math.cos(NETV.pitch),fx=Math.sin(NETV.yaw)*cp,fz=Math.cos(NETV.yaw)*cp,fy=-Math.sin(NETV.pitch),m=NETV.C.map;let D=NETV.cd+18;for(let q=NETV.cd+.8;q<NETV.cd+26;q+=.4){const x=c.position.x+fx*q,y=c.position.y+fy*q,z=c.position.z+fz*q;let hit=y<m.floor+.05||NETS.blocked(m,x,z,y-.56,.05);for(const a of NETV.A.values()){const g=a.g.position,dx=x-g.x,dz=z-g.z;if(a.g.visible&&dx*dx+dz*dz<.62&&y>g.y-.2&&y<g.y+2.6)hit=true;}if(hit){D=q;break;}}
   const tx=c.position.x+Math.sin(NETV.yaw)*cp*D-s.x,tz=c.position.z+Math.cos(NETV.yaw)*cp*D-s.z,ty=c.position.y-Math.sin(NETV.pitch)*D-(s.y+1.5),h=Math.hypot(tx,tz)||1;return [Math.atan2(tx,tz),Math.max(-1.1,Math.min(1.1,ty/h+.5*NETS.BALLG*(h/NETS.BALLV)/NETS.BALLV-1.6/NETS.BALLV))];}
 const _nv=new THREE.Vector3();function netTags(){const w=innerWidth,h=innerHeight;for(const a of NETV.A.values()){_nv.set(a.g.position.x,a.g.position.y+3.05,a.g.position.z);const d=_nv.distanceTo(NETV.cam.position);_nv.project(NETV.cam);const on=a.g.visible&&_nv.z<1&&d<60;a.el.style.display=on?'':'none';if(on)a.el.style.transform=`translate(-50%,-100%) translate(${((_nv.x+1)/2*w).toFixed(1)}px,${((1-_nv.y)/2*h).toFixed(1)}px) scale(${Math.max(.62,Math.min(1,9/d)).toFixed(2)})`;if(a.bt&&time>a.bt){a.bt=0;a.bub.hidden=true;}}}
-let netHT=0;function netHud(dt){if((netHT-=dt)>0)return;netHT=.25;const C=NETV.C;if(!C)return;const p=$('netPing');p.textContent=C.rtt?Math.round(C.rtt)+' ms':'';p.className=C.rtt<120?'':C.rtt<250?'mid':'bad';
+let netHT=0;function netHud(dt){if((netHT-=dt)>0)return;netHT=.25;const C=NETV.C;if(!C)return;if(C.map&&C.map.job)teamHud();const p=$('netPing');p.textContent=C.rtt?Math.round(C.rtt)+' ms':'';p.className=C.rtt<120?'':C.rtt<250?'mid':'bad';
   if(C.go>C.server)netSay('Starting in '+Math.ceil((C.go-C.server)/1000));else if(C.id&&!C.go&&C.need>1)netSay('Looking for players...');else if(/^(Starting|Looking)/.test($('netMsg').textContent.trim()))netSay('');
   const g=$('netDbg');g.hidden=!(DEV.on&&NETV.dbg);if(!g.hidden)g.textContent=`there and back  ${C.rtt.toFixed(0)} ms\nclock exact to  ${(Math.min(...C.S.map(s=>s.rtt),999)/2).toFixed(0)} ms\nothers shown    ${C.lag.toFixed(0)} ms ago\nwaiting steps   ${C.pend.length}\ncorrections     ${C.stat.fix} (biggest ${(C.stat.big*100).toFixed(1)} cm)`;}
 
 // ---------- chat and the list of players ----------
 function netLine(n,t){const L=$('netLog'),d=document.createElement('div');if(n){const b=document.createElement('b');b.textContent=n+': ';d.append(b);}d.append(t);if(!n)d.className='sys';L.appendChild(d);while(L.children.length>6)L.firstChild.remove();setTimeout(()=>d.classList.add('old'),9000);}
-function netHear(m){const C=NETV.C,me=m.id===C.id,o=C.O.get(m.id);if(!me&&(!o||NETV.mute.has(m.id)||SET.chat<=0||m.q==null&&SET.chat<2))return;let t=m.q!=null?NETS.PHRASES[m.q]:null;if(t==null){const r=NETS.cleanChat(m.x);if(!r.ok)return;t=r.text;}netLine(me?'You':o.name,t);if(!me){const a=NETV.A.get(m.id);if(a){a.bub.textContent=t;a.bub.hidden=false;a.bt=time+5;}popSnd();}}
+function netHear(m){const C=NETV.C,me=m.id===C.id,o=C.O.get(m.id);if(!me&&(!o||NETV.mute.has(m.id)||SET.chat<=0&&m.h==null||m.q==null&&m.h==null&&SET.chat<2))return;let t=m.h!=null?NETS.TEAMSAY[m.h]:m.q!=null?NETS.PHRASES[m.q]:null;if(t==null){const r=NETS.cleanChat(m.x);if(!r.ok)return;t=r.text;}netLine(me?(NETV.auto?teamMine():'You'):o.name,t);if(!me){const a=NETV.A.get(m.id);if(a){a.bub.textContent=t;a.bub.hidden=false;a.bt=time+5;}popSnd();}}
 function netWords(){const t=$('netI').value.trim(),n=t?t.split(/\s+/).length:0,c=[...t].length,e=$('netC'),bad=n>NETS.WORDS||c>NETS.CHARS;e.textContent=`${n} / ${NETS.WORDS} words`+(c>NETS.CHARS?`, ${c-NETS.CHARS} letters too many`:'');e.classList.toggle('bad',bad);return !bad&&n>0;}
 $('netPh').innerHTML=NETS.PHRASES.map((p,i)=>`<button type="button" class="chip" data-ph="${i}">${esc(p)}</button>`).join('');
 $('netI').addEventListener('input',netWords);$('netF').addEventListener('submit',e=>{e.preventDefault();if(!NETV.C||!netWords())return;const r=NETS.cleanChat($('netI').value);if(!r.ok){$('netC').textContent=NETWHY[r.why]||'';$('netC').classList.add('bad');return;}NETV.link.send({t:'say',x:r.text});$('netI').value='';netWords();if(matchMedia('(pointer:coarse)').matches){$('netI').blur();netPan('chat',false);}});
 function netPan(k,on){const c=$('netChat'),w=$('netWho');if(k==='chat'){c.hidden=on==null?!c.hidden:!on;w.hidden=true;$('netF').hidden=SET.chat<2;if(!c.hidden){netWords();if(!matchMedia('(pointer:coarse)').matches&&SET.chat>1)$('netI').focus();}else $('netI').blur();}else{w.hidden=on==null?!w.hidden:!on;c.hidden=true;if(!w.hidden)netWho();}NETV.keys={};}
 function netWho(){const L=$('netWL'),C=NETV.C;if(!C||!L)return;L.textContent='';const row=(n,id)=>{const d=document.createElement('div');d.className='prow';const s=document.createElement('span');s.textContent=n;d.append(s);if(id!=null)for(const [k,t] of[['mute',NETV.mute.has(id)?'Unmute':'Mute'],['rep','Report']]){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.dataset.w=k;b.dataset.id=id;d.append(b);}L.append(d);};const n=netName();row(NETS.NAMEA[n[0]]+' '+NETS.NAMEB[n[1]]+' (you)');for(const o of C.O.values())row(o.name,o.id);}
-$('net').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.n;if(k==='leave')netEnd();else if(k==='chat')netPan('chat');else if(k==='who')netPan('who');else if(b.dataset.ph){NETV.link.send({t:'say',q:+b.dataset.ph});netPan('chat',false);}
+$('net').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.n;if(k==='leave')netEnd();else if(k==='again')NETV.link.send({t:'again'});else if(k==='chat')netPan('chat');else if(k==='who')netPan('who');else if(b.dataset.ph){NETV.link.send({t:'say',q:+b.dataset.ph});netPan('chat',false);}
   else if(b.dataset.w){const id=+b.dataset.id;if(b.dataset.w==='mute'){if(NETV.mute.has(id))NETV.mute.delete(id);else NETV.mute.add(id);netWho();}else{NETV.link.send({t:'rep',id});NETV.mute.add(id);netWho();toast('Reported','Thank you. You will not see their messages any more','feather');}}});
 $('net').querySelector('[data-n=throw]').addEventListener('pointerdown',e=>{e.preventDefault();NETV.thr=true;});
 
@@ -6482,6 +6795,129 @@ addEventListener('keyup',e=>{delete NETV.keys[e.key.toLowerCase()];});addEventLi
 // ---------- dev tools > Players: open the test ground ----------
 const drawDev0=drawDev;drawDev=function(){drawDev0();if(DEV.tab!=='live')return;const el=document.createElement('div');el.id='devNet';el.innerHTML='<h4>Play together: test ground</h4><div class="row"><button type="button" class="chip" data-net="practice">Practice (no server)</button>'+(ONLINE.url?'<button type="button" class="chip" data-net="quick">Quick match</button><button type="button" class="chip" data-net="make">New private room</button></div><div class="row"><input id="devCode" type="text" maxlength="6" autocomplete="off" placeholder="Room code" aria-label="Room code"><button type="button" class="chip" data-net="code">Join</button>':'')+'</div><h4>Pretend delay in practice</h4><div class="row">'+[0,100,200,400].map(v=>`<button type="button" class="chip" data-lagms="${v}" aria-pressed="${NETV.lagMs===v}">${v?v+' ms':'None'}</button>`).join('')+'</div>'+(ONLINE.url?'':'<p class="sub">There is no server yet. The steps are in server/README.md on GitHub.</p>');const tb=$('devB').querySelector('.dTabs');if(tb)tb.after(el);else $('devB').prepend(el);};
 $('dev').addEventListener('click',e=>{const b=e.target.closest('button[data-net],button[data-lagms]');if(!b)return;e.stopPropagation();if(b.dataset.lagms!=null){NETV.lagMs=+b.dataset.lagms;drawDev();return;}const code=($('devCode')?.value||'').trim().toUpperCase();if(b.dataset.net==='code'&&code.length!==6)return;toggleDev(false);onlineOpen(b.dataset.net,{code});},true);
+// ====================================================================
+// PLAYING TOGETHER, part 3: the team job "The heavy sledge" (its rules are in p82_netshared, TEAM).
+// What you see here: the gate, the plates, the lever, the planks, the bridge, the sledge and the flag, a card with who does what,
+// a yellow arrow over the part that is still open, the "watch" camera, and what everybody did at the end.
+// ====================================================================
+const TV3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function teamFloor(sc,m,mat){const T=NETS.TEAM,H=m.half,add=(z0,z1)=>{const g=new THREE.PlaneGeometry(H*2,z1-z0),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*(z1-z0)/(H*2));const f=new THREE.Mesh(g,mat);f.rotation.x=-Math.PI/2;f.position.set(0,m.floor,(z0+z1)/2);f.receiveShadow=true;sc.add(f);};add(-H,T.Z0);add(T.Z1,H);
+  const B=[],W=T.Z1-T.Z0,c=[0x7fb7e0,0x6aa6d6,0x8fc4e8,0x5d9ace];for(let x=-H;x<H;x+=1.1)for(const s of[0,1])for(let y=0;y<4;y++){const h=hsh(Math.round(x*9)+s*77,y*13+5);B.push([1.12,1.02,.5+h*.35,c[(h*17|0)%4],x+.55,-.5-y,s?T.Z1+.12-h*.1:T.Z0-.12+h*.1]);}for(let x=-H;x<H;x+=1.1)for(const s of[0,1])B.push([1.12,.14,.42,0xf6faff,x+.55,-.05,s?T.Z1+.05:T.Z0-.05]);const q=mergeBoxes(B);sc.add(q);
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(H*2,W+1),new THREE.MeshLambertMaterial({color:0x123f66,emissive:0x061c30}));w.rotation.x=-Math.PI/2;w.position.set(0,-3.1,(T.Z0+T.Z1)/2);sc.add(w);NETV.pitW=w;}
+const PLANKM=()=>{const g=new THREE.Group();box(g,.94,.13,3.7,0x9a6a3c,0,0,0);box(g,.96,.04,.2,0x6d4429,0,.07,-1.2);box(g,.96,.04,.2,0x6d4429,0,.07,1.2);box(g,.06,.03,3.6,0x7d5530,.18,.06,0);box(g,.06,.03,3.6,0x7d5530,-.2,.06,0);return g;};
+function teamWorld(sc,m){const T=NETS.TEAM,G=NETV.T={sc,w:null,gate:null,pl:[],pk:[],br:[],pr:[0,0],gy:0,sz:T.SL0,arr:null,cam:{p:TV3(0,8,28),l:TV3(0,1,12)},res:null,ph:0};
+  // the gate slides down into the ice
+  const g=G.gate=grp(sc,0,0,T.GZ);for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(g,1.0,.88,.62,[0x9fd8f5,0xb9e6fb,0x86c8ee][(i+j*2)%3],-1.53+i*1.02,.44+j*.88,0);box(g,4.1,.12,.7,0xf6faff,0,2.7,0);
+  const tef=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:new THREE.TextureLoader().load('img/globe-turquoise.png'),transparent:true}));tef.position.set(0,1.45,.33);g.add(tef);
+  // the two plates, each with a lamp on the gate post
+  T.PL.forEach((q,i)=>{const p=grp(sc,q[0],0,q[1]);box(p,2.7,.1,2.7,0x5d6673,0,.05,0);const t=box(p,2.2,.16,2.2,0xf2c14e,0,.16,0);box(p,.9,.03,.24,0x1b2a3c,0,.255,0);box(p,.24,.03,.9,0x1b2a3c,0,.255,0);const lm=new THREE.MeshBasicMaterial({color:0x6b2a22}),l=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.42),lm);l.position.set(i?2.4:-2.4,3.65,T.GZ+.2);sc.add(l);
+    const c=[];for(let k=0;k<9;k++)c.push([.16,.05,.55,0x2f3b63,q[0]+(i?2.4-6:-2.4+6)*(k/9),.03,q[1]+(T.GZ+1-q[1])*(k/9)]);G.pl.push({p,t:p.children[1],lm});sc.add(mergeBoxes(c));});
+  // the lever
+  const lv=grp(sc,T.LV[0],0,T.LV[1]);box(lv,1.2,.5,.8,0x5d6673,0,.25,0);box(lv,1.0,.1,.6,0x2f3138,0,.52,0);G.lev=grp(lv,0,.5,0);box(G.lev,.12,1.1,.12,0x9aa3ad,0,.55,0);box(G.lev,.3,.3,.3,0xe4572e,0,1.15,0);G.lev.rotation.z=.75;
+  // planks: where they lie, in somebody's hands, or in the bridge
+  T.PK.forEach((q,i)=>{const p=PLANKM();p.position.set(q[0],.12,q[1]);p.rotation.y=.5+i*1.3;sc.add(p);G.pk.push({m:p,h:[q[0],.12,q[1],.5+i*1.3]});});
+  // the sledge with the warm-air generator
+  const s=G.sl=grp(sc,0,0,T.SL0);for(const x of[-1.35,1.35]){box(s,.16,.2,3.1,0x6d4429,x,.12,0);box(s,.16,.3,.4,0x6d4429,x,.26,-1.5);for(const z of[-.9,0,.9])box(s,.12,.34,.12,0x8a5a36,x,.36,z);}for(let i=0;i<5;i++)box(s,3.3,.1,.46,i%2?0x9a6a3c:0x8a5a36,0,.56,-1.02+i*.51);
+  box(s,2.3,1.0,1.5,0x15b3b5,0,1.12,-.1);box(s,2.34,.12,1.54,0xf2c14e,0,1.62,-.1);box(s,.5,.5,.06,0x0d3a3b,-.7,1.12,.67);box(s,.7,.5,.06,0xffffff,.45,1.12,.67);box(s,.3,.55,.3,0x5d6673,.7,1.95,-.4);box(s,3.36,.07,.09,0xd9a86a,0,1.0,.72);box(s,.07,.07,2.6,0xd9a86a,-.95,1.7,0);box(s,.07,.07,2.6,0xd9a86a,.95,1.7,0);G.lamp=box(s,.24,.14,.05,0x5b2a22,.45,1.24,.72);
+  // the TEF flag and the ring the sledge has to reach
+  const f=G.fl=grp(sc,T.FLAG[0],0,T.FLAG[1]);box(f,.14,5.2,.14,0xc9d2de,0,2.6,0);box(f,.3,.2,.3,0xf2c14e,0,5.25,0);G.cloth=grp(f,.07,1.2,0);const fm=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.3,.07),new THREE.MeshLambertMaterial({color:0x15b3b5}));fm.position.set(1.12,0,0);G.cloth.add(fm);for(const z of[.05,-.05]){const l=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tef.material.map,transparent:true}));l.position.set(1.12,0,z);if(z<0)l.rotation.y=Math.PI;G.cloth.add(l);}
+  const r=new THREE.Mesh(new THREE.RingGeometry(2.7,3.0,36),new THREE.MeshBasicMaterial({color:0xf2c14e,transparent:true,opacity:.8}));r.rotation.x=-Math.PI/2;r.position.set(0,.03,T.SL1);sc.add(r);G.ring=r;
+  // the arrow
+  const a=G.arr=grp(sc,0,3,0),am=new THREE.MeshBasicMaterial({color:0xffd21f});for(const [w,h,y] of[[.34,.7,.75],[.95,.22,.3],[.62,.22,.08],[.3,.22,-.14]]){const b=new THREE.Mesh(BOX,am);b.scale.set(w,h,.3);b.position.y=y;a.add(b);}a.visible=false;
+  sc.traverse(o=>{if(o.isMesh&&!LITE&&o.geometry!==undefined&&!(o.material&&o.material.isMeshBasicMaterial))o.castShadow=true;});}
+// ---------- the card at the top: which step, and who is doing what ----------
+$('net').insertAdjacentHTML('beforeend',`<div id="tmH" hidden role="status"><b id="tmT"></b><div id="tmR"></div></div><div id="tmW" hidden><p>You are watching. Move to join in.</p></div><div id="tmE" hidden role="dialog" aria-label="Well done"><h3>You did it together!</h3><p id="tmMs"></p><div id="tmL"></div><p class="sub">Nobody could have done this alone.</p><div class="row"><button type="button" class="big" data-n="again">Again</button><button type="button" class="big" data-n="leave">Leave</button></div></div>`);
+const TMTXT=['Open the gate','Build the bridge','Push the sledge to the flag','Done!'];
+const teamMine=()=>{const n=netName();return NETS.NAMEA[n[0]]+' '+NETS.NAMEB[n[1]];};
+function teamName(id){const C=NETV.C;return id===C.id?(NETV.auto?teamMine():'You'):C.O.get(id)?C.O.get(id).name:'';}
+function teamWho(x,z,r){const C=NETV.C;if(!NETV.auto&&Math.hypot(C.st.x-x,C.st.z-z)<r)return 'You';if(NETV.auto&&NETV.pos&&Math.hypot(NETV.pos.x-x,NETV.pos.z-z)<r)return teamName(C.id);for(const [id,a] of NETV.A)if(a.g.visible&&Math.hypot(a.g.position.x-x,a.g.position.z-z)<r)return teamName(id);return '';}
+let tmK='';function teamHud(){const C=NETV.C,w=C&&C.W,H=$('tmH');if(!w||!C.id){H.hidden=true;return;}const T=NETS.TEAM,s=w[0],row=(l,n,on)=>`<span class="${on?'on':''}"><i></i>${esc(l)}<b>${esc(n||'nobody yet')}</b></span>`;let h='';
+  if(s===0)h=row('Left plate',teamWho(...T.PL[0],1.35),w[3]&1)+row('Right plate',teamWho(...T.PL[1],1.35),w[3]&2)+row('Lever',teamWho(...T.LV,1.6)||(w[1]?'the gate is open!':'behind the gate'),w[2]>=100);
+  else if(s===1)for(let i=0;i<4;i++){const v=w[4+i];h+=row('Plank '+(i+1),v<0?'in the bridge':v>0?teamName(v):'',v<0);}
+  else if(s===2){const p=w[9],k=Math.round((T.SL0-w[8]/100)/(T.SL0-T.SL1)*100);h=`<span class="${p>1?'on':''}"><i></i>Pushing<b>${p} of 4</b></span><span class="bar"><em style="width:${k}%"></em></span>`+(w[12]?'<span class="warn">Somebody is in front of the sledge!</span>':p<2?'<span class="warn">Too heavy for one. Push together!</span>':'');}
+  const k=s+h;H.hidden=s>2;if(k!==tmK){tmK=k;$('tmT').textContent=s>2?'':`${s+1} of 3 · ${TMTXT[s]}`;$('tmR').innerHTML=h;}
+  $('tmW').hidden=!NETV.auto||s>2;document.body.classList.toggle('watch',!!NETV.auto);}
+function teamEv(e){const G=NETV.T,C=NETV.C;if(!G)return;const k=e[0];if(k==='pl'){popSnd();}else if(k==='g'){rumbleSnd(.9,.12);if(e[1])foundSnd();}else if(k==='st'){if(e[1]===1||e[1]===2){mfx('coin');}if(e[1]===3)mfx('fanfare');}
+  else if(k==='pk'||k==='br'){const T=NETS.TEAM;popSnd();if(k==='br')netPuff((T.ORD[e[2]-1]||0)-1.5,.2,(T.Z0+T.Z1)/2,6);}else if(k==='fall'){if(e[1]===C.id)netLine('','You fell into the crack. Back up you go!');}
+  else if(k==='new'){$('tmE').hidden=true;G.res=null;}
+  else if(k==='res'){G.res=e;const d=e.slice(3),W=(v,t)=>v?t:null;$('tmMs').textContent=`Time: ${(e[1]/1000).toFixed(1)} seconds`;$('tmL').innerHTML=d.map(q=>{const a=[W(q[1]>20,'held a plate'),W(q[4]>8,'pulled the lever'),W(q[2],q[2]===1?'laid a plank':`laid ${q[2]} planks`),W(q[3]>20,'pushed the sledge')].filter(Boolean);return `<p><b>${esc(teamName(q[0]))}</b> ${a.length?esc(a.join(', ')):'cheered everybody on'}</p>`;}).join('');setTimeout(()=>{if(NETV.T===G&&G.res===e&&NETV.on)$('tmE').hidden=false;},2600);if(NETV.link&&NETV.link.done)NETV.link.done(e[1],e[2]);}}
+// ---------- every frame ----------
+function teamFrame(dt){const G=NETV.T,C=NETV.C,w=C&&C.W;if(!G||!w)return;const T=NETS.TEAM,k=Math.min(1,dt*7);G.gy+=((w[1]?-2.62:0)-G.gy)*Math.min(1,dt*(w[1]?4.5:9));G.gate.position.y=G.gy;
+  G.pl.forEach((p,i)=>{const on=w[3]>>i&1||w[2]>=100;p.t.position.y+=((w[3]>>i&1?.09:.16)-p.t.position.y)*k;p.lm.color.setHex(on?0x5cf59b:0x8a2f22);});G.lev.rotation.z=.75-1.5*w[2]/100;
+  const at=id=>id===C.id?NETV.me:NETV.A.get(id);for(const a of[NETV.me,...NETV.A.values()])if(a)a.pk=false;let n=0;
+  G.pk.forEach((p,i)=>{const v=w[4+i];if(v>0){const a=at(v);if(a){a.pk=true;const y=a.g.rotation.y;p.m.position.set(a.g.position.x,a.g.position.y+3.0+Math.sin(time*9)*.03,a.g.position.z);p.m.rotation.set(0,y,0);}p.to=null;}
+    else if(v<0){const x=T.ORD[n++]-1.5;if(!p.to){p.to=1;p.u=0;p.a=p.m.position.clone();p.ry=p.m.rotation.y;}p.u=Math.min(1,p.u+dt*2.4);const e=p.u*p.u*(3-2*p.u);p.m.position.set(p.a.x+(x-p.a.x)*e,p.a.y+(-.05-p.a.y)*e+Math.sin(e*Math.PI)*.7,p.a.z+((T.Z0+T.Z1)/2-p.a.z)*e);p.m.rotation.y=lerpA(p.ry,0,e);}
+    else{p.to=null;p.m.position.set(p.h[0],p.h[1]+Math.abs(Math.sin(time*2+i))*.05,p.h[2]);p.m.rotation.y=p.h[3];}});
+  const z=w[8]/100,v=(z-G.sz);G.sz+=v*Math.min(1,dt*10);G.sl.position.z=G.sz;G.sl.position.y=w[9]>1&&w[0]===2?Math.abs(Math.sin(time*17))*.025:0;if(w[0]===2&&w[9]>1&&((time*5)|0)!==G.pf){G.pf=(time*5)|0;netPuff((Math.random()-.5)*3,.15,G.sz+1.7,2);if(G.pf%3===0)sndAt('scrape',0,.4,G.sz,.10,22,.8);}
+  const done=w[0]===3;G.lamp.material.color.setHex(done?0x5cf59b:0x5b2a22);const fy=1.2+(done?1:0)*3.1;G.cloth.position.y+=(fy-G.cloth.position.y)*Math.min(1,dt*1.6);G.cloth.rotation.y=Math.sin(time*2.3)*.16;G.ring.material.opacity=done?0:.45+.35*Math.sin(time*4);NETV.pitW.material.color.setRGB(.07,.24+.02*Math.sin(time*1.3),.4);
+  // pushing, carrying and cheering can be seen on everybody
+  for(const a of[NETV.me,...NETV.A.values()]){if(!a)continue;const p=a.g.position;a.push=w[0]===2&&Math.abs(p.x)<T.SX+.5&&p.z>G.sz+1.1&&p.z<G.sz+2.45;}
+  // the arrow shows the nearest part that is still open for you
+  let A=null;const me=C.st;if(!NETV.auto&&C.id){if(w[0]===0){if(w[1])A=[...T.LV,2.6];else{const f=T.PL.map((q,i)=>[q,i]).filter(q=>!(w[3]>>q[1]&1));if(f.length)A=[...f.sort((a,b)=>Math.hypot(a[0][0]-me.x,a[0][1]-me.z)-Math.hypot(b[0][0]-me.x,b[0][1]-me.z))[0][0],2.2];}if(w[3]&&T.PL.some((q,i)=>w[3]>>i&1&&Math.hypot(q[0]-me.x,q[1]-me.z)<1.3))A=null;}
+    else if(w[0]===1){if([4,5,6,7].some(i=>w[i]===C.id))A=[0,T.Z1-.3,2.2];else{const f=T.PK.filter((q,i)=>w[4+i]===0).sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.z)-Math.hypot(b[0]-me.x,b[1]-me.z));if(f[0])A=[...f[0],2.0];}}
+    else if(w[0]===2&&!(NETV.me&&NETV.me.push))A=[1.2,G.sz+1.8,3.0];}
+  G.arr.visible=!!A;if(A){G.arr.position.set(A[0],A[2]+.35+Math.sin(time*5)*.18,A[1]);G.arr.rotation.y+=dt*2.2;}}
+// carrying and pushing, on top of the normal walk
+function teamPose(a){if(a.pk){a.armL.rotation.set(-3.0,0,-.16);a.armR.rotation.set(-3.0,0,.16);}else if(a.push){const q=Math.sin(a.w)*.06;a.armL.rotation.set(-1.45+q,0,.05);a.armR.rotation.set(-1.45-q,0,-.05);a.b.rotation.x=.26;return;}else if(NETV.C&&NETV.C.W&&NETV.C.W[0]===3&&a.amp<.3){const h=Math.sin(time*(8+(a.id||1)%3)+(a.id||0)*2);a.armL.rotation.set(0,0,-2.3-h*.4);a.armR.rotation.set(0,0,2.3+h*.4);a.b.position.y=Math.abs(h)*.22;}a.b.rotation.x=0;}
+// ---------- watching: the camera goes where the next part of the job is ----------
+function teamCam(dt){const G=NETV.T,C=NETV.C,w=C&&C.W;if(!G||!w)return false;const T=NETS.TEAM,t=G.ph+=dt,p=TV3(0,0,0),l=TV3(0,0,0);
+  if(w[0]===0){if(!w[1]||w[2]<=0&&t<6){p.set(Math.sin(t*.12)*3,9.5,29.5);l.set(0,.6,13.5);}else{p.set(1.5+Math.sin(t*.2),6.2,17.5);l.set(T.LV[0]*.6,1,T.LV[1]);}}
+  else if(w[0]===1){p.set(Math.sin(t*.16)*5,11.5,13.5);l.set(0,0,1.2);}
+  else if(w[0]===2){const a=1.95+Math.sin(t*.17)*.3;p.set(Math.sin(a)*8.8,4.4,G.sz+1+Math.cos(a)*8.8);l.set(0,.9,G.sz+.4);}
+  else{const a=.35+t*.22;p.set(Math.sin(a)*9.5,4.4,T.FLAG[1]+2.5+Math.cos(a)*9.5);l.set(0,2.0,T.FLAG[1]+1.6);}
+  const k=Math.min(1,dt*(G.cut?1000:1.7));G.cut=false;G.cam.p.lerp(p,k);G.cam.l.lerp(l,k);const c=NETV.cam;c.position.copy(G.cam.p);c.lookAt(G.cam.l);c.updateMatrixWorld();return true;}
+function teamJoinIn(){if(!NETV.auto)return;NETV.auto=false;const C=NETV.C;NETV.link.send({t:'auto',on:0});C.seq=Math.max(C.seq,C.acked||0)+40;C.pend=[];C.pr={...C.st};NETV.want.auto=0;NETV.yaw=Math.PI;netLine('','Now you are part of the team!');}
+// ---------- the way in: TEAM UP in the main menu ----------
+$('mNew').insertAdjacentHTML('afterend','<button type="button" data-m="team"><i aria-hidden="true">&gt;</i>'+uiIcon('team')+'<b>TEAM UP</b></button>');
+{const mc=menuChoose;menuChoose=function(k){if(k!=='team')return mc(k);if(MENU.diving)return;audioOn();clickSnd();teamPanel();};}
+function teamPanel(msg){const on=!!ONLINE.supa;panel('Team up',`<div class="tmP"><p>Four friends, one heavy sledge. Nobody can do it alone.</p><div class="row"><button type="button" class="big" data-tm="play">Play with helpers</button><button type="button" class="big" data-tm="watch">Watch them first</button></div>`
+  +(on?`<h4>With friends</h4><div class="row"><button type="button" class="big" data-tm="make">Make a room</button></div><div class="row"><input id="tmCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code"><button type="button" class="big" data-tm="code">Join</button></div><p class="sub">Give the code only to friends you know.</p>`:'')+`<p class="sub bad" id="tmMsg">${esc(msg||'')}</p></div>`);}
+$('mPanel').addEventListener('click',e=>{const b=e.target.closest('button[data-tm]');if(!b)return;e.stopPropagation();clickSnd();const k=b.dataset.tm;if(k==='code'){const c=($('tmCode').value||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(c)){$('tmMsg').textContent='A room code has 6 letters or numbers.';return;}closePanel();onlineOpen('code',{map:'team',code:c});}
+  else{closePanel();onlineOpen(k==='make'?'make':'practice',{map:'team',auto:k==='watch'?1:0});}});
+$('mPanel').addEventListener('keydown',e=>{if(e.target.id==='tmCode'){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('mPanel').querySelector('[data-tm=code]').click();}}});
+// ====================================================================
+// PLAYING TOGETHER, part 4: friends over the internet, with Supabase. There is no game server to look after:
+//   Supabase keeps the room and its code (supabase/migrations) and carries the messages (Realtime, private channels).
+//   The device of the player who made the room runs the rules: the same Lobby and Room as in p82_netshared. The others send what they press.
+//     room:<id>          the host speaks, everybody in the room listens
+//     up:<id>:<player>   one player speaks, only the host listens
+// Messages are collected and sent five times a second, and nothing is sent while nobody moves, because the free plan allows
+// 100 messages a second and two million a month. Players are guests with a random number: no e-mail, no name, no password.
+// ====================================================================
+const SUPA={sb:null,me:null,FL:200,sent:0};
+function supaLib(){return window.supabase&&window.supabase.createClient?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='lib/supabase.js?v=2.121.0';s.onload=()=>r();s.onerror=()=>j(new Error('lib'));document.head.appendChild(s);});}
+async function supaGuest(){await supaLib();if(!SUPA.sb)SUPA.sb=window.supabase.createClient(ONLINE.supa.url,ONLINE.supa.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'ev_guest',detectSessionInUrl:false},realtime:{params:{eventsPerSecond:30}}});
+  const sb=SUPA.sb;let {data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session;}SUPA.me=session.user.id;await sb.realtime.setAuth(session.access_token);return sb;}
+const SUPAWHY=e=>{const m=String(e&&(e.code||e.message)||e);return /anonymous/i.test(m)?'Playing with friends is not switched on yet.':/PGRST202|42883|schema cache|42P01/i.test(m)?'The rooms are not set up yet.':/rate|429/i.test(m)?'Too many tries. Wait a little and try again.':'Could not reach the server. Check the internet and try again.';};
+function supaLink(C){let dead=false,sb=null,room=null,down=null,stop=()=>{};const T=[],now=()=>performance.now(),want=NETV.want,every=(f,ms)=>T.push(setInterval(f,ms));
+  const chan=(topic,on)=>{const c=sb.channel(topic,{config:{private:true,broadcast:{self:false,ack:false}}});for(const k in on)c.on('broadcast',{event:k},m=>{if(!dead)on[k](m.payload);});return c;};
+  const ready=c=>new Promise((r,j)=>{const t=setTimeout(()=>j(new Error('timeout')),12000);c.subscribe((s,e)=>{if(s==='SUBSCRIBED'){clearTimeout(t);r();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(t);j(e||new Error(s));}});});
+  const say=(c,ev,payload)=>{SUPA.sent++;c.send({type:'broadcast',event:ev,payload});};
+  const L={send(m){(L.q||(L.q=[])).push(m);},close(){if(dead)return;stop();dead=true;T.forEach(clearInterval);if(sb){if(room)sb.rpc('leave_room',{p_room:room.id}).then(()=>{},()=>{});sb.removeAllChannels();}},done(){}};
+  const hello={v:NETS.V,map:want.map,name:netName(),look:NETS.cleanLook(CFG),auto:want.auto};
+  // ---- the host: runs the room for everybody
+  async function host(){const r=await sb.rpc('create_room',{p_map:want.map});if(r.error)throw r.error;room=r.data;const lob=new NETS.Lobby({look:helperLook,sn:SUPA.FL,log:()=>{}}),R=lob.open(want.map,true);lob.R.delete(R.id);R.id=R.code=room.code;lob.R.set(R.id,R);
+    const Q=[],G=new Map(),mine={room:null,p:null,close(){},send:m=>{const s=JSON.stringify(m);setTimeout(()=>dead||C.msg(JSON.parse(s)),0);}};let fl=0;
+    const flush=()=>{if(!Q.length||dead)return;fl=now();const m=Q.splice(0);say(down,'d',{m});},push=(k,m)=>{Q.push([k,m]);if(m.t!=='s')setTimeout(flush,0);};
+    const add=id=>{if(G.has(id)||id===SUPA.me||G.size>=8)return;const k=id.slice(0,8),g={id,k,at:now(),c:{room:null,p:null,close(){},send:m=>push(k,m)},ch:null};G.set(id,g);g.ch=chan('up:'+room.id+':'+id,{u:p=>{g.at=now();if(Array.isArray(p&&p.m))for(const m of p.m.slice(0,20)){if(m&&(m.t==='make'||m.t==='quick'))continue;try{lob.on(g.c,m,now());}catch(e){}}}});ready(g.ch).then(()=>push(k,{t:'up'}),()=>{G.delete(id);});};
+    down=chan('room:'+room.id,{member:p=>p&&typeof p.id==='string'&&add(p.id)});await ready(down);if(dead)return;
+    lob.enter(mine,R,{...hello,code:R.id},now());
+    L.send=m=>lob.on(mine,m,now());(L.q||[]).forEach(L.send);
+    let next=now();every(()=>{const t=now();if(t-next>400)next=t-33;while(next<=t){lob.tick(next);next+=1000*NETS.DT;}if(Q.length&&t-fl>40)flush();},16);
+    every(()=>{for(const [id,g] of G)if(now()-g.at>12000){lob.leave(g.c,now(),true);sb.removeChannel(g.ch);G.delete(id);}},3000);
+    every(()=>sb.rpc('keep_room',{p_room:room.id}).then(()=>{},()=>{}),60000);
+    every(()=>sb.from('room_members').select('user_id').eq('room',room.id).then(r=>(r.data||[]).forEach(q=>add(q.user_id)),()=>{}),15000);   // in case the news of a new player got lost
+    L.done=(ms,n)=>sb.rpc('team_done',{p_room:room.id,p_ms:ms,p_players:n}).then(()=>{},()=>{});stop=()=>{say(down,'d',{m:[['*',{t:'end'}]]});};}
+  // ---- a guest: sends what is pressed, and shows what the host says
+  async function guest(){const r=await sb.rpc('join_room',{p_code:want.code});if(r.error)throw r.error;if(r.data.no){netEnd(NETWHY[r.data.no]||'That did not work.');return;}room=r.data;const k=SUPA.me.slice(0,8);let last=now(),up=null,q=[],qt=0,seen=false;
+    down=chan('room:'+room.id,{d:p=>{last=now();for(const [to,m] of p&&p.m||[]){if(to==='*'&&m.t==='end'){netEnd('Your friend has closed the room.');return;}if(to!==k)continue;if(m.t==='up'){enter();continue;}if(m.t==='hi')seen=true;C.msg(m);}}});
+    up=chan('up:'+room.id+':'+SUPA.me,{});const flush=()=>{if(!q.length||dead)return;qt=now();say(up,'u',{m:q.splice(0)});};let tries=0;
+    const enter=()=>{if(seen||dead)return;q.push({t:'code',...hello,c:room.code});flush();};
+    await ready(down);await ready(up);if(dead)return;
+    L.send=m=>{if(m.t==='i'){const i=q.find(o=>o.t==='i');if(i)i.l=i.l.concat(m.l).slice(-12);else q.push(m);}else{q.push(m);if(seen||m.t!=='ping')setTimeout(flush,0);}};
+    every(()=>{if(now()-qt>=SUPA.FL)flush();},25);every(()=>{if(!seen){if(++tries>7)netEnd('The room does not answer. Ask your friend to make a new one.');else enter();}else if(now()-last>12000)netEnd('The connection to your friend was lost.');},2000);enter();}
+  (async()=>{try{sb=await supaGuest();if(dead)return;await(want.mode==='make'?host():guest());}catch(e){if(!dead)netEnd(SUPAWHY(e));}})();
+  return L;}
 // ====================================================================
 // SMALL THINGS THAT MAKE IT BELIEVABLE: shade under everybody's feet, ice that sprays from skates and sleds, breath in the cold,
 // a view that opens up when you go fast, and an echo in the ice cave. The snow and the paths themselves stay as they always were.
@@ -6643,13 +7079,13 @@ function frame(now){
   pBlink-=dt;if(pBlink<-0.12)pBlink=2+Math.random()*3;pHappy-=dt;
   pMoodT-=dt;const pm=pMoodT>0?pMood:null;
   const surprised=(wakeT<1&&wakeT>0.2)||(stage==='play'&&cubs.some(c=>c.seq&&c.seq!=='curious'))||pm==='surprised'||face==='shocked'||face==='awe';
-  const sadF=pm==='sad'||(dOpen&&elderSad&&!pm)||face==='frightened',detF=pm==='determined'||face==='annoyed'||face==='squint';
-  let ey=pHappy>0?0.3:pBlink<0?0.12:surprised?1.35:1;if(face==='shocked')ey=1.3;if(face==='frightened')ey=pBlink<0?0.12:1.3;if(face==='annoyed')ey=pBlink<0?0.12:0.45;if(face==='squint')ey=0.1;if(face==='awe')ey=1.45;
+  const sadF=pm==='sad'||(dOpen&&elderSad&&!pm)||face==='frightened',detF=pm==='determined'||face==='annoyed'||face==='squint'||face==='strain';
+  let ey=pHappy>0?0.3:pBlink<0?0.12:surprised?1.35:1;if(face==='shocked')ey=1.3;if(face==='frightened')ey=pBlink<0?0.12:1.3;if(face==='annoyed')ey=pBlink<0?0.12:0.45;if(face==='squint')ey=0.1;if(face==='awe')ey=1.45;if(face==='strain')ey=pBlink<0?0.1:0.42;if(face==='relief')ey=0.14;
   P.eyes.forEach(e=>{e.scale.y=ey;e.scale.x=(surprised||face==='frightened')&&pHappy<=0?1.25:1;e.position.y=pHappy>0?0.04:face==='annoyed'?-0.01:0.02;e.rotation.z=0;});
   const openM=surprised&&pHappy<=0;P.mouth.visible=!openM;P.mouthO.visible=openM;P.mouthO.scale.y=face==='shocked'?0.2:face==='awe'?0.12:0.15;
-  P.mouth.scale.set(pHappy>0?1.5:face==='annoyed'?0.8:face==='squint'?1.4:1,pHappy>0?2.2:face==='annoyed'?0.4:sadF?-1:1,1);P.mouth.rotation.z=face==='frightened'?Math.sin(time*18)*0.12:0;
-  P.brows.forEach((b,i)=>{const sg=i?-1:1;b.position.y=face==='shocked'||face==='awe'?0.25:surprised?0.23:face==='annoyed'||face==='squint'?0.14:face==='frightened'?0.21:pHappy>0?0.2:0.17;b.rotation.z=sadF?sg*0.4:detF?-sg*0.35:0;});
-  P.sweat.forEach((d,i)=>{d.visible=face==='frightened'&&P.head.visible;if(d.visible){const t=((time*0.9+i*0.5)%1);d.position.y=d.userData.y0-t*0.55;}});
+  P.mouth.scale.set(pHappy>0?1.5:face==='annoyed'?0.8:face==='squint'||face==='strain'?1.45:face==='relief'?1.3:1,face==='strain'?1.7:face==='relief'?2:pHappy>0?2.2:face==='annoyed'?0.4:sadF?-1:1,1);P.mouth.rotation.z=face==='frightened'?Math.sin(time*18)*0.12:face==='strain'?Math.sin(time*31)*0.05:0;
+  P.brows.forEach((b,i)=>{const sg=i?-1:1;b.position.y=face==='shocked'||face==='awe'?0.25:surprised?0.23:face==='annoyed'||face==='squint'||face==='strain'?0.14:face==='frightened'?0.21:pHappy>0?0.2:0.17;b.rotation.z=sadF?sg*0.4:detF?-sg*0.35:0;});
+  P.sweat.forEach((d,i)=>{d.visible=(face==='frightened'||face==='strain'||face==='relief')&&P.head.visible;if(d.visible){const t=((time*0.9+i*0.5)%1);d.position.y=d.userData.y0-t*0.55;}});
   if(face==='frightened'){P.armL.rotation.set(-1.1,0,0.5);P.armR.rotation.set(-1.1,0,-0.5);pb.position.x=Math.sin(time*45)*0.015;}
   if(face==='awe'&&!walking){P.armL.rotation.set(-0.25,0,-0.5);P.armR.rotation.set(-0.25,0,0.5);}
   if(coverEyes>0){const c=coverEyes;P.armL.rotation.set(-2.75*c,0,0.62*c);P.armR.rotation.set(-2.75*c,0,-0.62*c);P.head.rotation.x=0.18*c;pb.rotation.x=0.08*c;}
@@ -6771,7 +7207,7 @@ function frame(now){
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;
   atm+=(atT-atm)*Math.min(1,dt*(chapter==='dock'?6:1.2));
   scene.fog.near=70-64*atm;scene.fog.far=520-470*atm;scene.fog.color.copy(FOGC).lerp(WHITEC,Math.min(1,atm*1.2));scene.background.copy(scene.fog.color);
-  sky.material.uniforms.bot.value.copy(skyBot).lerp(WHITEC,atm);sun.intensity=0.78-0.42*atm;nightTick(dt);weatherTick(dt);   // (p76_weather)
+  sky.material.uniforms.bot.value.copy(skyBot).lerp(WHITEC,atm);sun.intensity=0.78-0.42*atm;nightTick(dt);weatherTick(dt);starTick(dt);   // (p76_weather)
   updateDisco(dt);
   // ----- effects -----
   for(const f of FP)if(f.life>0){f.life-=dt/11;f.m.material.opacity=Math.max(0,f.life)*0.65;f.m.visible=f.life>0;}

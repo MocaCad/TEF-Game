@@ -1,0 +1,7 @@
+{
+  "name": "earth-voyagers-database-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node rules.mjs" },
+  "dependencies": { "@electric-sql/pglite": "0.6.4" }
+}

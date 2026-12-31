@@ -17,6 +17,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
   To add a region, add an entry to `REGIONS` at the top of the regions code in `game.js` (title, place, blurb, theme) and set `ready: true` with a `play` function once it can be played.
 
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
+- **Team up** opens *The heavy sledge*, a job for four that nobody can do alone. See [Team up](#team-up).
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
 - **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
@@ -62,6 +63,18 @@ In the captain's cabin, tap the captain to make him laugh.
 
 A gold **!** over someone means a new quest, and a gold **?** means you have what they asked for. The yellow badge on the map is where to go next.
 
+## Team up
+
+Four friends bring a heavy sledge with a warm-air generator over the ice to the TEF flag.
+
+1. **The gate** only stays open while two of you stand on the two plates. A third one runs through and pulls the lever.
+2. **The bridge** needs four planks. Everybody carries one.
+3. **The sledge** does not move for one alone. The more of you push, the faster it goes.
+
+Play it with three helpers, who choose their own part, say what they are doing and leave the open one to you (a yellow arrow shows it). Or press **Watch them first** and see how a team solves it. At the end you see what everybody did.
+
+Playing it with friends over the internet is prepared and gets switched on later: [supabase/README.md](supabase/README.md).
+
 ## Weather and the southern lights
 
 The weather changes by itself: clear skies, clouds, snowfall, mist, rain and blizzards. In a blizzard the colony crowds together and you should look for shelter. In the rain the chicks press up against their mothers, because their down isn't waterproof. On clear nights the southern lights ripple over the bay and shine back from the water.
@@ -74,7 +87,7 @@ On **Low** graphics the game draws less detail far away, so it stays smooth on a
 
 ## Day and night
 
-A day lasts 10 real minutes, then night falls for 10 more, with a sunset and a sunrise in between. At night the lantern posts glow and stars come out. Buy a headlamp at the market to light your way.
+A day lasts 10 real minutes, then night falls for 10 more, with a sunset and a sunrise in between. At night the lantern posts glow and the real southern stars come out: about 100 bright stars at their true places, ten constellations, the Milky Way and the two Magellanic Clouds, as you see them from 64 degrees south. They turn slowly around the south pole of the sky. Keep your view on a constellation and its lines and name light up, with one thing to know about it. Buy a headlamp at the market to light your way.
 
 At dusk the colony goes to bed. The townsfolk walk home and sleep in a little huddle beside their house, the crèche chicks pile up together with their mothers round them, and everyone else nods off where they stand, heads bowed. You get sleepy too: go into any cabin or igloo, walk up to the bed and press **Sleep** to rest till morning.
 

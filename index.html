@@ -421,7 +421,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 46 &middot; The Original Cut</div>
+  <div id="mVer">Version 47 &middot; Together Under the Stars</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -746,6 +746,12 @@ body:has(#qBan.on) :is(#board,#tip,#boardTab){opacity:0!important}
 #netF{display:flex;gap:8px;margin-top:10px}#netI,#devCode{flex:1;min-width:0;min-height:44px;padding:6px 12px;border:2px solid var(--te);border-radius:9px;background:#0d1330;color:#fff;font:inherit;font-size:16px}#devCode{flex:none;width:130px;text-transform:uppercase}.nPan .sub{margin:6px 0 0;color:#cfd6ff;font-size:13px}.nPan .sub.bad{color:#ffab98}.nPan .prow{display:flex;gap:8px;align-items:center;padding:4px 0}.nPan .prow span{flex:1;min-width:0}
 #netMsg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:14px 20px;text-align:center;background:#1b2054;border:3px solid var(--te);border-radius:14px;font-size:18px}#netMsg[hidden]{display:none}#netMsg p{margin:0 0 10px}#netDbg{position:absolute;left:12px;bottom:12px;margin:0;padding:8px 10px;border-radius:8px;background:rgba(6,10,30,.72);color:#bfe9ff;font:600 12px/1.45 ui-monospace,monospace;pointer-events:none}#netDbg[hidden]{display:none}
 @media (max-width:560px){#netTop{flex-wrap:nowrap;gap:6px}#netTop b,#netTop span{padding:7px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#netTop b{min-width:0}#netTop span{flex:none}#netTop .chip{flex:none;min-height:38px;padding:4px 9px;font-size:13px}#netDbg{bottom:118px;font-size:11px}}
+#tmH{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;max-width:calc(100vw - 24px)}#tmH[hidden],#tmW[hidden],#tmE[hidden]{display:none}#tmT{padding:6px 14px;border-radius:9px;background:#1b2054;border:2px solid #f2c14e;font-size:17px}
+#tmR{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#tmR span{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:8px;background:rgba(13,18,53,.78);font-size:14px}#tmR b{color:#cfd6ff}#tmR i{width:12px;height:12px;border-radius:3px;background:#6b2a22;box-shadow:0 0 0 2px rgba(255,255,255,.35)}#tmR .on i{background:#5cf59b}#tmR .on b{color:#9ff0c0}#tmR .bar{width:170px;padding:0;height:26px;overflow:hidden}#tmR .bar em{display:block;height:100%;background:#15b3b5}#tmR .warn{background:#7a2b1d}
+#tmW{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:none}#tmW p{margin:0;padding:9px 16px;border-radius:9px;background:rgba(13,18,53,.8);font-size:16px}
+#tmE{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow-y:auto;padding:16px 20px;text-align:center;background:#1b2054;border:3px solid #f2c14e;border-radius:14px;z-index:3}#tmE h3{margin:0 0 4px;font-size:24px;color:#ffe27a}#tmE p{margin:4px 0;font-size:16px}#tmL{margin:10px 0;text-align:left}#tmL b{color:#9ff0c0}#tmE .sub{color:#cfd6ff;font-size:15px}#tmE .row{justify-content:center;margin-top:10px}
+body.job #netLog{top:auto;bottom:22px;width:min(300px,34vw)}body.job #netX,body.watch #netBtns{display:none}.tmP h4{margin:14px 0 6px}.tmP .row{flex-wrap:wrap;gap:8px;margin:8px 0}#tmCode{width:170px;min-height:48px;padding:6px 12px;border:2px solid var(--te);border-radius:9px;background:#0d1330;color:#fff;font:inherit;font-size:18px;text-transform:uppercase}.tmP .bad{color:#ffab98}
+@media (max-width:760px){#tmH{top:56px}#tmT{font-size:14px}#tmR span{font-size:12px;padding:3px 7px}body.job #netLog{bottom:118px}}
 @media (max-height:460px){.nPan{max-height:calc(100vh - 24px);bottom:12px}#netPh{max-height:120px;overflow-y:auto}#netDbg{display:none}}
 body[data-stage=play] #fsBtn:not([hidden]),body[data-stage=menu] #fsBtn:not([hidden]){display:grid}#fsBtn .uic{width:24px;height:24px}
 body[data-stage=play] #fsBtn{border:4px solid var(--wdE);border-top:0;border-radius:0 0 6px 6px;background:repeating-linear-gradient(180deg,var(--wd1) 0 21px,var(--wd3) 21px 23px,var(--wd2) 23px 44px);box-shadow:0 4px 0 rgba(30,18,6,.5)}
@@ -775,7 +781,7 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=46"></script>
+<script src="game.js?v=47"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
