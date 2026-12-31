@@ -19,7 +19,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Team up** opens *The heavy sledge*, a job for four that nobody can do alone. See [Team up](#team-up).
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, talking sounds, music, voices, the film look (light, colour and grain) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -245,6 +245,36 @@ Put a square picture named `captain.png` next to `index.html` (on GitHub: Add fi
 
 The dialogue can be voiced, including the player's own answers when they play as the girl voyager. Put recordings in the `voice` folder, named after each line, and the game plays them when that line shows. `voice/README.md` lists every line, who says it and the file name to use. Add the voice cast's names to `credits.json` and they appear in Credits.
 
+## The film look
+
+The whole game is drawn through one camera lens: light beams, haze that separates near from far, soft shade in the corners, glow and gentle colour. Every place and hour has its own look, in the block in `game.js` called THE LENS (`LENS`). By day the snow, the paths and the trail stay bright white and the ice stays blue. Sunset is warm, a blizzard is grey and thick, the night is blue.
+
+Story scenes also get their own lights and sounds, in the block called THE FILM LOOK:
+
+- `FLOOK` holds the lights: sunset, golden hour, cold, storm, dusk, noir. Each sets the sun, sky, fog, exposure and warmth.
+- `FPLAN` says which light each scene has, from which step, and how slowly it changes.
+- `FCUES` says which sound plays when (`audio/film/`), and where the music holds its breath (`hush`).
+
+Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. Low graphics keeps the colours and the haze but leaves out the beams and the glow, and a slow device drops them by itself.
+
+## Words with voices
+
+Whatever somebody says is typed out letter by letter, with a small voice for each letter. Everybody has their own: the Captain is low and round, the Great Emperor is deep and slow, Fin is quick and nasal, Nora is high and soft. Signs, logbooks and the storyteller sound like a typewriter. The voices are made from plain waves in `game.js` (`TALKV`), so there are no sound files.
+
+- Tap the box, or press Enter or E, to see the whole line at once.
+- When a recording from the `voice/` folder plays, the letters stay quiet.
+- Options > Talking sounds switches them off. Sound effects sets how loud they are.
+
+## Film clips
+
+A finished clip from the cutscene pack can play in place of its live shot. The title, captions, music, black bars and Skip button stay the game's own.
+
+1. Save the clip as `clips/clip_13.mp4`. If the voyager is in it, save two: `clips/clip_13_boy.mp4` and `clips/clip_13_girl.mp4`. Use 1080p MP4 (H.264), a few MB at most.
+2. Add it to `CLIPS` in `game.js`, with `kid: true` if there is a boy and a girl version.
+3. Put `clip:'13'` on its step in the cutscene.
+
+Clips load when their cutscene starts. The live shot plays instead when a clip is missing, is not loaded in time or gets stuck, when the browser is set to save data, and when the player wears anything other than the standard boy or girl clothes, because the clip would show the wrong outfit.
+
 ## Files
 
 | File | What it is |
@@ -256,8 +286,10 @@ The dialogue can be voiced, including the player's own answers when they play as
 | `credits.json` | The names (and logos) shown in Credits on the main menu |
 | `img/` | The Earth Foundation logos and the TEF globe (`globe-*.png`, in turquoise, cream, white and dark) used on the cape, chest prints, station, menus and screens |
 | `voice/` | Voice recordings for the dialogue (see `voice/README.md`). Teffy's lines are already in there |
+| `clips/` | Finished film clips that play in place of a live shot (see Film clips below) |
 | `server/`, `render.yaml` | The multiplayer server and how to put it online |
 | `online.json` | The address of the multiplayer server. Empty means there is none yet |
+| `audio/film/` | Short film sounds for the story scenes: booms, risers, wind, heartbeats |
 | `audio/` | Recorded music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits
