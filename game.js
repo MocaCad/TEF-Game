@@ -2407,7 +2407,7 @@ function filmShow(){const F=FILM;if(!F.vis)return;const c=renderer.domElement,e=
 // ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
 // The live scene keeps running underneath, so titles, captions, music and Skip work as always, and if a clip is missing, late or stuck
 // the player simply sees the live version. Clips show the voyager in the standard clothes: anyone dressed differently keeps the live scene.
-const CLIPS={'12':{kid:true},'13':{kid:true},'16':{}};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
+const CLIPS={'18':{kid:true},'12':{kid:true},'13':{kid:true},'16':{}};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
 const KIDS={girl:{hair:'long',hat:'muffs',jacket:'sweater',jacketC:5,badge:'heart',cape:'none',boots:'fur'},boy:{hair:'short',hat:'chullo',jacket:'parka',jacketC:0,badge:'tree',cape:'tef',boots:'snow'}};
 for(const k in KIDS)Object.assign(KIDS[k],{skin:2,hairC:0,hatC:4,bootsC:0});
 const CLIP={v:$('clip'),url:{},st:null,on:false,end:false,hold:false,at:0,seen:0,n:0};
