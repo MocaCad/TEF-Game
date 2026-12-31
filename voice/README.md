@@ -22,17 +22,17 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 156 |
+| The voyager (girl) | 160 |
 | The Captain | 7 |
-| The Great Emperor | 2 |
-| The Elder | 10 |
+| The Great Emperor | 8 |
+| The Elder | 13 |
 | Fin | 5 |
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| Teffy, the AI in the TEF Station | 27, already recorded |
+| Teffy, the AI in the TEF Station | 36, already recorded |
 | The last keeper (a note) | 1, already recorded |
-| TEF Headquarters (on the station radio) | 3, already recorded |
+| TEF Headquarters (on the station radio) | 10, already recorded |
 | Penguin mother | 4 |
 | Penguin father | 3 |
 | The shadow (a dark polar bear) | 1 |
@@ -297,6 +297,42 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `tef1.mp3` | Logbook narrator (optional) | [calm] [welcoming] A logbook hangs on the board. 'Earth Voyager crew, Antarctic stop. The Earth Foundation backs young people who want to fix things, so here we are: counting penguins and cleaning the shore.' |
 | `tef2.mp3` | Logbook narrator (optional) | [hopeful] [inviting] 'Next stops: the Arctic, coral reefs, rainforests, rivers, big cities, and anywhere people and animals need a hand. Whoever reads this: welcome to the crew!' |
 | `tef_who.mp3` | Logbook narrator (optional) | [curious] [amused] A scribbled note: 'Did you know? Scientists find emperor colonies from space, by spotting the brown penguin droppings on the white snow in satellite photos!' |
+
+## The Keeper's Watch (the last part of Antarctica)
+
+Here all the lines of the last part are in the order of the story, so you can hear what comes before yours.
+
+| File name | Character | Line |
+|---|---|---|
+| `w_hurry.mp3` | Teffy (recorded) | [panicked] [urgent] Voyager! Hurry, come to the station! |
+| `w_hq_1.mp3` | TEF Headquarters (recorded) | [warm] [glad] Hello again, Voyager! Hope you are doing well. |
+| `w_hq_2.mp3` | TEF Headquarters (recorded) | [brisk] [excited] To cut short, we found other voyagers in this same area. They are nearby. |
+| `w_hq_3.mp3` | TEF Headquarters (recorded) | [caring] [serious] You will all need to meet up at a spot, so that you all remain safe. |
+| `w_hq_4.mp3` | TEF Headquarters (recorded) | [firm] [grand] Go towards the cliff area that had the boulder in its path, and move to the main area, also known as the Beginning of Everything! |
+| `w_hq_5.mp3` | TEF Headquarters (recorded) | [hopeful] [warm] You all will meet up there, as you all have different paths, but the same destination. |
+| `w_hq_6.mp3` | TEF Headquarters (recorded) | [remembering] [helpful] Oh, also, scavenge the land for a digital watch that the last researcher left behind. You might find it useful, for both you and Teffy. |
+| `w_t_1.mp3` | Teffy (recorded) | [surprised] [thrilled] I remember! I can use that watch, and transfer myself onto it! |
+| `w_t_2.mp3` | Teffy (recorded) | [eager] [puzzled] Wait, I will help you find the watch. *loading* *calculating* Ah, found it! It's... with the... Emperor? |
+| `w_hq_7.mp3` | TEF Headquarters (recorded) | [cheerful] [firm] Go do your mission now, Voyager! Till then, Famoosh! |
+| `w_t_3.mp3` | Teffy (recorded) | [determined] [curious] Go meet with the Emperor, and find out the reason he has the watch. |
+| `girl_w_t_3_1.mp3` | The voyager | [determined] [happy] On my way! |
+| `w_e_1.mp3` | The Great Emperor | [threatening] [cold] Yes? |
+| `girl_w_e_1_1.mp3` | The voyager | [nervous] [brave] Emperor, I wish to speak to you. |
+| `w_e_2.mp3` | The Elder | [curious] [friendly] What's going on, Voyager? Everything good? |
+| `girl_w_e_2_1.mp3` | The voyager | [sad] [honest] I am leaving the colony soon, and I wish to take something from the Emperor. |
+| `w_e_3.mp3` | The Great Emperor | [disappointed] [proud] It's a shame that one of my useful robots is leaving. Well, whatever... Speak what you wish for. Since you have earned the trust of my people, I shall entertain you. |
+| `girl_w_e_3_1.mp3` | The voyager | [determined] [polite] Emperor, I wish for the watch that the researcher left behind. |
+| `w_e_4.mp3` | The Great Emperor | [thoughtful] [heavy] Hmmm... |
+| `w_e_5.mp3` | The Elder | [sad] [proud] It's a pity that you are leaving, since you helped all of the penguins here. Well, anyways, Emperor, I think you should grant his request, since he helped all of us, and even led a full feast for the colony. (For a girl the game says "her request, since she") |
+| `w_e_6.mp3` | The Great Emperor | [quiet] [remembering] The researcher was a close friend of mine. He gave me a treasure, telling me to hand it to someone when the time comes. |
+| `w_e_7.mp3` | The Great Emperor | [solemn] [generous] I grant your request, and for your noble deeds I will speak with my brother in the Valley of the Beginning, to help you with your quest. |
+| `w_e_8.mp3` | The Great Emperor | [gruff] [embarrassed] I am not giving you this because you flattered me in any way. Rather, because my people told me to. |
+| `w_e_9.mp3` | The Elder | [warm] [proud] Off you go, Voyager! Have a safe journey ahead of you. Rest for the night here, and then move on tomorrow. |
+| `w_t_4.mp3` | Teffy (recorded) | [happy] [determined] Leave the watch here, and I will transfer myself till tomorrow morning. |
+| `w_t_5.mp3` | Teffy (recorded) | [angry] [sad] If he knew that this watch could be used to transfer me, why didn't he do it? |
+| `w_t_6.mp3` | Teffy (recorded) | [teasing] [excited] Good morning, sleepy head! I have a surprise for you. Take the watch! |
+| `w_t_7.mp3` | Teffy (recorded) | [proud] [thrilled] Ta da! |
+| `w_t_8.mp3` | Teffy (recorded) | [lively] [caring] OK, let's move on quickly! Some of me will still remain here, and look over the penguins. |
 
 ## Credits for the voice cast
 
