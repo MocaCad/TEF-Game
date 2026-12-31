@@ -74,6 +74,7 @@ function box(p,w,h,d,c,x,y,z,cast=true){const m=new THREE.Mesh(BOX,c.isMaterial?
 function grp(p,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const lerpA=(a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t;};
+const mix1=(a,b,k)=>a+(b-a)*k;
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const GLYPHS={};function glyph(ch,col,bubble){const gk=ch+col+(bubble?1:0);if(GLYPHS[gk])return GLYPHS[gk];const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
   if(DOOD[ch]){const red=col==='#e4572e';doodle(x,ch,red?'#ff6a3d':'#f7ff1c',red?'#8f1f0c':'#a0a300');return GLYPHS[gk]=new THREE.CanvasTexture(cv);}
@@ -239,16 +240,23 @@ function uiIcon(k){const R=UIPIX[k];if(!R)return '';let p='';R.forEach((r,j)=>{l
 const EVU={evBake:{value:null},evNoise:{value:null},evRip:{value:null},evPano:{value:null},
   evB:{value:new THREE.Vector4(0,0,1,1)},evHt:{value:new THREE.Vector2(0,1)},evCam:{value:camera.matrixWorld},evT:{value:0},evGrd:{value:1},
   evSunD:{value:new THREE.Vector3(-0.31,0.83,0.46).normalize()},evFogS:{value:new THREE.Color(0xffb070)},evFogK:{value:0},
-  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
+  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evLk:{value:new THREE.Vector3(1,0,1)},evLs:{value:new THREE.Vector3()},evLh:{value:new THREE.Vector3(1,1,1)},evFm:{value:new THREE.Vector4(0,1,.86,0)},evVg:{value:new THREE.Vector4(.5,.5,.8,.6)},evRes:{value:new THREE.Vector3(1,1,0)},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in EVU)s.uniforms[k]=EVU[k];};   // every material shares the same live values
 
 const EV_SKYUV=`vec2 evSkyUV(vec3 r){return vec2(atan(r.z,r.x)*.15915494+.5,pow(clamp(asin(clamp(r.y,0.,1.))*.63661977,0.,1.),.6667)*.985+.004);}\n`;
-const EV_GRADE=`uniform float evGrd;
-vec3 evGrade(vec3 c){if(evGrd<.5)return c;
+const EV_GRADE=`uniform float evGrd;uniform vec4 evFm,evVg;uniform vec3 evRes,evLk,evLs,evLh;
+// story scenes only (THE FILM LOOK, further down): glacier blues, a light the eye follows, a film curve, cold shadows, warm light and grain
+vec3 evFilm(vec3 c){vec3 x=pow(c,vec3(2.2))*evFm.y;vec3 w=vec3(.213,.715,.072);float l=dot(x,w);
+  float b=clamp(x.b-max(x.r,x.g),0.,1.);x+=b*vec3(.04,.14,-.28);float s=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));x=max(l+(x-l)*evFm.z*(1.-.28*clamp(s,0.,1.)),0.);
+  vec2 q=gl_FragCoord.xy/evRes.xy-evVg.xy;q.x*=1.15;q.y*=.7;float r=length(q)/evVg.z*1.25;x*=1.-evVg.w*(1.-exp(-pow(r,2.6)));
+  x*=.92;x=pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));l=dot(x,w);
+  float d=pow(max(1.-l,0.),2.2),h=pow(max(l,0.),1.6);x+=d*vec3(-.014,.012,.030)+h*vec3(.012+.03*evFm.w,-.004,-.022-.03*evFm.w);
+  x=x*.988+.012;x+=(fract(sin(dot(floor(gl_FragCoord.xy*.7)+evRes.z*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.034*(1.1-abs(l-.4));return clamp(x,0.,1.);}
+vec3 evGrade(vec3 c){if(evGrd<.5)return c;c*=mix(1.,evLk.x,evLk.y);
   c=(c-.5)*1.24+.5;                                              // contrast
   vec3 u=max(c-.78,0.)*4.545;c=min(c,.78)+.22*u*(.96-u*(.36-u*.055));   // highlights roll off softly, so snow keeps its detail
   vec3 k=max(.05-c,0.)*20.;c=max(c,.05)-.05+.05/(1.+k+.5*k*k);          // and so do the darkest shadows
-  float l=dot(c,vec3(.213,.715,.072));return clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);}\n`;
+  float l=dot(c,vec3(.213,.715,.072));c=clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);if(evLk.y>.01){float k=1.-l;c+=evLk.y*(evLs*1.4*k*k+c*(evLh-1.)*smoothstep(.45,1.,l)*(1.-clamp((c.b-c.r)*3.5,0.,1.)));c=clamp(c,0.,1.);}return evFm.x>.001?mix(c,evFilm(c),evFm.x):c;}\n`;
 // On low graphics the fog, the baked shade, the cloud shadows and the lantern light are worked out at the corners of each block instead of
 // at every pixel. The blocks are small, so it looks almost the same, and it costs a fraction of the time on a tablet.
 THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
@@ -1666,7 +1674,7 @@ const cap3=grp(scene,0,0,0),cb3=grp(cap3,0,0,0),C3={};
   const fp=new THREE.Mesh(new THREE.PlaneGeometry(0.84,0.8),new THREE.MeshBasicMaterial({map:capFaceTex,transparent:true}));fp.position.set(0,0.2,0.395);C3.head.add(fp);
   C3.cap=grp(C3.head,0,0.62,0);box(C3.cap,0.98,0.22,0.9,NV,0,0,0);box(C3.cap,1.1,0.26,1.02,0xffffff,0,0.22,-0.04);box(C3.cap,0.72,0.06,0.34,0x141821,0,-0.08,0.56);box(C3.cap,0.2,0.18,0.04,GD,0,0.02,0.46);
   outline(cb3,0.04);cap3.scale.setScalar(1.1);}
-let capAnim='idle',capAnimT=0,capNextAnim=null,capFace='happy',capLaugh=0,capBlink=2,deckLocal=new THREE.Vector3(-14.2,3.62,2.3);
+let capAnim='idle',capAnimT=0,capNextAnim=null,capFace='happy',capLaugh=0,capBlink=2,deckLocal=new THREE.Vector3(-14.2,3.62,2.3);const DECK0=deckLocal.clone(),DOORX=-10.6;   // where he stands at the rail, and the door he goes in by
 const bubbleCv=document.createElement('canvas');bubbleCv.width=320;bubbleCv.height=120;
 const bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bubbleCv),depthTest:false,transparent:true}));bubble.scale.set(4.2,1.6,1);bubble.renderOrder=12;bubble.visible=false;scene.add(bubble);
 function sayBubble(text){const x=bubbleCv.getContext('2d');x.clearRect(0,0,320,120);x.fillStyle='rgba(16,16,16,.82)';x.fillRect(8,8,304,80);x.strokeStyle='#ffffff';x.lineWidth=4;x.strokeRect(8,8,304,80);
@@ -2324,12 +2332,107 @@ let tipT=null,tipQ='';function tip(t){if(cut){tipQ=t;return;}$('tip').classList.
 let cut=null;
 // Scenes you should see once: the storm, the valley, and saving the chicks have no Skip button the first time. After that it is back.
 const SKIPLOCK=true,cutSeen=k=>store.get('ev_seen_'+k)==='1';
-function runCut(steps,done,key,score){shotReset();const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
-function skipCut(){if(!cut||dOpen||cut.lock)return;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
+function runCut(steps,done,key,score){shotReset();clipStop();for(const s of steps)if(s.clip)clipLoad(s.clip);const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
+function skipCut(){if(!cut||dOpen||cut.lock)return;clipStop();FILM.skip=true;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
 $('skip').addEventListener('click',e=>{e.stopPropagation();skipCut();$('c').focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cut&&!dOpen)skipCut();});
-function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);if(!cut)return;const st=cut.steps[cut.i];cut.t+=dt;st.update&&st.update.call(st,cut.t,dt);
-  if((st.dur!=null&&cut.t>=st.dur)||(st.until&&st.until())){cut.i++;cut.t=0;shotReset();if(cut.i>=cut.steps.length){const d=cut.done;cut=null;d&&d();}else{const n=cut.steps[cut.i];n.start&&n.start.call(n);}}}
+function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);if(!cut)return;const st=cut.steps[cut.i];if(st.clip&&cut.t===0)clipPlay(st);cut.t=clipTime(cut.t+dt);st.update&&st.update.call(st,cut.t,dt);
+  if(CLIP.st===st&&!CLIP.hold?CLIP.end:(st.dur!=null&&cut.t>=st.dur)||(st.until&&st.until())){cut.i++;cut.t=0;shotReset();clipNext(cut.steps[cut.i]);if(cut.i>=cut.steps.length){const d=cut.done;cut=null;d&&d();}else{const n=cut.steps[cut.i];n.start&&n.start.call(n);}}}
+// ======================================================================
+// THE FILM LOOK: what makes the story scenes feel like a film, and only them. The light is set up for each shot, the picture is graded,
+// bright things glow, and big moments have big sounds. Options > Film look switches the picture off, Sound effects turns the sounds down.
+// FLOOK: the lights. si/hi/ri = sun, sky light, rim. cov = clouds, gk = glow round the sun. ex/warm/sat = exposure, warmth, colour. v = where the light pulls the eye [x, y, size, strength].
+// sun: [how far right of the lens the sun stands, how high] (degrees); without it the sun stands at dir. from: the light comes from this side of the lens
+// ======================================================================
+const FLOOK=(()=>{const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y,z).normalize(),L=o=>{for(const k of['sunC','sky','gnd','rim','fog','top','bot','glow'])o[k]=C(o[k]);if(o.dir)o.dir=V(...o.dir);return o;};
+  const gold={sunC:0xffbd8a,si:.78,dir:[.86,.30,.42],sky:0x7f9ae8,gnd:0x5f6aa8,hi:.52,rim:0xffb27a,ri:.30,fog:0xc9a0a4,fn:25,ff:420,top:0x2b4a86,bot:0xffb27c,glow:0xff8a4a,gk:1,cov:.45,ex:.62,warm:.4,sat:.96,v:[.5,.5,.8,.6]};
+  const cold={sunC:0xffe2c4,si:.8,dir:[.5,.35,-.7],sky:0x7a98cc,gnd:0x3f5482,hi:.50,rim:0xffffff,ri:.55,fog:0x86a3cc,fn:18,ff:260,top:0x1c3a70,bot:0xa9c2e4,glow:0xffffff,gk:0,cov:.55,ex:.64,warm:.1,sat:.86,v:[.5,.5,.75,.6]};
+  const storm={sunC:0x9fb4d0,si:.45,dir:[.3,.9,.3],sky:0x6d84a6,gnd:0x3b4a62,hi:0.64,rim:0xa8c4e8,ri:.5,fog:0x7f93aa,fn:0,ff:0,top:0x3a4a60,bot:0x7f92a8,glow:0x808080,gk:0,cov:1,ex:.60,warm:0,sat:.74,v:[.5,.55,.72,.7]};
+  return {sunset:L({...gold,sun:[17,7],from:-62,si:.80,hi:.46,fog:0xd89a86,ff:380,cov:.42,ex:.86,warm:.4,sat:1,v:[.5,.5,.85,.5]}),
+    farewell:L({...gold,sun:[-24,17],from:-58,si:.60,hi:.40,sky:0x9c8fd0,fog:0xe09a80,ff:380,top:0x80628a,bot:0xffa066,glow:0xff8a44,cov:.56,ex:.92,warm:.3,sat:1,v:[.5,.5,.85,.5]}),
+    gold:L({...gold}),reveal:L({...gold,dir:[-.75,.30,.45],si:.85,ex:.56,v:[.48,.55,.85,.55]}),cave:L({...gold,si:.5,hi:.18,fn:4,ff:60,fog:0xffd9b0,bot:0xffd9b0,top:0xe8b48c,ex:1.05,v:[.5,.5,.72,.6]}),
+    cold:L({...cold}),storm:L({...storm}),dusk:L({...gold,sunC:0xff7f58,si:.75,dir:[-.9,.30,.3],sky:0x5a6cc0,gnd:0x3a3f74,hi:.50,rim:0x86a0ff,ri:.4,fog:0x8d6f9c,fn:20,ff:420,top:0x172a5e,bot:0xe07d78,glow:0xff6a4a,cov:.5,ex:.80,warm:.2}),
+    noir:L({...cold,sunC:0x7f9cd8,si:.34,dir:[-.4,.5,-.8],sky:0x3a5290,gnd:0x1a2444,hi:.34,rim:0x9ab4ff,ri:.6,fog:0x2a3a5c,fn:14,ff:190,top:0x0a1430,bot:0x3a4f7c,cov:.8,ex:.95,warm:0,sat:.8,v:[.5,.5,.62,.8]}),
+    grade:{ex:.78,warm:.15,sat:.94,v:[.5,.5,.8,.55]},night:{ex:1.25,warm:.1,sat:.88,v:[.5,.5,.75,.6]}};})();
+// which light each scene has: [step, light, seconds to change (0 = on the cut)]
+const FPLAN={intro:[[0,'sunset',0]],dock:[[0,'farewell',0],[3,'storm',3.2]],arch:[[0,'cave',0],[1,'cold',0],[3,'reveal',0]],slide:[[0,'gold',0]],igloo:[[0,'grade',0]],crack:[[0,'grade',0],[10,'dusk',2.5],[17,'cold',0]],top:[[0,'cold',0]],bear:[[0,'cold',0],[1,'noir',0],[8,'cold',0]],night:[[0,'night',0]],bed:[[0,'night',0]],wave:[[0,'gold',0]]};
+// the sounds: [step, seconds into it, sound, how loud]. hush: the music holds its breath for that many seconds
+const FCUES={intro:[[0,.2,'swell',.55],[0,.5,'boom',.45]],
+  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,1.6,'boom',.65],[8,2.7,'heart',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
+  arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',1.3],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
+  slide:[[1,.2,'heart',.45],[2,.1,'whoosh',.7],[2,.2,'boom',.45]],igloo:[[2,.1,'dread',.5]],
+  night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',.85],[15,1.55,'slam',1.1],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
+  top:[[1,.1,'heart',.4]],bear:[[1,.2,'dread',.9],[1,2.6,'braam',.6]]};
+const FSND={b:{},on:[],asked:false};
+function filmLoad(){if(FSND.asked||!ac)return;FSND.asked=true;for(const k of['boom','slam','braam','riser','whoosh','heart','crackle','gust','swell','dread'])fetch(`audio/film/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b,q=>{FSND.b[k]=q;},()=>{})).catch(()=>{});}
+function filmSnd(k,v){const b=FSND.b[k];if(!b||!sndOK())return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(acOut());s.start();const o={s,g};FSND.on.push(o);s.onended=()=>{FSND.on=FSND.on.filter(q=>q!==o);};}catch(e){}}
+function filmHush(){for(const o of FSND.on)try{o.g.gain.setTargetAtTime(0,ac.currentTime,.12);o.s.stop(ac.currentTime+.8);}catch(e){}FILM.hush=0;}   // the scene was skipped
+const FILM={g:0,k:'',n:'',from:null,cur:null,t:0,d:0,key:'',step:-1,done:null,hush:0,was:false,skip:false,base:null,el:null,x:null,dir:new THREE.Vector3(0,1,0)};
+const FN=['si','hi','ri','fn','ff','gk','cov','ex','warm','sat'],FC=['sunC','sky','gnd','rim','fog','top','bot','glow'];
+function filmScene(){if(stage==='intro')return INT.ph?'intro':'';return cut&&stage==='play'&&camMode==='cut'?cut.score||'grade':'';}
+// where the sun stands for this shot, seen from the lens
+function filmAim(L,o){if(!L.sun){o.dir=L.dir.clone();o.sunAt=L.dir.clone().setY(Math.max(.02,L.dir.y*.35)).normalize();return;}
+  const v=camCut.look.clone().sub(camCut.pos),a=Math.atan2(v.x,v.z),D=Math.PI/180,at=(t,e)=>new THREE.Vector3(Math.sin(a-t*D)*Math.cos(e*D),Math.sin(e*D),Math.cos(a-t*D)*Math.cos(e*D));o.sunAt=at(L.sun[0],L.sun[1]);o.dir=at(L.from||L.sun[0],24);}
+function filmTick(dt){const F=FILM,key=filmScene(),i=stage==='intro'?0:cut?cut.i:-1,t=stage==='intro'?INT.t:cut?cut.t:0;
+  // sounds
+  if(key){if(F.key!==key||i<F.step)F.done=new Set();F.key=key;filmLoad();
+    for(const [n,c] of (FCUES[key]||[]).entries())if(c[0]===i&&t>=c[1]&&!F.done.has(n)&&!(stage==='intro'&&INT.ph!=='ext')){F.done.add(n);if(t-c[1]<.6){if(c[2]==='hush')F.hush=performance.now()+c[3]*1000;else filmSnd(c[2],c[3]);}}}
+  if(F.skip){F.skip=false;filmHush();}
+  // picture
+  const on=key&&SET.film,night=NIGHT.k>.6;let n='';
+  if(on){n='grade';let sec=0;for(const p of FPLAN[key]||[])if(i>=p[0]){n=p[1];sec=p[2];}
+    if(FLOOK[n].si!=null&&night&&n!=='noir')n='night';if(curRoom&&stage==='play'&&FLOOK[n].si!=null)n='grade';
+    const L=FLOOK[n],shot=key+i,room=stage==='intro'&&INT.ph==='in';
+    if(n!==F.n||L.sun&&shot!==F.k&&!room){const c={};for(const q of FN)c[q]=L[q];for(const q of FC)if(L[q])c[q]=L[q].clone();c.v=L.v.slice();c.lit=L.si!=null;if(c.lit)filmAim(L,c);
+      if(F.cur&&sec&&F.g>.5&&F.cur.lit&&c.lit){F.from=F.cur;F.t=0;F.d=sec;}else{F.from=null;if(F.g>.5)PANO.last=9;}F.to=c;F.n=n;if(!F.from)F.cur=c;}
+    F.k=shot;
+    if(F.from){F.t+=dt;const k=ease(Math.min(1,F.t/F.d)),A=F.from,B=F.to,c={v:A.v.map((q,j)=>q+(B.v[j]-q)*k),lit:true};for(const q of FN)c[q]=(A[q]||0)+((B[q]||0)-(A[q]||0))*k;for(const q of FC)c[q]=A[q].clone().lerp(B[q],k);c.dir=A.dir.clone().lerp(B.dir,k).normalize();c.sunAt=k<.5?A.sunAt:B.sunAt;
+      if(k>=1)F.from=null;F.mix=c;}else F.mix=F.cur=F.to;}
+  // a scene fades in from play quickly and lets go of it slowly; a story that starts on a black screen is simply there
+  F.g+=((on?1:0)-F.g)*Math.min(1,dt*(on?9:2.2));if(on&&!F.was&&stage!=='play'||key==='dock'&&on)F.g=1;if(F.g<.004)F.g=0;F.was=!!on;
+  const c=F.mix,g=F.g,U=EVU;if(!g||!c){U.evFm.value.x=0;if(!on)F.n='';filmGlow(0);if(F.base){SKYU.sunC.value.copy(F.base.sunC);SKYU.glow.value.copy(F.base.glow);if(HEMI)HEMI.groundColor.copy(F.base.gnd);rimLight.color.copy(F.base.rim);F.base=null;}return;}
+  if(!on)F.n='';
+  U.evFm.value.set(g,c.ex,c.sat,c.warm);U.evVg.value.set(...c.v);{const e=renderer.domElement;U.evRes.value.set(e.width,e.height,reduce?0:time*7.3%1);}   // (z: the grain moves)
+ filmGlow(g);
+  if(!F.base)F.base={sunC:SKYU.sunC.value.clone(),glow:SKYU.glow.value.clone(),gnd:HEMI?HEMI.groundColor.clone():null,rim:rimLight.color.clone()};const B=F.base;
+  const k=c.lit?g:0,num=(o,q,v)=>{o[q]+=(v-o[q])*k;};SKYU.sunC.value.copy(B.sunC);SKYU.glow.value.copy(B.glow);if(HEMI)HEMI.groundColor.copy(B.gnd);rimLight.color.copy(B.rim);if(!k)return;
+  const room=stage==='intro'&&INT.ph==='in';   // in the captain's cabin only the sky outside the windows changes
+  if(!room){sun.color.lerp(c.sunC,k);num(sun,'intensity',c.si);if(HEMI){HEMI.color.lerp(c.sky,k);HEMI.groundColor.lerp(c.gnd,k);num(HEMI,'intensity',c.hi);}rimLight.color.lerp(c.rim,k);num(rimLight,'intensity',c.ri);
+    F.dir.copy(SUNDIR).lerp(c.dir,k).normalize();sun.position.copy(sun.target.position).addScaledVector(F.dir,19.3);}
+  scene.fog.color.lerp(c.fog,k);if(c.ff>1&&!(chapter==='dock'&&storm>.05)){num(scene.fog,'near',c.fn);num(scene.fog,'far',c.ff);}scene.background.copy(scene.fog.color);
+  const haze=chapter==='dock'?Math.min(1,atm*1.1):0;SKYU.top.value.lerp(c.top,k*(1-haze*.6));SKYU.bot.value.lerp(c.bot,k*(1-haze*.6));SKYU.glow.value.lerp(c.glow,k);num(SKYU.glowK,'value',c.gk);num(SKYU.cover,'value',c.cov);SKYU.sunC.value.lerp(c.sunC,k);num(SKYU.sunK,'value',c.gk);SKYU.sunD.value.lerp(c.sunAt,k).normalize();
+  U.evSunD.value.lerp(c.dir,k).normalize();U.evFogS.value.lerp(c.glow,k*.8);num(U.evFogK,'value',c.gk*.55);}
+// the glow of bright things: a tiny copy of the picture, blurred and laid over it as light. Not on low graphics
+function filmGlow(g){const F=FILM,e=F.el||(F.el=$('bloom')),on=g>.02&&!LITE&&!CLIP.on&&!LENSP.use;if(!on){if(F.vis){F.vis=false;e.style.display='none';}return;}
+  if(!F.vis){F.vis=true;e.style.display='block';F.x=F.x||e.getContext('2d',{alpha:false});}e.style.opacity=(g*.34).toFixed(2);}
+function filmShow(){const F=FILM;if(!F.vis)return;const c=renderer.domElement,e=F.el,w=Math.max(80,innerWidth>>3),h=Math.max(45,innerHeight>>3);if(e.width!==w||e.height!==h){e.width=w;e.height=h;}try{F.x.drawImage(c,0,0,w,h);}catch(q){}}
+// ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
+// The live scene keeps running underneath, so titles, captions, music and Skip work as always, and if a clip is missing, late or stuck
+// the player simply sees the live version. Clips show the voyager in the standard clothes: anyone dressed differently keeps the live scene.
+const CLIPS={};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
+const KIDS={girl:{hair:'long',hat:'muffs',jacket:'sweater',jacketC:5,badge:'heart',cape:'none',boots:'fur'},boy:{hair:'short',hat:'chullo',jacket:'parka',jacketC:0,badge:'tree',cape:'tef',boots:'snow'}};
+for(const k in KIDS)Object.assign(KIDS[k],{skin:2,hairC:0,hatC:4,bootsC:0});
+const CLIP={v:$('clip'),url:{},st:null,on:false,end:false,hold:false,at:0,seen:0,n:0};
+function clipFile(id){const c=CLIPS[id];if(!c)return null;if(!c.kid)return `clips/clip_${id}.mp4`;
+  const K=KIDS[CFG.body];return K&&!(CFG.acc||[]).length&&Object.keys(K).every(k=>CFG[k]===K[k])?`clips/clip_${id}_${CFG.body}.mp4`:null;}
+// fetched whole when its scene starts, so it never stops half way to load (and not at all for players who asked their browser to save data)
+function clipLoad(id){const f=clipFile(id);if(!f||f in CLIP.url||(navigator.connection&&navigator.connection.saveData))return;CLIP.url[f]=null;
+  fetch(f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{CLIP.url[f]=URL.createObjectURL(b);clipReady(f);}).catch(()=>{delete CLIP.url[f];});}
+function clipReady(f){const u=CLIP.url[f];if(u&&!CLIP.st&&CLIP.v.getAttribute('src')!==u){CLIP.v.src=u;CLIP.v.load();}}   // its first picture is waiting before the scene gets there
+function clipVol(){const v=CLIP.v,k=Math.min(1,SET.sfx*SFXV);if(v.volume!==k)v.volume=k;if(k<=0)v.muted=true;}
+function clipPlay(st){const v=CLIP.v,f=clipFile(st.clip);if(!CLIP.url[f])return;clipReady(f);const on=v.readyState>=2;Object.assign(CLIP,{st,on,end:false,hold:false,at:0,seen:performance.now(),n:0});
+  v.classList.toggle('on',on);v.muted=false;clipVol();const no=()=>{if(CLIP.st===st)clipStop();};v.play().catch(()=>{if(CLIP.st!==st)return;v.muted=true;v.play().catch(no);});}   // (some browsers only allow silent films)
+// while a clip is on, the scene's clock follows the film. No new picture for over a second (and a dozen frames, so a slow device
+// is not mistaken for a stuck film): back to the live scene
+function clipTime(t){const v=CLIP.v,now=performance.now();if(!CLIP.st||CLIP.hold)return t;clipVol();
+  if(v.ended){CLIP.end=true;return Math.max(t,v.currentTime);}
+  if(v.currentTime>CLIP.at){CLIP.at=v.currentTime;CLIP.seen=now;CLIP.n=0;if(!CLIP.on&&v.readyState>=2){CLIP.on=true;v.classList.add('on');}}
+  else if(++CLIP.n>12&&now-CLIP.seen>1200){clipStop();return t;}
+  return CLIP.on?v.currentTime:t;}
+// the last picture stays up through a short fade to black, so the live scene never peeks out
+function clipNext(n){if(!CLIP.st)return;if(!CLIP.hold&&CLIP.on&&n&&!n.clip&&n.dur<=0.5){CLIP.hold=true;return;}clipStop();}
+function clipStop(){if(!CLIP.st)return;const v=CLIP.v;Object.assign(CLIP,{st:null,on:false,end:false,hold:false});v.classList.remove('on');v.pause();v.removeAttribute('src');v.load();}
+document.addEventListener('visibilitychange',()=>{if(!CLIP.st||CLIP.hold)return;CLIP.seen=performance.now();if(document.hidden)CLIP.v.pause();else CLIP.v.play().catch(clipStop);});
 const fwdOf=a=>new THREE.Vector3(Math.sin(a),0,Math.cos(a)),rightOf=a=>new THREE.Vector3(-Math.cos(a),0,Math.sin(a));
 function headPos(){return P.head.getWorldPosition(new THREE.Vector3());}
 function camFront(back,side=0,up=0){const hp=headPos(),f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y);camCut.pos.copy(hp).addScaledVector(f,back).addScaledVector(r,side);camCut.pos.y+=up;camCut.look.copy(hp);}
@@ -2373,30 +2476,70 @@ function runVoy(dt){VOY.forEach((v,i)=>{if(v.gone)return;const g=v.g.position;if
   const onPier=g.x>94.8&&Math.abs(g.z-DOCK.z)<1.4,tx=onPier?93.5:HUT.x+3-i*1.6,tz=onPier?DOCK.z+(i-1.5)*0.5:HUT.z+3.5+i*0.8,dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz),sp=5.0+i*0.3;
   if(d>0.3){g.x+=dx/d*sp*dt;g.z+=dz/d*sp*dt;v.g.rotation.y=lerpA(v.g.rotation.y,Math.atan2(dx,dz),dt*10);}g.y=groundY(g.x,g.z);
   if(v.sw==null&&swallowed(g)){v.sw=0.7;puff(g.x,g.y+1,g.z,8,2.2);}});}
-let reachOut=0;
+let reachOut=0,dockAct='',dockT=0;
+// smooth keyed movement: rows of [time, value, value...]; it eases through every key and never swings past one
+function keyed(K,t){const n=K.length;if(t<=K[0][0])return K[0].slice(1);if(t>=K[n-1][0])return K[n-1].slice(1);let i=0;while(t>K[i+1][0])i++;
+  const A=K[i],B=K[i+1],h=B[0]-A[0],u=(t-A[0])/h,sl=(a,b,c)=>(b[c]-a[c])/(b[0]-a[0]),tan=(j,c)=>{if(!j||j===n-1)return 0;const p=sl(K[j-1],K[j],c),q=sl(K[j],K[j+1],c);return p*q<=0?0:2*p*q/(p+q);},o=[];
+  for(let c=1;c<A.length;c++){const u2=u*u,u3=u2*u;o.push((2*u3-3*u2+1)*A[c]+(u3-2*u2+u)*h*tan(i,c)+(3*u2-2*u3)*B[c]+(u3-u2)*h*tan(i+1,c));}return o;}
+// he runs from the storm, his toe clips the blankets, two staggering steps, down on his hands, a short slide; then he pushes up and looks back
+const TRIP=0.86,LAND=1.62;
+const FALLX=[[0,96.95,0.1],[0.22,97.25,0.02],[0.5,98.2,-0.1],[TRIP,99.55,-0.14],[1.08,100.25,0.05],[1.34,100.92,0.24],[LAND,101.4,0.36],[1.84,101.72,0.4],[2.1,101.8,0.4]];
+//             time  lean  lift  armL x,z     armR x,z    legL  legR  head x,y    roll
+const FALLP=[[TRIP,  .26,  0,    .5,-.2,      -.7,.2,     .75, -.75,  -.10,0,     0],
+  [0.98,             .44,  .03, -1.1,-.6,    -1.3,.7,     1.05,-.55,  -.30,0,     .05],
+  [1.16,             .62,  0,   -2.5,-.7,     -.4,1.0,    -.85, .75,  -.42,0,    -.10],
+  [1.36,             .88, -.05, -1.3,-.9,    -2.3,.7,     .55, -.60,  -.55,0,     .10],
+  [LAND,             1.30, .20, -2.2,-.35,   -2.3,.35,    .35,  .15,  -.62,0,     .03],
+  [1.76,             1.40, .25, -2.5,-.5,    -2.6,.5,     .75,  .60,  -.05,0,     0],
+  [2.02,             1.37, .22, -2.45,-.5,   -2.5,.5,     .10,  .05,  -.02,0,     0],
+  [2.24,             1.37, .22, -2.4,-.45,   -2.45,.45,   .04,  .02,  -.04,0,     0],
+  [2.72,             1.10, .12, -1.15,-.22,  -1.12,.22,   .02, -.05,  -.72,0,     0],
+  [2.92,             1.09, .12, -1.13,-.22,  -1.12,.22,   .02, -.05,  -.74,-.15,  0],
+  [3.32,             1.05, .13, -1.10,-.30,  -1.05,.18,   .10, -.10,  -.42,-1.75, -.18],
+  [3.9,              1.12, .14, -1.20,-.30,  -1.12,.20,   .06, -.05,  -.34,-1.95, -.22]];
+const DPOSE=[0,0,0,-.05,0,.05,0,0,0,0,0];
+function dockPose(dt){   // -> how far the body is lifted. Standing poses ease into each other; the fall is keyed
+  const w=time,T=dockT+=dt;let q;
+  if(tumble>=0){const t=tumble,ph=t*17.5,s=Math.sin(ph),g=ease(t/0.2);
+    q=keyed(FALLP,t);if(t<TRIP+0.1){const r=[0.28*g,Math.abs(Math.cos(ph))*0.07*g,-s*1.05*g,-.22,s*1.05*g,.22,s*0.95*g,-s*0.95*g,-.08,0,s*0.03],k=ease((t-TRIP+0.06)/0.16);q=q.map((v,i)=>r[i]+(v-r[i])*k);}
+    if(t>LAND+0.1&&t<2.3)pBlink=-0.001;q.forEach((v,i)=>DPOSE[i]=v);
+  }else{const tr=Math.sin(w*23)*0.02,sw=Math.sin(w*1.9)*0.03;
+    if(face==='annoyed')q=[0,0,-.5,.7,-.5,-.7,0,0,-.05,0,0];
+    else if(reachOut)q=[.16+sw*.5,0,-.35,-.3,-1.5+tr*2,.08,.18,-.22,-.12,0,0];
+    else if(dockAct==='flinch'&&T<0.32)q=[-.14,.05,-1.0,-.75,-1.0,.75,-.1,.12,-.1,0,0];
+    else if(dockAct==='flinch'||dockAct==='brace')q=[.10+sw,0,-.45+tr,-.22,-1.95+tr,-.42,.16,-.18,.04,0,sw*.6];        // one arm up against the wind, feet apart
+    else if(dockAct==='back'){const s=Math.sin(T*11)*ease(T/.15)*(1-ease((T-.95)/.2));q=[-.10+sw,0,-1.15+tr*2,-.35,-1.25+tr*2,.35,s*.5,-s*.5,.02,0,0];}  // stepping back, hands up
+    else q=[0,0,0,-.05,0,.05,0,0,0,0,0];
+    const k=1-Math.exp(-dt*(dockAct==='back'?14:9));q.forEach((v,i)=>DPOSE[i]+=(v-DPOSE[i])*k);}
+  const [a,b,lx,lz,rx,rz,ll,lr,hx,hy,ro]=DPOSE;
+  pb.rotation.set(a,0,ro);P.armL.rotation.set(lx,0,lz);P.armR.rotation.set(rx,0,rz);P.legL.rotation.x=ll;P.legR.rotation.x=lr;P.head.rotation.set(hx,hy,0);
+  if(P.cape){const f=Math.sin(w*13)*0.5+Math.sin(w*8.3)*0.5,down=tumble>LAND-.2?ease((tumble-LAND+.2)/.35):0,up=tumble>=0?ease(tumble/.3)*.75:storm*.55;P.cape.rotation.x=0.08+up*(1-down)+f*0.10*(0.2+storm)*(1-down*.6)+down*.10;P.cape.rotation.z=f*0.05*storm;}
+  return b;}
+function plankSnd(v){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+0.13);g.gain.setValueAtTime(0.16*v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.22);}catch(e){}}   // a body or a boot on wooden planks
 function dockScene(){
   setStage('play');chapter='dock';inputLock=true;bars(true);camMode='cut';audioOn();
   player.position.set(96.6,0.2,DOCK.z+0.25);player.rotation.set(0,2.7,0);pb.rotation.set(0,0,0);face=null;reachOut=0;
-  ship.visible=cap3.visible=true;ship.rotation.set(0,0,0);ship.position.copy(SHIP0);shipV=0;capFace='happy';capAnim='idle';capNextAnim=null;
+  ship.visible=cap3.visible=true;ship.rotation.set(0,0,0);ship.position.copy(SHIP0);shipV=0;capFace='happy';capAnim='idle';capNextAnim=null;deckLocal.copy(DECK0);dockAct='';tumble=-1;wakeT=1;wakePhase='up';povT=0;
   const VP=[[99.6,-0.75],[100.6,0.8],[102.4,-0.8],[103.4,0.75]];
   VOY.forEach((v,i)=>{v.g.visible=true;v.gone=false;v.sw=null;v.st='idle';v.g.position.set(VP[i][0],0.2,DOCK.z+VP[i][1]);v.g.rotation.y=Math.PI*0.85;swapMark(v,null);});
   blzS=-150;blzOn=false;BLZ.visible=true;storm=0;BLZ.position.copy(blzFront());
   const toHut=Math.atan2(HUT.x-96.6,HUT.z-DOCK.z);
   runCut([
-    // 1. through the player's eyes: the captain tips his hat at the stern rail, waves "Have fun!", and the cruise ship pulls away
-    {dur:5.6,start(){fade(0,700);camCut.fov=42;capAnim='tip';capNextAnim=['wave',1.6];hideSelf=true;},
+    // 1. through the player's eyes: the captain tips his hat at the stern rail, waves "Have fun!", and goes inside as the cruise ship pulls away
+    {dur:6.2,start(){fade(0,700);camCut.fov=42;capAnim='tip';capNextAnim=['wave',1.6];hideSelf=true;},
       update(t){const hp=headPos();camCut.pos.set(hp.x,hp.y+0.1,hp.z);camCut.hand=0.5;const cp=cap3.position;camCut.look.set(cp.x+0.4*Math.min(1,t/3),cp.y+2.7,cp.z);
-        if(t>1.6&&!this.b){this.b=1;capSay("Have fun out there! I'll toot the horn when I'm back. Probably!",2600,'Captain','captain_goodbye');capFace='wink';}if(t>2.0)shipV=Math.min(3.6,shipV+1.4/60);}},
+        if(t>1.6&&!this.b){this.b=1;capSay("Have fun out there! I'll toot the horn when I'm back. Probably!",2600,'Captain','captain_goodbye');capFace='wink';}
+        if(t>3.9&&!this.w){this.w=1;capAnim='leave';capFace='happy';}if(t>4.1)shipV=Math.min(3.6,shipV+0.9/60);}},
     // 2. the annoyed face, right in front of the camera
     {dur:2.8,start(){face='annoyed';hideSelf=false;$('capSay').classList.remove('on');},update(t){camFront(3.3,0.5,0);crashZoom(46,30,t,0.5);if(t>0.5&&!this.z){this.z=1;whooshSnd();}if(t>1.6)bubble.visible=false;}},
     whipPan(camNow,camSet(new THREE.Vector3(99.5,3.0,DOCK.z+8.5),new THREE.Vector3(40,14,-4),52)),
     // 3. a massive blizzard rolls in from the west, over the ice ridge
-    {dur:4.6,start(){face=null;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
+    {dur:4.6,start(){face=null;cap3.visible=false;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
       update(t){player.rotation.y=lerpA(player.rotation.y,toHut,0.05);{const k=ease(t/4.6);camCut.pos.set(99.5-3.0*k,3.0,DOCK.z+8.5-1.5*k);camCut.look.set(40,14,-4);camCut.roll=-0.17*ease(k01(t,3));camCut.hand=1;}   // the horizon tilts as the storm comes: something is wrong
         blzS=-150+55*(t/4.6);storm=0.15+0.45*(t/4.6);if(t>2.4)VOY.forEach(v=>{v.st='panic';v.g.rotation.y=lerpA(v.g.rotation.y,toHut,0.1);});
-        if(t>1.2&&!this.r){this.r=1;rumbleSnd(2.6,0.1);shake=0.05;}}},
+        shipV=Math.min(7,3.6+t);if(t>0.9&&!dockAct){dockAct='flinch';dockT=0;}if(t>1.2&&!this.r){this.r=1;rumbleSnd(2.6,0.1);shake=0.05;}}},
     // 4a. the others spot the hut, far off, and run for it, right past him
-    {dur:3.6,start(){camCut.fov=46;VOY.forEach(v=>{v.st='run';swapMark(v,null);});caption('"The hut! Run for the hut!"',2600);face='shocked';player.rotation.y=toHut;},
+    {dur:3.6,start(){camCut.fov=46;VOY.forEach(v=>{v.st='run';swapMark(v,null);});caption('"The hut! Run for the hut!"',2600);face='shocked';dockAct='brace';player.rotation.y=toHut;},
       update(t,dt){const k=ease(t/3.6);blzS=-95+20*(t/3.6);storm=0.6+0.1*(t/3.6);runVoy(dt);camCut.hand=1.5;
         const A=new THREE.Vector3(100.6-1.2*k,2.5,DOCK.z+2.4-0.6*k),L=new THREE.Vector3(HUT.x,4,HUT.z),V=VOY.filter(v=>!v.gone),g=ease(k01(t-1.0,1.3));   // first over his shoulder, then the camera runs along with them
         if(V.length&&g>0){const m=new THREE.Vector3();V.forEach(v=>m.add(v.g.position));m.multiplyScalar(1/V.length);const T=new THREE.Vector3(m.x+4.8,0,m.z+3.2);T.y=Math.max(groundY(T.x,T.z)+1.3,m.y+1.5);A.lerp(T,g);L.lerp(new THREE.Vector3(m.x-4,m.y+1.4,m.z),g);}
@@ -2405,14 +2548,23 @@ function dockScene(){
     {dur:2.0,start(){face='frightened';reachOut=1;caption('"W-wait for me...!"',2000);pVoice('dock_wait');},
       update(t,dt){player.rotation.y=toHut;camFront(3.7-0.55*t,0.55,0.2);camCut.hand=1;blzS=-75+13*(t/2);runVoy(dt);}},
     // 4c. far away, the white wall swallows them, one by one, and then the hut
-    {dur:2.8,start(){camCut.fov=46;},
-      update(t,dt){camCut.hand=0.8;camCut.pos.set(100.4-t*0.3,1.5,DOCK.z+2.6);camCut.look.set(55,6,-3);blzS=-62+29*(t/2.8);storm=0.75+0.15*(t/2.8);runVoy(dt);}},
-    // 5. alone on the dock, the ground rumbles under him
-    {dur:1.5,start(){reachOut=0;VOY.forEach(v=>{v.gone=true;v.g.visible=false;});face='shocked';player.rotation.y=Math.PI;shake=0.34;rumbleSnd();puff(player.position.x,0.4,player.position.z,6,1.4);},update(t){const k=ease(t/1.5);camFront(2.7+5.2*k,0.5+1.2*k,0.1+1.5*k);camCut.hand=1.4;blzS=-33+t*12.6;}},   // pull out: he is all alone
-    // 6. he trips and falls
-    {dur:1.6,start(){tumble=0;player.rotation.y=-Math.PI/2;player.position.x=99.2;player.position.z=DOCK.z;},update(t){tumble=t;camCut.roll=-0.55*ease(t/1.6);camCut.hand=1.2;blzS=-14+t*6.2;const p=player.position;camCut.pos.set(p.x-1.0,p.y+1.25+t*0.25,p.z+3.9);camCut.look.set(p.x-1.0,p.y+0.5,p.z);if(t>0.6&&!this.pf){this.pf=1;puff(p.x-1.4,0.45,p.z,8,1.6);rumbleSnd(0.6,0.12);}}},
-    // 7. the white cloud swallows him
-    {dur:1.8,start(){camCut.roll=-0.55;$('white').classList.add('on');shake=0.4;storm=1;blzS=8;whooshSnd();},update(t){camCut.roll=-0.55-Math.PI*1.7*ease(t/1.8);}},   // the whole world rolls over
+    {dur:2.8,start(){camCut.fov=46;reachOut=1;},
+      update(t,dt){if(t>1.1)reachOut=0;camCut.hand=0.8;camCut.pos.set(100.4-t*0.3,1.5,DOCK.z+2.6);camCut.look.set(55,6,-3);blzS=-62+29*(t/2.8);storm=0.75+0.15*(t/2.8);runVoy(dt);}},
+    // 5. alone on the dock, the ground rumbles: he steps back from it, then turns to run
+    {dur:1.9,start(){reachOut=0;dockAct='back';dockT=0;VOY.forEach(v=>{v.gone=true;v.g.visible=false;});face='shocked';player.rotation.y=toHut;this.f=fwdOf(toHut);this.r=rightOf(toHut);this.h=headPos();camCut.fov=46;shake=0.22;rumbleSnd();},
+      update(t){const p=player.position,k=ease(t/1.9);p.x=96.6+0.35*ease(t/1.0);p.z=DOCK.z+0.25-0.15*ease(t/1.0);if(t>1.12)player.rotation.y=lerpA(toHut,Math.PI/2,ease((t-1.12)/0.62));
+        camCut.pos.copy(this.h).addScaledVector(this.f,2.7+3.4*k).addScaledVector(this.r,0.5+0.9*k);camCut.pos.y+=0.1+0.7*k;camCut.look.copy(this.h);camCut.look.y-=0.25*k;camCut.hand=1.2;blzS=-33+t*7.4;}},
+    // 6. he runs back along the dock with the storm behind him, trips over the blankets, falls, and looks back (one shot, the camera backs away ahead of him)
+    {dur:3.75,start(){tumble=0;dockAct='';face='frightened';player.rotation.y=Math.PI/2;camCut.fov=44;},
+      update(t){tumble=t;const p=player.position,[x,z]=keyed(FALLX,t);p.x=x;p.z=DOCK.z+z;
+        const C=keyed([[0,101.4,1.9,4.7,97.6,1.25,0.1],[0.9,103.6,1.75,4.9,99.9,1.1,0],[1.7,105.0,1.55,4.8,102.0,0.8,0.3],[2.3,105.2,1.45,4.5,102.2,0.72,0.35],[3.75,105.0,1.4,3.9,102.5,1.0,0.25]],t);
+        camCut.pos.set(C[0],C[1],DOCK.z+C[2]);camCut.look.set(C[3],C[4],DOCK.z+C[5]);camCut.roll=-0.07*ease((t-TRIP)/0.7);camCut.hand=t<LAND?1.3:0.8;blzS=-19+19.5*Math.pow(t/3.75,1.35);storm=0.9+0.1*t/3.75;
+        const st=Math.floor(t*17.5/Math.PI+0.5);if(t<TRIP&&st!==this.st){this.st=st;footSnd(p,st%2>0);puff(p.x,0.3,p.z,1,0.4);}
+        if(t>TRIP&&!this.a){this.a=1;plankSnd(0.5);}
+        if(t>LAND&&!this.b){this.b=1;plankSnd(1);shake=Math.max(shake,0.2);puff(p.x+1.2,0.4,p.z,9,1.5);}
+        if(t>2.9)face='shocked';}},
+    // 7. the white cloud rolls over him
+    {dur:1.6,start(){$('white').classList.add('on');shake=0.22;storm=1;whooshSnd();},update(t){tumble=3.75;camCut.roll=-0.07-0.16*ease(t/1.6);camCut.pos.x+=0.004;blzS=0.5+t*6;}},
     {dur:0.8,start(){fade(1,500);}}
   ],()=>{$('white').classList.remove('on');reachOut=0;startWake();},'storm','dock');
 }
@@ -2457,7 +2609,7 @@ function archCine(){
       update(t){camFront(2.4,0.25,0.02);}},
     {dur:2.0,start(){flash(0);},update(t){flashB=Math.max(0,1-t/1.6);coverEyes=Math.max(0,1-t/1.1);if(t>0.9)face='awe';camFront(2.4-t*0.15,0.25,0.02);}},
     // the reveal over his shoulder: a whole valley below
-    {dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
+    {clip:'13',dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
         areaTitle('The Valley of Emperors','Antarctica · winter breeding grounds');},
       update(t){const k=ease(t/4.6),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+3.6*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}},
     {dur:0.35,start(){fade(1,300);face=null;}},
@@ -2832,7 +2984,7 @@ const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']],volText=()=>SET.music<=0?'
 $('mpB').addEventListener('input',e=>{const s=e.target;if(s.id!=='musVol')return;audioOn();SET.music=s.value/100;s.style.setProperty('--v',s.value+'%');$('musVolT').textContent=volText();s.setAttribute('aria-valuetext',volText());saveSet();applySet();musVol(.05);});
 function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+opts.map(([v,t])=>`<button type="button" class="chip" data-set="${k}" data-v="${v}" aria-pressed="${String(SET[k])===v}">${t}</button>`).join('')+'</div>';
   panel('Options',`<h4>Graphics</h4><div class="row"><button type="button" class="chip" data-gfx="low" aria-pressed="${LITE}">Low (faster)</button><button type="button" class="chip" data-gfx="high" aria-pressed="${!LITE}">High (prettier)</button></div>`+
-    row('sfx','Sound effects',LEVELS)+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (grain and vignette)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
+    row('sfx','Sound effects',LEVELS)+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (light, colour and grain)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;const go=()=>{saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();};if(MENU.started)askBox('Changing the graphics reloads the game. You will carry on from your last save.',go,'Change it');else go();return;}
@@ -5057,7 +5209,7 @@ function strike(){const a=rnd()*Math.PI*2,D=130+rnd()*110,x0=player.position.x+M
 const GLOWM=[...Object.values(TMAT),BK.ice.mat,BK.iceD.mat].filter(m=>m.emissive&&m.emissive.getHex()).map(m=>[m,m.emissiveIntensity]);
 
 // ---------- every frame ----------
-const SUNDIR=new THREE.Vector3(-6,16,9).normalize(),SUNT=new THREE.Vector3(),SUN0=SUNDIR.clone(),SUNCOL=sun.color.clone(),SUNLOW=new THREE.Color(0xffa566),HEMIC=HEMI?HEMI.color.clone():null,AURC=new THREE.Color(0x63e6a0),GREY=new THREE.Color(),LIT=new THREE.Color(),TMPC=new THREE.Color();
+const SUNDIR=new THREE.Vector3(-6,16,9).normalize(),SUNT=new THREE.Vector3(),SUN0=SUNDIR.clone(),SUNL=new THREE.Vector3(-9,8.6,8).normalize(),SUNCOL=sun.color.clone(),SUNLOW=new THREE.Color(0xffa566),HEMIC=HEMI?HEMI.color.clone():null,AURC=new THREE.Color(0x63e6a0),GREY=new THREE.Color(),LIT=new THREE.Color(),TMPC=new THREE.Color();
 function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9,k);
   // choose the weather
   if(WEA.force){WEA.k=WEA.force;}else if(!free){if(!(stage==='play'&&chapter==='free'&&!cut)&&WEA.k!=='clear'){WEA.k='clear';WEA.t=60;}}else{WEA.t-=dt;if(WEA.t<=0){const [n,t]=wxNext();setWeather(n,t);}}
@@ -5065,9 +5217,9 @@ function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9
   const show=stage==='play'&&!pauseSky(),dark=c.dark;
   // where the sun is: it rises over the sea, crosses the valley and sets behind the western hills
   const t=((DAY.t%DAY.len)+DAY.len)%DAY.len,u=t>1140?(t-1170)/600:(t+30)/600,cyc=cycleOn()&&NIGHT.force==null;let sunUp=0;
-  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();const lo=Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
+  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();const lo=SET.film?.36+.30*el:Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
     const vis=(u<0||u>1)?-.06:el*.95-.02;SKYU.sunD.value.set(SUNT.x,0,SUNT.z).normalize().multiplyScalar(Math.cos(vis)).setY(Math.sin(vis));sunUp=sstep(-.05,.06,vis);}
-  else if(cyc){SUNT.copy(MOON.position).normalize();SKYU.sunD.value.y=-.3;}else{SUNT.copy(SUN0);SKYU.sunD.value.set(-6,9,9).normalize();sunUp=1-k;}
+  else if(cyc){SUNT.copy(MOON.position).normalize();SKYU.sunD.value.y=-.3;}else{SUNT.copy(SET.film?SUNL:SUN0);SKYU.sunD.value.set(-6,SET.film?5.5:9,9).normalize();sunUp=1-k;}
   SUNDIR.lerp(SUNT,Math.min(1,dt*.8)).normalize();
   const glow=cyc?sunsetGlow():0,clr=clamp(1-(c.cloud-.3)*1.35,0,1);
   sun.color.copy(SUNCOL).lerp(SUNLOW,glow*.8);sun.intensity*=(1-.62*dark)*(1-.35*clamp(c.cloud-.4,0,1));if(HEMI){HEMI.intensity=HEMI.intensity*(1+.16*clamp(c.cloud-.4,0,1))+.13*nk;HEMI.color.copy(HEMIC);}
@@ -5736,7 +5888,7 @@ let farI=0;const _farP=new THREE.Vector3(1e9,0,0);function farTick(){const c=cam
 // ---------- 4. the resolution follows the device's speed ----------
 const RES={t:0,n:0,cap:PERF.ratio,min:Math.max(0.55,PERF.ratio*0.55),good:0,bad:9};
 function resTick(raw){if(!ADAPT||document.hidden||raw>0.4){RES.t=RES.n=0;return;}RES.t+=raw;RES.n++;if(RES.t<1.6)return;const ms=RES.t/RES.n*1000;RES.t=RES.n=0;let r=PERF.ratio;
-  if(ms>27){RES.good=0;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
+  if(ms>27){RES.good=0;if(r<=RES.min+.01&&LENSP.use&&LENSP.q>0)LENSP.q--;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
   else if(ms<18.5){if(++RES.good>5&&r<RES.cap){const up=Math.min(RES.cap,r+0.1);if(up<RES.bad-0.01||RES.good>24){r=up;RES.good=0;if(up>=RES.bad)RES.bad=9;}}}else RES.good=0;
   if(Math.abs(r-PERF.ratio)>0.01){PERF.ratio=r;renderer.setPixelRatio(r);}}
 if(LITE)renderer.shadowMap.autoUpdate=false;
@@ -5802,7 +5954,7 @@ function clockTick(dt){CK.t-=dt;if(CK.t>0)return;CK.t=0.5;const h=dayHour(),q=Ma
   let acc=0;$('c').addEventListener('wheel',e=>{if(stage!=='play'||chapter!=='free'||cut||dOpen||BINO.on)return;acc+=Math.sign(e.deltaY);if(Math.abs(acc)>=1){pickSlot(selSlot+(acc>0?1:-1));acc=0;}},{passive:true});}
 // ---------- the menu slides up over the game, and back down again ----------
 // a still picture of what is on the screen now, laid over the page: it slides away while the next screen follows it in
-function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{renderer.render(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
+function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{if(sc===scene&&cam===camera)seen();else renderer.render(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
 // dir -1: up and away (the menu comes up from below); dir 1: down again
 function slideAway(cv,dir,follow){const off=dir<0?'-104%':'104%';if(cv)uiAnim(cv,[{transform:'none'},{transform:`translateY(${dir<0?3:-3}%)`,offset:0.16,easing:'cubic-bezier(.55,0,.2,1)'},{transform:`translateY(${off})`}],900,'ease-out',()=>cv.remove());
   if(follow)for(const el of follow)uiAnim(el,[{translate:`0 ${dir<0?78:-78}vh`},{translate:`0 ${dir<0?80:-80}vh`,offset:0.16,easing:'cubic-bezier(.45,0,.15,1)'},{translate:`0 ${dir<0?-1.6:1.6}vh`,offset:0.88,easing:'ease-out'},{translate:'0 0'}],1000,'ease-out');whooshSnd();}
@@ -6206,7 +6358,7 @@ addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)mus
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
   if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?.04:talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
   if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
@@ -6983,6 +7135,126 @@ const roomLight=povFill;   // the wake-up fill light doubles as the warm indoor 
 let curRoom=null,roomSnap=false,roomAng=0;const roomDir=new THREE.Vector2(0,-1);
 const inShell=(x,z,y)=>{for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.abs(z-R.z)>R.bound||y>R.roofY)continue;const [lx,lz]=toLocal(R,x,z);
   if(R.shape==='circle'?Math.hypot(lx,lz)<R.ring+0.4:(Math.abs(lx)<R.hw+0.7&&Math.abs(lz)<R.hd+0.7))return true;}return false;};
+// ======================================================================
+// THE LENS: the whole picture goes through one camera and one film, in play and in story scenes.
+// The world is drawn in high dynamic range, then: light shafts cut out by the sun's own shadows, rays from the sun, haze that separates
+// near from far, soft shade in corners, glow, a film curve, and colour (cool shadows against warm light).
+// Each place and hour has its own look in LENS. The looks follow the scenes of Titanfall 2 that they are named after in the comments.
+// Needs WebGL 2 and high graphics. Everything else keeps the simple grade that is built into the materials.
+// ex exposure, con contrast, sat colour | sh/mi/hi tint of shadows, middle and lights | hz haze colour, hs haze towards the sun, hk how much, hd how far it takes
+// key/fill: how strong the sun and the sky light are, keyC/fillC their colour (story scenes with their own light keep it)
+// gobo how much the gaps in the drifting cloud cut the light into beams and pools
+// shaft beams through the air, ray rays from the sun, gl glow, vg darker corners
+// ======================================================================
+const LENS={
+  // the forest: teal mist in layers, golden beams, dark shapes in front. Clear days
+  jungle:{ex:.57,con:1.20,sat:.80,sh:[-.008,.006,.008],mi:[1.0,1.0,.965],hi:[1.05,1.0,.92],hz:[.27,.40,.43],hs:[1.20,.95,.60],hk:.56,hd:75,shaft:1.6,ray:.9,gl:.17,vg:.46,key:1.38,fill:.66,gobo:1,keyC:[1.10,.94,.72],fillC:[.94,1.0,1.0]},
+  // the Beacon: thin cold air, clean light. Cold story scenes
+  beacon:{ex:.72,con:1.18,sat:.96,sh:[-.014,.004,.026],mi:[.98,1.0,1.02],hi:[1.04,1.0,.94],hz:[.38,.55,.72],hs:[1.0,.88,.68],hk:.48,hd:80,shaft:.8,ray:.6,gl:.15,vg:.44,key:1.2,fill:.72,gobo:.5,keyC:[1.04,.96,.84],fillC:[.88,1.0,1.1]},
+  // Effect and Cause: gold light on old walls. Low sun
+  ruins:{ex:.76,con:1.20,sat:1.08,sh:[-.020,.008,.030],mi:[1.02,1.0,.96],hi:[1.07,1.0,.85],hz:[.50,.36,.44],hs:[1.75,.98,.42],hk:.46,hd:85,shaft:1.6,ray:1.1,gl:.20,vg:.48,key:1.32,fill:.70,gobo:.8,keyC:[1.12,.84,.58],fillC:[.86,.94,1.16]},
+  // rain in the forest: shapes that sink into the grey. Bad weather
+  mist:{ex:.98,con:1.12,sat:.80,sh:[-.014,.012,.020],mi:[.97,1.01,1.01],hi:[1.01,1.01,.97],hz:[.30,.41,.45],hs:[.55,.60,.58],hk:.74,hd:30,shaft:.35,ray:.1,gl:.22,vg:.50,key:1.0,fill:.80,gobo:.3,keyC:[.96,1.0,1.0],fillC:[.88,1.02,1.06]},
+  // the Fold Weapon: deep blue night, lights that burn
+  fold:{ex:1.12,con:1.14,sat:.98,sh:[-.010,.006,.026],mi:[.95,1.0,1.05],hi:[1.09,1.0,.86],hz:[.026,.068,.115],hs:[.07,.14,.22],hk:.46,hd:62,shaft:.7,ray:.2,gl:.28,vg:.50,key:1.1,fill:.85,gobo:.6,keyC:[.92,1.0,1.1],fillC:[.9,1.0,1.05]},
+  // Into the Abyss: a warm room round one lamp
+  inside:{ex:1.0,con:1.14,sat:1.0,sh:[-.010,.006,.020],mi:[1.02,1.0,.97],hi:[1.05,1.0,.89],hz:[.30,.26,.22],hs:[.5,.4,.3],hk:.06,hd:20,shaft:.3,ray:0,gl:.22,vg:.48,key:1,fill:.80,gobo:0,keyC:[1,1,1],fillC:[.95,1,1.08]}};
+const LENSP=(()=>{const V={ok:false,use:false,cur:null,to:'',cutI:-1,q:2,tint:{}},gl2=renderer.capabilities.isWebGL2;
+  // which look belongs to this moment
+  function pick(){const f=FILM.g>.3?FILM.n:'';if(NIGHT.k>.6)return curRoom||cutRoom?'inside':'fold';if(f)return {sunset:'ruins',farewell:'ruins',gold:'ruins',reveal:'ruins',cave:'ruins',dusk:'ruins',cold:'beacon',storm:'mist',noir:'fold',night:'fold'}[f]||(curRoom||cutRoom?'inside':'jungle');
+    if(curRoom||stage==='intro')return 'inside';if(chapter==='dock')return storm>.3?'mist':'ruins';const c=WEA.cur;if(c.fog>.35||c.rain>.3||c.snow>.45||c.wind>.6)return 'mist';return SKYU.glowK.value>.35?'ruins':'jungle';}
+  const NUM=['ex','con','sat','hk','hd','shaft','ray','gl','vg','key','fill','gobo'],COL=['sh','mi','hi','hz','hs','keyC','fillC'];
+  function follow(dt){const n=V.force||pick(),T=LENS[n],i=cut?cut.i:-1,snap=!V.cur||stage!==V.st||(cut&&i!==V.cutI)||roomSnap;V.cutI=i;V.st=stage;V.to=n;if(!V.cur){V.cur={};}const c=V.cur,k=snap?1:Math.min(1,dt*.9);for(const q of NUM)c[q]=c[q]==null?T[q]:c[q]+(T[q]-c[q])*k;for(const q of COL)c[q]=c[q]?c[q].map((v,j)=>v+(T[q][j]-v)*k):T[q].slice();return c;}
+  // sun, sky light and edge light take the colours of the look while the picture is drawn; the returned function puts them back
+  const K0=new THREE.Color(),K1=new THREE.Color(),K2=new THREE.Color();
+  V.light=L=>{const f=FILM.g,own=FILM.mix&&FILM.mix.lit?1-f:1,mul=(c,a)=>c.setRGB(c.r*(1+(a[0]-1)*own),c.g*(1+(a[1]-1)*own),c.b*(1+(a[2]-1)*own)),si=sun.intensity,hi=HEMI.intensity,ri=rimLight.intensity;K0.copy(sun.color);K1.copy(HEMI.color);K2.copy(HEMI.groundColor);
+    sun.intensity*=1+(L.key-1)*own;HEMI.intensity*=1+(L.fill-1)*own;rimLight.intensity*=1+.5*own;mul(sun.color,L.keyC);mul(HEMI.color,L.fillC);mul(HEMI.groundColor,L.fillC);
+    return ()=>{sun.intensity=si;HEMI.intensity=hi;rimLight.intensity=ri;sun.color.copy(K0);HEMI.color.copy(K1);HEMI.groundColor.copy(K2);};};
+  V.now=()=>{const dt=Math.min(.1,Math.max(0,time-(V.t||time)));V.t=time;return follow(dt||.016);};
+  // tablets, phones and old browsers: the same looks from the grade inside the materials, with the light and the haze but without beams and glow
+  V.simple=()=>{const L=V.now(),back=V.light(NIGHT.k>.6?{...L,key:1,fill:1}:L),F=scene.fog,n=F.near,q=F.far,own=1-FILM.g;K3.copy(F.color);if(!curRoom&&stage==='play'){F.color.lerp(K4.setRGB(...L.hz.map(v=>Math.pow(Math.min(1,v*(NIGHT.k>.6?1:1.25)),.4545))),.55*own);F.far=q*(1-.35*own);F.near=n*(1-.6*own);}
+    EVU.evLk.value.set(1-Math.max(0,1-L.ex)*.75*own,own,L.sat);EVU.evLs.value.set(...L.sh);EVU.evLh.value.set(...L.hi);const s=scene.background;s.copy(F.color);renderer.render(scene,camera);F.near=n;F.far=q;F.color.copy(K3);s.copy(K3);EVU.evLk.value.y=0;back();};
+  const K3=new THREE.Color(),K4=new THREE.Color();
+  if(LITE||!gl2||!renderer.extensions.has('EXT_color_buffer_float'))return V;
+  const H=THREE.HalfFloatType,o={type:H,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,stencilBuffer:false},RT=(w,h,d)=>new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:!!d});
+  const main=new THREE.WebGLMultisampleRenderTarget(4,4,{...o,depthBuffer:true});main.samples=4;main.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+  const N=5,dn=[],up=[];for(let i=0;i<N;i++){dn.push(RT(4,4));if(i<N-1)up.push(RT(4,4));}const air=RT(4,4),rays=RT(4,4);
+  const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);quad.frustumCulled=false;sc.add(quad);sc.autoUpdate=false;
+  const u=v=>({value:v}),vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(U,f)=>new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,fog:false});
+  const lin='vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}\n',PROJ={dep:u(main.depthTexture),nf:u(new THREE.Vector2(.1,1600)),ip:u(new THREE.Matrix4()),cw:u(new THREE.Matrix4())};
+  const DEP='uniform sampler2D dep;uniform vec2 nf;uniform mat4 ip,cw;float zAt(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}\nvec3 rayAt(vec2 p){vec4 q=ip*vec4(p*2.-1.,1.,1.);return (cw*vec4(q.xyz/q.w/-(q.z/q.w),0.)).xyz;}\n';   // the ray is one unit deep, so world = eye + ray * z
+  // first step down: to light values, and remember in alpha where the sky is
+  const first=M({t:u(main.texture),dep:PROJ.dep,px:u(new THREE.Vector2())},lin+`uniform sampler2D t,dep;uniform vec2 px;void main(){vec3 c=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)*px*2.;vec3 q=min(lin(texture2D(t,v+o).rgb),vec3(9.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}
+    gl_FragColor=vec4(c/w,step(.99999,texture2D(dep,v).r));}`);
+  const down=M({t:u(null),px:u(new THREE.Vector2())},`uniform sampler2D t;uniform vec2 px;void main(){vec4 a=texture2D(t,v)*4.;a+=texture2D(t,v+px*vec2(-1.,-1.));a+=texture2D(t,v+px*vec2(1.,-1.));a+=texture2D(t,v+px*vec2(-1.,1.));a+=texture2D(t,v+px*vec2(1.,1.));gl_FragColor=a/8.;}`);
+  const upm=M({t:u(null),b:u(null),px:u(new THREE.Vector2()),k:u(.6)},`uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec4 a=vec4(0.);a+=texture2D(t,v+px*vec2(-1.,0.))*2.;a+=texture2D(t,v+px*vec2(1.,0.))*2.;a+=texture2D(t,v+px*vec2(0.,-1.))*2.;a+=texture2D(t,v+px*vec2(0.,1.))*2.;
+    a+=texture2D(t,v+px*vec2(-.7,-.7));a+=texture2D(t,v+px*vec2(.7,-.7));a+=texture2D(t,v+px*vec2(-.7,.7));a+=texture2D(t,v+px*vec2(.7,.7));gl_FragColor=mix(texture2D(b,v),a/12.,k);}`);
+  // the air: r = sunlight in the air on the way to this spot (the sun's own shadow map cuts the beams), g = soft shade where blocks meet, b = distance
+  const airm=M({...PROJ,eye:u(new THREE.Vector3()),sd:u(new THREE.Vector3()),sm:u(null),smx:u(new THREE.Matrix4()),noise:EVU.evNoise,T:u(0),gb:u(0),ps:u(1),asp:u(1),gy:u(0)},'#include <packing>\n'+DEP+`uniform vec3 eye,sd;uniform sampler2D sm,noise;uniform mat4 smx;uniform float T,ps,asp,gy,gb;
+    float gap(vec3 p){vec2 q=p.xz-sd.xz/max(sd.y,.22)*p.y;q=q*.021+vec2(T*.0032,T*.0014);float n=texture2D(noise,q).r*.62+texture2D(noise,q*2.7+.31).g*.38;return mix(1.,smoothstep(.45,.56,n),gb);}   // the light that comes through: the same gap is found at every height along the beam
+    void main(){float z=zAt(v);vec3 r=rayAt(v);float rl=length(r),far=min(z*rl,64.);vec3 d=r/rl;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,w=0.;
+     for(int i=0;i<14;i++){float t=far*(float(i)+j)/14.;vec3 p=eye+d*t;vec3 q=(smx*vec4(p,1.)).xyz;vec2 e=smoothstep(vec2(.5),vec2(.40),abs(q.xy-.5));float in_=e.x*e.y*step(abs(q.z-.5),.5);
+      float lit=in_>.001?mix(.55,step(q.z-.002,unpackRGBAToDepth(texture2D(sm,q.xy))),in_):.55;
+      float m=.35+1.3*texture2D(noise,p.xz*.035+vec2(T*.010,T*.004)+p.y*.02).r;float h=exp(-max(p.y-gy,0.)*.085);s+=lit*gap(p)*m*h;}
+     float g=max(dot(d,sd),0.);s=s/14.*(1.-exp(-far*.032))*(.34+1.5*pow(g,2.5));
+     float iz=1./z,ao=0.;if(z<120.){float R=.75,rp=clamp(R*ps*iz,.004,.09);float a0=j*3.14159;for(int k=0;k<4;k++){float a=a0+float(k)*.7854,rr=rp*(.35+.65*fract(j*7.3+float(k)*.618));vec2 o=vec2(cos(a),sin(a)*asp)*rr;float A=1./zAt(v+o),B=1./zAt(v-o);
+       float c=((A+B)*.5*z-1.)*z/R;float f=(1.-smoothstep(1.,3.,abs(1./A-z)/R))*(1.-smoothstep(1.,3.,abs(1./B-z)/R));ao+=clamp(c*2.4-.03,0.,1.)*f;}ao*=.25*(1.-smoothstep(60.,120.,z));}
+     gl_FragColor=vec4(s,1.-ao,z,gap(eye+r*z));}`);
+  const raym=M({t:u(null),sp:u(new THREE.Vector2()),asp:u(1)},`uniform sampler2D t;uniform vec2 sp;uniform float asp;void main(){vec2 d=(sp-v);float L=length(d*vec2(1.,asp));d*=min(1.,.75/max(L,.001))/20.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 p=v+d*j;vec3 c=vec3(0.);float w=1.;
+    for(int i=0;i<20;i++){vec4 q=texture2D(t,p);c+=q.rgb*q.a*w;w*=.95;p+=d;}gl_FragColor=vec4(c/13.*exp(-L*1.9),1.);}`);
+  const G={t:u(main.texture),b1:u(null),b2:u(null),gw:u(null),wide:u(null),airT:u(air.texture),rayT:u(rays.texture),...PROJ,px:u(new THREE.Vector2()),apx:u(new THREE.Vector2()),sd:airm.uniforms.sd,sunC:u(new THREE.Color()),ex:u(1),con:u(1),sat:u(1),sh:u(new THREE.Vector3()),mi:u(new THREE.Vector3()),hi:u(new THREE.Vector3()),hz:u(new THREE.Vector3()),hs:u(new THREE.Vector3()),
+    H:u(new THREE.Vector4()),K:u(new THREE.Vector4()),fm:u(new THREE.Vector4()),ey:u(new THREE.Vector4(.5,.5,.8,.4)),dof:u(new THREE.Vector4(0,0,0,0)),gr:u(0)};
+  // the film: everything above comes together here
+  const fin=M(G,lin+DEP+`uniform sampler2D t,b1,b2,gw,wide,airT,rayT;uniform vec2 px,apx;uniform vec3 sd,sunC,sh,mi,hi,hz,hs;uniform vec4 H,K,fm,ey,dof;uniform float ex,con,sat,gr;const vec3 W=vec3(.2126,.7152,.0722);
+    vec3 curve(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+    void main(){vec2 c0=(v-.5);vec2 ab=c0*dot(c0,c0)*.0045;vec3 raw=vec3(texture2D(t,v+ab).r,texture2D(t,v).g,texture2D(t,v-ab).b);vec3 c=lin(raw);float z=zAt(v),sky=step(1500.,z);
+     // out of focus in story scenes: soft behind and in front of what the lens looks at
+     if(dof.x>0.){float cc=dof.x*clamp(abs(z-dof.y)/max(dof.y*dof.z,1.)-.35,0.,1.);cc*=mix(1.,.55,sky);c=mix(c,texture2D(b1,v).rgb,smoothstep(0.,.45,cc));c=mix(c,texture2D(b2,v).rgb,smoothstep(.4,1.,cc));}
+     // the air values are half size: take the neighbours that lie at the same distance
+     vec4 A=vec4(0.);float aw=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i-(i/3)*3)-1.,float(i/3)-1.)*apx;vec4 q=texture2D(airT,v+o);float w=1./(.02+abs(q.z-z)/z);A+=q*w;aw+=w;}A/=aw;
+     float al=clamp(texture2D(t,v).a,0.,1.);A.x*=mix(.2,1.,al);float ao=mix(1.,A.y,.85*(1.-sky)*al);c*=mix(vec3(1.),vec3(ao*ao,ao*sqrt(ao),ao),.9);
+     c*=mix(vec3(1.),mix(vec3(.40,.53,.70),vec3(1.22,1.14,1.00),A.a),K.w*al*(1.-sky)*(1.-smoothstep(90.,170.,z)));   // pools of light on the ground
+     // local contrast: shapes stand out from the light around them
+     float l=dot(c,W),lb=dot(texture2D(wide,v).rgb,W);c*=clamp(pow((l+.02)/(lb+.02),.13),.72,1.35);
+     vec3 r=normalize(rayAt(v));float tow=pow(max(dot(r,sd),0.),3.5);
+     float h=H.x*(1.-exp(-max(z-H.w,0.)/H.y))*mix(1.,.42*exp(-max(r.y,0.)*5.)/.42*.75,sky);vec3 hc=mix(hz,hs,tow*H.z);c=mix(c,hc,clamp(h,0.,.92)*mix(.15,1.,al));
+     c+=sunC*A.x*K.x;c+=texture2D(rayT,v).rgb*K.y;
+     vec3 g=texture2D(gw,v).rgb;c=mix(c,g,K.z);float hot=max(dot(g,W)-.75,0.);c+=hot*vec3(.16,.035,.0)*K.z*2.;   // glow, and the red ring film has round strong light
+     // exposure, a dark edge that keeps the eye inside, contrast round middle grey
+     vec2 q=v-ey.xy;q.x*=1.1;q.y*=.8;float vr=length(q)/ey.z*1.2;c*=1.-ey.w*(1.-exp(-pow(vr,2.8)));
+     c*=ex*fm.y;c=.18*pow(max(c,0.)/.18,vec3(con));
+     float m=dot(c,W);c=max(mix(vec3(m),c,sat*fm.z),0.);
+     c=pow(curve(c*.86),vec3(.4545));m=dot(c,W);
+     // colour: tint shadows, middle and lights apart, then pull warm things to amber and cold things to teal
+     float s=(1.-smoothstep(0.,.62,m)),e=smoothstep(.45,1.,m);c*=mix(vec3(1.),mi,4.*m*(1.-m));c*=mix(vec3(1.),hi,e);c+=sh*s*(.35+m*2.)+vec3(.022,.004,-.024)*fm.w*e;
+     float wm=clamp((c.r-c.b)*1.6,0.,1.),cl=clamp((c.b-c.r)*1.6,0.,1.);c+=wm*vec3(.018,.0,-.022)+cl*vec3(-.012,.016,-.020);
+     c=c*.985+.012;float n=fract(sin(dot(floor(gl_FragCoord.xy*.8)+gr*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.030*(1.1-abs(m-.4));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+  const S=new THREE.Vector2(),P=new THREE.Vector3(),pass=(m,t)=>{quad.material=m;renderer.setRenderTarget(t);renderer.render(sc,cam);};let W=0,HH=0;
+  function size(){renderer.getDrawingBufferSize(S);if(S.x===W&&S.y===HH)return;W=S.x;HH=S.y;main.setSize(W,HH);let w=W,h=HH;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);if(i<N-1)up[i].setSize(w,h);}air.setSize(Math.max(2,W>>1),Math.max(2,HH>>1));rays.setSize(Math.max(2,W>>2),Math.max(2,HH>>2));}
+  const signs=()=>scene.traverse(o=>{const m=o.isSprite&&o.material;if(m&&!m.depthTest){m.depthTest=true;m.depthFunc=THREE.AlwaysDepth;m.depthWrite=true;if(!m.alphaTest)m.alphaTest=.08;m.needsUpdate=true;}});let sn=0;const clear=m=>{m.transparent=true;m.blending=THREE.CustomBlending;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;m.userData.clear=1;m.needsUpdate=true;};   // bubbles and quest marks stamp a hole in the alpha: the haze keeps off them, so a child can read them in a blizzard
+  const marks=()=>{for(const e of EP){const m=e.s.material;if(!m.userData.clear){m.depthWrite=true;m.alphaTest=.08;clear(m);}}if(!MARKM.userData.clear)clear(MARKM);for(const k in EMATS){const m=EMATS[k];if(!m.userData.clear){m.depthWrite=true;m.alphaTest=Math.max(m.alphaTest||0,.08);clear(m);}}};   // bubbles and marks drawn over everything leave their distance too, so the haze behind them does not cover them
+  V.render=(scn,c)=>{size();marks();if(sn--<=0){sn=90;signs();}const L=V.now(),f=FILM.g,F=EVU.evFm.value,vg=EVU.evVg.value,g0=EVU.evGrd.value;
+    const back=V.light(L);
+    EVU.evGrd.value=0;renderer.setRenderTarget(main);renderer.clear();renderer.render(scn,c);EVU.evGrd.value=g0;back();
+    PROJ.nf.value.set(c.near,c.far);PROJ.ip.value.copy(c.projectionMatrixInverse);PROJ.cw.value.copy(c.matrixWorld);
+    first.uniforms.px.value.set(1/W,1/HH);pass(first,dn[0]);for(let i=1;i<N;i++){down.uniforms.t.value=dn[i-1].texture;down.uniforms.px.value.set(1/dn[i-1].width,1/dn[i-1].height);pass(down,dn[i]);}
+    for(let i=N-2;i>=0;i--){const s=i===N-2?dn[N-1]:up[i+1];upm.uniforms.t.value=s.texture;upm.uniforms.b.value=dn[i].texture;upm.uniforms.px.value.set(1.4/s.width,1.4/s.height);pass(upm,up[i]);}
+    // where the light comes from
+    const sm=sun.shadow.map,A=airm.uniforms,sdir=P.copy(sun.position).sub(sun.target.position).normalize(),day=clamp(sun.intensity/.9,0,1.2),low=SKYU.sunD.value;A.sd.value.copy(NIGHT.k>.6?sdir:FILM.g>.5||SKYU.sunK.value>.05?low:sdir);A.eye.value.copy(c.position);A.T.value=time;A.gb.value=curRoom||stage!=='play'?0:L.gobo;A.ps.value=1/Math.tan(c.fov*Math.PI/360)*.5/c.aspect;A.asp.value=c.aspect;A.gy.value=player.position.y;
+    if(sm&&V.q>0){A.sm.value=sm.texture;A.smx.value.copy(sun.shadow.matrix);pass(airm,air);}
+    const v=P.copy(low).multiplyScalar(100).applyMatrix4(c.matrixWorldInverse),front=v.z<-1;let ray=0;if(front&&V.q>1){v.applyMatrix4(c.projectionMatrix);const x=v.x*.5+.5,y=v.y*.5+.5,off=Math.max(0,Math.abs(v.x)-1,Math.abs(v.y)-1);ray=Math.max(0,1-off/.8)*Math.min(1,SKYU.sunK.value*1.3)*clamp((low.y+.05)*12,0,1);raym.uniforms.sp.value.set(x,y);}
+    raym.uniforms.asp.value=1/c.aspect;raym.uniforms.t.value=dn[1].texture;if(ray*L.ray>.01)pass(raym,rays);else ray=0;
+    G.b1.value=dn[0].texture;G.b2.value=up[1].texture;G.gw.value=up[0].texture;G.wide.value=dn[4].texture;G.px.value.set(1/W,1/HH);G.apx.value.set(1/air.width,1/air.height);
+    G.sunC.value.copy(sun.color).multiplyScalar(day);G.ex.value=L.ex;G.con.value=L.con;G.sat.value=L.sat;G.sh.value.fromArray(L.sh);G.mi.value.fromArray(L.mi);G.hi.value.fromArray(L.hi);const lum=curRoom?1:clamp(.25+day*.8,0,1.05),nt=NIGHT.k>.6?1:lum;G.hz.value.fromArray(L.hz).multiplyScalar(nt);G.hs.value.fromArray(L.hs).multiplyScalar(nt);
+    const near=c.position.distanceTo(player.position);G.H.value.set(L.hk*(stage==='intro'?.28:1-.35*f*(FILM.n==='cave'?0:1)),L.hd,SKYU.sunK.value>.05?1:.5,camMode==='chase'?near+2:4);G.K.value.set(V.q>0?L.shaft*(stage==='intro'?.14:curRoom?.3:.62):0,ray*L.ray*(stage==='intro'?.45:1),L.gl,V.q>0&&!curRoom&&stage==='play'?L.gobo*.8*clamp(1.3-NIGHT.k,0,1):0);
+    G.fm.value.set(f,1+(clamp(F.y/.72,.85,1.2)-1)*f,1+(clamp(F.z/.94,.85,1.06)-1)*f,F.w*f);G.ey.value.set(.5+(vg.x-.5)*f,.5+(vg.y-.5)*f,.8+(vg.z-.8)*f*.6,L.vg);G.gr.value=reduce?0:time*7.3%1;
+    const story=cut&&camMode==='cut'&&!reduce&&stage==='play';G.dof.value.set(story&&V.q>1&&chapter!=='slide'?.55*f:0,story?c.position.distanceTo(camCut.look):10,2.2,0);
+    if(!V.q){air.scissorTest=false;}pass(fin,null);};
+  V.ok=true;V.main=main;return V;})();
+// draws one picture. sim: the world of the voyage, seen by the voyager's camera
+function seen(){const on=LENSP.ok&&SET.film&&!LENSP.off;if(on!==LENSP.use){LENSP.use=on;document.body.classList.toggle('lens',on);}
+  if(!on){if(SET.film)LENSP.simple();else renderer.render(scene,camera);filmShow();return;}
+  try{LENSP.render(scene,camera);}catch(e){LENSP.ok=false;EVU.evGrd.value=1;renderer.setRenderTarget(null);console.warn('lens off:',e.message);renderer.render(scene,camera);}}
 function frame(now){
   const rdt=Math.min((now-last)/1000,0.05),dt=cut?rdt*SHOT.ts:rdt;last=now;time+=dt;   // SHOT.ts: bullet time stops the world while the camera keeps moving
   if(stage==='net'){netFrame(rdt);requestAnimationFrame(frame);return;}   // playing together has its own little world
@@ -7026,14 +7298,9 @@ function frame(now){
   if(P.cape){P.cape.rotation.x=0.08+amp*0.45+Math.sin(time*7)*0.05*amp+atm*0.5;P.cape.rotation.z=s*0.04*amp;}
   if(stage==='play'&&amp>0.5&&Math.sign(s)!==Math.sign(prevS)){const side=s>0?1:-1,a=player.rotation.y;footSnd(p,side>0);stamp(p.x+Math.cos(a)*0.21*side,p.z-Math.sin(a)*0.21*side,a,0.26,0.38);if(CFG.walk==='playful'||rnd()<0.4)puff(p.x,p.y+0.1,p.z,1,0.35);}
   prevS=s;
-  // ----- dock: annoyed, shocked, tumble -----
+  // ----- dock: annoyed, bracing, reaching, the fall (dockPose, p6_story) -----
   if(chapter==='dock'){
-    if(face==='annoyed'){P.armL.rotation.set(-0.5,0,0.7);P.armR.rotation.set(-0.5,0,-0.7);P.head.rotation.x=-0.05;}
-    if(face==='shocked'&&tumble<0){P.armL.rotation.set(-0.3,0,-1.6+Math.sin(time*30)*0.2);P.armR.rotation.set(-0.3,0,1.6+Math.sin(time*31)*0.2);pb.rotation.z=Math.sin(time*24)*0.08;pb.position.x=Math.sin(time*40)*0.03;}
-    if(reachOut&&tumble<0){P.armR.rotation.set(-1.45,0,0.1);P.armL.rotation.set(-0.2,0,-0.25);pb.rotation.x=0.12;P.head.rotation.x=-0.08;}
-    if(tumble>=0){const run=Math.min(1,tumble/0.25),k=ease(Math.max(0,(tumble-0.2)/0.4)),sb=Math.sin(tumble*26)*(1-k);
-      pb.rotation.x=1.5*k;by=0.27*k+Math.sin(Math.min(1,Math.max(0,(tumble-0.2)/0.4))*Math.PI)*0.3;P.armL.rotation.set(-0.8*sb-2.9*k,0,-0.25*k);P.armR.rotation.set(0.8*sb-2.9*k,0,0.25*k);P.legL.rotation.x=sb*0.9*(1-k)+0.7*k;P.legR.rotation.x=-sb*0.9*(1-k)+0.25*k;
-      if(tumble<0.25)p.x-=dt*3.2*run;if(tumble>0.6&&tumble<0.68)shake=Math.max(shake,0.18);}}
+    by=dockPose(dt);}
   if(DISCO.k>0.4&&!walking&&!swimming&&!FISH.o&&stage==='play'){const b=Math.floor(time*2)%2,ph=time*Math.PI*2;by=Math.abs(Math.sin(ph))*0.18;pb.rotation.set(0,Math.sin(time*Math.PI)*0.35,Math.sin(ph)*0.08);
     P.armL.rotation.set(b?-0.2:-2.9,0,b?-0.6:0.3);P.armR.rotation.set(b?-2.9:-0.2,0,b?-0.3:0.6);P.legL.rotation.x=b?0.35:0;P.legR.rotation.x=b?0:0.35;pHappy=Math.max(pHappy,0.5);}
   if(swimming&&!FISH.o){const sw=time*(moving?6:2.5);pb.rotation.set(moving?0.85:0.25,0,0);by=moving?0.35:0;P.armL.rotation.set(-2.3+Math.sin(sw)*0.7,0,-0.5-Math.cos(sw)*0.6);P.armR.rotation.set(-2.3+Math.sin(sw)*0.7,0,0.5+Math.cos(sw)*0.6);
@@ -7044,13 +7311,15 @@ function frame(now){
   // ----- the ship, the 3D captain, the voyagers, the blizzard -----
   if(ship.visible){ship.position.x+=shipV*dt;ship.position.y=SHIPY+Math.sin(time*1.2)*0.12;ship.rotation.x=Math.sin(time*0.9)*0.012;ship.rotation.z=Math.sin(time*0.6)*0.006;}
   if(cap3.visible){
-    if(stage==='play'&&ship.visible){ship.updateMatrixWorld(true);cap3.position.copy(ship.localToWorld(deckLocal.clone()));const pp=player.position;cap3.rotation.y=lerpA(cap3.rotation.y,Math.atan2(pp.x-cap3.position.x,pp.z-cap3.position.z),Math.min(1,dt*4));}
+    if(stage==='play'&&ship.visible){ship.updateMatrixWorld(true);cap3.position.copy(ship.localToWorld(deckLocal.clone()));const pp=player.position;const inside=capAnim==='leave';cap3.rotation.y=lerpA(cap3.rotation.y,inside?ship.rotation.y+Math.PI/2:Math.atan2(pp.x-cap3.position.x,pp.z-cap3.position.z),Math.min(1,dt*(inside?5:4)));
+      if(inside&&capAnimT>0.45){deckLocal.x+=1.7*dt*ease((capAnimT-0.45)/0.35);if(deckLocal.x>DOORX)cap3.visible=false;}}
     if(capAnim!==lastCap){lastCap=capAnim;capAnimT=0;}capAnimT+=dt;const T=capAnimT;if(capNextAnim&&T>capNextAnim[1]){capAnim=capNextAnim[0];capNextAnim=null;}
     const br=Math.sin(time*2.2)*0.02,talk=stage==='intro'&&!!typing;cb3.scale.set(1-br,1+br,1-br);
-    C3.armL.rotation.set(0,0,-0.08);C3.armR.rotation.set(0,0,0.08);C3.cap.position.set(0,0.62,0);C3.cap.rotation.set(0,0,0);C3.head.rotation.set(talk?Math.sin(time*7)*0.04:0,talk?Math.sin(time*1.3)*0.14:0,0);cb3.rotation.set(0,0,0);cb3.position.y=0;
+    C3.armL.rotation.set(0,0,-0.08);C3.armR.rotation.set(0,0,0.08);C3.legL.rotation.set(0,0,0);C3.legR.rotation.set(0,0,0);C3.cap.position.set(0,0.62,0);C3.cap.rotation.set(0,0,0);C3.head.rotation.set(talk?Math.sin(time*7)*0.04:0,talk?Math.sin(time*1.3)*0.14:0,0);cb3.rotation.set(0,0,0);cb3.position.y=0;
     const k=ease(Math.min(1,T/0.35));
     if(capAnim==='tip'){C3.armL.rotation.set(-3.0*k,0,0.11*k);C3.cap.position.y=0.62+0.2*k;C3.cap.position.x=-0.12*k;C3.cap.rotation.z=0.25*k;C3.head.rotation.z=-0.1*k;cb3.rotation.x=0.08*k;}
     else if(capAnim==='wave'){C3.armR.rotation.set(0,0,2.5+Math.sin(time*11)*0.4);cb3.rotation.z=Math.sin(time*5.5)*0.05;cb3.position.y=Math.abs(Math.sin(time*5.5))*0.06;C3.head.rotation.z=Math.sin(time*5.5)*0.08;}
+    else if(capAnim==='leave'){const d=ease(Math.min(1,T/0.45)),g=ease((T-0.35)/0.4),w=Math.sin(T*8.5)*g;C3.armR.rotation.set(w*0.55,0,mix1(2.5,0.08,d));C3.armL.rotation.set(-w*0.55,0,-0.08);C3.legL.rotation.x=w*0.6;C3.legR.rotation.x=-w*0.6;cb3.position.y=Math.abs(w)*0.05;}   // the hand comes down, he turns and walks in
     else if(capAnim==='point'){C3.armR.rotation.set(2.3*k,0,0.25*k);C3.head.rotation.y=0.55*k;C3.armL.rotation.set(-0.5*k+Math.sin(time*6)*0.15,0,0);}
     else if(capAnim==='thumb'){C3.armL.rotation.set(-1.55*k-Math.abs(Math.sin(time*4))*0.15,0,0.2*k);cb3.rotation.z=-0.04*k;C3.head.rotation.z=0.12*k;}
     else if(capAnim==='come'){const w=Math.sin(time*7)*0.35;C3.armL.rotation.set(-1.25*k+w,0,0.1);C3.armR.rotation.set(-1.25*k-w,0,-0.1);cb3.rotation.x=0.06*k;}
@@ -7260,7 +7529,7 @@ function frame(now){
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
-  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now())renderer.render(scene,camera);requestAnimationFrame(frame);
+  filmTick(dt);adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on){seen();}requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));
