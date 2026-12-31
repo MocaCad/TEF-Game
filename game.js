@@ -1360,48 +1360,31 @@ function drawCapPortrait(kind,mo,bl){const key=kind+!!mo+!!bl;if(key===capPortKe
     r('#141821',9,6,46,5);r('#ffffff',10,2,44,6);r('#e6ebf2',10,6,44,1);r('#1f2d4f',8,9,48,5);r('#141821',12,14,40,2);r('#f2c14e',28,3,8,6);r('#a37a17',30,5,4,2);}); // cap
 }
 // ======================================================================
-// WORDS THAT ARE TYPED OUT, letter by letter, with a little voice for everybody who speaks. All the voices are made here, out of plain waves.
-// TALKV: f how high the voice is (Hz), w its colour (pulse: buzzy, tri: soft, saw: rough, bird: a chirp, bot: two notes at once, key: a typewriter key),
-// d how thin the buzz is, lp how muffled, m where the mouth rings, len how long a letter sounds, wob how much the pitch dances, sp how slowly he talks, v how loud
+// WORDS THAT ARE TYPED OUT, letter by letter, when somebody speaks: with the soft click of a keyboard, and the same click for everybody.
+// Signs, the logbook, the storyteller, and Teffy and Headquarters on the computer do not use it: Teffy types the way she always did, with her own voice.
 // ======================================================================
-const TALKV={
-  story:{w:'key',f:1500,lp:5200,m:0,len:.030,wob:.16,sp:.85,v:.085},      // the storyteller, the logbook and every sign: a typewriter
-  captain:{w:'pulse',d:.28,f:172,lp:1900,m:640,len:.062,wob:.13,sp:1,v:.13},
-  girl:{w:'pulse',d:.34,f:452,lp:3000,m:1050,len:.050,wob:.09,sp:.95,v:.10},boy:{w:'pulse',d:.30,f:318,lp:2600,m:860,len:.052,wob:.09,sp:.95,v:.11},you:{w:'tri',d:.5,f:384,lp:2600,m:950,len:.052,wob:.09,sp:.95,v:.12},
-  friend:{w:'pulse',d:.4,f:268,lp:2300,m:760,len:.050,wob:.20,sp:.8,v:.11},
-  elder:{w:'tri',d:.5,f:138,lp:1150,m:430,len:.082,wob:.07,sp:1.3,v:.17},giant:{w:'saw',d:.5,f:74,lp:720,m:250,len:.120,wob:.05,sp:1.65,v:.21},
-  fin:{w:'pulse',d:.16,f:296,lp:3200,m:1300,len:.046,wob:.15,sp:.88,v:.09},bram:{w:'saw',d:.5,f:118,lp:1300,m:520,len:.066,wob:.10,sp:1.1,v:.15},nora:{w:'tri',d:.5,f:520,lp:3400,m:1150,len:.050,wob:.12,sp:.95,v:.12},
-  father:{w:'pulse',d:.42,f:204,lp:1700,m:600,len:.060,wob:.09,sp:1.05,v:.13},mother:{w:'tri',d:.5,f:412,lp:2500,m:900,len:.056,wob:.11,sp:1.02,v:.13},
-  bear:{w:'saw',d:.5,f:92,lp:850,m:330,len:.100,wob:.08,sp:1.3,v:.19},bird:{w:'bird',d:.5,f:930,lp:6000,m:0,len:.044,wob:.22,sp:.8,v:.075},
-  station:{w:'bot',d:.5,f:560,lp:4200,m:1500,len:.046,wob:.06,sp:.85,v:.075},hq:{w:'pulse',d:.5,f:236,lp:1500,m:1250,len:.052,wob:.10,sp:.95,v:.11}};
-const TW={b:{},t:0,until:0,bot:false},TSR=24000,youVoice=()=>CFG.body==='girl'?'girl':CFG.body==='boy'?'boy':'you',voiceOf=k=>TALKV[k]?k:k==='you?'?youVoice():'story';
-// one letter of a voice, made once and kept
-function blipMake(V){const n=V.len*TSR|0,a=new Float32Array(n),k=1-Math.exp(-2*Math.PI*V.lp/TSR);let p=0,q=0,l1=0,l2=0,r1=0,r2=0,sum=0,top=1e-6;
-  const w0=2*Math.PI*V.m/TSR,R=.975,c1=2*R*Math.cos(w0),c2=-R*R;
-  for(let i=0;i<n;i++){const t=i/TSR,u=i/n;let x;
-    if(V.w==='key'){const e=Math.exp(-t*420);x=(Math.random()*2-1)*e*1.4+Math.sin(2*Math.PI*V.f*t)*Math.exp(-t*190)*.55+Math.sin(2*Math.PI*V.f*.41*t)*Math.exp(-t*120)*.5;}
-    else{const bend=V.w==='bird'?1+.35*Math.sin(Math.PI*u):1+.05*(1-u);p+=V.f*bend/TSR;p-=Math.floor(p);q+=V.f*1.5/TSR;q-=Math.floor(q);
-      x=V.w==='tri'?4*Math.abs(p-.5)-1:V.w==='saw'?2*p-1:V.w==='bird'?Math.sin(2*Math.PI*p):V.w==='bot'?(p<.5?.6:-.6)+(q<.25?.5:-.2):p<V.d?1-V.d:-V.d;}
-    l1+=(x-l1)*k;l2+=(l1-l2)*k;let y=l2;if(V.m){const r=(l2*(1-R)*2+c1*r1+c2*r2);r2=r1;r1=r;y=l2*.7+r*.9;}   // a mouth: one note rings louder than the rest
-    a[i]=y*Math.min(1,t/.0035)*Math.min(1,(V.len-t)/(V.len*.45));}
-  for(const v of a){sum+=v*v;top=Math.max(top,Math.abs(v));}const g=Math.min(.95/top,.3/Math.sqrt(sum/n+1e-9));for(let i=0;i<n;i++)a[i]*=g;return a;}
-function blipBuf(k){if(TW.b[k])return TW.b[k];const a=blipMake(TALKV[k]),b=ac.createBuffer(1,a.length,TSR);b.copyToChannel(a,0);return TW.b[k]=b;}
-// the same letter always has the same pitch, so a word has its own little tune
-function blip(k,ch){if(!ac||ac.state!=='running'||SET.sfx<=0||!SET.blip)return;const now=performance.now(),V=TALKV[k];if(now-TW.t<Math.max(52,V.len*820))return;if(voiceOn()||ROBO.u||(TW.bot&&dOpen))return;TW.t=now;   // silent when a real recording (or the station's own voice) is speaking
-  try{const s=ac.createBufferSource(),g=ac.createGain(),c=ch.toLowerCase().charCodeAt(0);s.buffer=blipBuf(k);s.playbackRate.value=1+V.wob*(((c*7)%11)/10-.5)*(V.w==='key'?1+Math.random():1);g.gain.value=V.v*1.5*(V.w==='key'?.75+Math.random()*.5:1);s.connect(g).connect(acOut());s.start();}catch(e){}}
+const TSLOW={elder:1.15,giant:1.35},TPLAIN={station:1,hq:1,board:1,story:1};   // who takes his time, and who is not typed this way
+const TW={b:[],t:0,until:0,n:0},TSR=24000;
+// one key: the click of the cap (a few thousandths of a second of noise) and the small thud under it. Six of them, all a little different, made once
+function keyMake(q){const n=.055*TSR|0,a=new Float32Array(n),f=250+q*34,c=2300+((q*7)%6)*260;let l=0,h=0,m=1e-6;for(let i=0;i<n;i++){const t=i/TSR,x=Math.random()*2-1;l+=(x-l)*.62;h+=(l-h)*.18;
+    const cl=(l-h)*Math.exp(-t*620)+.55*(l-h)*Math.exp(-Math.abs(t-.021)*900);a[i]=(cl*1.1+.30*Math.sin(2*Math.PI*c*t)*Math.exp(-t*520)+.55*Math.sin(2*Math.PI*f*t)*Math.exp(-t*150))*Math.min(1,i/6)*Math.min(1,(n-i)/80);}
+  for(const v of a)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)a[i]*=.9/m;return a;}
+function keyTick(space){if(!ac||ac.state!=='running'||SET.sfx<=0||!SET.blip)return;const now=performance.now();if(now-TW.t<46||voiceOn()||ROBO.u)return;TW.t=now;   // quiet while a real recording speaks
+  try{const q=TW.n=(TW.n+1+(Math.random()*4|0))%6;if(!TW.b[q]||TW.ac!==ac){if(TW.ac!==ac){TW.b=[];TW.ac=ac;}const d=keyMake(q),b=ac.createBuffer(1,d.length,TSR);b.copyToChannel(d,0);TW.b[q]=b;}
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=TW.b[q];s.playbackRate.value=(space?.8:1)*(.95+Math.random()*.1);g.gain.value=(space?.16:.13)*(.7+Math.random()*.5);s.connect(g).connect(acOut());s.start();}catch(e){}}
 // typeIn(box, words, {who, max, done}) types the words into the box. The letters that are still to come keep their place, so no line ever jumps.
 // max: be ready within that many milliseconds. Returns {fin: show everything now, stop: forget it, ms: how long it takes}
-function typeIn(el,text,o={}){if(el._tw)el._tw.stop();const k=voiceOf(o.who),V=TALKV[k],n=text.length,at=[];let t=0;
-  for(let i=0;i<n;i++){at.push(t);const c=text[i],nx=text[i+1],per=30*V.sp;t+=per;if(nx===undefined)break;   // a short breath at a comma, a longer one at the end of a sentence
+function typeIn(el,text,o={}){if(el._tw)el._tw.stop();const plain=!!TPLAIN[o.who],n=text.length,at=[],per=plain?11:30*(TSLOW[o.who]||1);let t=0;
+  for(let i=0;i<n;i++){at.push(t);const c=text[i],nx=text[i+1];t+=per;if(nx===undefined||plain)continue;   // a short breath at a comma, a longer one at the end of a sentence
     if((c===','||c===';'||c===':')&&nx===' ')t+=130;else if(/[.!?\u2026]/.test(c))t+=nx===' '||nx==='"'?250:nx==='.'?70:0;else if(c==='-'&&i&&/[a-z]/i.test(nx)&&text[i-1].toLowerCase()===nx.toLowerCase())t+=110;}   // W-wait
   if(o.max&&t>o.max){const q=o.max/t;for(let i=0;i<n;i++)at[i]*=q;t=o.max;}
   const T={ms:t,on:true};let iv=0;const end=()=>{clearInterval(iv);T.on=false;if(el._tw===T)el._tw=null;};
   T.stop=()=>{end();};T.fin=()=>{if(!T.on)return;end();el.textContent=text;o.done&&o.done();};
   if(reduce||!n){T.ms=0;el.textContent=text;o.done&&setTimeout(o.done,0);T.on=false;return T;}
-  const a=document.createElement('span'),cur=document.createElement('i'),b=document.createElement('span');cur.className='twc';b.className='twr';b.textContent=text;el.textContent='';el.append(a,cur,b);el._tw=T;
-  if(k!=='story')TW.until=performance.now()+t+300;const t0=performance.now();let i=0;
+  const a=document.createElement('span'),cur=document.createElement('i'),b=document.createElement('span');if(!plain)cur.className='twc';b.className='twr';b.textContent=text;el.textContent='';el.append(a,cur,b);el._tw=T;
+  if(!plain)TW.until=performance.now()+t+300;const t0=performance.now();let i=0;
   iv=setInterval(()=>{const now=performance.now()-t0,j=i;while(i<n&&at[i]<=now)i++;   // by the clock, so a slow tablet catches up
-    if(i===j)return;a.textContent=text.slice(0,i);b.textContent=text.slice(i);const c=text[i-1];if(/[\p{L}\p{N}]/u.test(c))blip(k,c);if(i>=n)T.fin();},15);
+    if(i===j)return;a.textContent=text.slice(0,i);b.textContent=text.slice(i);const c=text[i-1];if(!plain&&/[\p{L}\p{N} ]/u.test(c))keyTick(c===' ');if(i>=n)T.fin();},15);
   return T;}
 let capSayT=null,capSayTimer=null;
 function capSay(text,ms=3200,who='Captain',vid=null){if(vid)voice(vid);const el=$('capSay'),pt=$('capPortS');$('capSayTag').textContent=who;el.classList.add('on');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
@@ -2364,8 +2347,8 @@ function bars(on){document.body.classList.toggle('cine',on);}
 function fade(to,ms=400){const f=$('fade');f.style.transition=`opacity ${ms}ms`;f.style.opacity=to;}
 function flash(on){const f=$('flash');f.style.transition=on?'opacity .18s':'opacity 1.6s';f.style.opacity=on?1:0;}
 function areaTitle(t,sub){const a=$('area');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('show');void a.offsetWidth;a.classList.add('show');}
-// who says it: '"..."' is the voyager, anything else is the storyteller, unless the third word says something else (see TALKV)
-let capT2=null;function caption(t,ms=3600,who){const c=$('caption');if(c._tw)c._tw.stop();if(t)typeIn(c,t,{who:who||(t[0]==='"'?'you?':'story'),max:ms*.55});else c.textContent='';c.style.opacity=t?1:0;clearTimeout(capT2);if(t)capT2=setTimeout(()=>c.style.opacity=0,ms);}
+// what somebody says ('"..."', or a third word that names him) is typed out. What the storyteller says is simply there
+let capT2=null;function caption(t,ms=3600,who){const c=$('caption');if(c._tw)c._tw.stop();if(t&&(who||t[0]==='"'))typeIn(c,t,{who:who||'you',max:ms*.55});else c.textContent=t||'';c.style.opacity=t?1:0;clearTimeout(capT2);if(t)capT2=setTimeout(()=>c.style.opacity=0,ms);}
 function rumbleSnd(len=1.8,vol=0.18){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(38,t);o.frequency.linearRampToValueAtTime(24,t+len);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.2);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g).connect(acOut());o.start(t);o.stop(t+len+0.1);}catch(e){}}
 function windSnd(len=8){if(!ac)return;try{const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;
   const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.linearRampToValueAtTime(900,t+len);f.Q.value=0.8;const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.14,t+len*0.7);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
@@ -2805,8 +2788,8 @@ function show(id){const n=D[id];CRT.who=n.who;$('ch').innerHTML='';if(n.hop)elde
   $('dlgTag').textContent=n.name||WHO[n.who];if((n.who==='station'||n.who==='hq')&&atComputer()){crtOpen();crtSay(id,n.t);}else{if(CRT.on)crtClose();voice(id);}
   if(n.who==='giant'){giantTalk=true;}else if(n.who==='elder'){elderMood=(FEEL[id]||[n.e||'neutral'])[0];elderSad=elderMood==='sad'||elderMood==='worried';elderTalk=true;}else if(NPC[n.who]){NPC[n.who].talk=true;}
   // two feelings to a line: the face changes half-way through
-  const fe=FEEL[id]||[n.e,n.e];drawPortrait(n.who,fe[0]);clearTimeout(feelT);if(fe[1]!==fe[0])feelT=setTimeout(()=>{if(!dOpen||$('txt').textContent.slice(0,6)!==n.t.slice(0,6))return;drawPortrait(n.who,fe[1]);if(n.who==='elder')elderMood=fe[1];},reduce?0:n.t.length*16*(TALKV[voiceOf(n.who)].sp)+260);portPop('portE');$('portE').classList.remove('dim');$('portP').classList.add('hide');
-  TW.bot=(n.who==='station'||n.who==='hq')&&CRT.on&&SET.voice>0;dFin=typeText($('txt'),n.t,()=>{elderTalk=false;giantTalk=false;for(const k in NPC)NPC[k].talk=false;if(!n.noYou){drawPlayerPortrait(face||'neutral');$('portP').classList.remove('hide');$('portE').classList.add('dim');portPop('portP');}   // noYou: you aren't in this scene
+  const fe=FEEL[id]||[n.e,n.e];drawPortrait(n.who,fe[0]);clearTimeout(feelT);if(fe[1]!==fe[0])feelT=setTimeout(()=>{if(!dOpen||$('txt').textContent.slice(0,6)!==n.t.slice(0,6))return;drawPortrait(n.who,fe[1]);if(n.who==='elder')elderMood=fe[1];},reduce?0:n.t.length*(TPLAIN[n.who]?6:16*(TSLOW[n.who]||1))+260);portPop('portE');$('portE').classList.remove('dim');$('portP').classList.add('hide');
+  dFin=typeText($('txt'),n.t,()=>{elderTalk=false;giantTalk=false;for(const k in NPC)NPC[k].talk=false;if(!n.noYou){drawPlayerPortrait(face||'neutral');$('portP').classList.remove('hide');$('portE').classList.add('dim');portPop('portP');}   // noYou: you aren't in this scene
     n.c.forEach(([label,next,pe,act],ci)=>{const b=document.createElement('button');b.type='button';b.textContent=label;
       b.onpointerenter=b.onfocus=()=>{if(!n.noYou)drawPlayerPortrait(pe||'neutral');};
       b.onclick=e=>{e.stopPropagation();if(!feelPlayer(id+'_'+(ci+1),450)){setPMood(pe||'neutral');drawPlayerPortrait(pe||'neutral');}portPop('portP');$('ch').innerHTML='';if(act)act();
@@ -3035,7 +3018,7 @@ const LEVELS=[['0','Off'],['0.5','Low'],['1','Full']],volText=()=>SET.music<=0?'
 $('mpB').addEventListener('input',e=>{const s=e.target;if(s.id!=='musVol')return;audioOn();SET.music=s.value/100;s.style.setProperty('--v',s.value+'%');$('musVolT').textContent=volText();s.setAttribute('aria-valuetext',volText());saveSet();applySet();musVol(.05);});
 function drawOptions(){const row=(k,l,opts)=>`<h4>${l}</h4><div class="row">`+opts.map(([v,t])=>`<button type="button" class="chip" data-set="${k}" data-v="${v}" aria-pressed="${String(SET[k])===v}">${t}</button>`).join('')+'</div>';
   panel('Options',`<h4>Graphics</h4><div class="row"><button type="button" class="chip" data-gfx="low" aria-pressed="${LITE}">Low (faster)</button><button type="button" class="chip" data-gfx="high" aria-pressed="${!LITE}">High (prettier)</button></div>`+
-    row('sfx','Sound effects',LEVELS)+row('blip','Talking sounds',[['1','On'],['0','Off']])+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (light, colour and grain)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
+    row('sfx','Sound effects',LEVELS)+row('blip','Typing sound',[['1','On'],['0','Off']])+`<h4><label for="musVol">Music</label></h4><div class="volR"><input type="range" id="musVol" min="0" max="100" step="1" value="${Math.round(SET.music*100)}" style="--v:${Math.round(SET.music*100)}%" aria-valuetext="${volText()}"><output for="musVol" id="musVolT">${volText()}</output></div>`+'<div class="row"><button type="button" class="chip" data-maths="1">Hear the maths</button></div>'+row('voice','Voices',LEVELS)+row('chat','Chat when playing together',[['0','Off'],['1','Quick phrases only'],['2','Everyone’s messages']])+row('film','Film look (light, colour and grain)',[['true','On'],['false','Off']])+`<h4>Animations</h4><div class="row"><button type="button" class="chip" data-anim="on" aria-pressed="${!reduce}">On</button><button type="button" class="chip" data-anim="off" aria-pressed="${reduce}">Off</button></div>${devCalm?'<p class="sub">Your device asks for fewer animations.</p>':''}`+
     '<p class="sub">Voices play when your friends\' recordings are in the voice folder.</p>');}
 $('mpB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gfx){const want=b.dataset.gfx;if((want==='low')===LITE)return;const go=()=>{saveGame();window.__gfx.set(want);const u=new URL(location.href);u.searchParams.set('gfx',want);u.searchParams.delete('start');location.href=u.toString();};if(MENU.started)askBox('Changing the graphics reloads the game. You will carry on from your last save.',go,'Change it');else go();return;}
@@ -3495,7 +3478,7 @@ function youSay(key,o){if(!key||!SAYS[key])return;o=o||{};
   const [txt,mood]=SAYS[key],tok=++SAY.n;SAY.k=key;SAY.t=time;
   if(!feelPlayer(key,300+txt.length*22)){setPMood(mood);drawPlayerPortrait(mood);}const pc=$('youPortC').getContext('2d');pc.imageSmoothingEnabled=false;pc.clearRect(0,0,64,64);pc.drawImage($('portP'),0,0);
   const el=$('youSay'),pe=$('youSayTxt'),port=$('youPort');el.classList.add('on');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
-  if(SAY.typ)SAY.typ.stop();clearTimeout(SAY.hide);port.classList.add('talk');SAY.typ=typeIn(pe,txt,{who:'you?'});
+  if(SAY.typ)SAY.typ.stop();clearTimeout(SAY.hide);port.classList.add('talk');SAY.typ=typeIn(pe,txt,{who:'you'});
   pVoice(key,()=>{if(tok!==SAY.n)return;SAY.typ.fin();port.classList.remove('talk');SAY.hide=setTimeout(()=>{if(tok===SAY.n)hideYou();},1000);},Math.max(1300+txt.length*40,SAY.typ.ms+900));
   SAY.a=VOICE.a;}
 function hideYou(){if(SAY.typ)SAY.typ.stop();clearTimeout(SAY.hide);SAY.n++;const el=$('youSay');if(el)el.classList.remove('on');$('youPort')&&$('youPort').classList.remove('talk');
@@ -5562,7 +5545,7 @@ function feastScene(next){QS.score='feast';feastTable(true);bellSet();const C=ne
   const bell=player.position.clone();
   qPlay([{dur:3.1,start(){food.forEach(m=>m.visible=false);player.position.set(FEAST.x,GY,FEAST.z+2.0);player.rotation.y=Math.PI;caption('Silverfish, squid and krill...',2600);},update(t){food.forEach((m,i)=>{const k=k01(t-0.25-i*0.27,0.22);if(k>0&&!m.visible){m.visible=true;popSnd();}m.position.y=1.07+(1-k)*0.9;});const k=ease(t/3.1);camCut.pos.set(FEAST.x-3.2+5.8*k,GY+2.9,FEAST.z-3.5);camCut.look.set(FEAST.x-1.9+3.6*k,GY+1.35,FEAST.z+0.4);camCut.fov=50;}},   // truck along the table
     {dur:2.2,start(){food.forEach(m=>{m.visible=true;m.position.y=1.07;});player.position.set(FEAST.x+5.0,GY,FEAST.z+1.7);player.rotation.y=Math.PI+0.45;ownPose=()=>{P.armR.rotation.set(-2.7+Math.sin(time*13)*0.35,0,0.1);return null;};this.n=0;},update(t){const k=[0.5,0.95,1.4];if(this.n<3&&t>k[this.n]){this.n++;dingSnd();FBELL.ring=1;}FBELL.ring=Math.max(0,FBELL.ring-0.02);FBELL.b.rotation.z=Math.sin(t*17)*0.55*FBELL.ring;const b=FBELL.g.position;camCut.pos.set(b.x-0.6,GY+1.9,b.z-4.6);camCut.look.set(b.x+1.15,GY+1.75,b.z+0.2);crashZoom(58,40,t,0.42);}},
-    {dur:3.6,start(){FBELL.b.rotation.z=0;ownPose=null;player.position.set(FEAST.x+0.3,GY,FEAST.z+3.3);player.rotation.y=Math.PI;caption('Dinner is ready!',2600,'you?');chirp(10);},update(t){FRING.forEach((o,i)=>{const k=ease(k01(t-o.d,2.3));seat(o,k);const mv=k>0&&k<1;o.b.position.y=mv?Math.abs(Math.sin(t*14+i))*0.2:0;o.b.rotation.z=mv?Math.sin(t*14+i)*0.12:0;o.flipL.rotation.z=mv?-1.2:-0.15;o.flipR.rotation.z=mv?1.2:0.15;});const k=ease(t/3.6);camCut.pos.set(FEAST.x+0.02,GY+21-9*k,FEAST.z+0.5+7*k*k);camCut.look.set(FEAST.x,GY+0.6,FEAST.z);camCut.fov=52;camCut.roll=reduce?0:0.35*(1-k);}},   // bird's eye: they come running from everywhere
+    {dur:3.6,start(){FBELL.b.rotation.z=0;ownPose=null;player.position.set(FEAST.x+0.3,GY,FEAST.z+3.3);player.rotation.y=Math.PI;caption('Dinner is ready!',2600,'you');chirp(10);},update(t){FRING.forEach((o,i)=>{const k=ease(k01(t-o.d,2.3));seat(o,k);const mv=k>0&&k<1;o.b.position.y=mv?Math.abs(Math.sin(t*14+i))*0.2:0;o.b.rotation.z=mv?Math.sin(t*14+i)*0.12:0;o.flipL.rotation.z=mv?-1.2:-0.15;o.flipR.rotation.z=mv?1.2:0.15;});const k=ease(t/3.6);camCut.pos.set(FEAST.x+0.02,GY+21-9*k,FEAST.z+0.5+7*k*k);camCut.look.set(FEAST.x,GY+0.6,FEAST.z);camCut.fov=52;camCut.roll=reduce?0:0.35*(1-k);}},   // bird's eye: they come running from everywhere
     {dur:4.8,start(){FRING.forEach(o=>{seat(o,1);o.b.rotation.z=0;o.b.position.y=0;o.flipL.rotation.z=-0.15;o.flipR.rotation.z=0.15;});const q=onRoute(EW,EL-EG);giant.position.set(q.x,GY,q.z);giant.rotation.y=q.yaw;giant.visible=true;giantLook=0;caption('Even the Great Emperor has come outside.',3000);},update(t){const k=k01(t,4.1),q=onRoute(EW,EL-EG+EG*k);giant.position.x=q.x;giant.position.z=q.z;giant.rotation.y=lerpA(giant.rotation.y,k>0.88?Math.atan2(FEAST.x-q.x,FEAST.z-q.z):q.yaw,0.09);FRING.forEach((o,i)=>{const w=k01(t-0.9-o.d*0.6,0.4);o.g.rotation.y=lerpA(o.g.rotation.y,w>0?Math.atan2(q.x-o.g.position.x,q.z-o.g.position.z):o.g.rotation.y,0.12);});giant.position.y=GY+(k<1?Math.abs(Math.sin(t*5))*0.14:0);const s=Math.floor(t*5/Math.PI);if(k<1&&s!==this.s){this.s=s;shake=Math.max(shake,0.05);puff(giant.position.x,GY+0.2,giant.position.z,5,1.2);thudSnd();}
         const g=giant.position,e=ease(k);camCut.pos.set(mixN(FEAST.x-0.1,FEAST.x+0.1,e),GY+0.85,mixN(FEAST.z+5.0,FEAST.z+5.9,e));camCut.look.set(mixN(g.x,g.x+0.7,e),GY+2.6,g.z);camCut.fov=44+14*e;}},   // worm's eye, from the open square: he comes along in front of the soup stall
     {dur:5.0,start(){giant.position.copy(E1);chirp(14);giantLean=0.22;caption('A feast fit for an Emperor!',3600);},update(t){const k=ease(t/5);FRING.forEach((o,i)=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(FEAST.x-o.g.position.x,FEAST.z-o.g.position.z),0.1);guestPose(o,t,1);});if(((t*5)|0)!==this.n){this.n=(t*5)|0;heart(FRING[(this.n*3)%n].g.position,5);}food.forEach((m,i)=>{m.visible=t<1.2+i*0.42;});pHappy=1;orbitAt(C,2.2-1.45*k,8.8-0.9*Math.sin(k*Math.PI),3.1-0.8*Math.sin(k*Math.PI),0.7+0.3*k);camCut.fov=52;}},   // round the table
