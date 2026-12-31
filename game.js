@@ -56,8 +56,14 @@ THREE.MeshLambertMaterial=class extends THREE.MeshToonMaterial{constructor(p){su
 {const up=THREE.Object3D.prototype.updateMatrix;THREE.Object3D.prototype.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,k=this._was;
   if(k){if(k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[3]===q._x&&k[4]===q._y&&k[5]===q._z&&k[6]===q._w&&k[7]===s.x&&k[8]===s.y&&k[9]===s.z&&this._par===this.parent)return;}
   const w=k||(this._was=new Float64Array(10));w[0]=p.x;w[1]=p.y;w[2]=p.z;w[3]=q._x;w[4]=q._y;w[5]=q._z;w[6]=q._w;w[7]=s.x;w[8]=s.y;w[9]=s.z;this._par=this.parent;up.call(this);};}
-// tablets draw the nearest things first, so what they hide is never painted at all
-if(MID)renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id);
+// tablets: three.js picks a texture slot for every texture it checks, but most are in place already. The choice is passed on only when something is really done with the slot
+if(MID){const gl=renderer.getContext(),real=gl.activeTexture;let want=33984,cur=-1;gl.activeTexture=u=>{want=u;};
+  for(const k of['bindTexture','texImage2D','texImage3D','texSubImage2D','texSubImage3D','texStorage2D','texStorage3D','texParameteri','texParameterf','compressedTexImage2D','compressedTexSubImage2D','copyTexImage2D','copyTexSubImage2D','generateMipmap']){const o=gl[k];if(typeof o==='function')gl[k]=function(...a){if(cur!==want)real.call(gl,cur=want);return o.apply(gl,a);};}
+  renderer.domElement.addEventListener('webglcontextrestored',()=>{cur=-1;});}
+// tablets: things that are hidden don't need their places worked out. What moved meanwhile is remembered, and put right when they show again
+if(MID)THREE.Object3D.prototype.updateMatrixWorld=function(force){if(this.matrixAutoUpdate)this.updateMatrix();
+  if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true;}
+  const C=this.children;for(let i=0,l=C.length;i<l;i++){const c=C[i];if(c.visible)c.updateMatrixWorld(force);else if(force)c.matrixWorldNeedsUpdate=true;}};
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xc6d8e8);scene.fog=new THREE.Fog(0xc6d8e8,70,520);
 const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,0.1,1600);
@@ -135,7 +141,8 @@ const blk=(k,x,y,z,s,ry=0,shade=null)=>BK[k].list.push([x,y,z,s,ry,shade]);
 // Everything is drawn in map squares (CHUNK blocks wide), so squares behind you, too far off or hidden by a hill can be skipped.
 // Far squares use plain cubes and drop the ink outline. CULLS lists every square for the culling pass (p78_perf).
 const CHUNK=MID?64:40,CULLS=[];   // (tablets: bigger squares, so fewer separate draws)
-function chunkGeo(g,c,r){const o=new THREE.BufferGeometry();o.index=g.index;o.attributes=g.attributes;o.groups=g.groups;o.boundingSphere=new THREE.Sphere(c,r);return o;}
+// evOwn: only one mesh uses this shape, so the graphics chip has to be told about it once and not at every draw (a small change in lib/three.min.js looks at it)
+function chunkGeo(g,c,r){const o=new THREE.BufferGeometry();o.evOwn=true;o.index=g.index;o.attributes=g.attributes;o.groups=g.groups;o.boundingSphere=new THREE.Sphere(c,r);return o;}
 function bakeBlocks(){const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),cc=new THREE.Color();
   for(const k in BK){const K=BK[k],sq=new Map();
     for(const b of K.list){const key=Math.floor(b[0]/CHUNK)+'|'+Math.floor(b[2]/CHUNK);let l=sq.get(key);if(!l)sq.set(key,l=[]);l.push(b);}
@@ -1588,7 +1595,7 @@ for(let k=0;k<4;k++)addP('icebuild',ICEPILE.x+rnd()*2,ICEPILE.z+rnd()*2,{leg:k%2
 for(let k=0;k<Math.round(24*NS);k++)addP('hatch',HUD.x,HUD.z,{chick:true,s:0.42,gone:true,fa:-1,temper:'curious'});
 const SNOWBALL={x:BALL.x,z:BALL.z,vx:0,vz:0,m:null};
 const NP=PG.length,IM={};
-PARTS.forEach(([k])=>{const ol=k.startsWith('ol');const m=new THREE.InstancedMesh(BOX,ol?OL:new THREE.MeshLambertMaterial({color:0xffffff}),NP);m.castShadow=!LITE&&(k==='body'||k==='head');m.receiveShadow=!ol;m.frustumCulled=false;scene.add(m);IM[k]=m;});
+PARTS.forEach(([k])=>{const ol=k.startsWith('ol');const m=new THREE.InstancedMesh(chunkGeo(BOX,new THREE.Vector3(),1),ol?OL:new THREE.MeshLambertMaterial({color:0xffffff}),NP);m.castShadow=!LITE&&(k==='body'||k==='head');m.receiveShadow=!ol;m.frustumCulled=false;scene.add(m);IM[k]=m;});
 // Only penguins you can see are sent to the graphics chip, packed at the front of each list. Close ones get every part and an ink
 // outline, further ones lose the small parts, and far ones become a flat picture of a penguin (PIMP) that turns to face you.
 const PKIND=PG.map(a=>a.chick?1:a.iceB?2:0),PCT={},PSLOT={},PN={};
@@ -1602,7 +1609,7 @@ const _q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=n
 const EMO={note:glyph('\u266a','#f2b134',true),curious:glyph('?','#3a86ff',true),cautious:glyph('\u2026','#6b7280',true),grumpy:glyph('!','#e4572e',true),love:glyph('\u2665','#ff4f87',true)};
 const EP=[];for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:EMO.curious,depthTest:true,depthWrite:false,transparent:true}));s.visible=false;s.renderOrder=9;s.scale.set(0.8,0.8,1);scene.add(s);EP.push({s,a:null,life:0});}
 let epi=0;function pEmote(a,kind){if(a.spec)return;if(stage==='play'&&!a.slp)penguinSay(a,null,.8,15);const e=EP[epi++%EP.length];e.s.material.map=EMO[kind];e.s.material.needsUpdate=true;e.a=a;e.life=2.4;e.s.visible=true;}
-let trailGo=false,playerS=0,glanceOn=false,colonyFrame=0,smokeT=0,smi=0;
+let crowdT=0,crowdNow=true,trailGo=false,playerS=0,glanceOn=false,colonyFrame=0,smokeT=0,smi=0;
 const SMK=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex0(),transparent:true,depthWrite:false,opacity:0,color:0xdfe4ea}));s.visible=false;scene.add(s);SMK.push({s,life:0});}
 function cloudTex0(){if(cloudTex0.t)return cloudTex0.t;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,30);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return cloudTex0.t=new THREE.CanvasTexture(cv);}
 // walkTo: a penguin that stops getting closer (stuck against something) for 1.8 s counts as there
@@ -6015,14 +6022,18 @@ function resTick(raw){if(!ADAPT||document.hidden||raw>0.4){RES.t=RES.n=0;return;
     RES.bad=RES.i;stepTo(Math.min(end,RES.i+(ms>70?3:ms>42?2:1)));store.set(RES.k,RES.i);}
   else{RES.from=-1;if(ms<quick){if(++RES.good>6&&RES.i>0&&(RES.i-1!==RES.bad||RES.good>RES.wait)){RES.up=1;stepTo(RES.i-1);RES.good=0;store.set(RES.k,RES.i);}}else RES.good=0;}}
 // ?fps=1 in the address shows the real speed in a corner: pictures a second, the slowest of the last second, the screen's own rate, the sharpness and the number of draws
-if(/[?&]fps\b/.test(location.search)){const e=document.createElement('div');e.id='fpsBox';e.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.72);color:#8dff9a;font:700 14px ui-monospace,Consolas,monospace;pointer-events:none;white-space:nowrap';document.body.appendChild(e);
+if(/[?&]fps\b/.test(location.search)){const e=document.createElement('div');e.id='fpsBox';e.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99;padding:4px 10px;border-radius:6px;background:rgba(0,0,0,.72);color:#8dff9a;font:700 14px ui-monospace,Consolas,monospace;pointer-events:none;max-width:94vw;text-align:center';document.body.appendChild(e);
   let gpu='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');gpu=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)).slice(0,40);}catch(q){}
-  let l=0,n=0,w=0,s=0;const f=t=>{if(l){const d=t-l;n++;w=Math.max(w,d);s+=d;if(s>=1000){e.textContent=`${Math.round(n*1000/s)} fps | slowest ${w.toFixed(0)} ms | screen ${RES.hz} Hz | ${LITE?'Low':MID?'High (tablet)':'High'} ${Math.round(PERF.ratio*100)}% step ${RES.i} | ${renderer.info.render.calls} draws | ${gpu}`;n=w=s=0;}}l=t;requestAnimationFrame(f);};requestAnimationFrame(f);}
+  // script: the time the processor spends on a frame. graphics: the time the graphics chip spends on it, where the browser tells
+  let js=0,gp=0,gn=0,q=null;const gl=renderer.getContext(),tx=gl.getExtension('EXT_disjoint_timer_query_webgl2'),f0=frame;
+  frame=t=>{let on=false;if(tx&&!q){q=gl.createQuery();gl.beginQuery(tx.TIME_ELAPSED_EXT,q);on=true;}const a=performance.now();f0(t);js+=performance.now()-a;
+    if(on)gl.endQuery(tx.TIME_ELAPSED_EXT);else if(q&&gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)){if(!gl.getParameter(tx.GPU_DISJOINT_EXT)){gp+=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gn++;}gl.deleteQuery(q);q=null;}};
+  let l=0,n=0,w=0,s=0;const f=t=>{if(l){const d=t-l;n++;w=Math.max(w,d);s+=d;if(s>=1000){e.textContent=`${Math.round(n*1000/s)} fps | script ${(js/n).toFixed(1)} ms | graphics ${gn?(gp/gn).toFixed(1)+' ms':'?'} | slowest ${w.toFixed(0)} ms | screen ${RES.hz} Hz | ${LITE?'Low':MID?'High (tablet)':'High'} ${Math.round(PERF.ratio*100)}% step ${RES.i} | ${renderer.info.render.calls} draws | ${gpu}`;n=w=s=js=gp=gn=0;}}l=t;requestAnimationFrame(f);};requestAnimationFrame(f);}
 if(LITE)renderer.shadowMap.autoUpdate=false;
 let rawLast=performance.now(),shN=0;
 function perfTick(dt){const now=performance.now();resTick((now-rawLast)/1000);rawLast=now;
   const far=curRoom&&stage==='play'&&camMode!=='cut'?80:1600;if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}   // indoors, nothing past the walls is drawn
-  drawColony();batchTick(dt);cullTick();farTick();
+  if(crowdNow)drawColony();batchTick(dt);cullTick();farTick();
   // the shadows are drawn anew every other frame, on every device that isn't at its best (other scenes, like the menu, draw theirs each time)
   if(MID){renderer.shadowMap.autoUpdate=false;if(now-shN>(cut?15:27)){shN=now;renderer.shadowMap.needsUpdate=true;}}   // tablets: 30 times a second, also when the picture runs at 120
   else if(LITE||LENSP.q<2){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=(shN++&1)===0||!!cut;}else renderer.shadowMap.autoUpdate=true;}
@@ -7943,7 +7954,8 @@ function frame(now){
   // reaching the igloo is enough: the chicks will already be there (no more waiting on them)
   if(chapter==='valley'&&!cut&&Math.hypot(p.x-(IG.x+IGR+1.5),p.z-IG.z)<10)iglooCine();
   // ----- colony, physics, pickups -----
-  updateColony(ADM.freeze?0:dt);updateBirds(dt);updateSeals(dt);
+  // the crowd takes about 60 steps a second at most, also when the picture runs at 120
+  crowdT+=dt;crowdNow=!MID||!!cut||crowdT>=.0125;if(crowdNow){updateColony(ADM.freeze?0:crowdT);updateBirds(crowdT);updateSeals(crowdT);crowdT=0;}
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
   tickMini(dt);tickQuests(dt);rescueTick(dt);shatTick(dt);ecoTick(dt);hudTick(rdt);questFxTick(rdt);lifeTick(dt);viewTick(dt);
   // ----- who can you talk to? -----
