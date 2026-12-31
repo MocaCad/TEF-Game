@@ -2643,7 +2643,8 @@ function startSlide(){
       update(t,dt){const c0=cubs[0].g.position,c1=cubs[1].g.position,p=player.position,f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y);camCut.pos.set(p.x-f.x*3.4+r.x*1.2,p.y+2.6,p.z-f.z*3.4+r.z*1.2);camCut.look.set((c0.x+c1.x)/2,c0.y+0.2,(c0.z+c1.z)/2);
         cubs.forEach((c,i)=>{c.flop=Math.min(1.3,c.flop+dt*3);if(t>1.3+i*0.25){c.ss+=dt*(4+t*2);}});}},
     // his turn
-    {dur:2.0,start(){face='awe';caption('"Okay, here goes!"',1900);pVoice('slide_here_goes');},update(t){camFront(3.5-0.5*t,0.4,0.15);if(t>1.2&&!slideP){slideP=true;face=null;pHappy=2;const p=player.position;puff(p.x,p.y+0.2,p.z,8,1.2);popSnd();}}},
+    {dur:2.0,start(){face='awe';caption('"Okay, here goes!"',1900);pVoice('slide_here_goes');},update(t){const h=headPos(),q=ease((t-0.55)/0.75);if(!this.h||t<0.7)this.h=h.clone();camFront(3.4+2.6*q,0.4+1.7*q,0.15);camCut.pos.y=this.h.y+0.15+0.75*q;camCut.look.y=mix1(h.y,this.h.y-0.75,q);if(t>0.72&&t<1.2&&!ownPose)ownPose=()=>{const k=ease((this.tt-0.72)/0.4);pb.rotation.set(0.34*k,0,0);P.armL.rotation.set(0.95*k,0,-0.3*k);P.armR.rotation.set(0.95*k,0,0.3*k);P.head.rotation.x=-0.3*k;return -0.1*k;};this.tt=t;   // he crouches, swings his arms back...
+        if(t>1.2&&!slideP){ownPose=null;slideP=true;face=null;pHappy=2;const p=player.position;puff(p.x,p.y+0.2,p.z,8,1.2);popSnd();}}},
     // the ride: chase camera, a look back at his face, the valley opening up, then the run-out
     {until:()=>SL.s>=TLEN-0.5,start(){camCut.fov=62;SL.cam.copy(camCut.pos);SL.look.copy(camCut.look);windSnd(6);caption('Wheeeee!',1600);pVoice('slide_wheee');},
       update(t,dt){ride(dt);const p=player.position,eyes=SL.s>98&&SL.s<132;hideSelf=eyes;camCut.fov=eyes?80:62;
@@ -2658,10 +2659,10 @@ function startSlide(){
         if(SL.s>142&&!this.c2){this.c2=1;caption('Down below: the whole colony, and a town...',3200);}}},
     // shooting out onto the valley floor and into a snow drift
     {dur:2.2,start(){camCut.fov=50;},
-      update(t,dt){const k=Math.max(0,1-t/1.1),p=player.position,f=fwdOf(player.rotation.y);p.x+=f.x*SL.v*k*dt*0.7;p.z+=f.z*SL.v*k*dt*0.7;camCut.pos.set(p.x+3.2,p.y+2.2,p.z+4.2);camCut.look.set(p.x-1,p.y+0.6,p.z);
+      update(t,dt){const k=Math.max(0,1-t/1.1),p=player.position,f=fwdOf(player.rotation.y);p.x+=f.x*SL.v*k*dt*0.7;p.z+=f.z*SL.v*k*dt*0.7;camCut.pos.set(p.x+f.x*4.9-f.z*1.3,p.y+1.9,p.z+f.z*4.9+f.x*1.3);camCut.look.set(p.x,p.y+0.85,p.z);   // from ahead, so the stalls never stand in the way
         if(t>1.15&&slideP){slideP=false;pHappy=2;puff(p.x,p.y+0.4,p.z,10,1.6);popSnd();
           cubs.forEach((c,i)=>{c.slide=false;c.lead=true;c.wp=0;c.flop=0;const q=trailPt(TLEN);c.g.position.set(q.x-2-i*1.2,GY,q.z+(i?1:-1));heart(c.g.position,8+i);});}}}
-  ],()=>{bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);inputLock=false;chapter='valley';face=null;slideP=false;
+  ],()=>{bars(false);camMode='chase';camYaw=player.rotation.y;camPos.copy(player.position);inputLock=false;chapter='valley';face=null;slideP=false;ownPose=null;
     setObj('Follow the chicks to the big igloo');tip('Follow the chicks');},'slide','slide');
 }
 // ---------- chapter 4: the Great Emperor's igloo ----------
@@ -3987,9 +3988,9 @@ function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=t
       update(t){const k=Math.min(1,t/0.8);BIRD.g.rotation.y=lerpA(this.y0,this.y1,ease(k));BIRD.g.position.y=PERCH.y+Math.abs(Math.sin(k*Math.PI*2))*0.16;
         const d=fwdOf(this.y1),side=new THREE.Vector3(d.z,0,-d.x),c=this.c0.clone().addScaledVector(side,3.8).addScaledVector(d,-1.4);camCut.pos.set(c.x,PERCH.y+1.6,c.z);camCut.look.set(this.c0.x,PERCH.y+0.8,this.c0.z);camCut.fov=46;}},
     // it crouches with its wings raised, then takes off head first and climbs away into the night
-    {dur:2.6,start(){foldWings(false);chirp(1);this.p0=BIRD.g.position.clone();this.p0.y=PERCH.y;this.d=fwdOf(BIRD.g.rotation.y);this.ph=-Math.PI/2;},
+    {dur:2.6,start(){chirp(1);this.p0=BIRD.g.position.clone();this.p0.y=PERCH.y;this.d=fwdOf(BIRD.g.rotation.y);this.ph=-Math.PI/2;},
       update(t,dt){const g=BIRD.g.position,side=new THREE.Vector3(this.d.z,0,-this.d.x);
-        if(t<0.3){const k=t/0.3;BIRD.b.position.y=-0.12*Math.sin(k*Math.PI/2);BIRD.wl.rotation.set(0,0,-0.95*k);BIRD.wr.rotation.set(0,0,0.95*k);BIRD.b.rotation.x=-0.15*k;}
+        if(t<0.3){const k=t/0.3;BIRD.b.position.y=-0.12*Math.sin(k*Math.PI/2);{const w=mix1(1.45,-0.95,ease(k)),q=mix1(0.55,1,ease(k));BIRD.wl.rotation.set(0,0,w);BIRD.wr.rotation.set(0,0,-w);BIRD.wl.scale.x=BIRD.wr.scale.x=q;}BIRD.b.rotation.x=-0.15*k;}
         else{const u=t-0.3,s=1.4*u+2.6*u*u,h=0.5*u+1.1*u*u;this.ph+=dt*19;g.copy(this.p0).addScaledVector(this.d,s);g.y+=h;birdFlap(this.ph,0.95);BIRD.b.rotation.x=-0.3+0.12*Math.min(1,u/1.5);}
         const c=this.p0.clone().addScaledVector(side,3.8).addScaledVector(this.d,-1.4);camCut.pos.set(c.x,this.p0.y+1.6,c.z);camCut.look.lerp(g.clone().addScaledVector(this.d,1.2),Math.min(1,dt*6));camCut.fov=50;}},
     {dur:1.4,start(){BIRD.g.visible=false;foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;fade(1,200);setTimeout(()=>fade(0,400),220);},update(){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=46;}},
@@ -4517,11 +4518,11 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
     // a running jump across the crack, and the axes bite into the ice
     // (time stops at the top of the jump while the camera swings half way round, then it all goes on)
     {dur:reduce?2.4:3.9,start(){ownP=true;this.a=player.position.clone();this.b=new THREE.Vector3(LAKE.bank(),GY,ZC);this.c=facePt(ZC,phiFoot(ZC,true)+0.2,CLOFF);player.rotation.y=-Math.PI/2;
-        ownPose=()=>{const r=this.raise||0;P.armL.rotation.set(-2.7*r,0,-0.1);P.armR.rotation.set(-2.7*r,0,0.1);return null;};},
+        this.r0=player.rotation.y;ownPose=()=>this.k==null||this.k<-0.2?null:leapPose(this.k,true);},
       update(rt){const H0=1.32,HD=reduce?0:1.5,t=rt<H0?rt:rt<H0+HD?H0:rt-HD,frozen=HD>0&&rt>=H0&&rt<H0+HD;SHOT.ts=frozen?0:1;if(frozen&&!this.bt){this.bt=1;whooshSnd();}
-        if(t<1.0){const k=ease(t/1.0);player.position.lerpVectors(this.a,this.b,k);player.rotation.y=Math.atan2(this.b.x-this.a.x,this.b.z-this.a.z);}
-        else if(t<1.7){const k=(t-1.0)/0.7;player.position.lerpVectors(this.b,this.c,k);player.position.y+=Math.sin(k*Math.PI)*2.2;player.rotation.y=-Math.PI/2;this.raise=k;}
-        else{player.position.copy(this.c);this.raise=1;if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-1.2,this.c.y+2.6,this.c.z,8,0.6);}}
+        this.k=(t-1.0)/0.7;if(t<1.0){const k=Math.pow(t,1.6),h=Math.atan2(this.b.x-this.a.x,this.b.z-this.a.z);player.position.lerpVectors(this.a,this.b,k);player.rotation.y=lerpA(lerpA(this.r0,h,ease(t/0.25)),-Math.PI/2,ease((t-0.6)/0.4));}   // he runs up to it, faster and faster
+        else if(t<1.7){const k=(t-1.0)/0.7;player.position.lerpVectors(this.b,this.c,k);player.position.y+=Math.sin(k*Math.PI)*2.2;player.rotation.y=-Math.PI/2;}
+        else{player.position.copy(this.c);if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-1.2,this.c.y+2.6,this.c.z,8,0.6);}}
         camCut.pos.set(LAKE.bank()+10,GY+4.6,ZC+8);camCut.look.set(LAKE.bank()-3,GY+3,ZC);camCut.fov=52;
         if(HD){const u=k01(rt-H0+0.25,0.45),v=1-k01(rt-H0-HD,0.35),w=ease(Math.min(u,v));if(w>0){const c=player.position,a=0.25+2.55*ease(k01(rt-H0,HD)),P1=new THREE.Vector3(c.x+Math.sin(a)*5.2,c.y+1.5+0.7*Math.sin(a*1.1),c.z+Math.cos(a)*5.2);camCut.pos.lerp(P1,w);camCut.look.lerp(new THREE.Vector3(c.x,c.y+1.3,c.z),w);camCut.fov=52-6*w;}}}},
     {dur:1.5,start(){face='squint';ownPose=()=>{climbPose();P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
@@ -4621,10 +4622,10 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
     // you slide down the wall and jump the crack after them
     {dur:2.4,start(){slideP=true;pHappy=2;cubs.forEach(c=>{c.mode='safe';});},update(t){const k=Math.min(1,t/2.2);
         if(k<0.55){const ph=Math.PI/2+(phiFoot(z,true)+0.2-Math.PI/2)*ease(k/0.55);player.position.copy(facePt(z,ph,1.0));player.rotation.set(0,Math.PI/2,0);}
-        else{slideP=false;const h=(k-0.55)/0.45,a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+1.0,GY,z+4.1);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
+        else{const h=(k-0.55)/0.45;if(slideP){slideP=false;ownPose=()=>leapPose(this.h);}this.h=0.05+h*1.05;const a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+1.0,GY,z+4.1);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
         cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.15);});{const q=player.position;camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(q.x,q.y+1,q.z-1);camCut.fov=50;}}},
     // the parents hug their chicks
-    {dur:4.2,start(){slideP=false;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
+    {dur:4.2,start(){slideP=false;ownPose=null;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
         o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
       {const e=CRACKW.east(z);if(reduce){camCut.pos.set(e+8.4,GY+2.7,z+0.8);camCut.look.set(e+1.4,GY+0.8,z+0.4);}else{const a=Math.PI-0.05-(Math.PI+0.2)*ease(t/4.2);orbitAt(new THREE.Vector3(e+1.4,GY+0.8,z),a,6.6,2.0+3.0*Math.max(0,Math.cos(a)));}camCut.fov=48;}}},   // round the family, from the water's edge to behind you
     {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
@@ -4648,7 +4649,7 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
     // night on the plateau: the shadow lumbers up the path to the junk from the wreck
     {dur:5.4,start(){BEAR.g.visible=true;bearStill();soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
         NIGHT.force=Math.max(cycleK(),0.6);fade(0,800);rumbleSnd(1.8,0.1);},
-      update(t,dt){if(walkTo(B0,1.8,dt,this)<0.06){BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*4));bearStill();}
+      update(t,dt){{const d=Math.hypot(B0.x-BEAR.g.position.x,B0.z-BEAR.g.position.z);if(d>0.06){walkTo(B0,1.95*clamp(0.25+d/0.9,0.3,1),dt,this);this.s=0.6;}else{this.s=Math.max(0,this.s-dt*1.6);bearWalk(BEAR.ph,ease(this.s/0.6)*0.6);BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*3));}}   // he slows down and settles his weight
         const c=J.clone().addScaledVector(sd,-6.5).addScaledVector(f,-2.5);camCut.pos.set(c.x,J.y+2.2,c.z);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(0,1.3,0));camCut.fov=50;camCut.roll=0.15;camCut.hand=0.9;BEAR.teeth.visible=(t*3|0)%2===0;}},
     // he stares at the barrels and planks the humans left behind
     {until:()=>!dOpen,start(){BEAR.g.position.copy(B0);BEAR.g.rotation.y=yaw;bearStill();BEAR.teeth.visible=true;talk('bear1');},
@@ -6693,6 +6694,23 @@ function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2
 // LOOP
 // ======================================================================
 const camPos=player.position.clone().add(new THREE.Vector3(0,6,6));const qUp=new THREE.Quaternion();let wardCam=null;let walkT=0,amp=0,last=performance.now(),time=0,prevS=0,atm=0,lastCap='',storyDone=false;
+// ---------- acting in story scenes: feet that step, and a body that moves from one pose into the next instead of snapping ----------
+const ACT={at:new THREE.Vector3(),v:0,on:false,prev:null,off:null,t:0,d:0.26,p0:new THREE.Vector3(),
+  speed(p,dt){const d=Math.hypot(p.x-this.at.x,p.z-this.at.z),v=d/Math.max(dt,1e-3);this.at.copy(p);
+    const ground=chapter!=='dock'&&!slideP&&!swimming&&player.rotation.order==='XYZ'&&Math.abs(p.y-standY(p.x,p.z))<0.35;
+    if(!ground||d>0.8||dt<=0){this.v=0;return 0;}this.v+=(v-this.v)*Math.min(1,dt*12);return this.v;},
+  joints(by){const J=[by];for(const o of[pb,P.armL,P.armR,P.legL,P.legR,P.head])J.push(o.rotation.x,o.rotation.y,o.rotation.z);return J;},
+  flow(by,dt,p){if(!cut||stage!=='play'||chapter==='dock'){this.prev=this.off=null;return by;}
+    const J=this.joints(by),A=this.prev,held=this.key&&A&&A.key;let jump=0;   // held: a keyed move already flows by itself
+    if(A&&this.p0.distanceTo(p)<0.8){if(!held)for(let i=1;i<J.length;i++){const lim=0.32+dt*9;if(Math.abs(J[i]-A.raw[i])>lim)jump=Math.max(jump,Math.abs(J[i]-A.raw[i]));}}else this.off=null;   // (a new place is a new shot: start clean)
+    if(jump){this.off=J.map((v,i)=>A.out[i]-v);this.t=0;const lean=Math.abs(J[1]-A.raw[1]);this.hop=lean>0.8&&J[1]>A.raw[1]?0.42:0;this.d=lean>0.8?(this.hop?0.40:0.62):0.28;}
+    let out=J;if(this.off){this.t+=dt;const k=1-ease(this.t/this.d);if(k<=0)this.off=null;else{out=J.map((v,i)=>v+this.off[i]*k);out[0]+=this.hop*Math.sin(Math.PI*Math.min(1,this.t/this.d));let i=1;for(const o of[pb,P.armL,P.armR,P.legL,P.legR,P.head]){o.rotation.set(out[i],out[i+1],out[i+2]);i+=3;}}}
+    this.prev={raw:J,out,key:this.key};this.key=0;this.p0.copy(p);return out[0];}};
+// a jump, by how far through it he is (0 pushes off, 1 lands); reach: both hands go up to grab the ice
+//             k     lean  lift  arms x,z    legL  legR  head
+const LEAP=[[-0.22,  .30,  0,    .75,.25,   .35, -.30, -.10],[-0.06,.36,-.09, .85,.30,   .10, -.10, -.18],[0.08,.12,.02,-1.3,.45,  .85, -.95, -.25],[0.4,-.10,.04,-2.35,.40,-.55,-.85,-.22],[0.7,.06,.02,-1.9,.60,-.75,-.60,.05],[0.98,.16,0,-1.0,.55,-.35,-.30,.12],[1.10,.42,-.12,-.35,.40,-.15,-.15,-.10],[1.4,0,0,0,.05,0,0,0]];
+const LEAPR=[[-0.22, .30,  0,    .75,.25,   .35, -.30, -.10],[-0.06,.36,-.09, .85,.30,   .10, -.10, -.18],[0.08,.12,.02,-1.5,.75,  .85, -.95, -.25],[0.45,-.14,.04,-2.30,.95,-.75,.55,-.28],[0.86,-.04,.02,-2.55,.85,-.45,.25,-.30],[1.0,.16,0,-1.65,.30,-.70,-.45,-.15],[1.16,.05,-.03,-1.85,.38,-.10,-.35,-.22],[1.5,.08,0,-1.95,.38,-.25,.10,-.30]];
+function leapPose(k,reach){const K=reach?LEAPR:LEAP;const [a,b,ax,az,ll,lr,h]=keyed(K,k);pb.rotation.set(a,0,0);P.armL.rotation.set(ax,0,-az);P.armR.rotation.set(ax,0,az);P.legL.rotation.set(ll,0,0);P.legR.rotation.set(lr,0,0);P.head.rotation.set(h,0,0);ACT.key=1;return b;}
 const lastP=new THREE.Vector3(),FOGC=new THREE.Color(0xc6d8e8),WHITEC=new THREE.Color(0xeef2f6),skyBot=new THREE.Color(0xdce8f2);
 // ----- houses: a warm light that follows you indoors, and the room you are in -----
 const roomLight=povFill;   // the wake-up fill light doubles as the warm indoor light (one light less to draw)
@@ -6730,8 +6748,9 @@ function frame(now){
   {let r=stage==='play'&&!cut&&(camMode==='chase'||WORK.c)&&!FISH.o?roomAt(p.x,p.z):(cut&&cutRoom)||null;if(r&&p.y>r.y+2.4)r=null;if(r!==curRoom){curRoom=r;roomSnap=true;camYaw=r?r.rot+Math.PI:player.rotation.y;}}
   if(camMode==='chase'&&moving&&!curRoom&&VIEW.mode==='back'&&!lookedLately())camYaw=lerpA(camYaw,player.rotation.y,dt*(fwdIn>0.2?1.6:0.35));   // (not once you look around yourself)
   if(stage==='creator'){player.rotation.y+=dt*0.7;if(!returnToPlay&&!MENU.paused)p.set(70,groundY(70,6),6);}
-  const walking=moving||!!autoWalk,want=stage==='creator'?1:walking?1:0;
-  amp+=(want-amp)*Math.min(1,dt*10);walkT+=dt*W.f*amp;
+  // in a story scene his feet step whenever the scene moves him, as fast as he really goes
+  const sceneV=cut&&stage==='play'?ACT.speed(p,dt):0,stepping=sceneV>0.4,walking=moving||!!autoWalk||stepping,want=stage==='creator'?1:stepping?clamp(0.5+sceneV*0.1,0.55,1):walking?1:0;
+  amp+=(want-amp)*Math.min(1,dt*10);walkT+=dt*W.f*amp*(stepping?clamp(sceneV/5,0.5,1.4):1);
   const s=Math.sin(walkT);
   P.legL.rotation.set(s*W.leg*amp,0,0);P.legR.rotation.set(-s*W.leg*amp,0,0);
   P.armL.rotation.set(-s*W.arm*amp,0,-W.out*amp);P.armR.rotation.set(s*W.arm*amp,0,W.out*amp);
@@ -6809,6 +6828,7 @@ function frame(now){
     else if(pm==='sad'){P.head.rotation.x=0.35*w;pb.rotation.x=0.1*w;}
     else if(pm==='determined'){P.armR.rotation.set(-2.6*w+Math.sin(time*14)*0.15*w,0,0.2);by=Math.abs(Math.sin(time*7))*0.06*w;}}
   if(ownPose){const r=ownPose(dt);if(r!=null)by=r;}
+  by=ACT.flow(by,dt,p);
   pb.position.y=by;
   P.blush.forEach(b=>b.visible=pHappy>0||stage==='creator');
   // ----- elder -----

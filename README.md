@@ -242,6 +242,10 @@ Story scenes are lit, coloured and mixed like a film; normal play is not touched
 
 Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. The glow is left out on low graphics.
 
+## Acting in story scenes
+
+`ACT` in `game.js` looks after the player's body in every story scene: when a scene moves the player, the feet step at that speed, and a change of pose flows into the next one instead of snapping. For a move with real weight (a jump, a fall) write keys: rows of time and joint angles, played by `keyed()`. See `leapPose` and `dockPose`.
+
 ## Film clips
 
 A finished clip from the cutscene pack can play in place of its live shot. The title, captions, music, black bars and Skip button stay the game's own.
