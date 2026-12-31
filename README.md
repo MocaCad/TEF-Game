@@ -51,6 +51,10 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 
 In the captain's cabin, tap the captain to make him laugh.
 
+## The loading screen
+
+Every time the game loads something (the page, a new voyage, carrying on from a save, the way to the next map), the screen is black and only the logo is there, far down on the right. It breathes until the next place is ready.
+
 ## The screen
 
 | Where | What it is |
@@ -155,7 +159,7 @@ The camera tells the story of every quest: it pulls back and shows you where to 
 | The penguins' problems | Side | Pump up the buoy at the end of the chicks' slide, press snow blocks into the holes of three igloos, feed two hungry fishers, and find five lost chicks. Walk up to a chick and it follows you: lead them home to the crèche in a line |
 | Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn Teffy's dial until the two waves match. You may hear a few others on the way to TEF Headquarters |
 
-| The Keeper's Watch | Main | Starts by itself, two minutes after everything else is done. See below |
+| The Keeper's Watch | Main | Starts when everything else is done. See below |
 
 A quest only counts what you do yourself: the fish you catch and the parts you pick up while the quest is running, not what is already in your bag. You hand things over with the button (**Lay the table**, **Give the fish**). You can also ask Teffy to do a finished quest again, for a few pebbles.
 
@@ -163,7 +167,7 @@ More quests are on the way. Each one is written into `QUESTS` in `game.js` (sear
 
 ## The Keeper's Watch: the end of Antarctica
 
-When every quest is done, the station goes quiet. After two minutes of play nine days fly by without any news, one bar of the music for each day. Then you stand beside the chicks in new clothes: a leather jacket in the colour you picked, rugged boots, a scarf and ear muffs instead of a cap. Your glasses and chains stay, and the jacket and the boots are in the wardrobe too. A siren goes off, and Teffy calls you.
+When every quest is done, the station goes quiet, and Teffy asks if you want to wait or just continue. If you wait, you have two more minutes in the valley (ask her again at the computer to go on sooner). Then nine days fly by without any news, one bar of the music for each day. Then you stand beside the chicks in new clothes: a leather jacket in the colour you picked, rugged boots, a scarf and ear muffs instead of a cap. Your glasses and chains stay, and the jacket and the boots are in the wardrobe too. A siren goes off, and Teffy calls you.
 
 1. Answer the call from Headquarters: other voyagers are close, and you will all meet at the Beginning of Everything. On the way, find the watch the last researcher left behind.
 2. Ask the Great Emperor for it.
@@ -171,7 +175,7 @@ When every quest is done, the station goes quiet. After two minutes of play nine
 4. Take the watch. Teffy lives on your left arm from now on.
 5. Say goodbye to everyone at the market, and walk up to the closed valley.
 
-Then everything turns white. The Valley of the Beginning is the next map, and it is not there yet, so you wake up at the gate and can go on playing.
+Then everything turns white and quiet. The sign comes down on its chains, **Task complete**, the white stays for a moment, and the loading screen comes. The Valley of the Beginning is the next map, and it is not there yet, so you wake up at the gate and can go on playing.
 
 ## The music is maths
 

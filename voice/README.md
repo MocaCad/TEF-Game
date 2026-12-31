@@ -22,7 +22,7 @@ Players can turn voices down or off in Options > Voices.
 
 | Character | Lines |
 |---|---|
-| The voyager (girl) | 160 |
+| The voyager (girl) | 162 |
 | The Captain | 7 |
 | The Great Emperor | 8 |
 | The Elder | 13 |
@@ -30,7 +30,7 @@ Players can turn voices down or off in Options > Voices.
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| Teffy, the AI in the TEF Station | 36, already recorded |
+| Teffy, the AI in the TEF Station | 37, already recorded |
 | The last keeper (a note) | 1, already recorded |
 | TEF Headquarters (on the station radio) | 10, already recorded |
 | Penguin mother | 4 |
@@ -304,6 +304,9 @@ Here all the lines of the last part are in the order of the story, so you can he
 
 | File name | Character | Line |
 |---|---|---|
+| `w_ask.mp3` | Teffy (recorded) | [proud] [curious] All the jobs are done, Voyager! Headquarters hasn't called back yet. Do you want to wait, or just continue? |
+| `girl_w_ask_1.mp3` | The voyager | [happy] [determined] Just continue |
+| `girl_w_ask_2.mp3` | The voyager | [relaxed] [happy] I'll wait |
 | `w_hurry.mp3` | Teffy (recorded) | [panicked] [urgent] Voyager! Hurry, come to the station! |
 | `w_hq_1.mp3` | TEF Headquarters (recorded) | [warm] [glad] Hello again, Voyager! Hope you are doing well. |
 | `w_hq_2.mp3` | TEF Headquarters (recorded) | [brisk] [excited] To cut short, we found other voyagers in this same area. They are nearby. |
