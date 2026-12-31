@@ -19,7 +19,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Team up** opens *The heavy sledge*, a job for four that nobody can do alone. See [Team up](#team-up).
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, music, voices, the film look (grain and vignette) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, talking sounds, music, voices, the film look (light, colour and grain) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -247,13 +247,23 @@ The dialogue can be voiced, including the player's own answers when they play as
 
 ## The film look
 
-Story scenes are lit, coloured and mixed like a film; normal play is not touched. It all sits in one block in `game.js` called THE FILM LOOK:
+The whole game is drawn through one camera lens: light beams, haze that separates near from far, soft shade in the corners, glow and gentle colour. Every place and hour has its own look, in the block in `game.js` called THE LENS (`LENS`). By day the snow, the paths and the trail stay bright white and the ice stays blue. Sunset is warm, a blizzard is grey and thick, the night is blue.
+
+Story scenes also get their own lights and sounds, in the block called THE FILM LOOK:
 
 - `FLOOK` holds the lights: sunset, golden hour, cold, storm, dusk, noir. Each sets the sun, sky, fog, exposure and warmth.
 - `FPLAN` says which light each scene has, from which step, and how slowly it changes.
 - `FCUES` says which sound plays when (`audio/film/`), and where the music holds its breath (`hush`).
 
-Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. The glow is left out on low graphics.
+Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. Low graphics keeps the colours and the haze but leaves out the beams and the glow, and a slow device drops them by itself.
+
+## Words with voices
+
+Whatever somebody says is typed out letter by letter, with a small voice for each letter. Everybody has their own: the Captain is low and round, the Great Emperor is deep and slow, Fin is quick and nasal, Nora is high and soft. Signs, logbooks and the storyteller sound like a typewriter. The voices are made from plain waves in `game.js` (`TALKV`), so there are no sound files.
+
+- Tap the box, or press Enter or E, to see the whole line at once.
+- When a recording from the `voice/` folder plays, the letters stay quiet.
+- Options > Talking sounds switches them off. Sound effects sets how loud they are.
 
 ## Film clips
 
