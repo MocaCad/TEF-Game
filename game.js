@@ -2407,7 +2407,7 @@ function filmShow(){const F=FILM;if(!F.vis)return;const c=renderer.domElement,e=
 // ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
 // The live scene keeps running underneath, so titles, captions, music and Skip work as always, and if a clip is missing, late or stuck
 // the player simply sees the live version. Clips show the voyager in the standard clothes: anyone dressed differently keeps the live scene.
-const CLIPS={'13':{kid:true}};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
+const CLIPS={'13':{kid:true},'16':{}};   // every finished clip goes in this list. kid: the voyager is in it, so there is a boy and a girl version
 const KIDS={girl:{hair:'long',hat:'muffs',jacket:'sweater',jacketC:5,badge:'heart',cape:'none',boots:'fur'},boy:{hair:'short',hat:'chullo',jacket:'parka',jacketC:0,badge:'tree',cape:'tef',boots:'snow'}};
 for(const k in KIDS)Object.assign(KIDS[k],{skin:2,hairC:0,hatC:4,bootsC:0});
 const CLIP={v:$('clip'),url:{},st:null,on:false,end:false,hold:false,at:0,seen:0,n:0};
@@ -2620,7 +2620,7 @@ function archCine(){
     {dur:0.35,start(){fade(1,300);}},
     {dur:5.4,start(){fade(0,450);camCut.fov=44;caption('And look: they have built a whole town. Homes, a market, and roads between them.',5000);},update(t){slide([PLAZA.x,GY+1.5,PLAZA.z],-2.3,30,13,22,t/5.4);}},
     {dur:0.35,start(){fade(1,300);}},
-    {dur:5.4,start(){fade(0,450);camCut.fov=50;caption('');},update(t){slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/5.4);}},
+    {clip:'16',dur:5.4,start(){fade(0,450);camCut.fov=50;caption('');},update(t){slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/5.4);}},
     {dur:0.35,start(){fade(1,300);}},
   ],()=>{startSlide();},'valley','arch');
 }
