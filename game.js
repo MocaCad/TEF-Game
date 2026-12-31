@@ -6733,7 +6733,7 @@ const inShell=(x,z,y)=>{for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.a
 // ======================================================================
 const LENS={
   // the forest: teal mist in layers, golden beams, dark shapes in front. Clear days
-  jungle:{ex:.66,con:1.20,sat:1.12,sh:[-.020,.010,.024],mi:[.97,1.01,1.0],hi:[1.05,1.0,.92],hz:[.24,.50,.56],hs:[1.25,.95,.52],hk:.56,hd:75,shaft:1.6,ray:.9,gl:.17,vg:.46,key:1.38,fill:.66,gobo:1,keyC:[1.08,.92,.70],fillC:[.80,1.02,1.12]},
+  jungle:{ex:.57,con:1.20,sat:.80,sh:[-.008,.006,.008],mi:[1.0,1.0,.965],hi:[1.05,1.0,.92],hz:[.27,.40,.43],hs:[1.20,.95,.60],hk:.56,hd:75,shaft:1.6,ray:.9,gl:.17,vg:.46,key:1.38,fill:.66,gobo:1,keyC:[1.10,.94,.72],fillC:[.94,1.0,1.0]},
   // the Beacon: thin cold air, clean light. Cold story scenes
   beacon:{ex:.72,con:1.18,sat:.96,sh:[-.014,.004,.026],mi:[.98,1.0,1.02],hi:[1.04,1.0,.94],hz:[.38,.55,.72],hs:[1.0,.88,.68],hk:.48,hd:80,shaft:.8,ray:.6,gl:.15,vg:.44,key:1.2,fill:.72,gobo:.5,keyC:[1.04,.96,.84],fillC:[.88,1.0,1.1]},
   // Effect and Cause: gold light on old walls. Low sun
@@ -6797,12 +6797,12 @@ const LENSP=(()=>{const V={ok:false,use:false,cur:null,to:'',cutI:-1,q:2,tint:{}
      if(dof.x>0.){float cc=dof.x*clamp(abs(z-dof.y)/max(dof.y*dof.z,1.)-.35,0.,1.);cc*=mix(1.,.55,sky);c=mix(c,texture2D(b1,v).rgb,smoothstep(0.,.45,cc));c=mix(c,texture2D(b2,v).rgb,smoothstep(.4,1.,cc));}
      // the air values are half size: take the neighbours that lie at the same distance
      vec4 A=vec4(0.);float aw=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i-(i/3)*3)-1.,float(i/3)-1.)*apx;vec4 q=texture2D(airT,v+o);float w=1./(.02+abs(q.z-z)/z);A+=q*w;aw+=w;}A/=aw;
-     float ao=mix(1.,A.y,.85*(1.-sky));c*=mix(vec3(1.),vec3(ao*ao,ao*sqrt(ao),ao),.9);
-     c*=mix(vec3(1.),mix(vec3(.40,.53,.70),vec3(1.22,1.14,1.00),A.a),K.w*(1.-sky)*(1.-smoothstep(90.,170.,z)));   // pools of light on the ground
+     float al=clamp(texture2D(t,v).a,0.,1.);A.x*=mix(.2,1.,al);float ao=mix(1.,A.y,.85*(1.-sky)*al);c*=mix(vec3(1.),vec3(ao*ao,ao*sqrt(ao),ao),.9);
+     c*=mix(vec3(1.),mix(vec3(.40,.53,.70),vec3(1.22,1.14,1.00),A.a),K.w*al*(1.-sky)*(1.-smoothstep(90.,170.,z)));   // pools of light on the ground
      // local contrast: shapes stand out from the light around them
      float l=dot(c,W),lb=dot(texture2D(wide,v).rgb,W);c*=clamp(pow((l+.02)/(lb+.02),.13),.72,1.35);
      vec3 r=normalize(rayAt(v));float tow=pow(max(dot(r,sd),0.),3.5);
-     float h=H.x*(1.-exp(-max(z-H.w,0.)/H.y))*mix(1.,.42*exp(-max(r.y,0.)*5.)/.42*.75,sky);vec3 hc=mix(hz,hs,tow*H.z);c=mix(c,hc,clamp(h,0.,.92));
+     float h=H.x*(1.-exp(-max(z-H.w,0.)/H.y))*mix(1.,.42*exp(-max(r.y,0.)*5.)/.42*.75,sky);vec3 hc=mix(hz,hs,tow*H.z);c=mix(c,hc,clamp(h,0.,.92)*mix(.15,1.,al));
      c+=sunC*A.x*K.x;c+=texture2D(rayT,v).rgb*K.y;
      vec3 g=texture2D(gw,v).rgb;c=mix(c,g,K.z);float hot=max(dot(g,W)-.75,0.);c+=hot*vec3(.16,.035,.0)*K.z*2.;   // glow, and the red ring film has round strong light
      // exposure, a dark edge that keeps the eye inside, contrast round middle grey
@@ -6816,8 +6816,9 @@ const LENSP=(()=>{const V={ok:false,use:false,cur:null,to:'',cutI:-1,q:2,tint:{}
      c=c*.985+.012;float n=fract(sin(dot(floor(gl_FragCoord.xy*.8)+gr*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.030*(1.1-abs(m-.4));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
   const S=new THREE.Vector2(),P=new THREE.Vector3(),pass=(m,t)=>{quad.material=m;renderer.setRenderTarget(t);renderer.render(sc,cam);};let W=0,HH=0;
   function size(){renderer.getDrawingBufferSize(S);if(S.x===W&&S.y===HH)return;W=S.x;HH=S.y;main.setSize(W,HH);let w=W,h=HH;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);if(i<N-1)up[i].setSize(w,h);}air.setSize(Math.max(2,W>>1),Math.max(2,HH>>1));rays.setSize(Math.max(2,W>>2),Math.max(2,HH>>2));}
-  const signs=()=>scene.traverse(o=>{const m=o.isSprite&&o.material;if(m&&!m.depthTest){m.depthTest=true;m.depthFunc=THREE.AlwaysDepth;m.depthWrite=true;if(!m.alphaTest)m.alphaTest=.08;m.needsUpdate=true;}});let sn=0;const marks=()=>{for(const k in EMATS){const m=EMATS[k];if(!m.depthWrite){m.depthWrite=true;m.alphaTest=Math.max(m.alphaTest||0,.08);m.needsUpdate=true;}}};   // bubbles and marks drawn over everything leave their distance too, so the haze behind them does not cover them
-  V.render=(scn,c)=>{size();if(sn--<=0){sn=90;marks();signs();}const L=V.now(),f=FILM.g,F=EVU.evFm.value,vg=EVU.evVg.value,g0=EVU.evGrd.value;
+  const signs=()=>scene.traverse(o=>{const m=o.isSprite&&o.material;if(m&&!m.depthTest){m.depthTest=true;m.depthFunc=THREE.AlwaysDepth;m.depthWrite=true;if(!m.alphaTest)m.alphaTest=.08;m.needsUpdate=true;}});let sn=0;const clear=m=>{m.transparent=true;m.blending=THREE.CustomBlending;m.blendSrc=THREE.SrcAlphaFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.ZeroFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;m.userData.clear=1;m.needsUpdate=true;};   // bubbles and quest marks stamp a hole in the alpha: the haze keeps off them, so a child can read them in a blizzard
+  const marks=()=>{for(const e of EP){const m=e.s.material;if(!m.userData.clear){m.depthWrite=true;m.alphaTest=.08;clear(m);}}if(!MARKM.userData.clear)clear(MARKM);for(const k in EMATS){const m=EMATS[k];if(!m.userData.clear){m.depthWrite=true;m.alphaTest=Math.max(m.alphaTest||0,.08);clear(m);}}};   // bubbles and marks drawn over everything leave their distance too, so the haze behind them does not cover them
+  V.render=(scn,c)=>{size();marks();if(sn--<=0){sn=90;signs();}const L=V.now(),f=FILM.g,F=EVU.evFm.value,vg=EVU.evVg.value,g0=EVU.evGrd.value;
     const back=V.light(L);
     EVU.evGrd.value=0;renderer.setRenderTarget(main);renderer.clear();renderer.render(scn,c);EVU.evGrd.value=g0;back();
     PROJ.nf.value.set(c.near,c.far);PROJ.ip.value.copy(c.projectionMatrixInverse);PROJ.cw.value.copy(c.matrixWorld);
