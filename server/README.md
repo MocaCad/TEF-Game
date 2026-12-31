@@ -2,6 +2,8 @@
 
 This folder is the server for playing together. The game works without it: everything else is a website, but a website cannot keep players in step with each other. That needs a program that is always listening, and this is it.
 
+For small groups of friends there is an easier way that needs no server at all: [supabase/README.md](../supabase/README.md). This one is for bigger worlds with many players.
+
 Players cannot reach it yet. The gate to the new valley is still closed, and only the creator can open the test ground.
 
 ## Put it online (from a phone or tablet)
