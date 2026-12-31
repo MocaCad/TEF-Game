@@ -6842,7 +6842,7 @@ function watchCam(n,h,s,fov,drop){const w=watchAt();if(!w)return;camCut.pos.copy
 // the arm comes up in front of you, the way you look at a watch
 const armUp=()=>{P.armL.rotation.set(-1.50,0,0.05);P.head.rotation.set(0.34,0.2,0);return null;};
 // very close to the arm: nothing else of you may stand in front of the lens. The sleeve is longer then, so you never see where it ends
-const HIDB=[],onlyArm=v=>{armOnly=v;while(HIDB.length)HIDB.pop().visible=true;const L=P.armL;if(L.userData.ext){L.userData.ext.forEach(m=>L.remove(m));L.userData.ext=null;}
+const HIDB=[],onlyArm=v=>{armOnly=v;roomDim=v?0.30:1;while(HIDB.length)HIDB.pop().visible=true;const L=P.armL;if(L.userData.ext){L.userData.ext.forEach(m=>L.remove(m));L.userData.ext=null;}
   if(v){P.bd.children.forEach(c=>{if(c.visible&&c!==L){c.visible=false;HIDB.push(c);}});const c=CLOTH[CFG.jacketC],m=box(L,CFG.jacket==='puffer'?0.32:0.26,0.95,0.3,CFG.jacket==='leather'?leather(c):c,0,0.45,0),o=new THREE.Mesh(BOX,OL);o.scale.set(m.scale.x+0.05,1.0,0.35);o.position.copy(m.position);L.add(o);L.userData.ext=[m,o];}};
 QFLAG.arm=v=>{armWatch=v|0;buildPlayer();if(v){WS.m='idle';WS.mood='happy';WS.open=1;WS.lx=0;watchPaint();}};
 // ---------- the siren: two orange lamps beside the big screen ----------
