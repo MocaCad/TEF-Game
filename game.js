@@ -74,6 +74,7 @@ function box(p,w,h,d,c,x,y,z,cast=true){const m=new THREE.Mesh(BOX,c.isMaterial?
 function grp(p,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const lerpA=(a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t;};
+const mix1=(a,b,k)=>a+(b-a)*k;
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const GLYPHS={};function glyph(ch,col,bubble){const gk=ch+col+(bubble?1:0);if(GLYPHS[gk])return GLYPHS[gk];const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
   if(DOOD[ch]){const red=col==='#e4572e';doodle(x,ch,red?'#ff6a3d':'#f7ff1c',red?'#8f1f0c':'#a0a300');return GLYPHS[gk]=new THREE.CanvasTexture(cv);}
@@ -1671,7 +1672,7 @@ const cap3=grp(scene,0,0,0),cb3=grp(cap3,0,0,0),C3={};
   const fp=new THREE.Mesh(new THREE.PlaneGeometry(0.84,0.8),new THREE.MeshBasicMaterial({map:capFaceTex,transparent:true}));fp.position.set(0,0.2,0.395);C3.head.add(fp);
   C3.cap=grp(C3.head,0,0.62,0);box(C3.cap,0.98,0.22,0.9,NV,0,0,0);box(C3.cap,1.1,0.26,1.02,0xffffff,0,0.22,-0.04);box(C3.cap,0.72,0.06,0.34,0x141821,0,-0.08,0.56);box(C3.cap,0.2,0.18,0.04,GD,0,0.02,0.46);
   outline(cb3,0.04);cap3.scale.setScalar(1.1);}
-let capAnim='idle',capAnimT=0,capNextAnim=null,capFace='happy',capLaugh=0,capBlink=2,deckLocal=new THREE.Vector3(-14.2,3.62,2.3);
+let capAnim='idle',capAnimT=0,capNextAnim=null,capFace='happy',capLaugh=0,capBlink=2,deckLocal=new THREE.Vector3(-14.2,3.62,2.3);const DECK0=deckLocal.clone(),DOORX=-10.6;   // where he stands at the rail, and the door he goes in by
 const bubbleCv=document.createElement('canvas');bubbleCv.width=320;bubbleCv.height=120;
 const bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(bubbleCv),depthTest:false,transparent:true}));bubble.scale.set(4.2,1.6,1);bubble.renderOrder=12;bubble.visible=false;scene.add(bubble);
 function sayBubble(text){const x=bubbleCv.getContext('2d');x.clearRect(0,0,320,120);x.fillStyle='rgba(16,16,16,.82)';x.fillRect(8,8,304,80);x.strokeStyle='#ffffff';x.lineWidth=4;x.strokeRect(8,8,304,80);
@@ -2344,7 +2345,7 @@ function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);i
 const FLOOK=(()=>{const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y,z).normalize(),L=o=>{for(const k of['sunC','sky','gnd','rim','fog','top','bot','glow'])o[k]=C(o[k]);if(o.dir)o.dir=V(...o.dir);return o;};
   const gold={sunC:0xffbd8a,si:.78,dir:[.86,.30,.42],sky:0x7f9ae8,gnd:0x5f6aa8,hi:.52,rim:0xffb27a,ri:.30,fog:0xc9a0a4,fn:25,ff:420,top:0x2b4a86,bot:0xffb27c,glow:0xff8a4a,gk:1,cov:.45,ex:.62,warm:.4,sat:.96,v:[.5,.5,.8,.6]};
   const cold={sunC:0xffe2c4,si:.8,dir:[.5,.35,-.7],sky:0x7a98cc,gnd:0x3f5482,hi:.50,rim:0xffffff,ri:.55,fog:0x86a3cc,fn:18,ff:260,top:0x1c3a70,bot:0xa9c2e4,glow:0xffffff,gk:0,cov:.55,ex:.64,warm:.1,sat:.86,v:[.5,.5,.75,.6]};
-  const storm={sunC:0x9fb4d0,si:.45,dir:[.3,.9,.3],sky:0x6d84a6,gnd:0x3b4a62,hi:.46,rim:0xa8c4e8,ri:.5,fog:0x7f93aa,fn:0,ff:0,top:0x3a4a60,bot:0x7f92a8,glow:0x808080,gk:0,cov:1,ex:.60,warm:0,sat:.74,v:[.5,.55,.72,.7]};
+  const storm={sunC:0x9fb4d0,si:.45,dir:[.3,.9,.3],sky:0x6d84a6,gnd:0x3b4a62,hi:0.64,rim:0xa8c4e8,ri:.5,fog:0x7f93aa,fn:0,ff:0,top:0x3a4a60,bot:0x7f92a8,glow:0x808080,gk:0,cov:1,ex:.60,warm:0,sat:.74,v:[.5,.55,.72,.7]};
   return {sunset:L({...gold,sun:[17,7],from:-62,si:.80,hi:.46,fog:0xd89a86,ff:380,cov:.42,ex:.86,warm:.4,sat:1,v:[.5,.5,.85,.5]}),
     farewell:L({...gold,sun:[-24,17],from:-58,si:.60,hi:.40,sky:0x9c8fd0,fog:0xe09a80,ff:380,top:0x80628a,bot:0xffa066,glow:0xff8a44,cov:.56,ex:.92,warm:.3,sat:1,v:[.5,.5,.85,.5]}),
     gold:L({...gold}),reveal:L({...gold,dir:[-.75,.30,.45],si:.85,ex:.56,v:[.48,.55,.85,.55]}),cave:L({...gold,si:.5,hi:.18,fn:4,ff:60,fog:0xffd9b0,bot:0xffd9b0,top:0xe8b48c,ex:1.05,v:[.5,.5,.72,.6]}),
@@ -2355,7 +2356,7 @@ const FLOOK=(()=>{const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y
 const FPLAN={intro:[[0,'sunset',0]],dock:[[0,'farewell',0],[3,'storm',3.2]],arch:[[0,'cave',0],[1,'cold',0],[3,'reveal',0]],slide:[[0,'gold',0]],igloo:[[0,'grade',0]],crack:[[0,'grade',0],[10,'dusk',2.5],[17,'cold',0]],top:[[0,'cold',0]],bear:[[0,'cold',0],[1,'noir',0],[8,'cold',0]],night:[[0,'night',0]],bed:[[0,'night',0]],wave:[[0,'gold',0]]};
 // the sounds: [step, seconds into it, sound, how loud]. hush: the music holds its breath for that many seconds
 const FCUES={intro:[[0,.2,'swell',.55],[0,.5,'boom',.45]],
-  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,.6,'boom',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
+  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,1.6,'boom',.65],[8,2.7,'heart',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
   arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',1.3],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
   slide:[[1,.2,'heart',.45],[2,.1,'whoosh',.7],[2,.2,'boom',.45]],igloo:[[2,.1,'dread',.5]],
   night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',.85],[15,1.55,'slam',1.1],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
@@ -2473,30 +2474,70 @@ function runVoy(dt){VOY.forEach((v,i)=>{if(v.gone)return;const g=v.g.position;if
   const onPier=g.x>94.8&&Math.abs(g.z-DOCK.z)<1.4,tx=onPier?93.5:HUT.x+3-i*1.6,tz=onPier?DOCK.z+(i-1.5)*0.5:HUT.z+3.5+i*0.8,dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz),sp=5.0+i*0.3;
   if(d>0.3){g.x+=dx/d*sp*dt;g.z+=dz/d*sp*dt;v.g.rotation.y=lerpA(v.g.rotation.y,Math.atan2(dx,dz),dt*10);}g.y=groundY(g.x,g.z);
   if(v.sw==null&&swallowed(g)){v.sw=0.7;puff(g.x,g.y+1,g.z,8,2.2);}});}
-let reachOut=0;
+let reachOut=0,dockAct='',dockT=0;
+// smooth keyed movement: rows of [time, value, value...]; it eases through every key and never swings past one
+function keyed(K,t){const n=K.length;if(t<=K[0][0])return K[0].slice(1);if(t>=K[n-1][0])return K[n-1].slice(1);let i=0;while(t>K[i+1][0])i++;
+  const A=K[i],B=K[i+1],h=B[0]-A[0],u=(t-A[0])/h,sl=(a,b,c)=>(b[c]-a[c])/(b[0]-a[0]),tan=(j,c)=>{if(!j||j===n-1)return 0;const p=sl(K[j-1],K[j],c),q=sl(K[j],K[j+1],c);return p*q<=0?0:2*p*q/(p+q);},o=[];
+  for(let c=1;c<A.length;c++){const u2=u*u,u3=u2*u;o.push((2*u3-3*u2+1)*A[c]+(u3-2*u2+u)*h*tan(i,c)+(3*u2-2*u3)*B[c]+(u3-u2)*h*tan(i+1,c));}return o;}
+// he runs from the storm, his toe clips the blankets, two staggering steps, down on his hands, a short slide; then he pushes up and looks back
+const TRIP=0.86,LAND=1.62;
+const FALLX=[[0,96.95,0.1],[0.22,97.25,0.02],[0.5,98.2,-0.1],[TRIP,99.55,-0.14],[1.08,100.25,0.05],[1.34,100.92,0.24],[LAND,101.4,0.36],[1.84,101.72,0.4],[2.1,101.8,0.4]];
+//             time  lean  lift  armL x,z     armR x,z    legL  legR  head x,y    roll
+const FALLP=[[TRIP,  .26,  0,    .5,-.2,      -.7,.2,     .75, -.75,  -.10,0,     0],
+  [0.98,             .44,  .03, -1.1,-.6,    -1.3,.7,     1.05,-.55,  -.30,0,     .05],
+  [1.16,             .62,  0,   -2.5,-.7,     -.4,1.0,    -.85, .75,  -.42,0,    -.10],
+  [1.36,             .88, -.05, -1.3,-.9,    -2.3,.7,     .55, -.60,  -.55,0,     .10],
+  [LAND,             1.30, .20, -2.2,-.35,   -2.3,.35,    .35,  .15,  -.62,0,     .03],
+  [1.76,             1.40, .25, -2.5,-.5,    -2.6,.5,     .75,  .60,  -.05,0,     0],
+  [2.02,             1.37, .22, -2.45,-.5,   -2.5,.5,     .10,  .05,  -.02,0,     0],
+  [2.24,             1.37, .22, -2.4,-.45,   -2.45,.45,   .04,  .02,  -.04,0,     0],
+  [2.72,             1.10, .12, -1.15,-.22,  -1.12,.22,   .02, -.05,  -.72,0,     0],
+  [2.92,             1.09, .12, -1.13,-.22,  -1.12,.22,   .02, -.05,  -.74,-.15,  0],
+  [3.32,             1.05, .13, -1.10,-.30,  -1.05,.18,   .10, -.10,  -.42,-1.75, -.18],
+  [3.9,              1.12, .14, -1.20,-.30,  -1.12,.20,   .06, -.05,  -.34,-1.95, -.22]];
+const DPOSE=[0,0,0,-.05,0,.05,0,0,0,0,0];
+function dockPose(dt){   // -> how far the body is lifted. Standing poses ease into each other; the fall is keyed
+  const w=time,T=dockT+=dt;let q;
+  if(tumble>=0){const t=tumble,ph=t*17.5,s=Math.sin(ph),g=ease(t/0.2);
+    q=keyed(FALLP,t);if(t<TRIP+0.1){const r=[0.28*g,Math.abs(Math.cos(ph))*0.07*g,-s*1.05*g,-.22,s*1.05*g,.22,s*0.95*g,-s*0.95*g,-.08,0,s*0.03],k=ease((t-TRIP+0.06)/0.16);q=q.map((v,i)=>r[i]+(v-r[i])*k);}
+    if(t>LAND+0.1&&t<2.3)pBlink=-0.001;q.forEach((v,i)=>DPOSE[i]=v);
+  }else{const tr=Math.sin(w*23)*0.02,sw=Math.sin(w*1.9)*0.03;
+    if(face==='annoyed')q=[0,0,-.5,.7,-.5,-.7,0,0,-.05,0,0];
+    else if(reachOut)q=[.16+sw*.5,0,-.35,-.3,-1.5+tr*2,.08,.18,-.22,-.12,0,0];
+    else if(dockAct==='flinch'&&T<0.32)q=[-.14,.05,-1.0,-.75,-1.0,.75,-.1,.12,-.1,0,0];
+    else if(dockAct==='flinch'||dockAct==='brace')q=[.10+sw,0,-.45+tr,-.22,-1.95+tr,-.42,.16,-.18,.04,0,sw*.6];        // one arm up against the wind, feet apart
+    else if(dockAct==='back'){const s=Math.sin(T*11)*ease(T/.15)*(1-ease((T-.95)/.2));q=[-.10+sw,0,-1.15+tr*2,-.35,-1.25+tr*2,.35,s*.5,-s*.5,.02,0,0];}  // stepping back, hands up
+    else q=[0,0,0,-.05,0,.05,0,0,0,0,0];
+    const k=1-Math.exp(-dt*(dockAct==='back'?14:9));q.forEach((v,i)=>DPOSE[i]+=(v-DPOSE[i])*k);}
+  const [a,b,lx,lz,rx,rz,ll,lr,hx,hy,ro]=DPOSE;
+  pb.rotation.set(a,0,ro);P.armL.rotation.set(lx,0,lz);P.armR.rotation.set(rx,0,rz);P.legL.rotation.x=ll;P.legR.rotation.x=lr;P.head.rotation.set(hx,hy,0);
+  if(P.cape){const f=Math.sin(w*13)*0.5+Math.sin(w*8.3)*0.5,down=tumble>LAND-.2?ease((tumble-LAND+.2)/.35):0,up=tumble>=0?ease(tumble/.3)*.75:storm*.55;P.cape.rotation.x=0.08+up*(1-down)+f*0.10*(0.2+storm)*(1-down*.6)+down*.10;P.cape.rotation.z=f*0.05*storm;}
+  return b;}
+function thudSnd(v){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+0.13);g.gain.setValueAtTime(0.16*v,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.22);}catch(e){}}   // a body or a boot on wooden planks
 function dockScene(){
   setStage('play');chapter='dock';inputLock=true;bars(true);camMode='cut';audioOn();
   player.position.set(96.6,0.2,DOCK.z+0.25);player.rotation.set(0,2.7,0);pb.rotation.set(0,0,0);face=null;reachOut=0;
-  ship.visible=cap3.visible=true;ship.rotation.set(0,0,0);ship.position.copy(SHIP0);shipV=0;capFace='happy';capAnim='idle';capNextAnim=null;
+  ship.visible=cap3.visible=true;ship.rotation.set(0,0,0);ship.position.copy(SHIP0);shipV=0;capFace='happy';capAnim='idle';capNextAnim=null;deckLocal.copy(DECK0);dockAct='';tumble=-1;wakeT=1;wakePhase='up';povT=0;
   const VP=[[99.6,-0.75],[100.6,0.8],[102.4,-0.8],[103.4,0.75]];
   VOY.forEach((v,i)=>{v.g.visible=true;v.gone=false;v.sw=null;v.st='idle';v.g.position.set(VP[i][0],0.2,DOCK.z+VP[i][1]);v.g.rotation.y=Math.PI*0.85;swapMark(v,null);});
   blzS=-150;blzOn=false;BLZ.visible=true;storm=0;BLZ.position.copy(blzFront());
   const toHut=Math.atan2(HUT.x-96.6,HUT.z-DOCK.z);
   runCut([
-    // 1. through the player's eyes: the captain tips his hat at the stern rail, waves "Have fun!", and the cruise ship pulls away
-    {dur:5.6,start(){fade(0,700);camCut.fov=42;capAnim='tip';capNextAnim=['wave',1.6];hideSelf=true;},
+    // 1. through the player's eyes: the captain tips his hat at the stern rail, waves "Have fun!", and goes inside as the cruise ship pulls away
+    {dur:6.2,start(){fade(0,700);camCut.fov=42;capAnim='tip';capNextAnim=['wave',1.6];hideSelf=true;},
       update(t){const hp=headPos();camCut.pos.set(hp.x,hp.y+0.1,hp.z);camCut.hand=0.5;const cp=cap3.position;camCut.look.set(cp.x+0.4*Math.min(1,t/3),cp.y+2.7,cp.z);
-        if(t>1.6&&!this.b){this.b=1;capSay("Have fun out there! I'll toot the horn when I'm back. Probably!",2600,'Captain','captain_goodbye');capFace='wink';}if(t>2.0)shipV=Math.min(3.6,shipV+1.4/60);}},
+        if(t>1.6&&!this.b){this.b=1;capSay("Have fun out there! I'll toot the horn when I'm back. Probably!",2600,'Captain','captain_goodbye');capFace='wink';}
+        if(t>3.9&&!this.w){this.w=1;capAnim='leave';capFace='happy';}if(t>4.1)shipV=Math.min(3.6,shipV+0.9/60);}},
     // 2. the annoyed face, right in front of the camera
     {dur:2.8,start(){face='annoyed';hideSelf=false;$('capSay').classList.remove('on');},update(t){camFront(3.3,0.5,0);crashZoom(46,30,t,0.5);if(t>0.5&&!this.z){this.z=1;whooshSnd();}if(t>1.6)bubble.visible=false;}},
     whipPan(camNow,camSet(new THREE.Vector3(99.5,3.0,DOCK.z+8.5),new THREE.Vector3(40,14,-4),52)),
     // 3. a massive blizzard rolls in from the west, over the ice ridge
-    {dur:4.6,start(){face=null;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
+    {dur:4.6,start(){face=null;cap3.visible=false;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
       update(t){player.rotation.y=lerpA(player.rotation.y,toHut,0.05);{const k=ease(t/4.6);camCut.pos.set(99.5-3.0*k,3.0,DOCK.z+8.5-1.5*k);camCut.look.set(40,14,-4);camCut.roll=-0.17*ease(k01(t,3));camCut.hand=1;}   // the horizon tilts as the storm comes: something is wrong
         blzS=-150+55*(t/4.6);storm=0.15+0.45*(t/4.6);if(t>2.4)VOY.forEach(v=>{v.st='panic';v.g.rotation.y=lerpA(v.g.rotation.y,toHut,0.1);});
-        if(t>1.2&&!this.r){this.r=1;rumbleSnd(2.6,0.1);shake=0.05;}}},
+        shipV=Math.min(7,3.6+t);if(t>0.9&&!dockAct){dockAct='flinch';dockT=0;}if(t>1.2&&!this.r){this.r=1;rumbleSnd(2.6,0.1);shake=0.05;}}},
     // 4a. the others spot the hut, far off, and run for it, right past him
-    {dur:3.6,start(){camCut.fov=46;VOY.forEach(v=>{v.st='run';swapMark(v,null);});caption('"The hut! Run for the hut!"',2600);face='shocked';player.rotation.y=toHut;},
+    {dur:3.6,start(){camCut.fov=46;VOY.forEach(v=>{v.st='run';swapMark(v,null);});caption('"The hut! Run for the hut!"',2600);face='shocked';dockAct='brace';player.rotation.y=toHut;},
       update(t,dt){const k=ease(t/3.6);blzS=-95+20*(t/3.6);storm=0.6+0.1*(t/3.6);runVoy(dt);camCut.hand=1.5;
         const A=new THREE.Vector3(100.6-1.2*k,2.5,DOCK.z+2.4-0.6*k),L=new THREE.Vector3(HUT.x,4,HUT.z),V=VOY.filter(v=>!v.gone),g=ease(k01(t-1.0,1.3));   // first over his shoulder, then the camera runs along with them
         if(V.length&&g>0){const m=new THREE.Vector3();V.forEach(v=>m.add(v.g.position));m.multiplyScalar(1/V.length);const T=new THREE.Vector3(m.x+4.8,0,m.z+3.2);T.y=Math.max(groundY(T.x,T.z)+1.3,m.y+1.5);A.lerp(T,g);L.lerp(new THREE.Vector3(m.x-4,m.y+1.4,m.z),g);}
@@ -2505,14 +2546,23 @@ function dockScene(){
     {dur:2.0,start(){face='frightened';reachOut=1;caption('"W-wait for me...!"',2000);pVoice('dock_wait');},
       update(t,dt){player.rotation.y=toHut;camFront(3.7-0.55*t,0.55,0.2);camCut.hand=1;blzS=-75+13*(t/2);runVoy(dt);}},
     // 4c. far away, the white wall swallows them, one by one, and then the hut
-    {dur:2.8,start(){camCut.fov=46;},
-      update(t,dt){camCut.hand=0.8;camCut.pos.set(100.4-t*0.3,1.5,DOCK.z+2.6);camCut.look.set(55,6,-3);blzS=-62+29*(t/2.8);storm=0.75+0.15*(t/2.8);runVoy(dt);}},
-    // 5. alone on the dock, the ground rumbles under him
-    {dur:1.5,start(){reachOut=0;VOY.forEach(v=>{v.gone=true;v.g.visible=false;});face='shocked';player.rotation.y=Math.PI;shake=0.34;rumbleSnd();puff(player.position.x,0.4,player.position.z,6,1.4);},update(t){const k=ease(t/1.5);camFront(2.7+5.2*k,0.5+1.2*k,0.1+1.5*k);camCut.hand=1.4;blzS=-33+t*12.6;}},   // pull out: he is all alone
-    // 6. he trips and falls
-    {dur:1.6,start(){tumble=0;player.rotation.y=-Math.PI/2;player.position.x=99.2;player.position.z=DOCK.z;},update(t){tumble=t;camCut.roll=-0.55*ease(t/1.6);camCut.hand=1.2;blzS=-14+t*6.2;const p=player.position;camCut.pos.set(p.x-1.0,p.y+1.25+t*0.25,p.z+3.9);camCut.look.set(p.x-1.0,p.y+0.5,p.z);if(t>0.6&&!this.pf){this.pf=1;puff(p.x-1.4,0.45,p.z,8,1.6);rumbleSnd(0.6,0.12);}}},
-    // 7. the white cloud swallows him
-    {dur:1.8,start(){camCut.roll=-0.55;$('white').classList.add('on');shake=0.4;storm=1;blzS=8;whooshSnd();},update(t){camCut.roll=-0.55-Math.PI*1.7*ease(t/1.8);}},   // the whole world rolls over
+    {dur:2.8,start(){camCut.fov=46;reachOut=1;},
+      update(t,dt){if(t>1.1)reachOut=0;camCut.hand=0.8;camCut.pos.set(100.4-t*0.3,1.5,DOCK.z+2.6);camCut.look.set(55,6,-3);blzS=-62+29*(t/2.8);storm=0.75+0.15*(t/2.8);runVoy(dt);}},
+    // 5. alone on the dock, the ground rumbles: he steps back from it, then turns to run
+    {dur:1.9,start(){reachOut=0;dockAct='back';dockT=0;VOY.forEach(v=>{v.gone=true;v.g.visible=false;});face='shocked';player.rotation.y=toHut;this.f=fwdOf(toHut);this.r=rightOf(toHut);this.h=headPos();camCut.fov=46;shake=0.22;rumbleSnd();},
+      update(t){const p=player.position,k=ease(t/1.9);p.x=96.6+0.35*ease(t/1.0);p.z=DOCK.z+0.25-0.15*ease(t/1.0);if(t>1.12)player.rotation.y=lerpA(toHut,Math.PI/2,ease((t-1.12)/0.62));
+        camCut.pos.copy(this.h).addScaledVector(this.f,2.7+3.4*k).addScaledVector(this.r,0.5+0.9*k);camCut.pos.y+=0.1+0.7*k;camCut.look.copy(this.h);camCut.look.y-=0.25*k;camCut.hand=1.2;blzS=-33+t*7.4;}},
+    // 6. he runs back along the dock with the storm behind him, trips over the blankets, falls, and looks back (one shot, the camera backs away ahead of him)
+    {dur:3.75,start(){tumble=0;dockAct='';face='frightened';player.rotation.y=Math.PI/2;camCut.fov=44;},
+      update(t){tumble=t;const p=player.position,[x,z]=keyed(FALLX,t);p.x=x;p.z=DOCK.z+z;
+        const C=keyed([[0,101.4,1.9,4.7,97.6,1.25,0.1],[0.9,103.6,1.75,4.9,99.9,1.1,0],[1.7,105.0,1.55,4.8,102.0,0.8,0.3],[2.3,105.2,1.45,4.5,102.2,0.72,0.35],[3.75,105.0,1.4,3.9,102.5,1.0,0.25]],t);
+        camCut.pos.set(C[0],C[1],DOCK.z+C[2]);camCut.look.set(C[3],C[4],DOCK.z+C[5]);camCut.roll=-0.07*ease((t-TRIP)/0.7);camCut.hand=t<LAND?1.3:0.8;blzS=-19+19.5*Math.pow(t/3.75,1.35);storm=0.9+0.1*t/3.75;
+        const st=Math.floor(t*17.5/Math.PI+0.5);if(t<TRIP&&st!==this.st){this.st=st;footSnd(p,st%2>0);puff(p.x,0.3,p.z,1,0.4);}
+        if(t>TRIP&&!this.a){this.a=1;thudSnd(0.5);}
+        if(t>LAND&&!this.b){this.b=1;thudSnd(1);shake=Math.max(shake,0.2);puff(p.x+1.2,0.4,p.z,9,1.5);}
+        if(t>2.9)face='shocked';}},
+    // 7. the white cloud rolls over him
+    {dur:1.6,start(){$('white').classList.add('on');shake=0.22;storm=1;whooshSnd();},update(t){tumble=3.75;camCut.roll=-0.07-0.16*ease(t/1.6);camCut.pos.x+=0.004;blzS=0.5+t*6;}},
     {dur:0.8,start(){fade(1,500);}}
   ],()=>{$('white').classList.remove('on');reachOut=0;startWake();},'storm','dock');
 }
@@ -6692,14 +6742,9 @@ function frame(now){
   if(P.cape){P.cape.rotation.x=0.08+amp*0.45+Math.sin(time*7)*0.05*amp+atm*0.5;P.cape.rotation.z=s*0.04*amp;}
   if(stage==='play'&&amp>0.5&&Math.sign(s)!==Math.sign(prevS)){const side=s>0?1:-1,a=player.rotation.y;footSnd(p,side>0);stamp(p.x+Math.cos(a)*0.21*side,p.z-Math.sin(a)*0.21*side,a,0.26,0.38);if(CFG.walk==='playful'||rnd()<0.4)puff(p.x,p.y+0.1,p.z,1,0.35);}
   prevS=s;
-  // ----- dock: annoyed, shocked, tumble -----
+  // ----- dock: annoyed, bracing, reaching, the fall (dockPose, p6_story) -----
   if(chapter==='dock'){
-    if(face==='annoyed'){P.armL.rotation.set(-0.5,0,0.7);P.armR.rotation.set(-0.5,0,-0.7);P.head.rotation.x=-0.05;}
-    if(face==='shocked'&&tumble<0){P.armL.rotation.set(-0.3,0,-1.6+Math.sin(time*30)*0.2);P.armR.rotation.set(-0.3,0,1.6+Math.sin(time*31)*0.2);pb.rotation.z=Math.sin(time*24)*0.08;pb.position.x=Math.sin(time*40)*0.03;}
-    if(reachOut&&tumble<0){P.armR.rotation.set(-1.45,0,0.1);P.armL.rotation.set(-0.2,0,-0.25);pb.rotation.x=0.12;P.head.rotation.x=-0.08;}
-    if(tumble>=0){const run=Math.min(1,tumble/0.25),k=ease(Math.max(0,(tumble-0.2)/0.4)),sb=Math.sin(tumble*26)*(1-k);
-      pb.rotation.x=1.5*k;by=0.27*k+Math.sin(Math.min(1,Math.max(0,(tumble-0.2)/0.4))*Math.PI)*0.3;P.armL.rotation.set(-0.8*sb-2.9*k,0,-0.25*k);P.armR.rotation.set(0.8*sb-2.9*k,0,0.25*k);P.legL.rotation.x=sb*0.9*(1-k)+0.7*k;P.legR.rotation.x=-sb*0.9*(1-k)+0.25*k;
-      if(tumble<0.25)p.x-=dt*3.2*run;if(tumble>0.6&&tumble<0.68)shake=Math.max(shake,0.18);}}
+    by=dockPose(dt);}
   if(DISCO.k>0.4&&!walking&&!swimming&&!FISH.o&&stage==='play'){const b=Math.floor(time*2)%2,ph=time*Math.PI*2;by=Math.abs(Math.sin(ph))*0.18;pb.rotation.set(0,Math.sin(time*Math.PI)*0.35,Math.sin(ph)*0.08);
     P.armL.rotation.set(b?-0.2:-2.9,0,b?-0.6:0.3);P.armR.rotation.set(b?-2.9:-0.2,0,b?-0.3:0.6);P.legL.rotation.x=b?0.35:0;P.legR.rotation.x=b?0:0.35;pHappy=Math.max(pHappy,0.5);}
   if(swimming&&!FISH.o){const sw=time*(moving?6:2.5);pb.rotation.set(moving?0.85:0.25,0,0);by=moving?0.35:0;P.armL.rotation.set(-2.3+Math.sin(sw)*0.7,0,-0.5-Math.cos(sw)*0.6);P.armR.rotation.set(-2.3+Math.sin(sw)*0.7,0,0.5+Math.cos(sw)*0.6);
@@ -6710,13 +6755,15 @@ function frame(now){
   // ----- the ship, the 3D captain, the voyagers, the blizzard -----
   if(ship.visible){ship.position.x+=shipV*dt;ship.position.y=SHIPY+Math.sin(time*1.2)*0.12;ship.rotation.x=Math.sin(time*0.9)*0.012;ship.rotation.z=Math.sin(time*0.6)*0.006;}
   if(cap3.visible){
-    if(stage==='play'&&ship.visible){ship.updateMatrixWorld(true);cap3.position.copy(ship.localToWorld(deckLocal.clone()));const pp=player.position;cap3.rotation.y=lerpA(cap3.rotation.y,Math.atan2(pp.x-cap3.position.x,pp.z-cap3.position.z),Math.min(1,dt*4));}
+    if(stage==='play'&&ship.visible){ship.updateMatrixWorld(true);cap3.position.copy(ship.localToWorld(deckLocal.clone()));const pp=player.position;const inside=capAnim==='leave';cap3.rotation.y=lerpA(cap3.rotation.y,inside?ship.rotation.y+Math.PI/2:Math.atan2(pp.x-cap3.position.x,pp.z-cap3.position.z),Math.min(1,dt*(inside?5:4)));
+      if(inside&&capAnimT>0.45){deckLocal.x+=1.7*dt*ease((capAnimT-0.45)/0.35);if(deckLocal.x>DOORX)cap3.visible=false;}}
     if(capAnim!==lastCap){lastCap=capAnim;capAnimT=0;}capAnimT+=dt;const T=capAnimT;if(capNextAnim&&T>capNextAnim[1]){capAnim=capNextAnim[0];capNextAnim=null;}
     const br=Math.sin(time*2.2)*0.02,talk=stage==='intro'&&!!typing;cb3.scale.set(1-br,1+br,1-br);
-    C3.armL.rotation.set(0,0,-0.08);C3.armR.rotation.set(0,0,0.08);C3.cap.position.set(0,0.62,0);C3.cap.rotation.set(0,0,0);C3.head.rotation.set(talk?Math.sin(time*7)*0.04:0,talk?Math.sin(time*1.3)*0.14:0,0);cb3.rotation.set(0,0,0);cb3.position.y=0;
+    C3.armL.rotation.set(0,0,-0.08);C3.armR.rotation.set(0,0,0.08);C3.legL.rotation.set(0,0,0);C3.legR.rotation.set(0,0,0);C3.cap.position.set(0,0.62,0);C3.cap.rotation.set(0,0,0);C3.head.rotation.set(talk?Math.sin(time*7)*0.04:0,talk?Math.sin(time*1.3)*0.14:0,0);cb3.rotation.set(0,0,0);cb3.position.y=0;
     const k=ease(Math.min(1,T/0.35));
     if(capAnim==='tip'){C3.armL.rotation.set(-3.0*k,0,0.11*k);C3.cap.position.y=0.62+0.2*k;C3.cap.position.x=-0.12*k;C3.cap.rotation.z=0.25*k;C3.head.rotation.z=-0.1*k;cb3.rotation.x=0.08*k;}
     else if(capAnim==='wave'){C3.armR.rotation.set(0,0,2.5+Math.sin(time*11)*0.4);cb3.rotation.z=Math.sin(time*5.5)*0.05;cb3.position.y=Math.abs(Math.sin(time*5.5))*0.06;C3.head.rotation.z=Math.sin(time*5.5)*0.08;}
+    else if(capAnim==='leave'){const d=ease(Math.min(1,T/0.45)),g=ease((T-0.35)/0.4),w=Math.sin(T*8.5)*g;C3.armR.rotation.set(w*0.55,0,mix1(2.5,0.08,d));C3.armL.rotation.set(-w*0.55,0,-0.08);C3.legL.rotation.x=w*0.6;C3.legR.rotation.x=-w*0.6;cb3.position.y=Math.abs(w)*0.05;}   // the hand comes down, he turns and walks in
     else if(capAnim==='point'){C3.armR.rotation.set(2.3*k,0,0.25*k);C3.head.rotation.y=0.55*k;C3.armL.rotation.set(-0.5*k+Math.sin(time*6)*0.15,0,0);}
     else if(capAnim==='thumb'){C3.armL.rotation.set(-1.55*k-Math.abs(Math.sin(time*4))*0.15,0,0.2*k);cb3.rotation.z=-0.04*k;C3.head.rotation.z=0.12*k;}
     else if(capAnim==='come'){const w=Math.sin(time*7)*0.35;C3.armL.rotation.set(-1.25*k+w,0,0.1);C3.armR.rotation.set(-1.25*k-w,0,-0.1);cb3.rotation.x=0.06*k;}
