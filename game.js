@@ -4525,7 +4525,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
         else{player.position.copy(this.c);if(!this.hit){this.hit=1;popSnd();shake=Math.max(shake,0.2);puff(this.c.x-1.2,this.c.y+2.6,this.c.z,8,0.6);}}
         camCut.pos.set(LAKE.bank()+10,GY+4.6,ZC+8);camCut.look.set(LAKE.bank()-3,GY+3,ZC);camCut.fov=52;
         if(HD){const u=k01(rt-H0+0.25,0.45),v=1-k01(rt-H0-HD,0.35),w=ease(Math.min(u,v));if(w>0){const c=player.position,a=0.25+2.55*ease(k01(rt-H0,HD)),P1=new THREE.Vector3(c.x+Math.sin(a)*5.2,c.y+1.5+0.7*Math.sin(a*1.1),c.z+Math.cos(a)*5.2);camCut.pos.lerp(P1,w);camCut.look.lerp(new THREE.Vector3(c.x,c.y+1.3,c.z),w);camCut.fov=52-6*w;}}}},
-    {dur:1.5,start(){face='squint';ownPose=()=>{climbPose();P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
+    {dur:1.5,start(){face='squint';ownPose=()=>{climbPose();P.armL.rotation.set(-1.75,0,-0.55);P.armR.rotation.set(-1.75,0,0.55);P.head.rotation.set(0.05,2.35,0);return 0;};}   // looking back over the shoulder at the parents
      ,update(){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.25,p.z+2.4);camCut.look.set(h.x,h.y-0.1,h.z);camCut.fov=40;}},
     {dur:1.3,start(){face=null;setPMood('determined');whooshSnd();},update(t){const p=player.position,h=headPos();camCut.pos.set(p.x+2.6,h.y+0.15,p.z+2.4);camCut.look.copy(h);crashZoom(48,27,t,0.12);}}
   ],()=>{bars(false);ownPose=null;cubs.forEach(c=>{if(c.alarm){c.g.remove(c.alarm);c.alarm=null;}});startClimb();},'rescue1','crack');}
