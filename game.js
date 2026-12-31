@@ -238,16 +238,23 @@ function uiIcon(k){const R=UIPIX[k];if(!R)return '';let p='';R.forEach((r,j)=>{l
 const EVU={evBake:{value:null},evNoise:{value:null},evRip:{value:null},evPano:{value:null},
   evB:{value:new THREE.Vector4(0,0,1,1)},evHt:{value:new THREE.Vector2(0,1)},evCam:{value:camera.matrixWorld},evT:{value:0},evGrd:{value:1},
   evSunD:{value:new THREE.Vector3(-0.31,0.83,0.46).normalize()},evFogS:{value:new THREE.Color(0xffb070)},evFogK:{value:0},
-  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
+  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evFm:{value:new THREE.Vector4(0,1,.86,0)},evVg:{value:new THREE.Vector4(.5,.5,.8,.6)},evRes:{value:new THREE.Vector3(1,1,0)},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in EVU)s.uniforms[k]=EVU[k];};   // every material shares the same live values
 
 const EV_SKYUV=`vec2 evSkyUV(vec3 r){return vec2(atan(r.z,r.x)*.15915494+.5,pow(clamp(asin(clamp(r.y,0.,1.))*.63661977,0.,1.),.6667)*.985+.004);}\n`;
-const EV_GRADE=`uniform float evGrd;
+const EV_GRADE=`uniform float evGrd;uniform vec4 evFm,evVg;uniform vec3 evRes;
+// story scenes only (THE FILM LOOK, further down): glacier blues, a light the eye follows, a film curve, cold shadows, warm light and grain
+vec3 evFilm(vec3 c){vec3 x=pow(c,vec3(2.2))*evFm.y;vec3 w=vec3(.213,.715,.072);float l=dot(x,w);
+  float b=clamp(x.b-max(x.r,x.g),0.,1.);x+=b*vec3(.04,.14,-.28);float s=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));x=max(l+(x-l)*evFm.z*(1.-.28*clamp(s,0.,1.)),0.);
+  vec2 q=gl_FragCoord.xy/evRes.xy-evVg.xy;q.x*=1.15;q.y*=.7;float r=length(q)/evVg.z*1.25;x*=1.-evVg.w*(1.-exp(-pow(r,2.6)));
+  x*=.92;x=pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));l=dot(x,w);
+  float d=pow(max(1.-l,0.),2.2),h=pow(max(l,0.),1.6);x+=d*vec3(-.014,.012,.030)+h*vec3(.012+.03*evFm.w,-.004,-.022-.03*evFm.w);
+  x=x*.988+.012;x+=(fract(sin(dot(floor(gl_FragCoord.xy*.7)+evRes.z*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.034*(1.1-abs(l-.4));return clamp(x,0.,1.);}
 vec3 evGrade(vec3 c){if(evGrd<.5)return c;
   c=(c-.5)*1.24+.5;                                              // contrast
   vec3 u=max(c-.78,0.)*4.545;c=min(c,.78)+.22*u*(.96-u*(.36-u*.055));   // highlights roll off softly, so snow keeps its detail
   vec3 k=max(.05-c,0.)*20.;c=max(c,.05)-.05+.05/(1.+k+.5*k*k);          // and so do the darkest shadows
-  float l=dot(c,vec3(.213,.715,.072));return clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);}\n`;
+  float l=dot(c,vec3(.213,.715,.072));c=clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);return evFm.x>.001?mix(c,evFilm(c),evFm.x):c;}\n`;
 // On low graphics the fog, the baked shade, the cloud shadows and the lantern light are worked out at the corners of each block instead of
 // at every pixel. The blocks are small, so it looks almost the same, and it costs a fraction of the time on a tablet.
 THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
@@ -2323,11 +2330,79 @@ let cut=null;
 // Scenes you should see once: the storm, the valley, and saving the chicks have no Skip button the first time. After that it is back.
 const SKIPLOCK=true,cutSeen=k=>store.get('ev_seen_'+k)==='1';
 function runCut(steps,done,key,score){shotReset();clipStop();for(const s of steps)if(s.clip)clipLoad(s.clip);const lock=SKIPLOCK&&!!key&&!cutSeen(key);cut={steps,i:0,t:0,lock,score,done:()=>{if(key)store.set('ev_seen_'+key,'1');done&&done();}};steps[0].start&&steps[0].start.call(steps[0]);}
-function skipCut(){if(!cut||dOpen||cut.lock)return;clipStop();const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
+function skipCut(){if(!cut||dOpen||cut.lock)return;clipStop();FILM.skip=true;const a=ac;ac=null;const c0=cut;try{let n=0;while(cut&&cut===c0&&n++<200){const st=cut.steps[cut.i];if(st.until){if(st.skip)st.skip();else break;}tickCut(Math.max(1e-4,(st.dur||0)-cut.t+1e-4));}}finally{ac=a;}}
 $('skip').addEventListener('click',e=>{e.stopPropagation();skipCut();$('c').focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cut&&!dOpen)skipCut();});
 function tickCut(dt){$('skip').classList.toggle('on',!!cut&&!dOpen&&!cut.lock);if(!cut)return;const st=cut.steps[cut.i];if(st.clip&&cut.t===0)clipPlay(st);cut.t=clipTime(cut.t+dt);st.update&&st.update.call(st,cut.t,dt);
   if(CLIP.st===st&&!CLIP.hold?CLIP.end:(st.dur!=null&&cut.t>=st.dur)||(st.until&&st.until())){cut.i++;cut.t=0;shotReset();clipNext(cut.steps[cut.i]);if(cut.i>=cut.steps.length){const d=cut.done;cut=null;d&&d();}else{const n=cut.steps[cut.i];n.start&&n.start.call(n);}}}
+// ======================================================================
+// THE FILM LOOK: what makes the story scenes feel like a film, and only them. The light is set up for each shot, the picture is graded,
+// bright things glow, and big moments have big sounds. Options > Film look switches the picture off, Sound effects turns the sounds down.
+// FLOOK: the lights. si/hi/ri = sun, sky light, rim. cov = clouds, gk = glow round the sun. ex/warm/sat = exposure, warmth, colour. v = where the light pulls the eye [x, y, size, strength].
+// sun: [how far right of the lens the sun stands, how high] (degrees); without it the sun stands at dir. from: the light comes from this side of the lens
+// ======================================================================
+const FLOOK=(()=>{const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y,z).normalize(),L=o=>{for(const k of['sunC','sky','gnd','rim','fog','top','bot','glow'])o[k]=C(o[k]);if(o.dir)o.dir=V(...o.dir);return o;};
+  const gold={sunC:0xffbd8a,si:.78,dir:[.86,.30,.42],sky:0x7f9ae8,gnd:0x5f6aa8,hi:.52,rim:0xffb27a,ri:.30,fog:0xc9a0a4,fn:25,ff:420,top:0x2b4a86,bot:0xffb27c,glow:0xff8a4a,gk:1,cov:.45,ex:.62,warm:.4,sat:.96,v:[.5,.5,.8,.6]};
+  const cold={sunC:0xffe2c4,si:.8,dir:[.5,.35,-.7],sky:0x7a98cc,gnd:0x3f5482,hi:.50,rim:0xffffff,ri:.55,fog:0x86a3cc,fn:18,ff:260,top:0x1c3a70,bot:0xa9c2e4,glow:0xffffff,gk:0,cov:.55,ex:.64,warm:.1,sat:.86,v:[.5,.5,.75,.6]};
+  const storm={sunC:0x9fb4d0,si:.45,dir:[.3,.9,.3],sky:0x6d84a6,gnd:0x3b4a62,hi:.46,rim:0xa8c4e8,ri:.5,fog:0x7f93aa,fn:0,ff:0,top:0x3a4a60,bot:0x7f92a8,glow:0x808080,gk:0,cov:1,ex:.60,warm:0,sat:.74,v:[.5,.55,.72,.7]};
+  return {sunset:L({...gold,sun:[17,7],from:-62,si:.80,hi:.46,fog:0xd89a86,ff:380,cov:.42,ex:.86,warm:.4,sat:1,v:[.5,.5,.85,.5]}),
+    farewell:L({...gold,sun:[-24,17],from:-58,si:.60,hi:.40,sky:0x9c8fd0,fog:0xe09a80,ff:380,top:0x80628a,bot:0xffa066,glow:0xff8a44,cov:.56,ex:.92,warm:.3,sat:1,v:[.5,.5,.85,.5]}),
+    gold:L({...gold}),reveal:L({...gold,dir:[-.75,.30,.45],si:.85,ex:.56,v:[.48,.55,.85,.55]}),cave:L({...gold,si:.5,hi:.18,fn:4,ff:60,fog:0xffd9b0,bot:0xffd9b0,top:0xe8b48c,ex:1.05,v:[.5,.5,.72,.6]}),
+    cold:L({...cold}),storm:L({...storm}),dusk:L({...gold,sunC:0xff7f58,si:.75,dir:[-.9,.30,.3],sky:0x5a6cc0,gnd:0x3a3f74,hi:.50,rim:0x86a0ff,ri:.4,fog:0x8d6f9c,fn:20,ff:420,top:0x172a5e,bot:0xe07d78,glow:0xff6a4a,cov:.5,ex:.80,warm:.2}),
+    noir:L({...cold,sunC:0x7f9cd8,si:.34,dir:[-.4,.5,-.8],sky:0x3a5290,gnd:0x1a2444,hi:.34,rim:0x9ab4ff,ri:.6,fog:0x2a3a5c,fn:14,ff:190,top:0x0a1430,bot:0x3a4f7c,cov:.8,ex:.95,warm:0,sat:.8,v:[.5,.5,.62,.8]}),
+    grade:{ex:.78,warm:.15,sat:.94,v:[.5,.5,.8,.55]},night:{ex:1.25,warm:.1,sat:.88,v:[.5,.5,.75,.6]}};})();
+// which light each scene has: [step, light, seconds to change (0 = on the cut)]
+const FPLAN={intro:[[0,'sunset',0]],dock:[[0,'farewell',0],[3,'storm',3.2]],arch:[[0,'cave',0],[1,'cold',0],[3,'reveal',0]],slide:[[0,'gold',0]],igloo:[[0,'grade',0]],crack:[[0,'grade',0],[10,'dusk',2.5],[17,'cold',0]],top:[[0,'cold',0]],bear:[[0,'cold',0],[1,'noir',0],[8,'cold',0]],night:[[0,'night',0]],bed:[[0,'night',0]],wave:[[0,'gold',0]]};
+// the sounds: [step, seconds into it, sound, how loud]. hush: the music holds its breath for that many seconds
+const FCUES={intro:[[0,.2,'swell',.55],[0,.5,'boom',.45]],
+  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,.6,'boom',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
+  arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',1.3],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
+  slide:[[1,.2,'heart',.45],[2,.1,'whoosh',.7],[2,.2,'boom',.45]],igloo:[[2,.1,'dread',.5]],
+  night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',.85],[15,1.55,'slam',1.1],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
+  top:[[1,.1,'heart',.4]],bear:[[1,.2,'dread',.9],[1,2.6,'braam',.6]]};
+const FSND={b:{},on:[],asked:false};
+function filmLoad(){if(FSND.asked||!ac)return;FSND.asked=true;for(const k of['boom','slam','braam','riser','whoosh','heart','crackle','gust','swell','dread'])fetch(`audio/film/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b,q=>{FSND.b[k]=q;},()=>{})).catch(()=>{});}
+function filmSnd(k,v){const b=FSND.b[k];if(!b||!sndOK())return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(acOut());s.start();const o={s,g};FSND.on.push(o);s.onended=()=>{FSND.on=FSND.on.filter(q=>q!==o);};}catch(e){}}
+function filmHush(){for(const o of FSND.on)try{o.g.gain.setTargetAtTime(0,ac.currentTime,.12);o.s.stop(ac.currentTime+.8);}catch(e){}FILM.hush=0;}   // the scene was skipped
+const FILM={g:0,k:'',n:'',from:null,cur:null,t:0,d:0,key:'',step:-1,done:null,hush:0,was:false,skip:false,base:null,el:null,x:null,dir:new THREE.Vector3(0,1,0)};
+const FN=['si','hi','ri','fn','ff','gk','cov','ex','warm','sat'],FC=['sunC','sky','gnd','rim','fog','top','bot','glow'];
+function filmScene(){if(stage==='intro')return INT.ph?'intro':'';return cut&&stage==='play'&&camMode==='cut'?cut.score||'grade':'';}
+// where the sun stands for this shot, seen from the lens
+function filmAim(L,o){if(!L.sun){o.dir=L.dir.clone();o.sunAt=L.dir.clone().setY(Math.max(.02,L.dir.y*.35)).normalize();return;}
+  const v=camCut.look.clone().sub(camCut.pos),a=Math.atan2(v.x,v.z),D=Math.PI/180,at=(t,e)=>new THREE.Vector3(Math.sin(a-t*D)*Math.cos(e*D),Math.sin(e*D),Math.cos(a-t*D)*Math.cos(e*D));o.sunAt=at(L.sun[0],L.sun[1]);o.dir=at(L.from||L.sun[0],24);}
+function filmTick(dt){const F=FILM,key=filmScene(),i=stage==='intro'?0:cut?cut.i:-1,t=stage==='intro'?INT.t:cut?cut.t:0;
+  // sounds
+  if(key){if(F.key!==key||i<F.step)F.done=new Set();F.key=key;filmLoad();
+    for(const [n,c] of (FCUES[key]||[]).entries())if(c[0]===i&&t>=c[1]&&!F.done.has(n)&&!(stage==='intro'&&INT.ph!=='ext')){F.done.add(n);if(t-c[1]<.6){if(c[2]==='hush')F.hush=performance.now()+c[3]*1000;else filmSnd(c[2],c[3]);}}}
+  if(F.skip){F.skip=false;filmHush();}
+  // picture
+  const on=key&&SET.film,night=NIGHT.k>.6;let n='';
+  if(on){n='grade';let sec=0;for(const p of FPLAN[key]||[])if(i>=p[0]){n=p[1];sec=p[2];}
+    if(FLOOK[n].si!=null&&night&&n!=='noir')n='night';if(curRoom&&stage==='play'&&FLOOK[n].si!=null)n='grade';
+    const L=FLOOK[n],shot=key+i,room=stage==='intro'&&INT.ph==='in';
+    if(n!==F.n||L.sun&&shot!==F.k&&!room){const c={};for(const q of FN)c[q]=L[q];for(const q of FC)if(L[q])c[q]=L[q].clone();c.v=L.v.slice();c.lit=L.si!=null;if(c.lit)filmAim(L,c);
+      if(F.cur&&sec&&F.g>.5&&F.cur.lit&&c.lit){F.from=F.cur;F.t=0;F.d=sec;}else{F.from=null;if(F.g>.5)PANO.last=9;}F.to=c;F.n=n;if(!F.from)F.cur=c;}
+    F.k=shot;
+    if(F.from){F.t+=dt;const k=ease(Math.min(1,F.t/F.d)),A=F.from,B=F.to,c={v:A.v.map((q,j)=>q+(B.v[j]-q)*k),lit:true};for(const q of FN)c[q]=(A[q]||0)+((B[q]||0)-(A[q]||0))*k;for(const q of FC)c[q]=A[q].clone().lerp(B[q],k);c.dir=A.dir.clone().lerp(B.dir,k).normalize();c.sunAt=k<.5?A.sunAt:B.sunAt;
+      if(k>=1)F.from=null;F.mix=c;}else F.mix=F.cur=F.to;}
+  // a scene fades in from play quickly and lets go of it slowly; a story that starts on a black screen is simply there
+  F.g+=((on?1:0)-F.g)*Math.min(1,dt*(on?9:2.2));if(on&&!F.was&&stage!=='play'||key==='dock'&&on)F.g=1;if(F.g<.004)F.g=0;F.was=!!on;
+  const c=F.mix,g=F.g,U=EVU;if(!g||!c){U.evFm.value.x=0;if(!on)F.n='';filmGlow(0);if(F.base){SKYU.sunC.value.copy(F.base.sunC);SKYU.glow.value.copy(F.base.glow);if(HEMI)HEMI.groundColor.copy(F.base.gnd);rimLight.color.copy(F.base.rim);F.base=null;}return;}
+  if(!on)F.n='';
+  U.evFm.value.set(g,c.ex,c.sat,c.warm);U.evVg.value.set(...c.v);{const e=renderer.domElement;U.evRes.value.set(e.width,e.height,reduce?0:time*7.3%1);}   // (z: the grain moves)
+ filmGlow(g);
+  if(!F.base)F.base={sunC:SKYU.sunC.value.clone(),glow:SKYU.glow.value.clone(),gnd:HEMI?HEMI.groundColor.clone():null,rim:rimLight.color.clone()};const B=F.base;
+  const k=c.lit?g:0,num=(o,q,v)=>{o[q]+=(v-o[q])*k;};SKYU.sunC.value.copy(B.sunC);SKYU.glow.value.copy(B.glow);if(HEMI)HEMI.groundColor.copy(B.gnd);rimLight.color.copy(B.rim);if(!k)return;
+  const room=stage==='intro'&&INT.ph==='in';   // in the captain's cabin only the sky outside the windows changes
+  if(!room){sun.color.lerp(c.sunC,k);num(sun,'intensity',c.si);if(HEMI){HEMI.color.lerp(c.sky,k);HEMI.groundColor.lerp(c.gnd,k);num(HEMI,'intensity',c.hi);}rimLight.color.lerp(c.rim,k);num(rimLight,'intensity',c.ri);
+    F.dir.copy(SUNDIR).lerp(c.dir,k).normalize();sun.position.copy(sun.target.position).addScaledVector(F.dir,19.3);}
+  scene.fog.color.lerp(c.fog,k);if(c.ff>1&&!(chapter==='dock'&&storm>.05)){num(scene.fog,'near',c.fn);num(scene.fog,'far',c.ff);}scene.background.copy(scene.fog.color);
+  const haze=chapter==='dock'?Math.min(1,atm*1.1):0;SKYU.top.value.lerp(c.top,k*(1-haze*.6));SKYU.bot.value.lerp(c.bot,k*(1-haze*.6));SKYU.glow.value.lerp(c.glow,k);num(SKYU.glowK,'value',c.gk);num(SKYU.cover,'value',c.cov);SKYU.sunC.value.lerp(c.sunC,k);num(SKYU.sunK,'value',c.gk);SKYU.sunD.value.lerp(c.sunAt,k).normalize();
+  U.evSunD.value.lerp(c.dir,k).normalize();U.evFogS.value.lerp(c.glow,k*.8);num(U.evFogK,'value',c.gk*.55);}
+// the glow of bright things: a tiny copy of the picture, blurred and laid over it as light. Not on low graphics
+function filmGlow(g){const F=FILM,e=F.el||(F.el=$('bloom')),on=g>.02&&!LITE&&!CLIP.on;if(!on){if(F.vis){F.vis=false;e.style.display='none';}return;}
+  if(!F.vis){F.vis=true;e.style.display='block';F.x=F.x||e.getContext('2d',{alpha:false});}e.style.opacity=(g*.34).toFixed(2);}
+function filmShow(){const F=FILM;if(!F.vis)return;const c=renderer.domElement,e=F.el,w=Math.max(80,innerWidth>>3),h=Math.max(45,innerHeight>>3);if(e.width!==w||e.height!==h){e.width=w;e.height=h;}try{F.x.drawImage(c,0,0,w,h);}catch(q){}}
 // ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
 // The live scene keeps running underneath, so titles, captions, music and Skip work as always, and if a clip is missing, late or stuck
 // the player simply sees the live version. Clips show the voyager in the standard clothes: anyone dressed differently keeps the live scene.
@@ -6001,7 +6076,7 @@ addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)mus
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
   if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?.04:talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
   if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
@@ -6851,7 +6926,7 @@ function frame(now){
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
-  adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on)renderer.render(scene,camera);requestAnimationFrame(frame);
+  filmTick(dt);adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on){renderer.render(scene,camera);filmShow();}requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));

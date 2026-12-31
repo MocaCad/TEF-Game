@@ -232,6 +232,16 @@ Put a square picture named `captain.png` next to `index.html` (on GitHub: Add fi
 
 The dialogue can be voiced, including the player's own answers when they play as the girl voyager. Put recordings in the `voice` folder, named after each line, and the game plays them when that line shows. `voice/README.md` lists every line, who says it and the file name to use. Add the voice cast's names to `credits.json` and they appear in Credits.
 
+## The film look
+
+Story scenes are lit, coloured and mixed like a film; normal play is not touched. It all sits in one block in `game.js` called THE FILM LOOK:
+
+- `FLOOK` holds the lights: sunset, golden hour, cold, storm, dusk, noir. Each sets the sun, sky, fog, exposure and warmth.
+- `FPLAN` says which light each scene has, from which step, and how slowly it changes.
+- `FCUES` says which sound plays when (`audio/film/`), and where the music holds its breath (`hush`).
+
+Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. The glow is left out on low graphics.
+
 ## Film clips
 
 A finished clip from the cutscene pack can play in place of its live shot. The title, captions, music, black bars and Skip button stay the game's own.
@@ -256,6 +266,7 @@ Clips load when their cutscene starts. The live shot plays instead when a clip i
 | `clips/` | Finished film clips that play in place of a live shot (see Film clips below) |
 | `server/`, `render.yaml` | The multiplayer server and how to put it online |
 | `online.json` | The address of the multiplayer server. Empty means there is none yet |
+| `audio/film/` | Short film sounds for the story scenes: booms, risers, wind, heartbeats |
 | `audio/` | Recorded music, such as the song for the secret party (see `audio/README.md`) |
 
 ## Credits

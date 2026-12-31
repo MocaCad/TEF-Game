@@ -42,6 +42,7 @@ window.addEventListener('unhandledrejection',function(e){showErr(e.reason&&e.rea
 <code id="errMsg"></code><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button class="big" type="button" onclick="lowGfx()">Reload in low graphics</button><button class="big" type="button" onclick="location.reload()">Reload</button></div></div>
 <div id="loading"><img class="lglobe" src="img/globe-turquoise.png" alt=""><img class="llogo" src="img/earth-foundation-cream.png" alt="The Earth Foundation"><div class="lt">Loading the Antarctic...</div><div class="lb"><div id="loadBar"></div></div></div>
 <canvas id="c" tabindex="0" aria-label="Game view: Antarctic ice with the elder penguin, two chicks and your character"></canvas>
+<canvas id="bloom" aria-hidden="true"></canvas>
 <video id="clip" playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
 
 <style>
@@ -63,6 +64,7 @@ body.cine #ward,body.pov #ward{display:none}
 #post::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 body[data-stage=creator] #post,body[data-stage=intro] #post{display:none}
 #eyes{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}
+#bloom{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:screen;filter:brightness(.82) contrast(2.4) blur(1.6vmax)}
 #clip{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;visibility:hidden}#clip.on{visibility:visible}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:15}
 #white{position:fixed;inset:0;pointer-events:none;z-index:14;opacity:0;transition:opacity .6s;background:#eef3f8;overflow:hidden}
@@ -777,7 +779,7 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 </style>
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=47"></script>
+<script src="game.js?v=48"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
