@@ -210,6 +210,14 @@ A scene keeps the same tune from its first picture to its last, softly, and soft
 | The dark bear | Red Eyes |
 | The computer wakes up | Someone Is Watching |
 
+#### From one tune to the next
+
+A tune is never cut off. It plays to the end of its phrase while it sinks away, gets duller and leaves an echo behind, and then the next one swells up. How long that takes depends on the feeling (`MSEG` in `game.js`): danger comes in quickly, calm comes back slowly.
+
+- Walking along the edge of the market no longer flips the music. A new part of the valley gets its tune when you stay there for a few seconds and the last tune has had its time.
+- Before the blizzard and the icequake the music sinks first, so the danger has room to arrive.
+- While somebody talks the music goes down gently instead of stopping.
+
 **Hear the maths**, in the options, plays all of them, and a few more that are only there to listen to.
 
 ### The sounds of the valley

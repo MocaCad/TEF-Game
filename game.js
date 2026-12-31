@@ -6181,7 +6181,7 @@ function mathsSound(kind,name,SR){
       for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.42;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}
     let e=0,q=0;const qa=PI2*220/SR;for(let i=0;i<N;i++){const v=(L[i]+R[i])/2;q+=(v-q)*qa;e+=(v-q)*(v-q);}const g=(T.vol||1)*0.078/sqrt(e/N+1e-12);   // as loud as a small speaker plays it: the deep bass does not count
     for(let i=0;i<N;i++){L[i]=tanh(L[i]*g*1.1)/1.1;R[i]=tanh(R[i]*g*1.1)/1.1;}
-    return {L,R,beats:T.beats,bpm:T.bpm,notes:TR};}
+    return {L,R,beats:T.beats,bpm:T.bpm,bar,notes:TR};}
 
   // ---------- the main theme. The menu plays it, the captain sails to it, the climb turns it to minor, and it comes home at the end ----------
   const A1='2 . . 4 7 . . . | 6 . 5 4 4 . . . | 5 . . 7 9 . 8 . | 8 . . . . . - - |',A2='2 . . 4 7 . . . | 6 . 5 4 4 . . . | 3 . . 4 5 . 7 . | 7 . . . . . - -',
@@ -6395,24 +6395,42 @@ function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+ma
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>musGot(e.data);w.onerror=()=>{MUS.dead=true;MUS.w=null;};MUS.w=w;}catch(e){MUS.dead=true;}return MUS.w;}
 function musGot({k,n,s}){if(!ac)return;const b=ac.createBuffer(2,s.L.length,MSR);b.copyToChannel(s.L,0);b.copyToChannel(s.R,1);
   if(k==='fx'){MUS.fx[n]={b,pts:s.pts,len:s.len};return;}
-  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,notes:s.notes};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
+  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,bar:s.bar*60/s.bpm,notes:s.notes};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
   const soon=soonTunes(),most=soon.length?9:4;while(MUS.lru.length>most){const o=MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n&&!soon.includes(q))||MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n);if(!o)break;MUS.lru.splice(MUS.lru.indexOf(o),1);delete MUS.buf[o];}}
 function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage(['tune',n,MSR]);}return false;}
 function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}return MUS.g;}
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
 function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
-function musStop(fadeS=1.2){const c=MUS.cur;if(!c)return;MUS.cur=null;MUS.pos[c.n]=[((ac.currentTime-c.t0)%c.len+c.len)%c.len,performance.now()];try{const t=ac.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,fadeS/4);c.s.stop(t+fadeS*1.6);}catch(e){}}
-function musPlay(n,level,fadeS=2,from=null){const B=MUS.buf[n];if(!B)return;musStop(Math.max(.5,fadeS));const t=ac.currentTime+0.05,s=ac.createBufferSource(),g=ac.createGain(),old=MUS.pos[n],off=from!=null?from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from there
-  s.buffer=B.b;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(level,t,fadeS/4);s.connect(g).connect(musOut());s.start(t,off);MUS.cur={n,s,g,level,t0:t-off,len:B.b.duration};MUS.t0=performance.now();}
+// ---------- from one tune to the next, the way a film does it ----------
+// A tune is never cut. It plays on to the end of its phrase while it sinks away: softer, duller (a filter closes) and further off (an echo stays behind).
+// Then the next one swells up from far away and opens. How long that takes depends on the feeling: MSEG [from][to] = seconds out, seconds of quiet between them (less than 0: they overlap), seconds in, the longest wait for the end of a phrase
+const MTENSE={thrill:1,storm:1,run:1,climb:1,villain:1,quake:1,dance:1,rush:1},mKind=n=>MTENSE[n]?1:0;
+const MSEG=[[[4.6,-1.0,5.0,11],[2.6,-1.5,2.4,2.6]],[[4.2,.5,5.5,5],[2.8,-1.3,2.4,3.2]]],MIN1=[4.5,2.2];
+const mCurve=(up,p)=>{const a=new Float32Array(48);for(let i=0;i<48;i++){const u=i/47;a[i]=Math.pow(Math.sin((up?u:1-u)*Math.PI/2),p);}return a;},MUP=mCurve(1,1.7),MDOWN=mCurve(0,1.35),MSEND=new Float32Array(24).map((_,i)=>.5*Math.sin(Math.PI*Math.min(1,i/23))**2);
+// what stays in the air after a tune: one echo for all of them
+function musEcho(){if(MUS.eg&&MUS.eg.context===ac)return MUS.eg;const i=ac.createGain(),d=ac.createDelay(1.5),f=ac.createBiquadFilter(),k=ac.createGain(),o=ac.createGain();d.delayTime.value=.46;f.type='lowpass';f.frequency.value=1500;k.gain.value=.55;o.gain.value=.8;i.connect(d);d.connect(f);f.connect(k).connect(d);f.connect(o).connect(musOut());return MUS.eg=i;}
+// the next end of a phrase: four bars, or two, or one, if that is no more than max seconds away and leaves at least min seconds to sink
+function musPhrase(c,min,max){const x=ac.currentTime-c.t0;if(x<0)return ac.currentTime+min;for(const n of[4,2,1]){const b=c.bar*n,e=Math.ceil((x+min)/b)*b-x;if(e<=max)return ac.currentTime+e;}return ac.currentTime+min;}
+// the tune that plays now sinks away and is silent at the end of its phrase. Returns that moment
+function musStop(out=2.4,max=0){const c=MUS.cur;if(!c)return ac.currentTime;MUS.cur=null;const ct=ac.currentTime,x=Math.max(0,ct-c.t0);MUS.pos[c.n]=[Math.floor((x%c.len)/(c.bar*4))*c.bar*4,performance.now()];
+  if(ct<c.at){try{c.s.stop();}catch(e){}return MUS.tail=ct;}
+  const end=max?musPhrase(c,out*.75,max):ct+out,t=Math.max(ct+.02,end-out),d=end-t;try{c.go.gain.setValueCurveAtTime(MDOWN,t,d);c.fo.frequency.setValueAtTime(11000,t);c.fo.frequency.exponentialRampToValueAtTime(520,t+d);if(d>1.2)c.sd.gain.setValueCurveAtTime(MSEND,t,d);c.s.stop(end+.1);}catch(e){try{c.s.stop(end);}catch(q){}}
+  return MUS.tail=end;}
+// o: {seg: [out, gap, in, longest wait], from: where in the tune it starts (seconds)}
+function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur,S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
+  const end=was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+.05,end+(was||end>ct+.1?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
+  const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain(),sd=ac.createGain();s.buffer=B.b;s.loop=true;
+  fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;sd.gain.value=0;
+  s.connect(fi).connect(fo).connect(gi).connect(go).connect(g).connect(musOut());gi.connect(sd).connect(musEcho());s.start(at,off);MUS.cur={n,s,g,go,fo,sd,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
-// how loud the music is, compared with the slider: soft under speech in scenes, silent while people talk in the valley, quiet while you are busy, loud when you stand still
-const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36},IDLE=10000,BANG=['dance','rush','run','climb'];
+// how loud the music is, compared with the slider: soft under speech in scenes, almost silent while people talk in the valley, quiet while you are busy, loud when you stand still
+const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE=10000,BANG=['dance','rush','run','climb'];
 // ---------- the score: every scene has ONE tune, from its first picture to its last. Only two scenes have a second one, because there the story turns from calm to danger.
 // The number is the step of the scene (the pictures in p6, p70, p73, p74) where a tune begins. A tune never changes while somebody speaks ----------
 const SCORE={
-  dock:[[0,'sea',.62],[3,'thrill',.95]],     // goodbye · from the moment the blizzard comes
+  dock:[[0,'sea',.62],[1,'sea',.34],[3,'thrill',.95],[9,'thrill',.4]],     // goodbye · it sinks when the ship is gone · from the moment the blizzard comes · the white cloud swallows the music too
   arch:[[0,'reveal',1]],slide:[[0,'slide',.75]],igloo:[[0,'emperor',.95]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
-  crack:[[0,'melt',.9],[10,'thrill',.95]],   // the talk about the melting ice · from the moment the ice breaks
+  crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
   top:[[0,'home',.85]],bear:[[0,'villain',1.1]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]]};
 // somebody is speaking right now
 const talking=()=>dOpen||performance.now()<TW.until||voiceOn()||!!SAY.k||!!ROBO.u||$('capSay').classList.contains('on');
@@ -6431,8 +6449,8 @@ addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)mus
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
   if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?.04:talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
-  if(stage==='play'&&musTalking()){MUS.said=performance.now();return 0;}if(performance.now()-(MUS.said||-1e9)<1400&&cut)return 0;   // stay silent between two lines
+function musMix(){MUS.hush=false;if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?(MUS.hush=true,.04):talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+  if(stage==='play'&&musTalking()){MUS.said=performance.now();return MIX.under;}if(performance.now()-(MUS.said||-1e9)<1800)return MIX.under;   // it stays down between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(MUS.bang&&stage==='play')return [MUS.bang,1,0];
@@ -6450,33 +6468,38 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];
   if(CRT.on||curRoom&&curRoom.kind==='station')return ['station',.55,0];
   if(curRoom&&curRoom.kind==='cave')return ['cave',.8,1];
   if(WEA.k==='storm'&&WEA.cur.snow>.3&&!curRoom)return ['storm',.55,0];
-  if(!curRoom&&Math.hypot(player.position.x-PLAZA.x,player.position.z-PLAZA.z)<MKR&&NIGHT.k<.6)return ['market',.52,1];
-  if(NIGHT.k>.5&&WEA.aur>.35)return ['prime',.8,1];   // the southern lights
+  if(!curRoom&&Math.hypot(player.position.x-PLAZA.x,player.position.z-PLAZA.z)<(MUS.want==='market'?MKR+16:MKR-2)&&NIGHT.k<.6)return ['market',.52,1];
+  if(NIGHT.k>.5&&WEA.aur>(MUS.want==='prime'?.15:.35))return ['prime',.8,1];   // the southern lights
   if(NIGHT.k>.5)return [MUS.turn%2?'night':'stars',.75,1];
   return [MUS.turn%2?'valley':'steps',.66,1];}
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
 const voiceOn=()=>{const a=VOICE.a;return !!a&&!a.paused&&!a.ended&&!a.error&&a.currentTime>0;};   // a recording that can really be heard (most lines have none yet)
 const musTalk=()=>voiceOn()||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0;
-function musVol(slow){if(!ac)return;const m=musMix(),v=Math.min(1.7,SET.music*m*1.15),up=v>(MUS.v||0);MUS.v=v;musOut().gain.setTargetAtTime(v,ac.currentTime,slow||(m===0?.15:up?.7:.3));}
+function musVol(slow){if(!ac)return;const m=musMix(),v=Math.min(1.7,SET.music*m*1.15),up=v>(MUS.v||0);MUS.v=v;musOut().gain.setTargetAtTime(v,ac.currentTime,slow||(performance.now()-(MUS.left||-1e9)<7000&&m>.1?1.8:up?1.1:MUS.hush?.25:.55));}   // after the lively tune it comes down slowly
 function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performance.now(),dt=Math.min(1,(now-(MUS.last||now))/1000);MUS.last=now;if(ac.state!=='running')return;
   if(!MUS.on.asked){MUS.on.asked=1;if(musWorker())for(const n of mathsSound('names').fx)MUS.w.postMessage(['fx',n,MSR]);}
   // ten seconds without doing anything: a banger. The first move brings the quiet music back
   const idle=musIdle();if(idle>IDLE*.4&&!MUS.bang)musNeed(BANG[MUS.bi%BANG.length]);
   if(idle>IDLE&&!MUS.bang&&MUS.buf[BANG[MUS.bi%BANG.length]]&&SET.music>0){MUS.bang=BANG[MUS.bi++%BANG.length];MUS.pos={};}
-  else if(MUS.bang&&idle<IDLE){MUS.bang=null;if(MUS.cur&&!cut)musStop(1);}
+  else if(MUS.bang&&idle<IDLE){MUS.bang=null;MUS.left=now;}
   else if(MUS.bang&&MUS.cur&&MUS.cur.n===MUS.bang&&ac.currentTime-MUS.cur.t0>MUS.cur.len*(MUS.cur.len<50?2:1)-2){const n=BANG[MUS.bi%BANG.length];if(musNeed(n)){MUS.bang=n;MUS.bi++;}}   // still there? then the next one
   musVol();
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
   const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
-  if(!w){if(MUS.cur)musStop(1);return;}
-  if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(4);return;}const m=MUS.cur;if(m&&m.n===key&&ac.currentTime-m.t0>m.len*Math.ceil(MQUIET/m.len)-3.5){musStop(4);MUS.pos={};MUS.rest=MREST;MUS.turn++;MUS.want=(musPick()||[''])[0];return;}}
+  if(!w){if(MUS.cur)musStop(2);return;}
+  if(w[2]&&!MUS.force){if(MUS.rest>0){MUS.rest-=dt;if(MUS.cur)musStop(5,8);return;}const m=MUS.cur;if(m&&m.n===key&&ac.currentTime-m.t0>m.len*Math.ceil(MQUIET/m.len)-6){musStop(6);MUS.pos={};MUS.rest=MREST;MUS.turn++;MUS.want=(musPick()||[''])[0];return;}}
   const cue=!!cut&&stage==='play'&&sceneCue()!==undefined&&!MUS.force;
   if(!musNeed(key))return;
   if(!Object.keys(MUS.wait).length){const n=soonTunes().find(q=>!MUS.buf[q]);if(n)musNeed(n);}   // have the next tunes ready before their moment
-  if(MUS.cur&&MUS.cur.n===key){if(Math.abs(MUS.cur.level-w[1])>.02){MUS.cur.level=w[1];MUS.cur.g.gain.setTargetAtTime(w[1],ac.currentTime,.5);}return;}
-  if(cue){if(MUS.cur&&talking())return;musPlay(key,w[1],{thrill:1.2,villain:1.4}[key]||1.8,0);return;}   // a tune that is ready a moment late waits until nobody speaks
-  if(!MUS.force&&!MUS.bang&&(now-MUS.wantT<600||MUS.cur&&now-MUS.t0<2500))return;                 // never hop between tunes when you walk along a border
-  musPlay(key,w[1],MUS.force?.5:MUS.bang?1.2:2);}
+  const c=MUS.cur;if(c&&c.n===key){if(Math.abs(c.level-w[1])>.02){c.level=w[1];c.g.gain.setTargetAtTime(w[1],ac.currentTime,1.1);}return;}
+  if(MUS.force){musPlay(key,w[1],{seg:[.7,-.3,.6,0]});return;}
+  if(cue){if(c&&talking())return;musPlay(key,w[1],c&&!mKind(c.n)&&!mKind(key)?{from:0,seg:[3.2,-1.1,3.2,3.4]}:{from:0});return;}   // a scene: the change starts at once, but not while somebody speaks
+  if(MUS.bang){musPlay(key,w[1],{seg:[3,-1.2,3,4]});return;}
+  if(c&&talking())return;                                                          // nobody talks over a change of music
+  const roam=chapter==='free'&&c&&MAMB[c.n]&&MAMB[key];                             // from one part of the valley to the next: only when you really stay there, and never before the last tune had its time
+  if(now-MUS.wantT<(roam?4500:600)||c&&now-MUS.t0<(roam?24000:3500)&&!(mKind(key)&&!roam))return;
+  musPlay(key,w[1],now-(MUS.left||-1e9)<9000?{seg:[4.5,-2.2,4,5]}:{});}
+const MAMB={market:1,valley:1,steps:1,night:1,stars:1,prime:1,cave:1,station:1,lone:1,storm:1,feast:1};
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
 function musFrame(){if(!ac||stage!=='play')return;{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
