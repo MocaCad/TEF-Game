@@ -2440,14 +2440,14 @@ function slide(L,a,D,H,S,k){const f=fwdOf(a),r=rightOf(a),o=S*(k-0.5);camCut.pos
 // ---------- the prologue: aboard the Earth Voyager, in the captain's cabin (all 3D) ----------
 const INT={ph:'',t:0,exit:-1,lineT:0};
 const GEST=[['tip','happy'],['come','happy'],['point','talk'],['thumb','wink'],['come','happy'],['tip','happy']];
-function startIntro(){MENU.started=true;capI=0;setStage('intro');Object.assign(INT,{ph:'ext',t:0,exit:-1,lineT:0});
+function startIntro(){MENU.started=true;capI=0;setStage('intro');Object.assign(INT,{ph:'ext',t:0,exit:-1,lineT:0,c:null});
   enterCabin();CABIN.visible=false;ship.visible=true;ship.rotation.set(0,0,0);ship.position.set(520,-0.6,150);shipV=4.2;cap3.visible=true;bubble.visible=false;
-  document.body.classList.add('introExt');bars(true);fade(0,900);camCut.fov=44;caption('The Earth Voyager, somewhere in the Southern Ocean...',3600);audioOn();windSnd(4);}
-function introInside(){INT.ph='in';INT.t=0;ship.visible=false;CABIN.visible=true;shipV=0;document.body.classList.remove('introExt');bars(false);caption('');fade(0,500);capLine();$('capNext').focus();}
+  document.body.classList.add('introExt');bars(true);fade(0,900);camCut.fov=44;caption('The Earth Voyager, somewhere in the Southern Ocean...',3600);audioOn();windSnd(4);clipStop();clipLoad('01');}
+function introInside(){clipStop();INT.ph='in';INT.t=0;ship.visible=false;CABIN.visible=true;shipV=0;document.body.classList.remove('introExt');bars(false);caption('');fade(0,500);capLine();$('capNext').focus();}
 function capLine(){const[mood,,,text]=CAP[capI];voice('captain_intro_'+(capI+1));const[g,f]=GEST[capI];capMood=mood;capFace=f;capAnim=g;capNextAnim=g==='tip'?['wave',1.5]:null;introShot(capI);INT.lineT=0;
   VOY.forEach(v=>v.st=capI===1?'cheer':capI===4?'point':capI===5?'cheer':'idle');face=capI===2?'shocked':capI===3?'awe':null;
   $('capNext').textContent=capI===CAP.length-1?'Hold on!':'Next';capFin=typeText($('capTxt'),text);const d=$('capDlg');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');}
-function tickIntro(dt){INT.t+=dt;INT.lineT+=dt;
+function tickIntro(dt){if(INT.ph==='ext'&&!INT.c){INT.c={clip:'01'};clipPlay(INT.c);}INT.t=INT.ph==='ext'?clipTime(INT.t+dt):INT.t+dt;INT.lineT+=dt;
   if(INT.ph==='ext'){const t=INT.t,k=ease(Math.min(1,t/4.4)),sp=ship.position;
     camCut.pos.set(sp.x+34-20*k,0.9+11*k,sp.z+27-7*k);camCut.look.set(sp.x+2-6*k,7.6-0.8*k,sp.z);camCut.hand=0.5;   // crane up from the waterline
    
@@ -2532,7 +2532,7 @@ function dockScene(){
     {dur:2.8,start(){face='annoyed';hideSelf=false;$('capSay').classList.remove('on');},update(t){camFront(3.3,0.5,0);crashZoom(46,30,t,0.5);if(t>0.5&&!this.z){this.z=1;whooshSnd();}if(t>1.6)bubble.visible=false;}},
     whipPan(camNow,camSet(new THREE.Vector3(99.5,3.0,DOCK.z+8.5),new THREE.Vector3(40,14,-4),52)),
     // 3. a massive blizzard rolls in from the west, over the ice ridge
-    {dur:4.6,start(){face=null;cap3.visible=false;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
+    {clip:'08',dur:4.6,start(){face=null;cap3.visible=false;blzOn=true;camCut.fov=52;windSnd(13);VOY.forEach(v=>{v.st='point';v.markY=2.6;swapMark(v,'!','#e4572e');});},
       update(t){player.rotation.y=lerpA(player.rotation.y,toHut,0.05);{const k=ease(t/4.6);camCut.pos.set(99.5-3.0*k,3.0,DOCK.z+8.5-1.5*k);camCut.look.set(40,14,-4);camCut.roll=-0.17*ease(k01(t,3));camCut.hand=1;}   // the horizon tilts as the storm comes: something is wrong
         blzS=-150+55*(t/4.6);storm=0.15+0.45*(t/4.6);if(t>2.4)VOY.forEach(v=>{v.st='panic';v.g.rotation.y=lerpA(v.g.rotation.y,toHut,0.1);});
         shipV=Math.min(7,3.6+t);if(t>0.9&&!dockAct){dockAct='flinch';dockT=0;}if(t>1.2&&!this.r){this.r=1;rumbleSnd(2.6,0.1);shake=0.05;}}},
@@ -2553,7 +2553,7 @@ function dockScene(){
       update(t){const p=player.position,k=ease(t/1.9);p.x=96.6+0.35*ease(t/1.0);p.z=DOCK.z+0.25-0.15*ease(t/1.0);if(t>1.12)player.rotation.y=lerpA(toHut,Math.PI/2,ease((t-1.12)/0.62));
         camCut.pos.copy(this.h).addScaledVector(this.f,2.7+3.4*k).addScaledVector(this.r,0.5+0.9*k);camCut.pos.y+=0.1+0.7*k;camCut.look.copy(this.h);camCut.look.y-=0.25*k;camCut.hand=1.2;blzS=-33+t*7.4;}},
     // 6. he runs back along the dock with the storm behind him, trips over the blankets, falls, and looks back (one shot, the camera backs away ahead of him)
-    {dur:3.75,start(){tumble=0;dockAct='';face='frightened';player.rotation.y=Math.PI/2;camCut.fov=44;},
+    {clip:'10',dur:3.75,start(){tumble=0;dockAct='';face='frightened';player.rotation.y=Math.PI/2;camCut.fov=44;},
       update(t){tumble=t;const p=player.position,[x,z]=keyed(FALLX,t);p.x=x;p.z=DOCK.z+z;
         const C=keyed([[0,101.4,1.9,4.7,97.6,1.25,0.1],[0.9,103.6,1.75,4.9,99.9,1.1,0],[1.7,105.0,1.55,4.8,102.0,0.8,0.3],[2.3,105.2,1.45,4.5,102.2,0.72,0.35],[3.75,105.0,1.4,3.9,102.5,1.0,0.25]],t);
         camCut.pos.set(C[0],C[1],DOCK.z+C[2]);camCut.look.set(C[3],C[4],DOCK.z+C[5]);camCut.roll=-0.07*ease((t-TRIP)/0.7);camCut.hand=t<LAND?1.3:0.8;blzS=-19+19.5*Math.pow(t/3.75,1.35);storm=0.9+0.1*t/3.75;
@@ -2599,7 +2599,7 @@ function archCine(){
   chapter='arch';inputLock=true;bars(true);camMode='cut';const W=-Math.PI/2;
   runCut([
     // inside the dark ice tunnel, the player walking in against the bright snow (the Minecraft shot)
-    {dur:6.2,start(){camCut.fov=50;autoWalk={a:player.position.clone(),b:new THREE.Vector3(-8.2,0,AZ+0.2),t:0,dur:6.2};},
+    {clip:'12',dur:6.2,start(){camCut.fov=50;autoWalk={a:player.position.clone(),b:new THREE.Vector3(-8.2,0,AZ+0.2),t:0,dur:6.2};},
       update(t){camCut.pos.set(-9.6,1.45,AZ+0.9);camCut.look.set(6,2.6,AZ-0.4);}},
     // the light hits him and he shields his eyes
     {dur:1.7,start(){autoWalk=null;flash(1);flashB=1;face='squint';coverEyes=1;player.position.set(-11.6,0,AZ-0.6);player.rotation.y=W;windSnd(3);
@@ -2962,6 +2962,7 @@ function openMenu(paused){let shot=null;if(paused){if(!reduce)shot=frameShot(sce
   if(shot){fitMenu();MENU.frame(0.016);renderer.render(MENU.scene,MENU.cam);slideAway(shot,-1,[$('mHead'),$('mList'),$('mBrand'),$('mHint'),$('mVer')].filter(Boolean));}animNote();}   // the game slides up and away, the menu follows it from below
 function closePanel(){$('mPanel').hidden=true;$('menu').classList.remove('panel');}
 function panel(title,html){$('mpT').textContent=title;$('mpB').innerHTML=html;$('mPanel').hidden=false;$('menu').classList.add('panel');$('mpB').scrollTop=0;setTimeout(()=>$('mpBack').focus(),30);}
+setTimeout(()=>{if(!MENU.started&&!loadSave())clipLoad('01');},2500);   // a new player's first film is fetched while the menu is up
 function startGame(){MENU.started=true;ss.set('ev_live','1');lastCP=null;startIntro();}
 function menuChoose(k){if(MENU.diving)return;audioOn();clickSnd();
   if(k==='start'){if(MENU.paused){const shot=reduce?null:frameShot(MENU.scene,MENU.cam);MENU.paused=false;setStage(MENU.back);$('c').focus();if(shot)slideAway(shot,1);return;}
@@ -3981,7 +3982,7 @@ function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=t
       update(t){const P0=BIRD.g.position,c=P0.clone().addScaledVector(this.d,-3.4).addScaledVector(this.sd,1.7);camCut.pos.set(c.x,P0.y+1.0,c.z);
         camCut.look.copy(P0).addScaledVector(this.d,4).add(new THREE.Vector3(0,-0.6,0));camCut.fov=50;camCut.hand=0.5;
         if(t>0.5)focusOn(t<1.5?new THREE.Vector3(PERCH.cabin.x,GY+2,PERCH.cabin.z):P0.clone().add(new THREE.Vector3(0,0.7,0)),t<1.5?0.15:0.24);}},   // the cabin is sharp first, then the watcher
-    {dur:3.4,update(t){const tilt=t<0.6?0:t<1.2?0.6:t<1.7?-0.55:t<2.3?0.75:t<2.8?0.1:-0.4;BIRD.h.rotation.z+=(tilt-BIRD.h.rotation.z)*0.5;
+    {clip:'24',dur:3.4,update(t){const tilt=t<0.6?0:t<1.2?0.6:t<1.7?-0.55:t<2.3?0.75:t<2.8?0.1:-0.4;BIRD.h.rotation.z+=(tilt-BIRD.h.rotation.z)*0.5;
         const P0=BIRD.g.position,c=P0.clone().addScaledVector(this.d||new THREE.Vector3(0,0,1),2.3);const sd=new THREE.Vector3(BIRD.g.rotation.y,0,0);
         const d=new THREE.Vector3(Math.sin(BIRD.g.rotation.y),0,Math.cos(BIRD.g.rotation.y)),side=new THREE.Vector3(d.z,0,-d.x);
         camCut.roll=-BIRD.h.rotation.z*0.16;camCut.hand=0.5;const cc=P0.clone().addScaledVector(d,2.7-0.24*t).addScaledVector(side,0.9);camCut.pos.set(cc.x,P0.y+1.15,cc.z);camCut.look.set(P0.x,P0.y+0.95,P0.z);camCut.fov=42;}},
@@ -4487,7 +4488,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
         if(t<1.25){camCut.pos.copy(ICEYE.p);camCut.look.copy(ICEYE.l);camCut.fov=62-3*t;camCut.roll=0.1;camCut.hand=1.6;}   // from the ground, right under it
         else{const k=ease(k01(t-1.25,1.35));camCut.pos.set(BAY.X0+44-4*k,GY+30-3*k,16+4*k);camCut.look.set(BAY.X0,GY+15+t*1.5,ICL.hang.z);camCut.fov=56;camCut.roll=0;camCut.hand=0.8;}}},
     // it falls, tips over and lands across the ice like a wall, splitting the ice in two
-    {dur:3.0,start(){mfx('fall',1.2);ICL.g.rotation.z=0;ICL.hanging=false;this.hit=false;this.tip=false;this.k=0;this.y0=ICL.hang.y-0.35;},update(t,dt){const g=ICL.g,T1=0.5,T2=1.55;
+    {clip:'33',dur:3.0,start(){mfx('fall',1.2);ICL.g.rotation.z=0;ICL.hanging=false;this.hit=false;this.tip=false;this.k=0;this.y0=ICL.hang.y-0.35;},update(t,dt){const g=ICL.g,T1=0.5,T2=1.55;
         parentsFlinch(1,1);PARENTS.forEach((o,i)=>{const z=ZC+(i?1.4:-0.6),tx=CRACKW.east(z)+5.5;o.g.position.x+=(tx-o.g.position.x)*Math.min(1,(dt||0.016)*0.9);});   // they back away from the shore
         const xs=ICL.hang.x+(ICL.rest.x-ICL.hang.x)*ease(Math.min(1,t/(T1+T2)));
         if(t<T1){const k=t/T1;g.position.set(xs,this.y0+(ICL.rest.y-this.y0)*k*k,ICL.rest.z);g.rotation.x=ICL.th*0.025*k*k;}                   // free fall: slow at first, faster
@@ -4519,7 +4520,7 @@ function crackScene(){if(cut||dOpen)return;EPI.k=4;inputLock=true;bars(true);cam
     {dur:0.9,start(){AXSPOT.userData.ax.forEach(m=>m.visible=false);holdAxes(true);invAdd('axes');drawHotbar();actionbar('+1 Ice axes');popSnd();puff(LAKE.axes.x,GY+0.8,LAKE.axes.z,6,0.6);}},
     // a running jump across the crack, and the axes bite into the ice
     // (time stops at the top of the jump while the camera swings half way round, then it all goes on)
-    {dur:reduce?2.4:3.9,start(){ownP=true;this.a=player.position.clone();this.b=new THREE.Vector3(LAKE.bank(),GY,ZC);this.c=facePt(ZC,phiFoot(ZC,true)+0.2,CLOFF);player.rotation.y=-Math.PI/2;
+    {clip:reduce?null:'36',dur:reduce?2.4:3.9,start(){ownP=true;this.a=player.position.clone();this.b=new THREE.Vector3(LAKE.bank(),GY,ZC);this.c=facePt(ZC,phiFoot(ZC,true)+0.2,CLOFF);player.rotation.y=-Math.PI/2;
         this.r0=player.rotation.y;ownPose=()=>this.k==null||this.k<-0.2?null:leapPose(this.k,true);},
       update(rt){const H0=1.32,HD=reduce?0:1.5,t=rt<H0?rt:rt<H0+HD?H0:rt-HD,frozen=HD>0&&rt>=H0&&rt<H0+HD;SHOT.ts=frozen?0:1;if(frozen&&!this.bt){this.bt=1;whooshSnd();}
         this.k=(t-1.0)/0.7;if(t<1.0){const k=Math.pow(t,1.6),h=Math.atan2(this.b.x-this.a.x,this.b.z-this.a.z);player.position.lerpVectors(this.a,this.b,k);player.rotation.y=lerpA(lerpA(this.r0,h,ease(t/0.25)),-Math.PI/2,ease((t-0.6)/0.4));}   // he runs up to it, faster and faster
@@ -4627,8 +4628,8 @@ function topScene(){CL.on=false;inputLock=true;bars(true);if(HLD.cur)HLD.cur.can
         else{const h=(k-0.55)/0.45;if(slideP){slideP=false;ownPose=()=>leapPose(this.h);}this.h=0.05+h*1.05;const a=facePt(z,phiFoot(z,true)+0.2,1.0),b=new THREE.Vector3(LAKE.bank()+1.0,GY,z+4.1);player.position.lerpVectors(a,b,h);player.position.y=Math.max(GY,a.y+(b.y-a.y)*h)+Math.sin(h*Math.PI)*1.8;player.rotation.set(0,Math.PI/2,0);}
         cubs.forEach((c,i)=>{c.g.position.set(CRACKW.east(z)+1.2,GY,z+(i?1.2:-1.2));const pp=PARENTS[i].g.position;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(pp.x-c.g.position.x,pp.z-c.g.position.z),0.15);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position;o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z),0.15);});{const q=player.position;camCut.pos.set(CRACKW.east(z)+12,GY+6,z+10);camCut.look.set(q.x,q.y+1,q.z-1);camCut.fov=50;}}},
     // the parents hug their chicks
-    {dur:4.2,start(){slideP=false;ownPose=null;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
-        o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t%0.5<0.02)cubs.forEach(c=>heart(c.g.position,4));
+    {clip:reduce?null:'41',dur:4.2,start(){slideP=false;ownPose=null;holdAxes(false);ownP=true;player.rotation.set(0,Math.atan2(CRACKW.east(z)+1.4-player.position.x,z-player.position.z),0);},update(t,dt){const k=Math.min(1,(dt||0.016)*4);cubs.forEach((c,i)=>{c.g.position.lerp(new THREE.Vector3(CRACKW.east(z)+1.4,GY,z+(i?1.0:-1.0)),k);});PARENTS.forEach((o,i)=>{const c=cubs[i].g.position,tgt=new THREE.Vector3(c.x,GY,c.z+(i?1.25:-1.25));o.g.position.lerp(tgt,k);
+        o.g.rotation.y=Math.atan2(c.x-o.g.position.x,c.z-o.g.position.z);if(o.flipL){o.flipL.rotation.set(-1.2,0,-0.4);o.flipR.rotation.set(-1.2,0,0.4);}});cubs.forEach((c,i)=>{const o=PARENTS[i].g.position;c.g.rotation.y=Math.atan2(o.x-c.g.position.x,o.z-c.g.position.z);});if(t>=(this.hn||0)){this.hn=t+0.5;cubs.forEach(c=>heart(c.g.position,4));}
       {const e=CRACKW.east(z);if(reduce){camCut.pos.set(e+8.4,GY+2.7,z+0.8);camCut.look.set(e+1.4,GY+0.8,z+0.4);}else{const a=Math.PI-0.05-(Math.PI+0.2)*ease(t/4.2);orbitAt(new THREE.Vector3(e+1.4,GY+0.8,z),a,6.6,2.0+3.0*Math.max(0,Math.cos(a)));}camCut.fov=48;}}},   // round the family, from the water's edge to behind you
     {until:()=>!dOpen,start(){ownP=false;player.position.set(CRACKW.east(z)+1.6,GY,z+4.1);player.rotation.y=Math.atan2(PARENTS[0].g.position.x-player.position.x,PARENTS[0].g.position.z-player.position.z);talk('parents_thanks');},
       update(){const pp=player.position;PARENTS.concat(cubs).forEach(o=>{o.g.rotation.y=lerpA(o.g.rotation.y,Math.atan2(pp.x-o.g.position.x,pp.z-o.g.position.z),0.08);});const m=new THREE.Vector3(CRACKW.east(z)+1.5,GY,z+0.9);const d=new THREE.Vector3(m.x-pp.x,0,m.z-0.4-pp.z).normalize();camCut.pos.set(pp.x-d.x*4.4+2.6,GY+4.1,pp.z-d.z*4.4);camCut.look.set(m.x+0.2,GY+0.6,m.z-0.2);camCut.fov=48;}},   // over your shoulder
@@ -4649,7 +4650,7 @@ function bearScene(done){camMode='cut';inputLock=true;bars(true);const B0=BEARAT
   runCut([
     {dur:0.7,start(){fade(1,600);}},
     // night on the plateau: the shadow lumbers up the path to the junk from the wreck
-    {dur:5.4,start(){BEAR.g.visible=true;bearStill();soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
+    {clip:'42',dur:5.4,start(){BEAR.g.visible=true;bearStill();soldiersShow(true);BEAR.g.position.copy(BEARAT.from);BEAR.g.position.y=groundY(BEARAT.from.x,BEARAT.from.z);BEAR.g.rotation.y=Math.atan2(B0.x-BEARAT.from.x,B0.z-BEARAT.from.z);bearStill();
         NIGHT.force=Math.max(cycleK(),0.6);fade(0,800);rumbleSnd(1.8,0.1);},
       update(t,dt){{const d=Math.hypot(B0.x-BEAR.g.position.x,B0.z-BEAR.g.position.z);if(d>0.06){walkTo(B0,1.95*clamp(0.25+d/0.9,0.3,1),dt,this);this.s=0.6;}else{this.s=Math.max(0,this.s-dt*1.6);bearWalk(BEAR.ph,ease(this.s/0.6)*0.6);BEAR.g.rotation.y=lerpA(BEAR.g.rotation.y,yaw,Math.min(1,dt*3));}}   // he slows down and settles his weight
         const c=J.clone().addScaledVector(sd,-6.5).addScaledVector(f,-2.5);camCut.pos.set(c.x,J.y+2.2,c.z);camCut.look.copy(BEAR.g.position).add(new THREE.Vector3(0,1.3,0));camCut.fov=50;camCut.roll=0.15;camCut.hand=0.9;BEAR.teeth.visible=(t*3|0)%2===0;}},
@@ -5523,7 +5524,7 @@ function wakeScene(next){QS.score='wake';const R=CSTN,[ox,oz]=toWorld(R,0,1),o=M
   const turn=(k,t)=>W.forEach((p,i)=>{p.g.rotation.y=lerpA(p.a,p.b2,ease(k01(k-i*0.07,0.5)));const j=ease(clamp((k-0.6-i*0.06)/0.3,0,1));p.b.position.y=j*Math.abs(Math.sin(t*8+i*1.3))*0.26;const w=mix1(0.15,1.6+Math.sin(t*15+i)*0.6,j);(p.flipL||p.l).rotation.z=-w;(p.flipR||p.r).rotation.z=w;});
   qPlay([{dur:0.35,start(){TV.wake=-1;CRT.air=true;fade(1,300);},update(){}},
     {dur:2.3,start(){cutRoom=null;fade(0,420);},update(t){turn(0,t);const k=ease(t/2.3);orbitAt(c,o-0.86+0.10*k,24-3*k,-4.6,-3.3);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.3);camCut.fov=46;}},   // from the snow, over the penguins: the dark screen, blinking
-    {dur:3.4,start(){this.d=0;crtSnd(true);},update(t){TV.wake=Math.max(0.001,t);if(t>0.75&&!this.d){this.d=1;foundSnd();}if(t>1.9&&this.d===1){this.d=2;voice('teffy_valley');caption('Good morning, everybody! I\'m back!',2600);}turn(0,t);const k=ease(t/3.4);orbitAt(c,o+0.10-0.10*k,8.6-1.6*k,-0.9+0.5*k,0.05);crashZoom(58,44,t,0.7);}},   // close: static, and two eyes open
+    {clip:'47',dur:3.4,start(){this.d=0;crtSnd(true);},update(t){TV.wake=Math.max(0.001,t);if(t>0.75&&!this.d){this.d=1;foundSnd();}if(t>1.9&&this.d===1){this.d=2;voice('teffy_valley');caption('Good morning, everybody! I\'m back!',2600);}turn(0,t);const k=ease(t/3.4);orbitAt(c,o+0.10-0.10*k,8.6-1.6*k,-0.9+0.5*k,0.05);crashZoom(58,44,t,0.7);}},   // close: static, and two eyes open
     {dur:4.3,start(){chirp(12);this.n=-1;},update(t){TV.wake=4+t;turn(t/0.9,t);if(((t*4)|0)!==this.n){this.n=(t*4)|0;const p=W[(this.n*5)%n];if(t>0.8)heart(p.g.position,5);}const k=ease(t/4.3);orbitAt(c,o-0.82+0.16*k,21+11*k,-4.2+11*k*k,-3.6);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+1.3);camCut.fov=50;}},   // out over the colony
     {dur:0.35,start(){fade(1,300);},update(t){TV.wake=9;}}
   ],()=>{TV.wake=0;TV.page=-1;CRT.air=false;W.forEach(p=>scene.remove(p.g));fade(0,450);next();});}
