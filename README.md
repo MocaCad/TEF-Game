@@ -19,7 +19,7 @@ The game opens on a little blocky Earth turning in space. Press **Start** and th
 Your progress is saved on your device. The story saves at checkpoints (the start, waking up in the snow, the ice slide and the Great Emperor's igloo). In the valley, your tasks, bag, map pointers and where you are standing are saved every few seconds. If the page reloads, you carry on straight away.
 - **Team up** opens *The heavy sledge*, a job for four that nobody can do alone. See [Team up](#team-up).
 - **Wardrobe** changes your voyager's look, including accessories. Your look is remembered on that device. To change clothes mid-game, press Menu, then Wardrobe.
-- **Options** has graphics, sound effects, talking sounds, music, voices, the film look (light, colour and grain) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
+- **Options** has graphics, sound effects, typing sound, music, voices, the film look (light, colour and grain) and animations. If your device has animations switched off in its own settings, the menu tells you so once and offers to turn them on for this game. The music has a slider, which starts at 39%. **Hear the maths** (under Music) plays every tune and maths sound with its graph and its formula.
 - **Credits** lists everyone who made the game, including the voice cast.
 
 ## How to play
@@ -265,13 +265,15 @@ Story scenes also get their own lights and sounds, in the block called THE FILM 
 
 Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. Low graphics keeps the colours and the haze but leaves out the beams and the glow, and a slow device drops them by itself.
 
-## Words with voices
+## Words that are typed
 
-Whatever somebody says is typed out letter by letter, with a small voice for each letter. Everybody has their own: the Captain is low and round, the Great Emperor is deep and slow, Fin is quick and nasal, Nora is high and soft. Signs, logbooks and the storyteller sound like a typewriter. The voices are made from plain waves in `game.js` (`TALKV`), so there are no sound files.
+Whatever somebody says is typed out letter by letter, with the soft click of a keyboard. It is the same click for everybody, made in `game.js` (`keyMake`), so there is no sound file.
 
+- Only people who speak are typed. Signs, the logbook and the storyteller's captions are simply there.
+- Teffy and Headquarters type on the computer the way they always did, and you hear their own voices.
 - Tap the box, or press Enter or E, to see the whole line at once.
-- When a recording from the `voice/` folder plays, the letters stay quiet.
-- Options > Talking sounds switches them off. Sound effects sets how loud they are.
+- When a recording from the `voice/` folder plays, the keyboard is quiet.
+- Options > Typing sound switches the click off. Sound effects sets how loud it is.
 
 ## Film clips
 
