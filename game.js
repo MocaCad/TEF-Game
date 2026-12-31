@@ -239,11 +239,11 @@ function uiIcon(k){const R=UIPIX[k];if(!R)return '';let p='';R.forEach((r,j)=>{l
 const EVU={evBake:{value:null},evNoise:{value:null},evRip:{value:null},evPano:{value:null},
   evB:{value:new THREE.Vector4(0,0,1,1)},evHt:{value:new THREE.Vector2(0,1)},evCam:{value:camera.matrixWorld},evT:{value:0},evGrd:{value:1},
   evSunD:{value:new THREE.Vector3(-0.31,0.83,0.46).normalize()},evFogS:{value:new THREE.Color(0xffb070)},evFogK:{value:0},
-  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evFm:{value:new THREE.Vector4(0,1,.86,0)},evVg:{value:new THREE.Vector4(.5,.5,.8,.6)},evRes:{value:new THREE.Vector3(1,1,0)},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
+  evMist:{value:new THREE.Vector4(0,-30,3,0)},evLamp:{value:new THREE.Color(0,0,0)},evGr:{value:new THREE.Vector4(0,0,0,0)},evIce:{value:new THREE.Color(0,0,0)},evLampY:{value:-29},evLk:{value:new THREE.Vector3(1,0,1)},evLs:{value:new THREE.Vector3()},evLh:{value:new THREE.Vector3(1,1,1)},evFm:{value:new THREE.Vector4(0,1,.86,0)},evVg:{value:new THREE.Vector4(.5,.5,.8,.6)},evRes:{value:new THREE.Vector3(1,1,0)},evDay:{value:new THREE.Color(1,1,1)},evAmb:{value:new THREE.Color(0,0,0)}};
 THREE.Material.prototype.onBeforeCompile=function(s){for(const k in EVU)s.uniforms[k]=EVU[k];};   // every material shares the same live values
 
 const EV_SKYUV=`vec2 evSkyUV(vec3 r){return vec2(atan(r.z,r.x)*.15915494+.5,pow(clamp(asin(clamp(r.y,0.,1.))*.63661977,0.,1.),.6667)*.985+.004);}\n`;
-const EV_GRADE=`uniform float evGrd;uniform vec4 evFm,evVg;uniform vec3 evRes;
+const EV_GRADE=`uniform float evGrd;uniform vec4 evFm,evVg;uniform vec3 evRes,evLk,evLs,evLh;
 // story scenes only (THE FILM LOOK, further down): glacier blues, a light the eye follows, a film curve, cold shadows, warm light and grain
 vec3 evFilm(vec3 c){vec3 x=pow(c,vec3(2.2))*evFm.y;vec3 w=vec3(.213,.715,.072);float l=dot(x,w);
   float b=clamp(x.b-max(x.r,x.g),0.,1.);x+=b*vec3(.04,.14,-.28);float s=max(x.r,max(x.g,x.b))-min(x.r,min(x.g,x.b));x=max(l+(x-l)*evFm.z*(1.-.28*clamp(s,0.,1.)),0.);
@@ -251,11 +251,11 @@ vec3 evFilm(vec3 c){vec3 x=pow(c,vec3(2.2))*evFm.y;vec3 w=vec3(.213,.715,.072);f
   x*=.92;x=pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));l=dot(x,w);
   float d=pow(max(1.-l,0.),2.2),h=pow(max(l,0.),1.6);x+=d*vec3(-.014,.012,.030)+h*vec3(.012+.03*evFm.w,-.004,-.022-.03*evFm.w);
   x=x*.988+.012;x+=(fract(sin(dot(floor(gl_FragCoord.xy*.7)+evRes.z*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.034*(1.1-abs(l-.4));return clamp(x,0.,1.);}
-vec3 evGrade(vec3 c){if(evGrd<.5)return c;
+vec3 evGrade(vec3 c){if(evGrd<.5)return c;c*=mix(1.,evLk.x,evLk.y);
   c=(c-.5)*1.24+.5;                                              // contrast
   vec3 u=max(c-.78,0.)*4.545;c=min(c,.78)+.22*u*(.96-u*(.36-u*.055));   // highlights roll off softly, so snow keeps its detail
   vec3 k=max(.05-c,0.)*20.;c=max(c,.05)-.05+.05/(1.+k+.5*k*k);          // and so do the darkest shadows
-  float l=dot(c,vec3(.213,.715,.072));c=clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);return evFm.x>.001?mix(c,evFilm(c),evFm.x):c;}\n`;
+  float l=dot(c,vec3(.213,.715,.072));c=clamp(mix(vec3(l),c,1.2)*1.02,0.,1.);if(evLk.y>.01){float k=1.-l;c+=evLk.y*(evLs*1.4*k*k+c*(evLh-1.)*smoothstep(.45,1.,l)*(1.-clamp((c.b-c.r)*3.5,0.,1.)));c=clamp(c,0.,1.);}return evFm.x>.001?mix(c,evFilm(c),evFm.x):c;}\n`;
 // On low graphics the fog, the baked shade, the cloud shadows and the lantern light are worked out at the corners of each block instead of
 // at every pixel. The blocks are small, so it looks almost the same, and it costs a fraction of the time on a tablet.
 THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
@@ -2401,7 +2401,7 @@ function filmTick(dt){const F=FILM,key=filmScene(),i=stage==='intro'?0:cut?cut.i
   const haze=chapter==='dock'?Math.min(1,atm*1.1):0;SKYU.top.value.lerp(c.top,k*(1-haze*.6));SKYU.bot.value.lerp(c.bot,k*(1-haze*.6));SKYU.glow.value.lerp(c.glow,k);num(SKYU.glowK,'value',c.gk);num(SKYU.cover,'value',c.cov);SKYU.sunC.value.lerp(c.sunC,k);num(SKYU.sunK,'value',c.gk);SKYU.sunD.value.lerp(c.sunAt,k).normalize();
   U.evSunD.value.lerp(c.dir,k).normalize();U.evFogS.value.lerp(c.glow,k*.8);num(U.evFogK,'value',c.gk*.55);}
 // the glow of bright things: a tiny copy of the picture, blurred and laid over it as light. Not on low graphics
-function filmGlow(g){const F=FILM,e=F.el||(F.el=$('bloom')),on=g>.02&&!LITE&&!CLIP.on;if(!on){if(F.vis){F.vis=false;e.style.display='none';}return;}
+function filmGlow(g){const F=FILM,e=F.el||(F.el=$('bloom')),on=g>.02&&!LITE&&!CLIP.on&&!LENSP.use;if(!on){if(F.vis){F.vis=false;e.style.display='none';}return;}
   if(!F.vis){F.vis=true;e.style.display='block';F.x=F.x||e.getContext('2d',{alpha:false});}e.style.opacity=(g*.34).toFixed(2);}
 function filmShow(){const F=FILM;if(!F.vis)return;const c=renderer.domElement,e=F.el,w=Math.max(80,innerWidth>>3),h=Math.max(45,innerHeight>>3);if(e.width!==w||e.height!==h){e.width=w;e.height=h;}try{F.x.drawImage(c,0,0,w,h);}catch(q){}}
 // ---------- finished film clips: a step with clip:'13' shows clips/clip_13_boy.mp4 (or _girl) over the live scene ----------
@@ -5079,7 +5079,7 @@ function strike(){const a=rnd()*Math.PI*2,D=130+rnd()*110,x0=player.position.x+M
 const GLOWM=[...Object.values(TMAT),BK.ice.mat,BK.iceD.mat].filter(m=>m.emissive&&m.emissive.getHex()).map(m=>[m,m.emissiveIntensity]);
 
 // ---------- every frame ----------
-const SUNDIR=new THREE.Vector3(-6,16,9).normalize(),SUNT=new THREE.Vector3(),SUN0=SUNDIR.clone(),SUNCOL=sun.color.clone(),SUNLOW=new THREE.Color(0xffa566),HEMIC=HEMI?HEMI.color.clone():null,AURC=new THREE.Color(0x63e6a0),GREY=new THREE.Color(),LIT=new THREE.Color(),TMPC=new THREE.Color();
+const SUNDIR=new THREE.Vector3(-6,16,9).normalize(),SUNT=new THREE.Vector3(),SUN0=SUNDIR.clone(),SUNL=new THREE.Vector3(-9,8.6,8).normalize(),SUNCOL=sun.color.clone(),SUNLOW=new THREE.Color(0xffa566),HEMIC=HEMI?HEMI.color.clone():null,AURC=new THREE.Color(0x63e6a0),GREY=new THREE.Color(),LIT=new THREE.Color(),TMPC=new THREE.Color();
 function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9,k);
   // choose the weather
   if(WEA.force){WEA.k=WEA.force;}else if(!free){if(!(stage==='play'&&chapter==='free'&&!cut)&&WEA.k!=='clear'){WEA.k='clear';WEA.t=60;}}else{WEA.t-=dt;if(WEA.t<=0){const [n,t]=wxNext();setWeather(n,t);}}
@@ -5087,9 +5087,9 @@ function weatherTick(dt){const c=WEA.cur,free=wxFree(),k=NIGHT.k,nk=sstep(.42,.9
   const show=stage==='play'&&!pauseSky(),dark=c.dark;
   // where the sun is: it rises over the sea, crosses the valley and sets behind the western hills
   const t=((DAY.t%DAY.len)+DAY.len)%DAY.len,u=t>1140?(t-1170)/600:(t+30)/600,cyc=cycleOn()&&NIGHT.force==null;let sunUp=0;
-  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();const lo=Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
+  if(cyc&&u>-.05&&u<1.05){const a=Math.PI*clamp(u,0,1),el=Math.sin(a);SUNT.set(Math.cos(a)*.95,0,Math.sin(a)*.62+.28).normalize();const lo=SET.film?.36+.30*el:Math.max(.42,.42+.56*el);SUNT.multiplyScalar(Math.cos(lo)).setY(Math.sin(lo));
     const vis=(u<0||u>1)?-.06:el*.95-.02;SKYU.sunD.value.set(SUNT.x,0,SUNT.z).normalize().multiplyScalar(Math.cos(vis)).setY(Math.sin(vis));sunUp=sstep(-.05,.06,vis);}
-  else if(cyc){SUNT.copy(MOON.position).normalize();SKYU.sunD.value.y=-.3;}else{SUNT.copy(SUN0);SKYU.sunD.value.set(-6,9,9).normalize();sunUp=1-k;}
+  else if(cyc){SUNT.copy(MOON.position).normalize();SKYU.sunD.value.y=-.3;}else{SUNT.copy(SET.film?SUNL:SUN0);SKYU.sunD.value.set(-6,SET.film?5.5:9,9).normalize();sunUp=1-k;}
   SUNDIR.lerp(SUNT,Math.min(1,dt*.8)).normalize();
   const glow=cyc?sunsetGlow():0,clr=clamp(1-(c.cloud-.3)*1.35,0,1);
   sun.color.copy(SUNCOL).lerp(SUNLOW,glow*.8);sun.intensity*=(1-.62*dark)*(1-.35*clamp(c.cloud-.4,0,1));if(HEMI){HEMI.intensity=HEMI.intensity*(1+.16*clamp(c.cloud-.4,0,1))+.13*nk;HEMI.color.copy(HEMIC);}
@@ -5660,7 +5660,7 @@ let farI=0;const _farP=new THREE.Vector3(1e9,0,0);function farTick(){const c=cam
 // ---------- 4. the resolution follows the device's speed ----------
 const RES={t:0,n:0,cap:PERF.ratio,min:Math.max(0.55,PERF.ratio*0.55),good:0,bad:9};
 function resTick(raw){if(!ADAPT||document.hidden||raw>0.4){RES.t=RES.n=0;return;}RES.t+=raw;RES.n++;if(RES.t<1.6)return;const ms=RES.t/RES.n*1000;RES.t=RES.n=0;let r=PERF.ratio;
-  if(ms>27){RES.good=0;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
+  if(ms>27){RES.good=0;if(r<=RES.min+.01&&LENSP.use&&LENSP.q>0)LENSP.q--;RES.bad=Math.min(RES.bad,r);r=Math.max(RES.min,r-(ms>42?0.2:0.1));}
   else if(ms<18.5){if(++RES.good>5&&r<RES.cap){const up=Math.min(RES.cap,r+0.1);if(up<RES.bad-0.01||RES.good>24){r=up;RES.good=0;if(up>=RES.bad)RES.bad=9;}}}else RES.good=0;
   if(Math.abs(r-PERF.ratio)>0.01){PERF.ratio=r;renderer.setPixelRatio(r);}}
 if(LITE)renderer.shadowMap.autoUpdate=false;
@@ -5726,7 +5726,7 @@ function clockTick(dt){CK.t-=dt;if(CK.t>0)return;CK.t=0.5;const h=dayHour(),q=Ma
   let acc=0;$('c').addEventListener('wheel',e=>{if(stage!=='play'||chapter!=='free'||cut||dOpen||BINO.on)return;acc+=Math.sign(e.deltaY);if(Math.abs(acc)>=1){pickSlot(selSlot+(acc>0?1:-1));acc=0;}},{passive:true});}
 // ---------- the menu slides up over the game, and back down again ----------
 // a still picture of what is on the screen now, laid over the page: it slides away while the next screen follows it in
-function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{renderer.render(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
+function frameShot(sc,cam){const src=$('c'),cv=document.createElement('canvas');cv.width=Math.max(2,src.width);cv.height=Math.max(2,src.height);cv.className='slideShot';try{if(sc===scene&&cam===camera)seen();else renderer.render(sc,cam);cv.getContext('2d').drawImage(src,0,0);}catch(e){return null;}document.body.appendChild(cv);return cv;}
 // dir -1: up and away (the menu comes up from below); dir 1: down again
 function slideAway(cv,dir,follow){const off=dir<0?'-104%':'104%';if(cv)uiAnim(cv,[{transform:'none'},{transform:`translateY(${dir<0?3:-3}%)`,offset:0.16,easing:'cubic-bezier(.55,0,.2,1)'},{transform:`translateY(${off})`}],900,'ease-out',()=>cv.remove());
   if(follow)for(const el of follow)uiAnim(el,[{translate:`0 ${dir<0?78:-78}vh`},{translate:`0 ${dir<0?80:-80}vh`,offset:0.16,easing:'cubic-bezier(.45,0,.15,1)'},{translate:`0 ${dir<0?-1.6:1.6}vh`,offset:0.88,easing:'ease-out'},{translate:'0 0'}],1000,'ease-out');whooshSnd();}
@@ -6720,6 +6720,125 @@ const roomLight=povFill;   // the wake-up fill light doubles as the warm indoor 
 let curRoom=null,roomSnap=false,roomAng=0;const roomDir=new THREE.Vector2(0,-1);
 const inShell=(x,z,y)=>{for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.abs(z-R.z)>R.bound||y>R.roofY)continue;const [lx,lz]=toLocal(R,x,z);
   if(R.shape==='circle'?Math.hypot(lx,lz)<R.ring+0.4:(Math.abs(lx)<R.hw+0.7&&Math.abs(lz)<R.hd+0.7))return true;}return false;};
+// ======================================================================
+// THE LENS: the whole picture goes through one camera and one film, in play and in story scenes.
+// The world is drawn in high dynamic range, then: light shafts cut out by the sun's own shadows, rays from the sun, haze that separates
+// near from far, soft shade in corners, glow, a film curve, and colour (cool shadows against warm light).
+// Each place and hour has its own look in LENS. The looks follow the scenes of Titanfall 2 that they are named after in the comments.
+// Needs WebGL 2 and high graphics. Everything else keeps the simple grade that is built into the materials.
+// ex exposure, con contrast, sat colour | sh/mi/hi tint of shadows, middle and lights | hz haze colour, hs haze towards the sun, hk how much, hd how far it takes
+// key/fill: how strong the sun and the sky light are, keyC/fillC their colour (story scenes with their own light keep it)
+// gobo how much the gaps in the drifting cloud cut the light into beams and pools
+// shaft beams through the air, ray rays from the sun, gl glow, vg darker corners
+// ======================================================================
+const LENS={
+  // the forest: teal mist in layers, golden beams, dark shapes in front. Clear days
+  jungle:{ex:.66,con:1.20,sat:1.12,sh:[-.020,.010,.024],mi:[.97,1.01,1.0],hi:[1.05,1.0,.92],hz:[.24,.50,.56],hs:[1.25,.95,.52],hk:.56,hd:75,shaft:1.6,ray:.9,gl:.17,vg:.46,key:1.38,fill:.66,gobo:1,keyC:[1.08,.92,.70],fillC:[.80,1.02,1.12]},
+  // the Beacon: thin cold air, clean light. Cold story scenes
+  beacon:{ex:.72,con:1.18,sat:.96,sh:[-.014,.004,.026],mi:[.98,1.0,1.02],hi:[1.04,1.0,.94],hz:[.38,.55,.72],hs:[1.0,.88,.68],hk:.48,hd:80,shaft:.8,ray:.6,gl:.15,vg:.44,key:1.2,fill:.72,gobo:.5,keyC:[1.04,.96,.84],fillC:[.88,1.0,1.1]},
+  // Effect and Cause: gold light on old walls. Low sun
+  ruins:{ex:.76,con:1.20,sat:1.08,sh:[-.020,.008,.030],mi:[1.02,1.0,.96],hi:[1.07,1.0,.85],hz:[.50,.36,.44],hs:[1.75,.98,.42],hk:.46,hd:85,shaft:1.6,ray:1.1,gl:.20,vg:.48,key:1.32,fill:.70,gobo:.8,keyC:[1.12,.84,.58],fillC:[.86,.94,1.16]},
+  // rain in the forest: shapes that sink into the grey. Bad weather
+  mist:{ex:.98,con:1.12,sat:.80,sh:[-.014,.012,.020],mi:[.97,1.01,1.01],hi:[1.01,1.01,.97],hz:[.30,.41,.45],hs:[.55,.60,.58],hk:.74,hd:30,shaft:.35,ray:.1,gl:.22,vg:.50,key:1.0,fill:.80,gobo:.3,keyC:[.96,1.0,1.0],fillC:[.88,1.02,1.06]},
+  // the Fold Weapon: deep blue night, lights that burn
+  fold:{ex:1.12,con:1.14,sat:.98,sh:[-.010,.006,.026],mi:[.95,1.0,1.05],hi:[1.09,1.0,.86],hz:[.026,.068,.115],hs:[.07,.14,.22],hk:.46,hd:62,shaft:.7,ray:.2,gl:.28,vg:.50,key:1.1,fill:.85,gobo:.6,keyC:[.92,1.0,1.1],fillC:[.9,1.0,1.05]},
+  // Into the Abyss: a warm room round one lamp
+  inside:{ex:1.0,con:1.14,sat:1.0,sh:[-.010,.006,.020],mi:[1.02,1.0,.97],hi:[1.05,1.0,.89],hz:[.30,.26,.22],hs:[.5,.4,.3],hk:.06,hd:20,shaft:.3,ray:0,gl:.22,vg:.48,key:1,fill:.80,gobo:0,keyC:[1,1,1],fillC:[.95,1,1.08]}};
+const LENSP=(()=>{const V={ok:false,use:false,cur:null,to:'',cutI:-1,q:2,tint:{}},gl2=renderer.capabilities.isWebGL2;
+  // which look belongs to this moment
+  function pick(){const f=FILM.g>.3?FILM.n:'';if(NIGHT.k>.6)return curRoom||cutRoom?'inside':'fold';if(f)return {sunset:'ruins',farewell:'ruins',gold:'ruins',reveal:'ruins',cave:'ruins',dusk:'ruins',cold:'beacon',storm:'mist',noir:'fold',night:'fold'}[f]||(curRoom||cutRoom?'inside':'jungle');
+    if(curRoom||stage==='intro')return 'inside';if(chapter==='dock')return storm>.3?'mist':'ruins';const c=WEA.cur;if(c.fog>.35||c.rain>.3||c.snow>.45||c.wind>.6)return 'mist';return SKYU.glowK.value>.35?'ruins':'jungle';}
+  const NUM=['ex','con','sat','hk','hd','shaft','ray','gl','vg','key','fill','gobo'],COL=['sh','mi','hi','hz','hs','keyC','fillC'];
+  function follow(dt){const n=V.force||pick(),T=LENS[n],i=cut?cut.i:-1,snap=!V.cur||stage!==V.st||(cut&&i!==V.cutI)||roomSnap;V.cutI=i;V.st=stage;V.to=n;if(!V.cur){V.cur={};}const c=V.cur,k=snap?1:Math.min(1,dt*.9);for(const q of NUM)c[q]=c[q]==null?T[q]:c[q]+(T[q]-c[q])*k;for(const q of COL)c[q]=c[q]?c[q].map((v,j)=>v+(T[q][j]-v)*k):T[q].slice();return c;}
+  // sun, sky light and edge light take the colours of the look while the picture is drawn; the returned function puts them back
+  const K0=new THREE.Color(),K1=new THREE.Color(),K2=new THREE.Color();
+  V.light=L=>{const f=FILM.g,own=FILM.mix&&FILM.mix.lit?1-f:1,mul=(c,a)=>c.setRGB(c.r*(1+(a[0]-1)*own),c.g*(1+(a[1]-1)*own),c.b*(1+(a[2]-1)*own)),si=sun.intensity,hi=HEMI.intensity,ri=rimLight.intensity;K0.copy(sun.color);K1.copy(HEMI.color);K2.copy(HEMI.groundColor);
+    sun.intensity*=1+(L.key-1)*own;HEMI.intensity*=1+(L.fill-1)*own;rimLight.intensity*=1+.5*own;mul(sun.color,L.keyC);mul(HEMI.color,L.fillC);mul(HEMI.groundColor,L.fillC);
+    return ()=>{sun.intensity=si;HEMI.intensity=hi;rimLight.intensity=ri;sun.color.copy(K0);HEMI.color.copy(K1);HEMI.groundColor.copy(K2);};};
+  V.now=()=>{const dt=Math.min(.1,Math.max(0,time-(V.t||time)));V.t=time;return follow(dt||.016);};
+  // tablets, phones and old browsers: the same looks from the grade inside the materials, with the light and the haze but without beams and glow
+  V.simple=()=>{const L=V.now(),back=V.light(NIGHT.k>.6?{...L,key:1,fill:1}:L),F=scene.fog,n=F.near,q=F.far,own=1-FILM.g;K3.copy(F.color);if(!curRoom&&stage==='play'){F.color.lerp(K4.setRGB(...L.hz.map(v=>Math.pow(Math.min(1,v*(NIGHT.k>.6?1:1.25)),.4545))),.55*own);F.far=q*(1-.35*own);F.near=n*(1-.6*own);}
+    EVU.evLk.value.set(1-Math.max(0,1-L.ex)*.75*own,own,L.sat);EVU.evLs.value.set(...L.sh);EVU.evLh.value.set(...L.hi);const s=scene.background;s.copy(F.color);renderer.render(scene,camera);F.near=n;F.far=q;F.color.copy(K3);s.copy(K3);EVU.evLk.value.y=0;back();};
+  const K3=new THREE.Color(),K4=new THREE.Color();
+  if(LITE||!gl2||!renderer.extensions.has('EXT_color_buffer_float'))return V;
+  const H=THREE.HalfFloatType,o={type:H,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,stencilBuffer:false},RT=(w,h,d)=>new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:!!d});
+  const main=new THREE.WebGLMultisampleRenderTarget(4,4,{...o,depthBuffer:true});main.samples=4;main.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+  const N=5,dn=[],up=[];for(let i=0;i<N;i++){dn.push(RT(4,4));if(i<N-1)up.push(RT(4,4));}const air=RT(4,4),rays=RT(4,4);
+  const sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);quad.frustumCulled=false;sc.add(quad);sc.autoUpdate=false;
+  const u=v=>({value:v}),vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(U,f)=>new THREE.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;\n'+f,depthTest:false,depthWrite:false,fog:false});
+  const lin='vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}\n',PROJ={dep:u(main.depthTexture),nf:u(new THREE.Vector2(.1,1600)),ip:u(new THREE.Matrix4()),cw:u(new THREE.Matrix4())};
+  const DEP='uniform sampler2D dep;uniform vec2 nf;uniform mat4 ip,cw;float zAt(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}\nvec3 rayAt(vec2 p){vec4 q=ip*vec4(p*2.-1.,1.,1.);return (cw*vec4(q.xyz/q.w/-(q.z/q.w),0.)).xyz;}\n';   // the ray is one unit deep, so world = eye + ray * z
+  // first step down: to light values, and remember in alpha where the sky is
+  const first=M({t:u(main.texture),dep:PROJ.dep,px:u(new THREE.Vector2())},lin+`uniform sampler2D t,dep;uniform vec2 px;void main(){vec3 c=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)*px*2.;vec3 q=min(lin(texture2D(t,v+o).rgb),vec3(9.));float k=1./(1.+max(q.r,max(q.g,q.b)));c+=q*k;w+=k;}
+    gl_FragColor=vec4(c/w,step(.99999,texture2D(dep,v).r));}`);
+  const down=M({t:u(null),px:u(new THREE.Vector2())},`uniform sampler2D t;uniform vec2 px;void main(){vec4 a=texture2D(t,v)*4.;a+=texture2D(t,v+px*vec2(-1.,-1.));a+=texture2D(t,v+px*vec2(1.,-1.));a+=texture2D(t,v+px*vec2(-1.,1.));a+=texture2D(t,v+px*vec2(1.,1.));gl_FragColor=a/8.;}`);
+  const upm=M({t:u(null),b:u(null),px:u(new THREE.Vector2()),k:u(.6)},`uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec4 a=vec4(0.);a+=texture2D(t,v+px*vec2(-1.,0.))*2.;a+=texture2D(t,v+px*vec2(1.,0.))*2.;a+=texture2D(t,v+px*vec2(0.,-1.))*2.;a+=texture2D(t,v+px*vec2(0.,1.))*2.;
+    a+=texture2D(t,v+px*vec2(-.7,-.7));a+=texture2D(t,v+px*vec2(.7,-.7));a+=texture2D(t,v+px*vec2(-.7,.7));a+=texture2D(t,v+px*vec2(.7,.7));gl_FragColor=mix(texture2D(b,v),a/12.,k);}`);
+  // the air: r = sunlight in the air on the way to this spot (the sun's own shadow map cuts the beams), g = soft shade where blocks meet, b = distance
+  const airm=M({...PROJ,eye:u(new THREE.Vector3()),sd:u(new THREE.Vector3()),sm:u(null),smx:u(new THREE.Matrix4()),noise:EVU.evNoise,T:u(0),gb:u(0),ps:u(1),asp:u(1),gy:u(0)},'#include <packing>\n'+DEP+`uniform vec3 eye,sd;uniform sampler2D sm,noise;uniform mat4 smx;uniform float T,ps,asp,gy,gb;
+    float gap(vec3 p){vec2 q=p.xz-sd.xz/max(sd.y,.22)*p.y;q=q*.021+vec2(T*.0032,T*.0014);float n=texture2D(noise,q).r*.62+texture2D(noise,q*2.7+.31).g*.38;return mix(1.,smoothstep(.45,.56,n),gb);}   // the light that comes through: the same gap is found at every height along the beam
+    void main(){float z=zAt(v);vec3 r=rayAt(v);float rl=length(r),far=min(z*rl,64.);vec3 d=r/rl;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,w=0.;
+     for(int i=0;i<14;i++){float t=far*(float(i)+j)/14.;vec3 p=eye+d*t;vec3 q=(smx*vec4(p,1.)).xyz;vec2 e=smoothstep(vec2(.5),vec2(.40),abs(q.xy-.5));float in_=e.x*e.y*step(abs(q.z-.5),.5);
+      float lit=in_>.001?mix(.55,step(q.z-.002,unpackRGBAToDepth(texture2D(sm,q.xy))),in_):.55;
+      float m=.35+1.3*texture2D(noise,p.xz*.035+vec2(T*.010,T*.004)+p.y*.02).r;float h=exp(-max(p.y-gy,0.)*.085);s+=lit*gap(p)*m*h;}
+     float g=max(dot(d,sd),0.);s=s/14.*(1.-exp(-far*.032))*(.34+1.5*pow(g,2.5));
+     float iz=1./z,ao=0.;if(z<120.){float R=.75,rp=clamp(R*ps*iz,.004,.09);float a0=j*3.14159;for(int k=0;k<4;k++){float a=a0+float(k)*.7854,rr=rp*(.35+.65*fract(j*7.3+float(k)*.618));vec2 o=vec2(cos(a),sin(a)*asp)*rr;float A=1./zAt(v+o),B=1./zAt(v-o);
+       float c=((A+B)*.5*z-1.)*z/R;float f=(1.-smoothstep(1.,3.,abs(1./A-z)/R))*(1.-smoothstep(1.,3.,abs(1./B-z)/R));ao+=clamp(c*2.4-.03,0.,1.)*f;}ao*=.25*(1.-smoothstep(60.,120.,z));}
+     gl_FragColor=vec4(s,1.-ao,z,gap(eye+r*z));}`);
+  const raym=M({t:u(null),sp:u(new THREE.Vector2()),asp:u(1)},`uniform sampler2D t;uniform vec2 sp;uniform float asp;void main(){vec2 d=(sp-v);float L=length(d*vec2(1.,asp));d*=min(1.,.75/max(L,.001))/20.;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec2 p=v+d*j;vec3 c=vec3(0.);float w=1.;
+    for(int i=0;i<20;i++){vec4 q=texture2D(t,p);c+=q.rgb*q.a*w;w*=.95;p+=d;}gl_FragColor=vec4(c/13.*exp(-L*1.9),1.);}`);
+  const G={t:u(main.texture),b1:u(null),b2:u(null),gw:u(null),wide:u(null),airT:u(air.texture),rayT:u(rays.texture),...PROJ,px:u(new THREE.Vector2()),apx:u(new THREE.Vector2()),sd:airm.uniforms.sd,sunC:u(new THREE.Color()),ex:u(1),con:u(1),sat:u(1),sh:u(new THREE.Vector3()),mi:u(new THREE.Vector3()),hi:u(new THREE.Vector3()),hz:u(new THREE.Vector3()),hs:u(new THREE.Vector3()),
+    H:u(new THREE.Vector4()),K:u(new THREE.Vector4()),fm:u(new THREE.Vector4()),ey:u(new THREE.Vector4(.5,.5,.8,.4)),dof:u(new THREE.Vector4(0,0,0,0)),gr:u(0)};
+  // the film: everything above comes together here
+  const fin=M(G,lin+DEP+`uniform sampler2D t,b1,b2,gw,wide,airT,rayT;uniform vec2 px,apx;uniform vec3 sd,sunC,sh,mi,hi,hz,hs;uniform vec4 H,K,fm,ey,dof;uniform float ex,con,sat,gr;const vec3 W=vec3(.2126,.7152,.0722);
+    vec3 curve(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+    void main(){vec2 c0=(v-.5);vec2 ab=c0*dot(c0,c0)*.0045;vec3 raw=vec3(texture2D(t,v+ab).r,texture2D(t,v).g,texture2D(t,v-ab).b);vec3 c=lin(raw);float z=zAt(v),sky=step(1500.,z);
+     // out of focus in story scenes: soft behind and in front of what the lens looks at
+     if(dof.x>0.){float cc=dof.x*clamp(abs(z-dof.y)/max(dof.y*dof.z,1.)-.35,0.,1.);cc*=mix(1.,.55,sky);c=mix(c,texture2D(b1,v).rgb,smoothstep(0.,.45,cc));c=mix(c,texture2D(b2,v).rgb,smoothstep(.4,1.,cc));}
+     // the air values are half size: take the neighbours that lie at the same distance
+     vec4 A=vec4(0.);float aw=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i-(i/3)*3)-1.,float(i/3)-1.)*apx;vec4 q=texture2D(airT,v+o);float w=1./(.02+abs(q.z-z)/z);A+=q*w;aw+=w;}A/=aw;
+     float ao=mix(1.,A.y,.85*(1.-sky));c*=mix(vec3(1.),vec3(ao*ao,ao*sqrt(ao),ao),.9);
+     c*=mix(vec3(1.),mix(vec3(.40,.53,.70),vec3(1.22,1.14,1.00),A.a),K.w*(1.-sky)*(1.-smoothstep(90.,170.,z)));   // pools of light on the ground
+     // local contrast: shapes stand out from the light around them
+     float l=dot(c,W),lb=dot(texture2D(wide,v).rgb,W);c*=clamp(pow((l+.02)/(lb+.02),.13),.72,1.35);
+     vec3 r=normalize(rayAt(v));float tow=pow(max(dot(r,sd),0.),3.5);
+     float h=H.x*(1.-exp(-max(z-H.w,0.)/H.y))*mix(1.,.42*exp(-max(r.y,0.)*5.)/.42*.75,sky);vec3 hc=mix(hz,hs,tow*H.z);c=mix(c,hc,clamp(h,0.,.92));
+     c+=sunC*A.x*K.x;c+=texture2D(rayT,v).rgb*K.y;
+     vec3 g=texture2D(gw,v).rgb;c=mix(c,g,K.z);float hot=max(dot(g,W)-.75,0.);c+=hot*vec3(.16,.035,.0)*K.z*2.;   // glow, and the red ring film has round strong light
+     // exposure, a dark edge that keeps the eye inside, contrast round middle grey
+     vec2 q=v-ey.xy;q.x*=1.1;q.y*=.8;float vr=length(q)/ey.z*1.2;c*=1.-ey.w*(1.-exp(-pow(vr,2.8)));
+     c*=ex*fm.y;c=.18*pow(max(c,0.)/.18,vec3(con));
+     float m=dot(c,W);c=max(mix(vec3(m),c,sat*fm.z),0.);
+     c=pow(curve(c*.86),vec3(.4545));m=dot(c,W);
+     // colour: tint shadows, middle and lights apart, then pull warm things to amber and cold things to teal
+     float s=(1.-smoothstep(0.,.62,m)),e=smoothstep(.45,1.,m);c*=mix(vec3(1.),mi,4.*m*(1.-m));c*=mix(vec3(1.),hi,e);c+=sh*s*(.35+m*2.)+vec3(.022,.004,-.024)*fm.w*e;
+     float wm=clamp((c.r-c.b)*1.6,0.,1.),cl=clamp((c.b-c.r)*1.6,0.,1.);c+=wm*vec3(.018,.0,-.022)+cl*vec3(-.012,.016,-.020);
+     c=c*.985+.012;float n=fract(sin(dot(floor(gl_FragCoord.xy*.8)+gr*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.030*(1.1-abs(m-.4));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+  const S=new THREE.Vector2(),P=new THREE.Vector3(),pass=(m,t)=>{quad.material=m;renderer.setRenderTarget(t);renderer.render(sc,cam);};let W=0,HH=0;
+  function size(){renderer.getDrawingBufferSize(S);if(S.x===W&&S.y===HH)return;W=S.x;HH=S.y;main.setSize(W,HH);let w=W,h=HH;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);if(i<N-1)up[i].setSize(w,h);}air.setSize(Math.max(2,W>>1),Math.max(2,HH>>1));rays.setSize(Math.max(2,W>>2),Math.max(2,HH>>2));}
+  const signs=()=>scene.traverse(o=>{const m=o.isSprite&&o.material;if(m&&!m.depthTest){m.depthTest=true;m.depthFunc=THREE.AlwaysDepth;m.depthWrite=true;if(!m.alphaTest)m.alphaTest=.08;m.needsUpdate=true;}});let sn=0;const marks=()=>{for(const k in EMATS){const m=EMATS[k];if(!m.depthWrite){m.depthWrite=true;m.alphaTest=Math.max(m.alphaTest||0,.08);m.needsUpdate=true;}}};   // bubbles and marks drawn over everything leave their distance too, so the haze behind them does not cover them
+  V.render=(scn,c)=>{size();if(sn--<=0){sn=90;marks();signs();}const L=V.now(),f=FILM.g,F=EVU.evFm.value,vg=EVU.evVg.value,g0=EVU.evGrd.value;
+    const back=V.light(L);
+    EVU.evGrd.value=0;renderer.setRenderTarget(main);renderer.clear();renderer.render(scn,c);EVU.evGrd.value=g0;back();
+    PROJ.nf.value.set(c.near,c.far);PROJ.ip.value.copy(c.projectionMatrixInverse);PROJ.cw.value.copy(c.matrixWorld);
+    first.uniforms.px.value.set(1/W,1/HH);pass(first,dn[0]);for(let i=1;i<N;i++){down.uniforms.t.value=dn[i-1].texture;down.uniforms.px.value.set(1/dn[i-1].width,1/dn[i-1].height);pass(down,dn[i]);}
+    for(let i=N-2;i>=0;i--){const s=i===N-2?dn[N-1]:up[i+1];upm.uniforms.t.value=s.texture;upm.uniforms.b.value=dn[i].texture;upm.uniforms.px.value.set(1.4/s.width,1.4/s.height);pass(upm,up[i]);}
+    // where the light comes from
+    const sm=sun.shadow.map,A=airm.uniforms,sdir=P.copy(sun.position).sub(sun.target.position).normalize(),day=clamp(sun.intensity/.9,0,1.2),low=SKYU.sunD.value;A.sd.value.copy(NIGHT.k>.6?sdir:FILM.g>.5||SKYU.sunK.value>.05?low:sdir);A.eye.value.copy(c.position);A.T.value=time;A.gb.value=curRoom||stage!=='play'?0:L.gobo;A.ps.value=1/Math.tan(c.fov*Math.PI/360)*.5/c.aspect;A.asp.value=c.aspect;A.gy.value=player.position.y;
+    if(sm&&V.q>0){A.sm.value=sm.texture;A.smx.value.copy(sun.shadow.matrix);pass(airm,air);}
+    const v=P.copy(low).multiplyScalar(100).applyMatrix4(c.matrixWorldInverse),front=v.z<-1;let ray=0;if(front&&V.q>1){v.applyMatrix4(c.projectionMatrix);const x=v.x*.5+.5,y=v.y*.5+.5,off=Math.max(0,Math.abs(v.x)-1,Math.abs(v.y)-1);ray=Math.max(0,1-off/.8)*Math.min(1,SKYU.sunK.value*1.3)*clamp((low.y+.05)*12,0,1);raym.uniforms.sp.value.set(x,y);}
+    raym.uniforms.asp.value=1/c.aspect;raym.uniforms.t.value=dn[1].texture;if(ray*L.ray>.01)pass(raym,rays);else ray=0;
+    G.b1.value=dn[0].texture;G.b2.value=up[1].texture;G.gw.value=up[0].texture;G.wide.value=dn[4].texture;G.px.value.set(1/W,1/HH);G.apx.value.set(1/air.width,1/air.height);
+    G.sunC.value.copy(sun.color).multiplyScalar(day);G.ex.value=L.ex;G.con.value=L.con;G.sat.value=L.sat;G.sh.value.fromArray(L.sh);G.mi.value.fromArray(L.mi);G.hi.value.fromArray(L.hi);const lum=curRoom?1:clamp(.25+day*.8,0,1.05),nt=NIGHT.k>.6?1:lum;G.hz.value.fromArray(L.hz).multiplyScalar(nt);G.hs.value.fromArray(L.hs).multiplyScalar(nt);
+    const near=c.position.distanceTo(player.position);G.H.value.set(L.hk*(stage==='intro'?.28:1-.35*f*(FILM.n==='cave'?0:1)),L.hd,SKYU.sunK.value>.05?1:.5,camMode==='chase'?near+2:4);G.K.value.set(V.q>0?L.shaft*(stage==='intro'?.14:curRoom?.3:.62):0,ray*L.ray*(stage==='intro'?.45:1),L.gl,V.q>0&&!curRoom&&stage==='play'?L.gobo*.8*clamp(1.3-NIGHT.k,0,1):0);
+    G.fm.value.set(f,1+(clamp(F.y/.72,.85,1.2)-1)*f,1+(clamp(F.z/.94,.85,1.06)-1)*f,F.w*f);G.ey.value.set(.5+(vg.x-.5)*f,.5+(vg.y-.5)*f,.8+(vg.z-.8)*f*.6,L.vg);G.gr.value=reduce?0:time*7.3%1;
+    const story=cut&&camMode==='cut'&&!reduce&&stage==='play';G.dof.value.set(story&&V.q>1&&chapter!=='slide'?.55*f:0,story?c.position.distanceTo(camCut.look):10,2.2,0);
+    if(!V.q){air.scissorTest=false;}pass(fin,null);};
+  V.ok=true;V.main=main;return V;})();
+// draws one picture. sim: the world of the voyage, seen by the voyager's camera
+function seen(){const on=LENSP.ok&&SET.film&&!LENSP.off;if(on!==LENSP.use){LENSP.use=on;document.body.classList.toggle('lens',on);}
+  if(!on){if(SET.film)LENSP.simple();else renderer.render(scene,camera);filmShow();return;}
+  try{LENSP.render(scene,camera);}catch(e){LENSP.ok=false;EVU.evGrd.value=1;renderer.setRenderTarget(null);console.warn('lens off:',e.message);renderer.render(scene,camera);}}
 function frame(now){
   const rdt=Math.min((now-last)/1000,0.05),dt=cut?rdt*SHOT.ts:rdt;last=now;time+=dt;   // SHOT.ts: bullet time stops the world while the camera keeps moving
   if(stage==='net'){netFrame(rdt);requestAnimationFrame(frame);return;}   // playing together has its own little world
@@ -6996,7 +7115,7 @@ function frame(now){
   for(const f of FLAMES){if(Math.abs(f.m.position.x-p.x)>30||Math.abs(f.m.position.z-p.z)>30)continue;const k=0.8+0.35*Math.abs(Math.sin(time*9+f.ph))*(0.7+0.3*Math.sin(time*23+f.ph*2));f.m.scale.y=f.h*k;f.m.position.y=f.y+f.h*(k-1)/2;}
   sky.position.copy(camera.position);
   sun.position.set(focus.x+SUNDIR.x*19.3,focus.y+SUNDIR.y*19.3,focus.z+SUNDIR.z*19.3);sun.target.position.set(focus.x,focus.y,focus.z);
-  filmTick(dt);adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on){renderer.render(scene,camera);filmShow();}requestAnimationFrame(frame);
+  filmTick(dt);adminTick(dt);lightTick(dt);perfTick(dt);if(UI.hold<performance.now()&&!CLIP.on){seen();}requestAnimationFrame(frame);
 }
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 window.claude?.hot?.snapshot?.(()=>({cfg:CFG}));
