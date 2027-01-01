@@ -1,6 +1,6 @@
 # Playing with friends: Supabase and Vercel
 
-The game has a job called **The heavy sledge** (main menu, **Team up**). Four friends open a gate, build a bridge and push a sledge to the TEF flag, and nobody can do it alone. With helpers it works right away, without the internet. This folder is what it needs to work **with friends**.
+The game has a job called **The heavy sledge** (main menu, **Team up**). Four friends open a gate, build a bridge and push a sledge to the TEF flag, and nobody can do it alone. With helpers it works right away, without the internet. The **Valley of the Beginning** can be visited together too, on a public server or in a party. This folder is what both need to work **with friends**.
 
 ## Switch it on (once, about five minutes)
 
@@ -9,10 +9,10 @@ If you are not old enough for your own account, ask an adult to help.
 **Supabase**
 
 1. Open the project **earth-voyagers** at [supabase.com/dashboard](https://supabase.com/dashboard).
-2. The tables: open **SQL Editor**, paste everything from `migrations/20261231120000_foundations.sql`, and press **Run**. Skip this if **Table Editor** already shows `rooms`.
+2. The tables: open **SQL Editor**, paste everything from `migrations/20261231120000_foundations.sql`, and press **Run**. Then do the same with `migrations/20270102020000_valley.sql`. Skip this if **Table Editor** already shows `rooms`.
 3. Guests: open **Authentication**, then **Sign In / Providers**, and switch on **Allow anonymous sign-ins**. Players then get a random number instead of an e-mail and a password.
 4. Private rooms only: open **Realtime**, then **Settings**, and switch off **Allow public access**.
-5. Try it: open the game with `?friends=1` at the end of the address, press **Team up**, then **Make a room**. On a second device, type in the code.
+5. Try it: open the game with `?friends=1` at the end of the address, press **Team up**, then **Make a room**. On a second device, type in the code. For the valley: walk through the gate, press **Party**, then **Make a party**.
 6. Works? Then open it for everybody: in `online.json`, change `"on": false` to `"on": true`.
 
 **Vercel** (a second home for the game, next to GitHub Pages)
@@ -32,6 +32,8 @@ GitHub Pages keeps working exactly as before.
 | Supabase Realtime | Carries the messages between the devices, in private channels | the game, `supaLink` |
 | The host's device | The player who makes the room runs the rules for everybody. The others send what they press, not where they are | `Room` in `server/shared.js` |
 | Vercel or GitHub Pages | Hands out the website | `vercel.json` |
+
+**When the host leaves.** In the valley the database keeps the order in which everybody came in. When the host goes, or has not been heard of for a few seconds, the next one in line asks the database for the room, and the database gives it to one device only. That device carries on, and the others follow it. A party closes when the last one leaves.
 
 There are two kinds of channel. In `room:<id>` the host speaks and everybody listens. In `up:<id>:<player>` one player speaks and only the host listens. The database refuses everybody else.
 
@@ -64,4 +66,4 @@ For bigger worlds with many players there is the server in `server/`, which does
 
 - `online.json` holds the address and the **publishable** key. That key is made to be public; the database rules protect the data.
 - Never put a **secret** or **service_role** key into this repository.
-- The rules are tested in `tests/` (`npm test`).
+- The rules are tested in `tests/` (`npm test`). `npm run valley` plays the valley with several devices at once and lets hosts leave in every way: by the door, by closing the page and by losing the connection.

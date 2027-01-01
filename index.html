@@ -433,7 +433,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 54.7 &middot; Catch Pip!</div>
+  <div id="mVer">Version 55 &middot; The Valley of the Beginning</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -847,10 +847,24 @@ body.nohud #tCall,body.nohud #penSay{visibility:hidden}
 :root{--js:clamp(150px,27vmin,220px)}#joy{width:var(--js);height:var(--js)}#joy::before{content:"";position:absolute;inset:-22px;border-radius:50%}#knob{width:42%;height:42%}
 #run{position:fixed;left:calc(24px + var(--js)/2 - clamp(62px,10vmin,82px)/2);bottom:calc(24px + var(--js) + 12px);z-index:24;width:clamp(62px,10vmin,82px);aspect-ratio:1;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;font:inherit;font-size:14px;line-height:1;color:#fff;text-shadow:var(--ol1);background:rgba(26,33,86,.72);border:3px solid rgba(141,155,232,.9);box-shadow:0 0 0 2px var(--td);cursor:pointer;touch-action:manipulation}
 #run svg{width:46%;height:46%}#run[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;color:#fff}#run:active{transform:scale(.94)}#run{transition:transform .15s}#run.lk{transform:scale(1.14);box-shadow:0 0 0 2px var(--td),0 0 16px 4px rgba(255,210,90,.75)}
+/* ---------- part 2: the Valley of the Beginning ---------- */
+body.cine.v2say #penSay,body.v2say #penSay.on{display:flex}body.v2say #penSay{left:0;right:0;margin:0 auto;transform:none}body.cine.v2say #penSay{bottom:calc(11vh + 10px);z-index:27;width:min(760px,calc(100vw - 40px))}body.v2say #penSay .box{position:relative}body.v2say #penSay .box p{min-height:2.7em;padding-right:22px;line-height:1.35}body.v2say #penSay.fin .box::after{content:'';position:absolute;right:14px;bottom:10px;border:7px solid transparent;border-top:9px solid currentColor;border-bottom:0;animation:v2tap .8s steps(2) infinite}
+@keyframes v2tap{50%{transform:translateY(4px)}}
+#v2Pick,#v2End{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(ellipse at center,rgba(10,18,48,.30),rgba(10,18,48,.62));color:#fff;overflow-y:auto}#v2Pick[hidden],#v2End[hidden]{display:none}
+.vp{width:min(880px,100%);padding:20px 22px;background:rgba(26,33,86,.95);border:3px solid #8d9be8;border-radius:14px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.28)}.vp h2{margin:0 0 16px;font-size:clamp(24px,3.6vw,36px);color:#ffe27a;text-shadow:var(--ol1)}.vp .sub{min-height:1.4em;margin:12px 0 0;font-size:16px;line-height:1.4}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.vg.two{grid-template-columns:1fr 1fr}.vg>button,.vg>form{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:138px;padding:16px 14px;border:3px solid #8d9be8;border-radius:12px;background:#232c74;color:#fff;font:inherit;cursor:pointer}.vg>form{cursor:auto;gap:10px}.vg b{font-size:23px;color:#fff;text-shadow:var(--ol1)}.vg span{font-size:16px;line-height:1.35;color:#dfe4ff}
+.vg>button:hover,.vg>button:focus-visible{background:#31409c;border-color:#ffe27a;outline:none}.vg>button:active{transform:translateY(3px)}.vg>button[aria-disabled=true]{background:#1a2050;border-color:#59639c;cursor:default}.vg>button[aria-disabled=true] b{color:#b9c0e6}.vg>button[aria-disabled=true] span{color:#a9b1dc}
+#v2C{width:170px;min-height:48px;padding:4px 10px;border:3px solid #8d9be8;border-radius:9px;background:#0d1330;color:#fff;font:700 26px/1 "Pixelify Sans",monospace;letter-spacing:4px;text-align:center;text-transform:uppercase}.vp .code{margin:0;font:700 clamp(40px,8vw,68px)/1.1 "Pixelify Sans",monospace;letter-spacing:8px;color:#fff;text-shadow:var(--ol1)}#v2L{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}#v2L span{padding:5px 12px;border-radius:8px;background:#0d1330;font-size:16px}.vp .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+@media (max-width:640px){.vg,.vg.two{grid-template-columns:1fr}.vg>button,.vg>form{min-height:0;padding:12px}}@media (max-height:420px){#v2Pick,#v2End{align-items:flex-start}.vp{padding:12px 16px}.vp h2{margin-bottom:10px}.vg>button,.vg>form{min-height:96px;padding:10px}body.cine.v2say #penSay{bottom:8px}body.inv2 #skip{top:6px;bottom:auto}}
+#near{position:fixed;inset:0;z-index:11;pointer-events:none;color:#fff;font-weight:700}#near[hidden]{display:none}#near.hush #nearTop,#near.hush #nearLog,#near.hush #nearP{display:none}#near button,#near input,#near .nPan{pointer-events:auto}#nearTags{position:absolute;inset:0;overflow:hidden}#nearTop{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 108px);transform:translateX(-50%);display:flex;gap:8px;align-items:center;white-space:nowrap}#nearR{padding:8px 12px;border-radius:9px;background:rgba(13,18,53,.78);font-size:15px}
+#nearLog{position:absolute;left:16px;top:210px;width:min(300px,40vw);display:flex;flex-direction:column;gap:4px;font-size:14px}#nearLog div{align-self:flex-start;padding:4px 9px;border-radius:7px;background:rgba(13,18,53,.7);overflow-wrap:anywhere}#nearLog .sys{color:#bfe6ff}#near .nPan{pointer-events:auto}#nearP .row{display:flex;flex-wrap:wrap;gap:8px}.nF{display:flex;gap:8px;margin-top:10px}.nF input{flex:1;min-width:0;min-height:44px;padding:6px 12px;border:2px solid #8d9be8;border-radius:9px;background:#0d1330;color:#fff;font:inherit;font-size:16px}#nearP .cd{letter-spacing:3px;color:#ffe27a;font-size:20px}
+#v2Map{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,14,34,.72)}#v2Map[hidden]{display:none}#v2Map .vm{position:relative;height:min(88vh,92vw);aspect-ratio:300/275;max-width:96vw;border:3px solid #8d9be8;border-radius:12px;overflow:hidden;background:#1d2229}#v2Map canvas{width:100%;height:100%;display:block}#v2Map .mcb{position:absolute;right:10px;top:10px}
+@media (max-height:420px){#nearTop{top:58px}#nearLog{top:150px}}
+@media (prefers-reduced-motion:reduce){body.v2say #penSay.fin .box::after{animation:none}}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=54.7"></script>
+<script src="game.js?v=55"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
