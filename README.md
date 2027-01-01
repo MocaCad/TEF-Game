@@ -1,6 +1,6 @@
 # Earth Voyagers: Antarctica
 
-Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Foundation (TEF) community by MocaCad. This first chapter is set in Antarctica.
+Earth Voyagers is a blocky 3D story game about Antarctica, made for The Earth Foundation (TEF) community by MocaCad. This first chapter is set in Antarctica, in two parts: the Valley of the Emperors, and behind its gate the Valley of the Beginning.
 
 You make your own voyager, sail south on the cruise ship *Earth Voyager*, and get stranded on the ice when a blizzard hits the dock. Scared penguin chicks lead you through shipwreck debris and an ice arch into a hidden valley, where a whole penguin town lives. You belly-slide down an ice path into the valley with the chicks, meet the Great Emperor and his adviser the Elder, then fish plastic out of the pond and the bay with a fishing rod and run errands for the townsfolk. Every task ends with a real fact about Antarctica.
 
@@ -199,7 +199,37 @@ The last walk is filmed with moves from a film maker's list: a **worm's eye** vi
 
 The pictures also follow rules of composition: the rule of thirds for you and the Elder, foreground when you wave, symmetry with a chick on each side, leading lines up the steps, a frame within a frame for the valley between its walls of ice, and negative space for the last one, with you small under all that white.
 
-The sign comes down on its chains, **Task complete**, the white stays for a moment, the loading screen comes, and you are back at the main menu. The Valley of the Beginning is the next map, and it is not there yet. **Continue** takes you back to the gate, and you can go on playing.
+The sign comes down on its chains, **Task complete**, the white stays for a moment, the loading screen comes, and you are in the next map: the Valley of the Beginning.
+
+## The Valley of the Beginning: part 2
+
+Behind the white mist lies a second valley, with a town that has stood there since the very first story was told. About 300 seals live in it, and whales swim in its rivers. The land is as big as the first valley, and you can walk everywhere.
+
+First you choose who you travel with: **Solo**, **Public server** or **Party** (see [Playing together](#playing-together)). Then the story starts:
+
+1. **The arrival.** You walk out of the mist with snow on your shoulders, a red nose and your scarf over your mouth. The camera rises over your shoulder, dives into the gorge and flies over the town. Seals wave at you, and a whale leaps out of the river.
+2. **Two seals** meet you at the gate and show you the way through the town to the palace.
+3. **The palace.** The emperor of the seals sits on his throne, the emperor of the whales floats in a great pillar of water, and between them stands Darwin, the brother of the Great Emperor.
+4. **Follow Darwin** through the town. He waits when you fall behind, and stops at six places.
+5. **The guest house.** Other voyagers sit round the fire. Your room is in a caravan. You unpack, put the picture on the table and sleep.
+6. **The next morning**: go and talk to Darwin. On the way your eyes keep getting caught by things: a whale that jumps, a race in the colosseum, whales that pass under the bridge.
+
+There the story stops for now, with **To be continued...** You can keep exploring the whole valley.
+
+| Place | What it is |
+|---|---|
+| The forum | The market square in the middle, with a statue of a whale |
+| The library | Every story of the valley since the very first one |
+| The cave homes | Seals live inside the cliff on the west side, over the river |
+| The food street | Krill, warm bread and the catch of the morning |
+| The colosseum | Races and ball games, and seals in all the seats |
+| The lake of the whales | Towers with their front doors under the water, below a mountain of ice that floats in the air. A waterfall pours out of it |
+| The guest house | The voyagers' house, with caravans beside it |
+| The palace | At the end of the main street |
+
+The minimap and the big map show this valley too, with the name of every place. To go home, walk back up to the gate and press **Go back**; the gate in the first valley brings you here again. Where you are in the story is saved.
+
+The code is in the parts `VALLEY OF THE BEGINNING` in `game.js`: the land (`V2.h`), the town, its people (`FOLK`), the scenes (`v2Arrive`, `v2Walk`, `v2Court`, `v2Inn`, `v2Morning`), Darwin's tour (`TOUR` and `STOPS`) and playing together (`NEAR`).
 
 ## The music is maths
 
@@ -237,6 +267,9 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 | Why Didn't He? | Teffy alone with the watch | a question, and one slow beep |
 | Teffy on Your Arm | Teffy moves into the watch | ta-da on `x = 16` and `x = 16.75` |
 | Until We Meet Again | Goodbye to the colony | the main theme, white on `x = 48` |
+| The Beginning of Everything | Arriving in the second valley | horns on `4, 5, 6, 8, 9, 11`, and everything at once on `x = 24`, when the white opens |
+| Town on the Rivers | Walking through the town | a boat song on `mod(x, 3)`: the left hand rows `0 4 7 9 7 4` |
+| Before Two Thrones | In front of the two emperors | a slow step where `mod(x, 2) = 0`, and a low bell |
 
 `c(x)` is the chord at that moment, `p` picks one of its notes, and `P` rounds to the nearest note of the scale. The music stays in the background while you are busy, and gets softer while people talk. Stand still for 10 seconds and a loud tune starts; the first move brings the quiet one back. It also takes a rest now and then so you can hear the wind. In the valley and at night two tunes take turns.
 
@@ -264,6 +297,11 @@ A scene keeps the same tune from its first picture to its last, softly, and soft
 | Teffy alone with the watch | Why Didn't He? |
 | Teffy in the watch | Teffy on Your Arm |
 | Goodbye | Until We Meet Again |
+| Arriving in the second valley | The Beginning of Everything |
+| The walk with the two seals | Town on the Rivers |
+| The two emperors | Before Two Thrones |
+| The guest house | Southern Lights |
+| The next morning | Valley Morning |
 
 #### From one tune to the next
 
@@ -306,9 +344,21 @@ The other sounds are worked out from functions too, and each one comes from the 
 - **Footsteps** are quiet and muffled, and different on snow, the paths, ice, wood and stone.
 - **Water** laps at the edge of the bay, penguins splash when they dive, and the stoves crackle.
 
-## Playing together (getting ready)
+## Playing together
 
-The new valley behind the mist will be a place to play with others. Its map and story are still to come, so the white brings you back to the gate for now, but what is needed underneath is done: a server that decides where everybody is, movement that feels instant and looks smooth on slow connections, rooms, and a chat with quick phrases or up to 12 words. How it works, and how to put the server online, is in [server/README.md](server/README.md).
+The Valley of the Beginning is made to be visited with others. At the gate you choose:
+
+| | Who you meet | Chat |
+|---|---|---|
+| **Solo** | Nobody. The voyagers in the guest house are played by the game | |
+| **Public server** | Up to eight voyagers in one valley. When it is full, the next one opens | Ready-made phrases only |
+| **Party** | Up to five friends, with a code of six letters and numbers | Phrases, or up to 12 words through the word filter |
+
+One player's device runs the valley for everybody. If that player leaves or loses the connection, the next player's device takes over by itself and everybody stays where they are. Names come from a list, so nobody has to give their own. Everyone can be muted or reported from the list of voyagers.
+
+**This has to be switched on once**, in Supabase: [supabase/README.md](supabase/README.md). Until then the two online choices are grey and Solo works right away.
+
+For bigger worlds there is a server of its own in [server/README.md](server/README.md).
 
 Options has a setting for the chat: everyone's messages, quick phrases only, or off.
 

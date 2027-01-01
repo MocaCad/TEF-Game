@@ -30,13 +30,18 @@ Players can turn voices down or off in Options > Voices.
 | Bram | 5 |
 | Nora | 4 |
 | Logbook narrator (optional) | 3 |
-| Teffy, the AI in the TEF Station | 37, already recorded |
+| Teffy, the AI in the TEF Station | 38, already recorded |
 | The last keeper (a note) | 1, already recorded |
 | TEF Headquarters (on the station radio) | 10, already recorded |
 | Penguin mother | 4 |
 | Penguin father | 3 |
 | The shadow (a dark polar bear) | 1 |
 | The strange bird | 1 |
+| Seal (the guard with the red scarf) | 6 |
+| Seal 2 (the one with the blue scarf) | 4 |
+| The emperor of the seals | 3 |
+| The emperor of the whales | 3 |
+| Darwin, the brother of the Great Emperor | 4 |
 
 ## The voyager (the player's own lines)
 
@@ -354,6 +359,34 @@ Here all the lines of the last part are in the order of the story, so you can he
 | `w_t_6.mp3` | Teffy (recorded) | [teasing] [excited] Good morning, sleepy head! I have a surprise for you. Take the watch! |
 | `w_t_7.mp3` | Teffy (recorded) | [proud] [thrilled] Ta da! |
 | `w_t_8.mp3` | Teffy (recorded) | [lively] [caring] OK, let's move on quickly! Some of me will still remain here, and look over the penguins. |
+
+## The Valley of the Beginning (part 2)
+
+In the order you hear them.
+
+| File name | Character | Line |
+|---|---|---|
+| `v2_seal_1.mp3` | Seal | [cheerful] [excited] Hello there, voyager! We already have been informed about you. |
+| `v2_seal2_1.mp3` | Seal 2 | [proud] [friendly] Almost everyone in this town has known your arrival and the arrival of your other buddies. |
+| `v2_seal_2.mp3` | Seal | [surprised] [warm] Oh, before we continue, let's take you to meet our emperors, and tell you about the place. |
+| `v2_seal_3.mp3` | Seal | [proud] [warm] This is known as the Valley of the Beginning, where everything started from. Right now only two of us are most dominant here, the seals and the whales. |
+| `v2_seal2_2.mp3` | Seal 2 | [relaxed] [amused] The whales use the rivers that this valley has and move from here and there. So they kind of live with us. |
+| `v2_seal_4.mp3` | Seal | [proud] [peaceful] Our great ancestor made a pact with the whales' emperor, and ever since then we started living peacefully. |
+| `v2_seal2_3.mp3` | Seal 2 | [worried] [sad] However, not all other types of whales are our friends. |
+| `v2_seal_5.mp3` | Seal | [sad] [worried] In the recent years other whales have begun targeting us for food, since all of their sustenance has been either moving away or dying. |
+| `v2_seal2_4.mp3` | Seal 2 | [calm] [hopeful] Not all whales target us, just some. |
+| `v2_teffy_1.mp3` | Teffy (recorded) | [amazed] [excited] Voyager, I think those are the emperors, one of the seals and the other of the whales. |
+| `v2_seal_6.mp3` | Seal | [respectful] [proud] Greetings, my lords. I have brought the voyager to you. |
+| `v2_darwin_1.mp3` | Darwin | [polite] [friendly] Your Majesty, he is the player I informed you of before. My brother told me about helping him. (For a girl: she, her) |
+| `v2_whale_1.mp3` | The emperor of the whales | [deep] [thoughtful] Hmm... |
+| `v2_semp_1.mp3` | The emperor of the seals | [grand] [kind] Welcome to the Valley of the Beginning, human. I am the emperor of seals in this valley... |
+| `v2_semp_2.mp3` | The emperor of the seals | [respectful] [proud] ...and he is the emperor of whales in this valley. |
+| `v2_whale_2.mp3` | The emperor of the whales | [stern] [distrustful] We have been informed of your arrival before, but don't expect us to treat you fully unless you help us with our problems before. |
+| `v2_semp_3.mp3` | The emperor of the seals | [gentle] [hospitable] Darwin, take our guest to the guest house and let him explore a bit. (For a girl: her) |
+| `v2_whale_3.mp3` | The emperor of the whales | [gruff] [practical] Also give him tasks while you are at it, Darwin. (For a girl: her) |
+| `v2_darwin_2.mp3` | Darwin | [obedient] [proud] Yes, Your Majesty. I shall personally escort him. (For a girl: her) |
+| `v2_darwin_3.mp3` | Darwin | [proud] [warm] This is all of the valley, and there is more, but... you can explore on your own. |
+| `v2_darwin_4.mp3` | Darwin | [warm] [tired] Rest here for today. Go wind up. Will meet you tomorrow morning. |
 
 ## Credits for the voice cast
 
