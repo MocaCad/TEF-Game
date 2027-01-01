@@ -1113,7 +1113,7 @@ const shipWrecks=[],WRECKCOL=[];
 // old sailing ships at full size (L = length in blocks): run aground long ago, listing over and half sunk in the snow,
 // lying lengthways at the edges of the open ground so the paths stay clear. Each hull gets a bump box.
 {const wreck=(x,y0,z,L,ry,heel,sink)=>{const w=prop('ship',x,z,L,ry,'z');w.position.y+=y0-L*sink;w.rotation.z=heel;w.userData.L=L;shipWrecks.push(w);
-    const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),hl=L*0.42,hb=L*0.1;WRECKCOL.push({x0:x-hl*sn-hb*c,x1:x+hl*sn+hb*c,z0:z-hl*c-hb*sn,z1:z+hl*c+hb*sn});return w;};
+    const c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),hl=L*0.42,hb=L*0.1;WRECKCOL.push({x0:x-hl*sn-hb*c,x1:x+hl*sn+hb*c,z0:z-hl*c-hb*sn,z1:z+hl*c+hb*sn,soft:true});return w;};
   wreck(72,0,-12,28,Math.PI/2+0.12,0.36,0.1);                // on the open ice east of the icicle canyon, well off the path from the dock
   wreck(19,0,15.6,22,Math.PI/2+0.04,0.2,0.1);              // jammed against the icicle canyon's south wall by the arch: the bear's junk came from her
   wreck(-151,GY,76,26,Math.PI/2-0.27,0.32,0.12);}            // run aground at the foot of the hills by the crèche
@@ -1138,14 +1138,16 @@ DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
 VALLEY_PROPS.forEach(([k,x,z,s,r,ax])=>{const g=prop(k,x,z,s,r,ax==='g'?'y':ax);g.position.y+=ax==='g'?groundY(x,z):GY;});
 prop('textiles',99.5,DOCK.z+0.6,0.8,0.3);prop('barrels',101.6,DOCK.z-0.7,0.8,1.2);
 
+// soft: penguins walk round it, but it never stops you (ships, planks and bags)
 const colliders=[
   {x0:-10.2,x1:7.2,z0:-40,z1:AZ-3.3},{x0:-10.2,x1:7.2,z0:AZ+3.3,z1:40},         // the ice ridge around the arch
   {x0:HUT.x-2.4,x1:HUT.x+2.4,z0:HUT.z-2.2,z1:HUT.z+2.2},                                               // hut
-  {x0:-79.6,x1:-77.5,z0:-8.2,z1:-6.0},{x0:-167.5,x1:-162,z0:20.6,z1:25.4},{x0:-122.6,x1:-114.6,z0:-76.2,z1:-69.6},
+  {x0:-79.6,x1:-77.5,z0:-8.2,z1:-6.0},{x0:-165.9,x1:-164.1,z0:23.1,z1:24.9},{x0:-167.5,x1:-162,z0:20.6,z1:25.4,soft:true},   // the fish store: you bump into the barrel only
+  {x0:-121.4,x1:-114.6,z0:-76.2,z1:-75.0},{x0:-119,x1:-117,z0:-71,z1:-69,soft:true},{x0:-116.7,x1:-115.3,z0:-73.7,z1:-72.3,soft:true},{x0:-122,x1:-120,z0:-74,z1:-72,soft:true},   // Bram's windbreak: the wall, and the things in front of it
   {x0:-113.5,x1:-108.5,z0:54.6,z1:58.4},{x0:-199,x1:-197,z0:-42,z1:-40},
   {x0:ROADOUT.gate.x-3,x1:ROADOUT.gate.x+3,z0:ROADOUT.gate.z-3,z1:ROADOUT.gate.z+3,gate:true},   // the closed gate (it spans the road; a box is enough)
-  {x0:PLANKPILE.x-1.6,x1:PLANKPILE.x+1.6,z0:PLANKPILE.z-1.6,z1:PLANKPILE.z+1.6},   // the builders' plank pile
-  ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55})),...TOWNCOL,...WRECKCOL   // the debris, the town, the wrecks' hulls
+  {x0:PLANKPILE.x-1.6,x1:PLANKPILE.x+1.6,z0:PLANKPILE.z-1.6,z1:PLANKPILE.z+1.6,soft:true},   // the builders' plank pile
+  ...DEBRIS.map(([k,x,z,s])=>({x0:x-s*0.55,x1:x+s*0.55,z0:z-s*0.55,z1:z+s*0.55,soft:k!=='barrels'})),...TOWNCOL,...WRECKCOL   // the debris, the town, the wrecks' hulls
 ];
 // ---------- footprints ----------
 const FP=[];let fpi=0;
@@ -1657,7 +1659,7 @@ function updateColony(dt0){let dt=dt0;const cp=camera.position,half=MID&&!cut&&d
           if(spd>0){a.ts+=spd*dt;a.mv=spd;}const q=trailPt(a.ts);a.x=q.x;a.z=q.z;a.yaw=lerpA(a.yaw,spd>0?q.a:Math.atan2(pp.x-a.x,pp.z-a.z),dt*5);
           if(a.ts>TLEN+2){a.role='wander';Object.assign(a,{zx:-62,zz:8,zr:8});}}break;}
       case 'watch':break;
-      case 'builder':{a.stT-=dt;if(a.stT>0)break;const tx=a.leg?-118.5:PLANKPILE.x+1.4+(i%3)*0.5,tz=a.leg?-71.5:PLANKPILE.z+1.9;a.plank=!!a.leg;if(walkTo(a,tx,tz,1.2,dt)){a.leg=1-a.leg;a.stT=1.2;}break;}
+      case 'builder':{a.stT-=dt;if(a.stT>0)break;const tx=a.leg?-118.5:PLANKPILE.x+1.4+(i%3)*0.5,tz=a.leg?-72.4:PLANKPILE.z+1.9;a.plank=!!a.leg;if(walkTo(a,tx,tz,1.2,dt)){a.leg=1-a.leg;a.stT=1.2;}break;}
       case 'family':{a.fs+=dt*1.0;const L=60,u=((a.fs%(2*L))+2*L)%(2*L),d=u<L?u:2*L-u;let k=d/L*(FAM.length-1);const n=Math.min(FAM.length-2,Math.floor(k)),f=k-n;
         const tx=FAM[n][0]+(FAM[n+1][0]-FAM[n][0])*f,tz=FAM[n][1]+(FAM[n+1][1]-FAM[n][1])*f;a.yaw=lerpA(a.yaw,Math.atan2(tx-a.x,tz-a.z),dt*6);a.x=tx;a.z=tz;a.mv=1;break;}
       case 'lookout':{a.yaw=2.4+Math.sin(a.t*0.25+i)*0.9;break;}
@@ -1952,7 +1954,7 @@ function updateDisco(dt){DISCO.cool=Math.max(0,DISCO.cool-dt);DISCO.k+=((DISCO.o
 
 // ---------- collisions: boxes, the igloo, characters, the huddle ----------
 function resolve(p,r){
-  for(const c of colliders){const nx=Math.max(c.x0,Math.min(p.x,c.x1)),nz=Math.max(c.z0,Math.min(p.z,c.z1)),dx=p.x-nx,dz=p.z-nz,d=Math.hypot(dx,dz);
+  for(const c of colliders){if(c.soft)continue;const nx=Math.max(c.x0,Math.min(p.x,c.x1)),nz=Math.max(c.z0,Math.min(p.z,c.z1)),dx=p.x-nx,dz=p.z-nz,d=Math.hypot(dx,dz);
     if(d<r){if(d>1e-4){p.x=nx+dx/d*r;p.z=nz+dz/d*r;}else{const o=[p.x-c.x0,c.x1-p.x,p.z-c.z0,c.z1-p.z],m=Math.min(...o);if(m===o[0])p.x=c.x0-r;else if(m===o[1])p.x=c.x1+r;else if(m===o[2])p.z=c.z0-r;else p.z=c.z1+r;}}}
   const circ=(cx,cz,R)=>{const ix=p.x-cx,iz=p.z-cz,id=Math.hypot(ix,iz);if(id<R&&id>1e-4){p.x=cx+ix/id*R;p.z=cz+iz/id*R;}};
   circ(HUD.x,HUD.z,10.2+r);
@@ -2143,7 +2145,8 @@ const farPiece=addPick('bag',POND.x+0.6,POND.z-0.4,'pond',true);farPiece.far=tru
 // only where there really is open water next to the ice (further north the bay is frozen solid)
 {const ids=['bottle','rope','bag','bottle','can','rope','bag','bottle'];let k=0;for(let z=26;z<=64&&k<ids.length;z+=2.5){if(Math.abs(z-54)<3)continue;const x=waterX(z);if(x==null)continue;addPick(ids[k++],x,z,'shore',true);z+=2.5;}}
 const ghostNet=addPick('net',FISHG.wet(FISHG.net[0],FISHG.net[1],1.2),FISHG.net[1],'fin',true);   // in the water right next to Fin
-[[-144,66],[-155,66.5],[-149,78.5]].forEach(([x,z])=>addPick('plank',x,z,'bram'));
+// Bram's three planks lie in the snow along the open side of the old wreck, where you can see them and walk up to them
+[[-143.5,70.5,0.5],[-150,71.5,1.9],[-157,71.5,2.7]].forEach(([x,z,r])=>{const o=addPick('plank',x,z,'bram');o.g.rotation.y=r;});
 const FISHSTORE={x:-164.5,z:26.4};
 const RECYCLE={x:-58.22,z:-3.48,ry:5.146};   // a proper recycling station: three sorting bins under a sign, beside the east road into town
 {const cvT=(bg)=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,128,128);
@@ -2399,14 +2402,19 @@ let swimming=false,coldness=0,lastLand=new THREE.Vector3(),freezing=false,splT=0
 function canStep(p,x,z){if(x<GX0+3||x>GX0+NX-3||z<GZ0+3||z>GZ0+NZ-3)return false;const wa=isWater(p.x,p.z),wb=isWater(x,z);
   if(wa!==wb){const land=wa?groundY(x,z):groundY(p.x,p.z);return land<=WATERY+1.3;}   // in and out over a low edge
   return Math.abs(standY(x,z)-standY(p.x,p.z))<=0.6;}
+// the page is touched only when something really changes: the frost is one ready-made picture that the browser just blends in (see #frost), and the bar is scaled, not resized
+const COLDUI={bar:-1,frost:-1,on:null,low:null,sw:null};
+function coldHud(){const C=COLDUI,on=coldness>0.01,low=coldness>0.65,bar=Math.round((1-coldness)*200),fr=Math.round(Math.max(0,(coldness-0.35)/0.65)*50);
+  if(on!==C.on){C.on=on;$('cold').classList.toggle('on',on);}if(swimming!==C.sw){C.sw=swimming;$('coldMsg').textContent=swimming?'Get out of the water!':'Warming up...';}
+  if(bar!==C.bar){C.bar=bar;$('coldBar').style.transform=`scaleX(${bar/200})`;}if(low!==C.low){C.low=low;$('coldBar').classList.toggle('low',low);}
+  if(fr!==C.frost){C.frost=fr;$('frost').style.opacity=fr/50;}}
 function tickCold(dt,p,moving){const inW=stage==='play'&&!cut&&!ownP&&isWater(p.x,p.z);   // never during a cutscene or the climb
   if(inW&&!swimming){swimming=true;puff(p.x,WATERY+0.1,p.z,8,1.2);popSnd();if(!warnedCold){warnedCold=true;toast('Brrr!','Antarctic water is about -1.8 °C. Get out before you freeze!','fish');}}
   if(!inW&&swimming){swimming=false;puff(p.x,WATERY+0.2,p.z,5,0.8);}
   if(!inW&&!freezing&&stage==='play'&&!cut)lastLand.copy(p);
   if(inW&&!freezing&&!dOpen){coldness=Math.min(1,coldness+dt/12*ecoCold());splT-=dt;if(moving&&splT<0){splT=0.25;puff(p.x,WATERY+0.05,p.z,2,0.5);}}
   else coldness=Math.max(0,coldness-dt/5);
-  const el=$('cold');el.classList.toggle('on',coldness>0.01);if(swimming!==el._sw){el._sw=swimming;$('coldMsg').textContent=swimming?'Get out of the water!':'Warming up...';}$('coldBar').style.width=(100-coldness*100).toFixed(1)+'%';$('coldBar').classList.toggle('low',coldness>0.65);
-  $('frost').style.opacity=Math.max(0,(coldness-0.35)/0.65).toFixed(3);
+  coldHud();
   if(coldness>=1&&!freezing)freezeOut();}
 function freezeOut(){freezing=true;if(dOpen)closeTalk();inputLock=true;if(FISH.o)endFish(false);$('white').classList.add('on');shake=0.2;
   setTimeout(()=>{player.position.copy(lastLand);swimming=false;coldness=0.55;$('white').classList.remove('on');inputLock=false;freezing=false;face='frightened';setTimeout(()=>{if(face==='frightened')face=null;},2200);
@@ -2869,7 +2877,11 @@ function npcNode(k){
   if(k==='fin')return invCount('net')?'fin_give':'fin_wait';
   if(k==='bram')return invCount('plank')>=3?'bram_give':'bram_wait';
   if(k==='nora')return invCount('fish')?'nora_give':'nora_wait';}
-function fixWindbreak(){for(let i=0;i<5;i++){const m=box(scene,0.3,2.6,0.16,0x8a5a36,-121+i*1.1,GY+1.3,-76.2);m.rotation.z=(rnd()-.5)*0.1;}}
+// Bram's boards: nailed side by side to the front of the sail, standing straight, with two rails across
+function fixWindbreak(){if(WINDB.g)return;const g=WINDB.g=grp(scene,-118,GY,-75.6);g.rotation.y=0.15;const C=[0x8a5a36,0x7b4e2e,0x9c6b40];
+  for(let i=0;i<7;i++){const x=-2.88+i*0.96;box(g,0.62,2.5+0.16*(i%2),0.12,C[i%3],x,1.25,0.13);for(const y of[0.6,1.85])box(g,0.08,0.08,0.05,0x3d3d44,x,y,0.34);}
+  for(const y of[0.6,1.85])box(g,6.5,0.2,0.1,0x6d4429,0,y,0.25);}
+const WINDB={g:null};
 const WHO={giant:'???',elder:'The Elder',fin:'Fin',bram:'Bram',nora:'Nora',board:'TEF Station logbook'};
 let dFin=null,pMood=null,pMoodT=0,talkWith=null;
 function setPMood(m){pMood=m;pMoodT=1.8;if(m==='happy')pHappy=1.8;}
@@ -3716,7 +3728,7 @@ function tickQuests(dt){tickHold(dt);computerTick(dt);trailMark();
   for(const o of QOBJ)if(o.g){const m=o.g.children[o.g.children.length-1];if(m&&(m.isSprite||m.isMark))m.position.y=(o.p.my||(o.kind==='pick'?1.6:2.2))+Math.sin(time*3+o.i)*0.1;}
   for(let i=STRAYS.length-1;i>=0;i--){const c=STRAYS[i];if(c.gone){scene.remove(c.g);STRAYS.splice(i,1);continue;}c.t+=dt;const g=c.g.position;
     if(c.going){const dx=c.home.x-g.x,dz=c.home.z-g.z,d=Math.hypot(dx,dz);if(d>0.2){const st=Math.min(d,4.2*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=Math.atan2(dx,dz);c.b.position.y=Math.abs(Math.sin(c.t*16))*0.18;}else{c.going=false;c.done=true;c.b.position.y=0;heart(g,3);if(c.temp)c.leave=6;}}
-    else if(c.fol){const [tx,tz]=trailBack(1.3+c.fol*1.15),dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz);if(d>0.25){const st=Math.min(d,Math.min(7.5,1.5+d*2.4)*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*10));c.b.position.y=Math.abs(Math.sin(c.t*15))*0.2;c.l.rotation.z=-0.6-Math.abs(Math.sin(c.t*15))*0.5;c.r.rotation.z=0.6+Math.abs(Math.sin(c.t*15))*0.5;}else c.b.position.y*=0.8;}
+    else if(c.fol){const [tx,tz]=trailBack(1.3+c.fol*1.15),dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz);if(d>0.25){const st=Math.min(d,Math.min(11,1.5+d*2.9)*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*10));c.b.position.y=Math.abs(Math.sin(c.t*15))*0.2;c.l.rotation.z=-0.6-Math.abs(Math.sin(c.t*15))*0.5;c.r.rotation.z=0.6+Math.abs(Math.sin(c.t*15))*0.5;}else c.b.position.y*=0.8;}
     else if(!c.done){c.b.position.y=Math.abs(Math.sin(c.t*5))*0.05;c.l.rotation.z=-0.3-Math.abs(Math.sin(c.t*9))*0.5;c.r.rotation.z=0.3+Math.abs(Math.sin(c.t*9))*0.5;c.g.rotation.y+=dt*0.6;}
     if(!cut||!c.temp)g.y=groundY(g.x,g.z);if(c.leave>0&&!cut){c.leave-=dt;if(c.leave<=0)c.gone=true;}}
   if(stage!=='play'||chapter!=='free')return;const p=player.position;
@@ -7685,7 +7697,7 @@ function drawPenguinPortrait(who,ex){const r=pctx('portE'),N='#26324d',O='#141a2
 // ======================================================================
 // LOOP
 // ======================================================================
-const camPos=player.position.clone().add(new THREE.Vector3(0,6,6));const qUp=new THREE.Quaternion();let wardCam=null;let walkT=0,amp=0,last=performance.now(),time=0,prevS=0,atm=0,lastCap='',storyDone=false;
+const camPos=player.position.clone().add(new THREE.Vector3(0,6,6));const qUp=new THREE.Quaternion();let wardCam=null;const GAIT={k:0,mx:0,mz:0,x:0,z:0,v:0};let walkT=0,amp=0,last=performance.now(),time=0,prevS=0,atm=0,lastCap='',storyDone=false;
 const lastP=new THREE.Vector3(),FOGC=new THREE.Color(0xc6d8e8),WHITEC=new THREE.Color(0xeef2f6),skyBot=new THREE.Color(0xdce8f2);
 // ----- houses: a warm light that follows you indoors, and the room you are in -----
 const roomLight=povFill;   // the wake-up fill light doubles as the warm indoor light (one light less to draw)
@@ -7872,7 +7884,10 @@ function frame(now){
     if(BINO.on)binoSteer(ix,iz,dt);else if(VIEW.mode==='free'&&camMode==='chase')freeMove(ix,iz,dt);else if(camMode==='chase'){const f=fwdOf(camYaw),r=rightOf(camYaw);fwdIn=-iz;mx=f.x*-iz+r.x*ix;mz=f.z*-iz+r.z*ix;}else{mx=ix;mz=iz;}}
   const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;}
   const moving=len>0.1;lastP.copy(p);VIEW.walk=moving;
-  if(moving){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
+  // you get up to speed in a few steps and take one more when you let go, instead of starting and stopping dead
+  const foot=camMode==='chase'&&stage==='play'&&!cut&&!dOpen&&!inputLock&&!ownP&&!SKATE.on&&!DEV.fly&&!DEV.noclip&&!swimming;
+  if(moving){GAIT.k=Math.min(1,Math.max(GAIT.k,0.35)+dt*4.5);GAIT.mx=mx;GAIT.mz=mz;}else{GAIT.k=foot?Math.max(0,GAIT.k-dt*7):0;if(GAIT.k>0.02){mx=GAIT.mx;mz=GAIT.mz;}}
+  if(moving||GAIT.k>0.02){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(swimming||DEV.fly||DEV.noclip?1:SLED.on||SKATE.on?1.3:1.6)*(foot?GAIT.k:1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
     if(swimming)spd*=0.52;
     let vx=mx*spd,vz=mz*spd;if(SKATE.on&&!DEV.fly&&!DEV.noclip&&skateSurf(p))[vx,vz]=skateMove(vx,vz,dt);const nx=p.x+vx*dt,nz=p.z+vz*dt,ok=(x,z)=>canStep(p,x,z);
     if(DEV.fly||DEV.noclip){p.x=Math.max(GX0+3,Math.min(GX0+NX-3,nx));p.z=Math.max(GZ0+3,Math.min(GZ0+NZ-3,nz));}   // dev tools: fly over everything, or walk through walls
@@ -7891,17 +7906,23 @@ function frame(now){
   if(camMode==='chase'&&moving&&!curRoom&&VIEW.mode==='back'&&!lookedLately())camYaw=lerpA(camYaw,player.rotation.y,dt*(fwdIn>0.2?1.6:0.35));   // (not once you look around yourself)
   if(stage==='creator'){player.rotation.y+=dt*0.7;if(!returnToPlay&&!MENU.paused)p.set(70,groundY(70,6),6);}
   const walking=moving||!!autoWalk,want=stage==='creator'?1:walking?1:0;
-  amp+=(want-amp)*Math.min(1,dt*10);walkT+=dt*W.f*amp;
-  const s=Math.sin(walkT);
-  P.legL.rotation.set(s*W.leg*amp,0,0);P.legR.rotation.set(-s*W.leg*amp,0,0);
-  P.armL.rotation.set(-s*W.arm*amp,0,-W.out*amp);P.armR.rotation.set(s*W.arm*amp,0,W.out*amp);
-  let by=Math.abs(s)*W.bob*amp;pb.rotation.set(0,Math.sin(walkT)*W.sway*amp,s*W.tilt*amp);pb.position.x=0;
-  P.head.rotation.set(0,0,Math.sin(walkT*0.5)*W.head*amp);
-  P.head.position.y=P.headY+Math.sin(time*2.6)*0.045+(amp>0.3?Math.abs(Math.sin(walkT))*0.05:0);
+  amp+=(want-amp)*Math.min(1,dt*9);
+  // the steps follow how fast the ground really goes by: longer and quicker steps the faster you go, and never feet that slide or run on the spot
+  {const d=Math.hypot(p.x-GAIT.x,p.z-GAIT.z)/Math.max(dt,1e-3);GAIT.x=p.x;GAIT.z=p.z;const v=stage==='creator'||autoWalk&&d<0.3?3.2:Math.min(12,d);if(d<40)GAIT.v+=(v-GAIT.v)*Math.min(1,dt*10);}
+  const gv=GAIT.v,run=clamp((gv-3)/5.5,0,1);walkT+=dt*Math.PI*gv/(0.72+0.125*gv)*Math.min(1,amp*1.5);
+  const s=Math.sin(walkT),co=Math.cos(walkT),ss=s*s,sz=amp*mixN(0.62,1.12,run),arm=Math.sin(walkT-0.28);   // ss: smooth, and highest when the feet are furthest apart
+  const graceful=W.sway>0,lift=(swimming||curRoom&&run<0.1?0.5:1)*amp*mixN(0.05,0.15,run);
+  P.legL.rotation.set(s*W.leg*sz,0,0);P.legR.rotation.set(-s*W.leg*sz,0,0);
+  P.legL.position.y=0.62+Math.max(0,-co)*lift;P.legR.position.y=0.62+Math.max(0,co)*lift;   // the foot that swings forward comes off the ground
+  P.armL.rotation.set(-arm*W.arm*0.85*sz,0,-(W.out*0.6+0.06*run)*amp);P.armR.rotation.set(arm*W.arm*0.85*sz,0,(W.out*0.6+0.06*run)*amp);
+  const lean=amp*mixN(0.02,graceful?0.09:0.14,run),twist=(W.sway*0.8+0.1)*s*amp;
+  let by=ss*W.bob*amp*mixN(0.35,0.8,run);pb.rotation.set(lean,twist,-co*W.tilt*0.55*amp);pb.position.x=0;
+  P.head.rotation.set(-lean*0.8,-twist*0.75,co*W.tilt*0.3*amp);   // the head stays level and looks where you go
+  P.head.position.y=P.headY+Math.sin(time*2.6)*0.045*(1-0.6*amp)+ss*0.03*amp;
   if(P.tail){P.tail.rotation.x=-0.15-Math.abs(s)*0.5*amp;P.tail.rotation.z=s*0.35*amp;}
   if(P.cape){P.cape.rotation.x=0.08+amp*0.45+Math.sin(time*7)*0.05*amp+atm*0.5;P.cape.rotation.z=s*0.04*amp;}
-  if(stage==='play'&&amp>0.5&&Math.sign(s)!==Math.sign(prevS)){const side=s>0?1:-1,a=player.rotation.y;footSnd(p,side>0);stamp(p.x+Math.cos(a)*0.21*side,p.z-Math.sin(a)*0.21*side,a,0.26,0.38);if(CFG.walk==='playful'||rnd()<0.4)puff(p.x,p.y+0.1,p.z,1,0.35);}
-  prevS=s;
+  if(stage==='play'&&amp>0.5&&Math.sign(co)!==Math.sign(prevS)){const side=co>0?-1:1,a=player.rotation.y;footSnd(p,side>0);stamp(p.x+Math.cos(a)*0.21*side,p.z-Math.sin(a)*0.21*side,a,0.26,0.38);if(CFG.walk==='playful'||rnd()<0.4)puff(p.x,p.y+0.1,p.z,1,0.35);}
+  prevS=co;
   // ----- dock: annoyed, bracing, reaching, the fall (dockPose, p6_story) -----
   if(chapter==='dock'){
     by=dockPose(dt);}
@@ -8016,16 +8037,16 @@ function frame(now){
       else{c.arrived=true;c.g.rotation.y=lerpA(c.g.rotation.y,-Math.PI/2,dt*6);c.l.rotation.set(0,0,-0.3);c.r.rotation.set(0,0,0.3);}}
     else if(c.flee){c.panic=Math.max(0,c.panic-dt);const wi=Math.min(c.wp,FLEE.length-1),side=c.idx?1:-1,tx=FLEE[wi][0]+side*0.4,tz=FLEE[wi][1]+side*0.8,d=Math.hypot(tx-g.x,tz-g.z);
       if(d<0.6&&c.wp<FLEE.length-1)c.wp++;const atEnd=c.wp>=FLEE.length-1&&d<0.6;
-      const sp=atEnd?0:(dP<9||c.panic>0)?(c.panic>0?6.6:6.1):dP<15?2.2:0;scared=true;
+      const sp=atEnd?0:(dP<9||c.panic>0)?(c.panic>0?8.8:8.3):dP<15?2.2:0;scared=true;
       if(sp>0)hopMove(tx,tz,sp,sp>4?2.4+Math.abs(Math.sin(c.t*24))*0.4:0.5);
       else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*5);c.b.position.x=Math.sin(c.t*40)*0.02;c.l.rotation.set(-1.0,0,0.5);c.r.rotation.set(-1.0,0,-0.5);if(dP>15&&!c.mark&&!atEnd)swapMark(c,'!','#3a86ff');}
       if(dP<13&&c.mark)swapMark(c,null);}
     else if(c.slide){const q=trailPt(c.ss);g.x=q.x;g.z=q.z;c.g.rotation.y=lerpA(c.g.rotation.y,q.a,dt*10);c.b.rotation.x=c.flop;hopY=0.3*c.flop/1.3;c.l.rotation.set(0,0,-1.3);c.r.rotation.set(0,0,1.3);}
-    else if(c.trail){const ahead=c.ts-playerS;let sp=chapter==='trail'?(ahead<9?4.4:ahead<20?2.6:0):0;if(sightOn)sp*=0.3;c.ts+=sp*dt;
+    else if(c.trail){const ahead=c.ts-playerS;let sp=chapter==='trail'?(ahead<9?6.2:ahead<20?3.4:0):0;if(sightOn)sp*=0.3;c.ts+=sp*dt;
       const q=trailPt(c.ts),side=c.idx?0.55:-0.55;if(sp>0)hopMove(q.x+Math.cos(q.a)*side,q.z-Math.sin(q.a)*side,sp*1.3,0.5);else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*4);c.l.rotation.set(0,0,-0.2);c.r.rotation.set(0,0,0.2);}
       if(c.ts>TLEN-0.5){c.trail=false;c.lead=true;c.wp=0;}}
     else if(c.lead){const wi=Math.min(c.wp,LEADP.length-1),side=c.idx?1:-1,last2=wi===LEADP.length-1,tx=LEADP[wi][0]+(last2?0:side*0.5),tz=LEADP[wi][1]+side*(last2?1.6:0.8),d=Math.hypot(tx-g.x,tz-g.z);
-      if(d<0.5&&c.wp<LEADP.length-1)c.wp++;const end=c.wp>=LEADP.length-1&&d<0.5,sp=end||chapter!=='valley'?0:dP<11?3.6:0;
+      if(d<0.5&&c.wp<LEADP.length-1)c.wp++;const end=c.wp>=LEADP.length-1&&d<0.5,sp=end||chapter!=='valley'?0:dP<11?5.2:0;
       if(sp>0)hopMove(tx,tz,sp,0.6);else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*5);c.l.rotation.set(0,0,-0.2);c.r.rotation.set(0,0,0.2);if(dP>11&&!c.mark&&!end&&chapter==='valley')swapMark(c,'!','#3a86ff');}
       if(dP<9&&c.mark&&!c.heartS)swapMark(c,null);}
     else if(c.settled||c.isPip){if(!c.spot)c.spot=g.clone();g.x+=(c.spot.x-g.x)*Math.min(1,dt*3);g.z+=(c.spot.z-g.z)*Math.min(1,dt*3);
