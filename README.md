@@ -195,7 +195,7 @@ When every quest is done, Teffy's card pops up wherever you are: **Continue**, o
 4. Take the watch. Teffy lives on your left arm from now on.
 5. Say goodbye to everyone at the market, and walk up to the closed valley.
 
-The last walk is filmed with moves from a film maker's list: a **worm's eye** view of your boots on the steps, a **crane up** along your back, **tracking** with you to the gate, **over the shoulder** as you look back, and a **push in** past you, deep into the valley. Then your face, with the white mist behind it, and you smile. You walk past the lens, which keeps looking at the valley for a moment before it turns to you, and you step through the gate into the mist until everything is white and quiet.
+The last walk is filmed with moves from a film maker's list: a **worm's eye** view of your boots on the steps, a **crane up** along your back, **tracking** with you to the gate, and then four shots for the last look back, each with one slow move and no zoom. **Over the shoulder:** the camera rises a little and the valley opens up in front of you. **Over the valley:** it glides a little way out. **At your boots:** low on the ground, you turn round and walk past the camera. **Into the distance:** from behind, you walk away between the posts, smaller and smaller, until everything is white and quiet.
 
 The pictures also follow rules of composition: the rule of thirds for you and the Elder, foreground when you wave, symmetry with a chick on each side, leading lines up the steps, a frame within a frame for the valley between its walls of ice, and negative space for the last one, with you small under all that white.
 

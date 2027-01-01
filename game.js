@@ -7130,11 +7130,13 @@ const ICEW=(()=>{const G=ROADOUT.gate,g=grp(scene,G.x,-17.5,G.z),R=k=>hsh(k,911)
   const T1=cloud(256,192,46,300,.34),T2=cloud(256,96,26,500,.44),sheet=(t,w,h,x,y,z,a,o)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:a,depthWrite:false,fog:false,toneMapped:false}));p.position.set(x,y,z);p.rotation.y=Math.PI;p.renderOrder=o;p.userData={a,x,k:z};g.add(p);return p;};
   const M=[[.5,.42,15,12],[1.5,.5,17,15],[2.7,.58,19,18],[4.1,.66,22,22],[5.8,.76,26,27],[7.8,.86,30,33],[10.2,.96,35,40]].map(([z,a,w,h],i)=>sheet(T1,w,h,0,h*.30,z,a,20-i));
   M.push(sheet(T2,9,2.6,-.8,.1,-.9,.55,22),sheet(T2,7.5,1.8,1.1,-.45,-2.3,.38,23));
-  const end=new THREE.Mesh(new THREE.PlaneGeometry(44,46),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}));end.position.set(0,18,13);end.rotation.y=Math.PI;g.add(end);return {g,M,end,on:false,t:0};})();
+  const end=new THREE.Mesh(new THREE.PlaneGeometry(44,46),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}));end.position.set(0,18,13);end.rotation.y=Math.PI;g.add(end);return {g,M,end,f,far:0,on:false,t:0};})();
 const MISTC=new THREE.Color();
-function iceWay(on){ICEW.on=on;ICEW.g.visible=on;}
+function iceWay(on){ICEW.on=on;ICEW.g.visible=on;if(!on)iceFar(0);}
+// 1: the mist stands back, so you can watch somebody walk a long way out before it takes them
+function iceFar(k){ICEW.far=k;ICEW.end.position.z=13+27*k;ICEW.end.scale.setScalar(1+1.4*k);ICEW.f.scale.set(1+.5*k,1+k,1);ICEW.f.position.z=13+12*k;ICEW.M.forEach((p,i)=>{if(i<7){p.position.z=p.userData.k*(1+2.3*k)+2*k;p.scale.setScalar(1+.9*k);}});}
 function iceWayTick(dt){const on=ICEW.on||player.position.x<-215||camera.position.x<-215;if(ICEW.g.visible!==on)ICEW.g.visible=on;if(!on)return;ICEW.t+=dt;const nk=sstep(.42,.9,NIGHT.k);MISTC.setRGB(.95-.72*nk,.98-.66*nk,1-.46*nk);ICEW.end.material.color.copy(MISTC);
-  ICEW.M.forEach((p,i)=>{p.material.color.copy(MISTC);p.position.x=p.userData.x+Math.sin(ICEW.t*0.21+i*1.9)*0.9;p.material.opacity=p.userData.a*(0.9+0.1*Math.sin(ICEW.t*0.6+i*2.3));});}
+  ICEW.M.forEach((p,i)=>{p.material.color.copy(MISTC);p.position.x=p.userData.x+Math.sin(ICEW.t*0.21+i*1.9)*0.9;p.material.opacity=p.userData.a*(1-.5*ICEW.far*(i<7?1-i/7:0))*(0.9+0.1*Math.sin(ICEW.t*0.6+i*2.3));});}
 const GATEBOX=colliders.find(c=>c.gate);
 QFLAG.gate=v=>{ROADOUT.sign.visible=!v;ROADOUT.swing(v?1:0);const i=colliders.indexOf(GATEBOX);if(v&&i>=0)colliders.splice(i,1);else if(!v&&i<0)colliders.push(GATEBOX);if(!v)iceWay(false);};
 // afterwards the gate stays open. The next map begins out there; until it is ready, the white brings you back
@@ -7153,11 +7155,9 @@ function byeScene(next){const K={},b=60/74,PX=PLAZA.x,PZ=PLAZA.z,X=PX+2,Z=PZ+27,
   const walkD=(a,z,c0,c1,xa,xb)=>{WK.L=[a,z,c0,c1,xa,xb];autoWalk=null;},walkAt=c=>{const L=WK.L;if(!L)return;const u=k01(c-L[2],L[3]-L[2]),at=v=>GP(L[0]+(L[1]-L[0])*v,mixN(L[4],L[5],ease(k01(v,0.58)))),p=player.position,q=at(u),m=at(Math.min(1,u+0.04));WK.d=L[0]+(L[1]-L[0])*u;
       p.x=q.x;p.z=q.z;p.y+=(q.y-p.y)*0.35;if(Math.abs(q.y-p.y)>2)p.y=q.y;if(u>=1){autoWalk=null;return;}if(u<0.96)player.rotation.y=lerpA(player.rotation.y,Math.atan2(m.x-q.x,m.z-q.z),0.3);
       if(!autoWalk)autoWalk={a:v3n(0,0,0),b:v3n(0,0,0),t:0,dur:1e9};autoWalk.a.copy(p);autoWalk.b.set(p.x+Math.sin(player.rotation.y)*1e-3,0,p.z+Math.cos(player.rotation.y)*1e-3);};
-  // The pictures are composed (frameOn, p6_story). HERE: where he stands when he looks back, on the left line of thirds, with the valley between its walls of ice beside him
-  const HERE=GP(-9.5,-1.4);HERE.y+=1.65;const OUT=GP(60);OUT.y=-17.5;
-  const backCam=(u,x=-THIRD)=>{const q=GP(-2.7-0.7*u,1.2);camCut.pos.set(q.x,-16.6-0.2*u,q.z);frameOn(HERE,x,-0.1,46);};
-  // the push in: from behind his shoulder, past him, out between the walls and on into the valley, until the colony fills the picture
-  const A0=GP(-2.7,1.2),B0=GP(-7.6,1.1);A0.y=-16.6;B0.y=-16.5;const FLY=new THREE.CatmullRomCurve3([A0,B0,v3n(-249,-16.2,-44.4),v3n(-236,-16.6,-38.6),v3n(-221,-17.4,-31.5)],false,'centripetal'),VAL=v3n(PX+4,-26,PZ+6);
+  // the last look back: he stands at the top of the steps, between the posts. A place is [steps from the gate, to the side, height], and glide moves the lens from one to another
+  const STD=-0.6,STX=-1.1,HERE=GP(STD,STX),OUT=GP(60),VAL=v3n(PX+4,-26,PZ+6),sn=x=>.5-.5*Math.cos(Math.PI*k01(x,1)),LP=([d,x,y])=>{const q=GP(d,x);q.y=y;return q;},glide=(A,B,u)=>camCut.pos.lerpVectors(LP(A),LP(B),u),
+    lookBack=()=>{iceFar(1);WK.L=null;autoWalk=null;player.position.copy(HERE);player.rotation.y=G.ry+Math.PI;ownPose=()=>{P.head.rotation.set(-0.05,0.14*Math.sin(time*0.7)-0.10,0);pb.rotation.x=0.02*Math.sin(time*1.6);return Math.sin(time*1.8)*0.012;};};OUT.y=-17.0;
   const wide=c=>{const p=T(),k=ease(k01(c,7.6));camCut.pos.set(p.x+2.9-0.8*k,p.y+2.6+0.7*k,p.z+6.4+0.9*k);frameOn(v3n(p.x,p.y+1.65,p.z),-THIRD,-0.02,50);};
   const flank=()=>{[['fin',-7.4,-8],['bram',4.7,-6.6],['nora',7.4,-8]].forEach(([k,x,z])=>{const o=NPC[k];if(!o)return;o.g.position.set(CX+x,standY(CX+x,CZ+z),CZ+z);o.g.rotation.y=Math.atan2(CX-o.g.position.x,CZ-o.g.position.z);});elder.position.set(CX-4.7,GY,CZ-6.6);elderYaw=Math.atan2(4.7,6.6);};
   const people=dt=>{NS.forEach(([k,x,z],i)=>{const o=NPC[k];if(!o)return;o.g.position.set(X+x,standY(X+x,Z+z)+Math.abs(Math.sin(time*7+i*1.7))*0.2,Z+z);o.g.rotation.y=Math.atan2(T().x-o.g.position.x,T().z-o.g.position.z);o.talk=true;});};
@@ -7174,17 +7174,17 @@ function byeScene(next){const K={},b=60/74,PX=PLAZA.x,PZ=PLAZA.z,X=PX+2,Z=PZ+27,
     {start(){ownPose=null;crowdGo();pHappy=0;puffK=0.3;iceWay(true);player.rotation.y=G.ry;this.c=null;walkD(-18,-1.5,24*b,31.5*b,0,0);stageZone(GP(-14).x,GP(-14).z,30);windSnd(6);},until(){return this.sk||K.c>=32*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt);walkAt(c);if(c>26.5*b)puffK=1;
         const p=T(),u=ease(k01(c-25.9*b,2.3)),v=ease(k01(c-29*b,2.4)),q=GP(WK.d-mixN(mixN(1.9,4.3,u),6.4,v),mixN(0.5,0,u));this.y=this.y==null||!this.c?p.y:this.y+(p.y-this.y)*Math.min(1,dt*6);q.y=Math.max(this.y+mixN(mixN(0.42,2.3,u),3.1,v),groundY(q.x,q.z)+0.3);if(!this.c)this.c=q.clone();this.c.lerp(q,Math.min(1,dt*14));camCut.pos.copy(this.c);
         const f=v3n(p.x,this.y+mixN(0.34,1.55,u),p.z);frameOn(f,0,mixN(mixN(-0.05,-0.14,u),-0.34,v),mixN(31,48,u));}},
-    // OVER THE SHOULDER, then PUSH IN: he looks back, and the lens goes past him, deep into the valley. All of the music
-    {start(){WK.L=null;autoWalk=null;player.position.copy(GP(-9.5,-1.4));player.rotation.y=G.ry+Math.PI;ownPose=()=>{P.head.rotation.set(-0.05,0.14*Math.sin(time*0.7)-0.10,0);pb.rotation.x=0.02*Math.sin(time*1.6);return Math.sin(time*1.8)*0.012;};},until(){return this.sk||K.c>=37.5*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),x=k01(c-32.7*b,4.7*b),u=x*x*(3-2*x),C=camCut.pos,L=camCut.look;backCam(0);const a=L.clone().sub(C).normalize();
-        FLY.getPoint(u,C);const g=VAL.clone().sub(C).normalize(),w=ease(k01(u,0.62));a.lerp(g,w).normalize();L.copy(C).addScaledVector(a,10);camCut.fov=46-20*u;}},
-    // his face in the middle, a post on each side, white behind him. He is pleased
-    {start(){player.position.copy(GP(-3.2,0));player.rotation.y=G.ry+Math.PI;pHappy=0;ownPose=()=>{P.head.rotation.set(-0.06,-0.16,0);pb.rotation.x=0.02*Math.sin(time*1.6);return Math.sin(time*1.8)*0.012;};},until(){return this.sk||K.c>=40.5*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),k=ease(k01(t,2.6)),p=T(),q=GP(-3.2-4.9+0.8*k,0);if(c>38.5*b)pHappy=1.2;q.y=p.y+1.5;camCut.pos.copy(q);frameOn(v3n(p.x,p.y+1.65,p.z),0,-0.02,40);}},
-    // he turns and walks past the lens, and the lens keeps looking at the valley
-    {start(){ownPose=null;pHappy=1.5;player.position.copy(GP(-9.5,-1.4));player.rotation.y=G.ry+Math.PI*0.45;walkD(-9.5,8.2,40.5*b,48.4*b,-1.4,0);},until(){return this.sk||K.c>=44*b;},skip(){this.sk=1;},update(t,dt){walkAt(tuneT(K,'farewell',dt));backCam(1);}},
-    // now it turns to him. He steps out of the gate, in the middle of the picture, into the mist, and everything turns white
-    {start(){WK.k=0;},until(){return this.sk||K.c>=48*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt);walkAt(c);const C=camCut.pos,L=camCut.look,ang=()=>[Math.atan2(L.x-C.x,L.z-C.z),Math.atan2(L.y-C.y,Math.hypot(L.x-C.x,L.z-C.z))];backCam(1);const A0=ang(),C0=C.clone(),k=ease(k01(c-44*b,1.0)),F2=GP(-Math.max(8,Math.min(13,2.5/(THIRD*Math.tan(23*Math.PI/180)*camera.aspect))));F2.y=-14.9;C.copy(F2);frameOn(OUT,0,mixN(THIRD,0.04,ease(k01(c-45*b,3*b))),46);
-        if(k<1){const A1=ang(),da=((A1[0]-A0[0])%(2*Math.PI)+2*Math.PI)%(2*Math.PI),a=A0[0]+da*k,p=A0[1]+(A1[1]-A0[1])*k;C.lerpVectors(C0,F2,k);L.set(C.x+Math.sin(a)*Math.cos(p)*10,C.y+Math.sin(p)*10,C.z+Math.cos(a)*Math.cos(p)*10);}
-        const out=k01(c-45.6*b,2.4*b);WHITE.style.opacity=(out*out*(3-2*out)).toFixed(3);}},
+    // THE LAST LOOK BACK: four shots, cut on the beat. Every shot has one slow move, and the lens never zooms
+    // 1. over his shoulder: the lens rises a little, and the valley opens up in front of him
+    {start(){lookBack();},until(){return this.sk||K.c>=35.5*b;},skip(){this.sk=1;},update(t,dt){const u=sn((tuneT(K,'farewell',dt)-32*b)/(4.3*b));glide([3.9,.55,-15.9],[2.7,.8,-14.5],u);frameOn(v3n(HERE.x,HERE.y+1.65,HERE.z),-THIRD,mixN(-.12,-.34,u),46);}},
+    // 2. from there out over the valley, from one point to the other
+    {start(){lookBack();},until(){return this.sk||K.c>=40*b;},skip(){this.sk=1;},update(t,dt){const u=sn((tuneT(K,'farewell',dt)-35.5*b)/(4.8*b));glide([-3.2,.9,-14.6],[-15,.7,-15.6],u);camCut.look.copy(VAL);camCut.fov=46;}},
+    // 3. back at his boots, low on the ground. He turns round and walks past the lens, out of the picture
+    {start(){lookBack();this.go=0;},until(){return this.sk||K.c>=42.4*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),u=sn((c-40*b)/(2.7*b));if(c>40.9*b&&!this.go){this.go=1;ownPose=null;pHappy=2;walkD(STD,25,40.9*b,48.6*b,STX,0);}if(this.go)walkAt(c);
+        glide([1.9,.55,-17.12],[2.35,.6,-17.05],u);frameOn(v3n(HERE.x,HERE.y+.55,HERE.z),-THIRD*.8,-.22,46);}},
+    // 4. from behind, still low: he walks away between the posts, into the distance, and everything turns white
+    {start(){},until(){return this.sk||K.c>=48*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),u=sn((c-42.4*b)/(5.8*b));walkAt(c);glide([-2.6,0,-16.95],[-4.6,0,-15.9],u);frameOn(OUT,0,mixN(.02,.08,u),46);
+        const out=k01(c-46.1*b,1.9*b);WHITE.style.opacity=(out*out*(3-2*out)).toFixed(3);}},
     // white. The last notes ring out, and it is quiet
     {start(){WHITE.style.opacity=1;autoWalk=null;caption('');if(cut)cut.lock=true;this.t0=performance.now();},until(){return performance.now()-this.t0>5600;}},
     // then the sign comes down on its chains
