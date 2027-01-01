@@ -275,6 +275,15 @@ A tune is never cut off. It plays to the end of its phrase while it sinks away, 
 - In the Valley of Emperors the pictures follow the tune. The tunnel is quiet, the first beat is the light in your eyes, the big theme starts when the valley opens, the small busy part belongs to the chicks and the town, and the theme comes back for the last wide view.
 - While somebody talks the music goes down gently instead of stopping.
 
+#### The climb builds its own music
+
+The Climb is made in three layers of the same length that play together: the pulse, the drums and the theme. What you do decides which ones you hear (`climbMus` in `game.js`).
+
+- It starts with the pulse alone. The drums join after the sixth lump of ice and the theme after the eleventh, always at the start of a bar.
+- While a lump hangs over you the music stops dead. Dodge it, and everything comes back on the next half beat with one big hit, in the chord of that moment. The hits get louder as you climb. If the ice hits you, there is no hit sound and the theme stays away for four seconds.
+- On the last free stretch the bass is taken away, so the hit at the top is the biggest. Then a second of silence, and Home Again.
+- On low graphics the tune stays in one piece to save memory. The stops and the hits are the same.
+
 **Hear the maths**, in the options, plays all of them, and a few more that are only there to listen to.
 
 ### The sounds of the valley

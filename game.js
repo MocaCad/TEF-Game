@@ -6334,17 +6334,18 @@ function mathsSound(kind,name,SR){
   const parse=s=>s.replace(/\|/g,' ').trim().split(/\s+/);   // numbers are steps of the scale, a dot holds, a dash is a rest
   // walks a line of numbers: gives beat, length, step
   function line(s,div,fn,from=0){const q=parse(s);for(let i=0;i<q.length;i++){if(q[i]==='.'||q[i]==='-')continue;let j=i+1;while(q[j]==='.')j++;fn(from+i/div,(j-i)/div,+q[i]);}}
-  function song(T){B=60/T.bpm;N=round(T.beats*B*SR);L=new Float32Array(N);R=new Float32Array(N);SL=new Float32Array(N);SRv=new Float32Array(N);const s=SC[T.sc||'maj'],z=s.length,K=T.root,D=(d,o=0)=>K+12*o+12*floor(d/z)+s[mod(d,z)];
+  // ly: how many layers the tune is made in. Y(i) says which layer the next notes belong to. Added together they are the whole tune
+  function song(T,ly=1){B=60/T.bpm;N=round(T.beats*B*SR);TR=[];const SETS=Array.from({length:ly},()=>[0,0,0,0].map(()=>new Float32Array(N))),Y=i=>{[L,R,SL,SRv]=SETS[i%ly];};Y(0);const s=SC[T.sc||'maj'],z=s.length,K=T.root,D=(d,o=0)=>K+12*o+12*floor(d/z)+s[mod(d,z)];
     // everything a tune draws goes on the graph too: [beat, length, pitch, which line, pitch at the end]
     const G=(i,b,d,m,e)=>{TR.push([b%T.beats,d,m,i,e??m]);};
     const bar=T.bar||4,ch=T.ch||[],c=b=>ch[floor(b/bar)%ch.length],tri=(d,q=3)=>Array.from({length:q},(_,i)=>d+2*i);
-    T.play({D,G,bar,c,ch,tri,s,z});
+    T.play({D,G,bar,c,ch,tri,s,z,Y});
     // the room: an echo three quarters of a beat behind, and four loops of different length that fill the gaps. Run twice, so the end flows into the start
-    const out=[L,R],snd=[SL,SRv],sc=SR/44100;for(let k=0;k<2;k++){const x=snd[k],o=out[k],e=new Float32Array(max(1,round(B*0.75*SR))),C=[1116,1188,1277,1356,1491].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0,l:0})),A=[556,225].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0}));let ei=0,el=0;const fb=T.room?.[0]??0.8,wet=(T.room?.[1]??0.35)*.45,ec=(T.echo??0.25)*.35;   // (more than this and the notes blur into an echo)
-      for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.2;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}
-    let e=0,q=0;const qa=PI2*220/SR;for(let i=0;i<N;i++){const v=(L[i]+R[i])/2;q+=(v-q)*qa;e+=(v-q)*(v-q);}const g=(T.vol||1)*0.078/sqrt(e/N+1e-12);   // as loud as a small speaker plays it: the deep bass does not count
-    for(let i=0;i<N;i++){L[i]=tanh(L[i]*g*1.1)/1.1;R[i]=tanh(R[i]*g*1.1)/1.1;}
-    return {L,R,beats:T.beats,bpm:T.bpm,bar,notes:TR};}
+    for(const [A0,A1,A2,A3] of SETS){const out=[A0,A1],snd=[A2,A3],sc=SR/44100;for(let k=0;k<2;k++){const x=snd[k],o=out[k],e=new Float32Array(max(1,round(B*0.75*SR))),C=[1116,1188,1277,1356,1491].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0,l:0})),A=[556,225].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0}));let ei=0,el=0;const fb=T.room?.[0]??0.8,wet=(T.room?.[1]??0.35)*.45,ec=(T.echo??0.25)*.35;   // (more than this and the notes blur into an echo)
+      for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.2;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}}
+    let e=0,q=0;const qa=PI2*220/SR;for(let i=0;i<N;i++){let v=0;for(const Q of SETS)v+=(Q[0][i]+Q[1][i])/2;q+=(v-q)*qa;e+=(v-q)*(v-q);}const g=(T.vol||1)*0.078/sqrt(e/N+1e-12);   // as loud as a small speaker plays it: the deep bass does not count
+    for(const Q of SETS)for(const X of[Q[0],Q[1]])for(let i=0;i<N;i++)X[i]=tanh(X[i]*g*1.1)/1.1;
+    return {L:SETS[0][0],R:SETS[0][1],S:SETS.map(Q=>[Q[0],Q[1]]),beats:T.beats,bpm:T.bpm,bar,notes:TR,ch:ch.map(d=>{const v=mod(D(d)-K,12);return v>6?v-12:v;})};}
 
   // ---------- the main theme. The menu plays it, the captain sails to it, the climb turns it to minor, and it comes home at the end ----------
   const A1='2 . . 4 7 . . . | 6 . 5 4 4 . . . | 5 . . 7 9 . 8 . | 8 . . . . . - - |',A2='2 . . 4 7 . . . | 6 . 5 4 4 . . . | 3 . . 4 5 . 7 . | 7 . . . . . - -',
@@ -6425,10 +6426,11 @@ function mathsSound(kind,name,SR){
       line('0 . . . . . . . | 2 . . . 1 . . . | 5 . . . . . . . | 7 . . . 5 . . . | 3 . . . . . . . | 5 . . . 3 . . . | 4 . . . . . . . | . . . . - - - - | 7 . . . . . . . | 9 . . . 8 . . . | 5 . . . 7 . . . | 9 . . . . . 8 . | 7 . . . 5 . . . | 3 . . . 5 . . . | 4 . . . . . . . | . . . . - - - -',2,(b,l,d)=>{tone(b,l*.97,D(d,0),.12,-.15,.5,{drive:1.5,scoop:.8,at:.06,vib:.25});tone(b,l*.97,D(d,-1),.09,.15,.4,{drive:1.2,scoop:.5,at:.06,vib:.2});G(1,b,l,D(d,0));});
       for(const b of[24,56]){curve(b,8,x=>62+5*tanh(tan(pow(x/8*3.05,3)/20)),.045,0,.6,{drive:1.4,a:3,r:14});G(3,b,8,60,69);}                                                                                                          // the siren: tan(x^3/20)
       for(let b=0;b<64;b++){if([0,1.5,2.5].includes(b%4)||b%4===0){kick(b,.5);kick(b+1.5,.36);}if(b%4===2){tom(b,43,.34);tom(b+.75,40,.24);}hat(b+.5,.05);}for(let b=0;b<64;b+=16)wind(b,16,.10);}},
-    climb:{bpm:138,beats:64,root:52,sc:'min',room:[.76,.28],echo:.18,ch:[0,4,5,6,0,4,3,0,5,6,0,0,5,6,4,4],play({D,G,c,tri}){
-      line(A1+A2+'| 9 . 9 . 8 . 7 . | 8 . 8 . 10 . 8 . | 7 . . . 9 . 11 . | 11 . . . . . - - | 9 . 9 . 8 . 7 . | 8 . 10 . 12 . 10 . | 11 . . . 8 . 6 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.94,D(d,1),.135,.08,.35,{drive:2.1});tone(b,l*.94,D(d,0),.07,-.2,.3,{drive:1.4});G(1,b,l,D(d,1));});
-      for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*abs(mod(k,6)-3);struck(KALIMBA,x,.3,D(d,1),.11,.45*(k%2?1:-1),.3,.2);G(0,x,.2,D(d,1));}                                                                                             // y = c(x) + 2|mod(4x, 6) - 3|
-      for(let b=0;b<64;b++){kick(b,.46);if(b%2)snare(b,.20);hat(b+.5,.09,b%4===3);hat(b,.05);const r=c(b),lo=D(r,-1);const m=lo<36?lo+12:lo;struck(BASS,b+.5,.42,m,.42,0,.05,.1);struck(BASS,b,.42,m,.3,0,.05,.1);G(2,b,.9,m);}for(let i=0;i<8;i++)tom(60+i*.5,47-i,.2+.02*i);}},
+    climb:{layers:3,hit:{bpm:138,beats:8,root:52,sc:'min',room:[.8,.4],echo:0,vol:1.1,play({D}){boom(0,1,28,2.6);tom(0,40,.5);snare(0,.34);brass(0,1.6,D(0,-1),.30,-.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.6,D(4,-1),.24,.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.3,D(0,0),.18,0,.6,{b:.9,at:.012,rel:1.2});str(0,2,D(0,1),.07,.2,.8,{at:.01,rel:1.4});}},   // three layers: 0 the pulse, 1 the drums, 2 the theme (climbMus turns them up and down). hit: one big chord, moved onto the chord of the moment
+      bpm:138,beats:64,root:52,sc:'min',room:[.76,.28],echo:.18,ch:[0,4,5,6,0,4,3,0,5,6,0,0,5,6,4,4],play({D,G,c,tri,Y}){
+      Y(2);line(A1+A2+'| 9 . 9 . 8 . 7 . | 8 . 8 . 10 . 8 . | 7 . . . 9 . 11 . | 11 . . . . . - - | 9 . 9 . 8 . 7 . | 8 . 10 . 12 . 10 . | 11 . . . 8 . 6 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.94,D(d,1),.135,.08,.35,{drive:2.1});tone(b,l*.94,D(d,0),.07,-.2,.3,{drive:1.4});G(1,b,l,D(d,1));});
+      Y(0);for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*abs(mod(k,6)-3);struck(KALIMBA,x,.3,D(d,1),.11,.45*(k%2?1:-1),.3,.2);G(0,x,.2,D(d,1));}                                                                                             // y = c(x) + 2|mod(4x, 6) - 3|
+      for(let b=0;b<64;b++){Y(1);kick(b,.46);if(b%2)snare(b,.20);hat(b+.5,.09,b%4===3);hat(b,.05);Y(0);const r=c(b),lo=D(r,-1);const m=lo<36?lo+12:lo;struck(BASS,b+.5,.42,m,.42,0,.05,.1);struck(BASS,b,.42,m,.3,0,.05,.1);G(2,b,.9,m);}Y(1);for(let i=0;i<8;i++)tom(60+i*.5,47-i,.2+.02*i);}},
     slide:{bpm:152,beats:64,root:57,room:[.7,.22],echo:.15,ch:[0,4,5,3,0,4,3,0,5,2,3,0,5,2,3,4],play({D,G,c,tri}){
       line('7 - 7 4 7 - 8 - | 6 - 6 4 6 . - - | 5 - 5 7 9 - 8 7 | 8 . 7 . 5 . - - | 7 - 7 4 7 - 8 - | 6 - 6 4 6 . 8 - | 10 . 8 . 7 . 5 . | 7 . . . - - - - | 9 - 9 8 7 - 5 - | 6 - 6 7 8 . - - | 7 - 7 5 3 - 5 - | 4 . 5 . 7 . - - | 9 - 9 10 11 - 9 - | 8 - 8 6 4 . - - | 5 - 7 - 10 . 8 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.8,D(d,0),.15,0,.25,{drive:2.6});G(1,b,l*.8,D(d,0));});
       for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*floor(3.99*mod(x*1.25,1));struck(KALIMBA,x,.25,D(d,1),.09,.5*cos(k*1.1),.3,.18);G(0,x,.2,D(d,1));}                                                                                  // a saw: y = c(x) + 2 floor(4 mod(5x/4, 1))
@@ -6598,7 +6600,7 @@ Object.assign(FX,{
   transfer:[2.6,x=>50+floor(x*30)+(floor(x*60)%2?12:0),{g:.085,d:-.4,k:1.6}],                              // she climbs over into the watch: y = floor(30x), and every other step an octave up
   door:[.9,x=>43-6*x,{g:.16,d:3,k:2.6}]});
   if(kind==='names')return {tunes:Object.keys(TUNES),fx:Object.keys(FX)};
-  if(kind==='tune')return song(TUNES[name]);
+  if(kind==='tune'||kind==='layers'){const T=TUNES[name],o=song(T,kind==='layers'?T.layers||1:1);if(T.hit)o.hit=song(T.hit);return o;}
   const [len,fy,o]=FX[name];N=floor((len+.5)*SR);L=new Float32Array(N);R=new Float32Array(N);let t1=0,t2=0,py=0,at=0;const n=floor(len*SR),pts=[];
   for(let i=0;i<n;i++){const x=i/n;let y=fy(x);if(o.st){const s=floor(x*o.st);if(abs(y-py)>.01||(!i)){at=i;}y+=2.5*exp(-18*(i-at)/SR);py=fy(x);}t1+=PI2*hz(y)/SR;t2+=PI2*hz(y-(o.two||0))/SR;const f=q=>o.k?tanh(o.k*sin(q))*.8:sin(q)+.2*sin(2*q),e=min(1,i/(SR*.006))*exp(-(o.st?(i-at)/SR*3:x*o.d))*min(1,(n-i)/(SR*.03)),v=(f(t1)+(o.two?.6*f(t2):0))*o.g*e;L[i]+=v*.9;R[i]+=v*.9;if(i%floor(n/160)===0)pts.push([x,fy(x)]);}
   for(const [d,g,k] of[[.11,.34,0],[.17,.26,1],[.23,.18,0],[.31,.12,1]]){const q=floor(d*SR),X=k?R:L;for(let i=N-1;i>=q;i--)X[i]+=(k?L:R)[i-q]*g*.6;}
@@ -6609,13 +6611,13 @@ Object.assign(FX,{
 // Tunes are worked out once in a worker, kept as sound (three at a time), and looped. Two tunes swap over by fading.
 var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,turn:0,bang:null,bi:0,act:0,hold:false,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
 const MSR=24000;
-function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[s.L.buffer,s.R.buffer]);};';
+function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[...new Set([s.L,s.R,...(s.S||[]).flat(),...(s.hit?[s.hit.L,s.hit.R]:[])].map(a=>a.buffer))]);};';
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>musGot(e.data);w.onerror=()=>{MUS.dead=true;MUS.w=null;};MUS.w=w;}catch(e){MUS.dead=true;}return MUS.w;}
-function musGot({k,n,s}){if(!ac)return;const b=ac.createBuffer(2,s.L.length,MSR);b.copyToChannel(s.L,0);b.copyToChannel(s.R,1);
+function musGot({k,n,s}){if(!ac)return;const mk=(l,r)=>{const b=ac.createBuffer(2,l.length,MSR);b.copyToChannel(l,0);b.copyToChannel(r,1);return b;},b=mk(s.L,s.R);
   if(k==='fx'){MUS.fx[n]={b,pts:s.pts,len:s.len};return;}
-  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,bar:s.bar*60/s.bpm,notes:s.notes};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
+  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,bar:s.bar*60/s.bpm,notes:s.notes,S:s.S.length>1?s.S.map((q,i)=>i?mk(...q):b):null,hit:s.hit?mk(s.hit.L,s.hit.R):null,ch:s.ch};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
   const soon=soonTunes(),most=soon.length?9:4;while(MUS.lru.length>most){const o=MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n&&!soon.includes(q))||MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n);if(!o)break;MUS.lru.splice(MUS.lru.indexOf(o),1);delete MUS.buf[o];}}
-function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage(['tune',n,MSR]);}return false;}
+function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage([LITE?'tune':'layers',n,MSR]);}return false;}   // (low graphics: one layer, to save memory)
 function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}return MUS.g;}
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
 function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
@@ -6636,9 +6638,9 @@ function musStop(out=2.4,max=0){const c=MUS.cur;if(!c)return ac.currentTime;MUS.
 function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur;let S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
   const hit=o.hit!=null,end=hit?(was&&musStop(Math.max(.3,o.hit)),ct+o.hit):was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+(hit?.02:.05),end+(!hit&&(was||end>ct+.1)?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
   if(hit)S=[0,0,off>.1?.5:.02,0];
-  const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();s.buffer=B.b;s.loop=true;
+  const SS=(B.S||[B.b]).map(b=>{const q=ac.createBufferSource();q.buffer=b;q.loop=true;return q;}),s=SS.length>1?{stop:t=>SS.forEach(q=>q.stop(t))}:SS[0],y=n==='climb'?SS.map((q,i)=>{const v=ac.createGain();v.gain.value=CL.on&&B.S&&i?0:1;return v;}):null,fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();let hp=null;if(y){hp=ac.createBiquadFilter();hp.type='highpass';hp.Q.value=.5;hp.frequency.value=10;hp.connect(fi);}
   fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(hit?11000:700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;
-  s.connect(fi).connect(fo).connect(gi).connect(go).connect(g).connect(musOut());s.start(at,off);MUS.cur={n,s,g,go,fo,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
+  SS.forEach((q,i)=>{if(y)q.connect(y[i]).connect(hp);else q.connect(fi);q.start(at,off);});fi.connect(fo).connect(gi).connect(go).connect(g).connect(musOut());MUS.cur={n,s,g,go,fo,y,hp,lv:y&&y.map(v=>v.gain.value),B,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
 // how loud the music is, compared with the slider: soft under speech in scenes, almost silent while people talk in the valley, quiet while you are busy, loud when you stand still
 const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE=10000,BANG=['dance','rush','run','climb'];
@@ -6648,7 +6650,7 @@ const SCORE={
   dock:[[0,'sea',.62],[1,'sea',.34],[3,'thrill',.95,0],[9,'thrill',.4]],     // goodbye · it sinks when the ship is gone · from the moment the blizzard comes · the white cloud swallows the music too
   arch:[[0,'',0],[1,'reveal',1,0]],slide:[[0,'slide',.75,.1],[3,'',0]],igloo:[[0,'hush',.85],[2,'emperor',.95,0]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
   crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95,0]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
-  top:[[0,'home',.85]],bear:[[0,'villain',1.1,.7]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
+  top:[[0,'home',.85,[.5,.7,2.2,0]]],bear:[[0,'villain',1.1,.7]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
   // the last part (p81c_watch). An empty name is silence: only the wind. The fourth thing is how the tune begins: a number = its first beat falls exactly that many seconds after the picture; a list = how fast it swells (see MSEG)
   nine:[[0,'nine',.95,[1.6,-.4,.3,1.2]],[4,'',0]],call:[[0,'call',.85]],hall:[[0,'emperor',.95,.4],[3,'',0],[4,'friend',.95]],alone:[[0,'why',.95]],pack:[[0,'valley',.6]],tada:[[0,'morning',.95,[1.3,-.3,.3,0]]],bye:[[0,'farewell',1.05,[1.8,-.4,.4,1.5]],[9,'',0]]};
 // somebody is speaking right now
@@ -6726,7 +6728,22 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
 const MAMB={market:1,valley:1,steps:1,night:1,stars:1,prime:1,cave:1,station:1,lone:1,storm:1,feast:1};
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
-function musFrame(){if(!ac||stage!=='play')return;{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
+// ---------- the climb builds its music like a film trailer does ----------
+// The pulse starts alone. The drums come in after the sixth lump of ice, the theme after the eleventh (k: the lumps take nearly all of the time, and the last free stretch is the end of it), always at the start of a bar. When a lump of ice hangs over you everything stops dead,
+// and when you have dodged it the music is back with one big hit on the next half beat. On the last stretch the bass is taken away, so the hit at the top is the biggest
+const CLM={k:0,st:0,hurt:0,on:false,p1:0},CLK=[.32,.62];
+const nextBeat=(c,g)=>{const ct=ac.currentTime;return Math.max(ct,c.t0+Math.ceil((ct+.02-c.t0)/g-1e-6)*g);};
+function musHit(c,at,v){if(!c.B.hit)return;const s=ac.createBufferSource(),g=ac.createGain(),n=c.B.ch.length||1,d=c.B.ch[((Math.floor((at-c.t0)/c.bar+.01)%n)+n)%n]||0;s.buffer=c.B.hit;s.playbackRate.value=Math.pow(2,d/12);g.gain.value=v;s.connect(g).connect(musOut());s.start(at);MUS.on.hit=(MUS.on.hit||0)+1;}
+function climbMus(){const c=MUS.cur,was=CLM.on;CLM.on=CL.on;if(!CL.on&&!was){return;}
+  if(!was)Object.assign(CLM,{k:0,st:0,hurt:0});if(!c||!c.y||ac.state!=='running')return;const ct=ac.currentTime;
+  const set=(i,v,at,tau)=>{if(c.lv[i]===v)return;c.lv[i]=v;const q=c.y[i].gain;q.cancelScheduledValues(ct);q.setValueAtTime(q.value,ct);q.setTargetAtTime(v,at,tau);};
+  if(!CL.on){for(let i=0;i<c.y.length;i++)set(i,0,ct,.03);if(CL.top)musHit(c,ct+.01,1.15*c.level);return;}   // the top: one hit, and silence. topScene brings the next tune in after a breath
+  const e=CL.ev,es=e?e.state:'',st=es==='fall'?2:es==='crack'||es==='drop'?1:0,N=Math.max(1,CL.evs.length),last=CL.i>=N&&!e;if(!last)CLM.p1=CL.phi;const u=last?k01(CL.phi-CLM.p1,Math.max(.01,Math.PI/2-.07-CLM.p1)):0,k=CLM.k=Math.max(CLM.k,CL.i/N*.85+.15*u);
+  let at=ct,tau=.03;const back=CLM.st===2&&st!==2,hurt=es==='hit';if(back){at=nextBeat(c,c.bar/8);tau=.006;if(hurt)CLM.hurt=ct+4;else musHit(c,at,(.32+.5*k)*c.level);}
+  if(c.y.length>1){const want=[st===2?.05:k<CLK[0]?.85:1,st===2||k<CLK[0]?0:st===1?.5:k<CLK[1]?1.2:1.5,st===2||k<CLK[1]||ct<CLM.hurt?0:1.4];want.forEach((v,i)=>{const up=v>c.lv[i];set(i,v,back?at:st===2?ct:up?nextBeat(c,c.bar):ct,back||st===2?tau:up?.012:.12);});}
+  else set(0,st===2?.04:st===1?.6:1,at,st===2||back?tau:.12);
+  CLM.st=st;const f=Math.round(10*Math.pow(32,k01(u-.35,.5)));if(Math.abs(f-(c.hf||10))>(c.hf||10)*.12){c.hf=f;c.hp.frequency.setTargetAtTime(f,ct,.08);}}
+function musFrame(){if(!ac||stage!=='play')return;climbMus();{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
   const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
   if(chapter!=='free')return;const n=NIGHT.k>.5,a=WEA.aur>.35&&!curRoom,k=WEA.k;
   if(MUS.night&&!n)mfx('dawn');if(a&&!MUS.aur)mfx('aurora');if(k==='storm'&&MUS.wx&&MUS.wx!=='storm')mfx('warn',.8);MUS.night=n;MUS.aur=a;MUS.wx=k;}
