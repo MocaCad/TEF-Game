@@ -127,7 +127,7 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
 <div id="caption" aria-live="polite"></div>
 <div id="actionbar" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
-<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><div id="moreWrap"><div id="morePop" hidden><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button></div><button id="moreBtn" class="mcb" type="button" aria-label="Bag and tasks" aria-expanded="false"><span></span><span></span><span></span></button></div></div>
+<div id="hud2" class="play"><div id="hotbar" role="toolbar" aria-label="Hotbar"></div><div id="moreWrap"><div id="morePop" hidden><button id="invBtn" class="mcb" type="button" aria-label="Open bag (I)">Bag</button><button id="taskBtn" class="mcb" type="button" aria-label="Open tasks (J)">Tasks</button><button id="jrBtn" class="mcb" type="button">Journal</button></div><button id="moreBtn" class="mcb" type="button" aria-label="Bag and tasks" aria-expanded="false"><span></span><span></span><span></span></button></div></div>
 <div id="inv" class="sheet" role="dialog" aria-label="Inventory"><div id="wBig"><div class="wDisc" aria-hidden="true"></div><div id="invGrid"></div><div id="invHot"></div><div class="wHub"><b>BAG</b><span class="peb"><img class="pebIcon" alt=""><b id="invPeb">0</b></span><button class="mcb x" type="button" data-close aria-label="Close the bag">X</button></div></div><div id="invInfo" class="info"></div></div>
 <div id="market" class="sheet" role="dialog" aria-label="Market"><div class="panel mkPanel"><div class="ph"><b><img class="phg" src="img/globe-turquoise.png" alt=""><span id="mkName">Market</span></b><span class="peb"><img class="pebIcon" alt=""><b id="mkPeb">0</b> pebbles</span><button class="mcb x" id="mkClose" type="button" aria-label="Close">X</button></div>
   <div class="mkTabs"><button class="mcb mkTab on" data-t="sell" type="button">Sell</button><button class="mcb mkTab" data-t="buy" type="button">Buy</button></div><div id="mkList"></div></div></div>
@@ -425,13 +425,14 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
     <button type="button" data-m="start" class="on"><i aria-hidden="true">&gt;</i><b id="mStartT">START</b></button>
     <button type="button" data-m="new" id="mNew" hidden><i aria-hidden="true">&gt;</i><b>START AGAIN</b></button>
     <button type="button" data-m="ward"><i aria-hidden="true">&gt;</i><b>WARDROBE</b></button>
+    <button type="button" data-m="jr"><i aria-hidden="true">&gt;</i><b>JOURNAL</b></button>
     <button type="button" data-m="opts"><i aria-hidden="true">&gt;</i><b>OPTIONS</b></button>
     <button type="button" data-m="credits"><i aria-hidden="true">&gt;</i><b>CREDITS</b></button>
     <button type="button" data-m="dev" id="mDev" hidden><i aria-hidden="true">&gt;</i><b>DEV TOOLS</b></button>
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 53 &middot; Catch Pip!</div>
+  <div id="mVer">Version 54 &middot; Catch Pip!</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -788,7 +789,31 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 #zoomW{position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(circle,#fff 30%,#dcebfb);opacity:0}
 .mapFly{position:fixed;z-index:61;pointer-events:none;border:4px solid #0c0f13;border-radius:4px;box-sizing:border-box}
 #animNote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;max-width:92vw;display:flex;align-items:center;gap:10px;background:rgba(26,33,86,.96);border:3px solid #8d9be8;border-radius:12px;padding:8px 12px;color:#fff;font-size:16px;font-weight:700}#animNote button{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#6dff8d;color:#06250f;font:inherit;cursor:pointer}#animNote button+button{background:rgba(255,255,255,.16);color:#fff}#menu.reg #animNote,#menu.panel #animNote,#menu.dive #animNote{display:none}
-/* ---------- version 53: Catch Pip, Teffy's calls, the tracker ---------- */
+
+/* achievements: a medal drops in, opens into a card, and folds away again (only transforms, opacity and a clip, so it costs the game nothing) */
+#ach{display:none;position:fixed;left:50%;bottom:clamp(20px,5vh,44px);z-index:28;pointer-events:none;width:min(430px,62vw);height:78px;margin-left:calc(min(430px,62vw)/-2)}
+#ach.on{display:block}
+.c0{--ac:#8fd8ff;--ad:#1d4f7c}.c1{--ac:#ffcf4a;--ad:#7a4b00}.c2{--ac:#eafcff;--ad:#2c5fb0}
+.acB{display:flex;align-items:center;justify-content:center;flex:none;color:var(--ad);background:var(--ac);border:3px solid #fff;box-shadow:0 0 0 3px #121738}.acB svg{width:58%;height:58%}
+#ach .acB{position:absolute;left:0;top:3px;width:72px;height:72px;border-radius:50%;z-index:1;animation:acB 5s both}
+#ach .acT{position:absolute;left:36px;right:0;top:5px;height:68px;padding:2px 24px 4px 50px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:#1b2159;border:3px solid var(--ac);border-radius:0 30px 30px 0;color:#fff;overflow:hidden;animation:acT .5s .5s cubic-bezier(.2,.8,.2,1) both}
+#ach .acT>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:acF .35s .85s both;line-height:1.25}
+#ach small{font-size:12px;color:var(--ac)}#ach b{font-size:19px;text-shadow:var(--ol1)}#ach span{font-size:14px;color:#cfd8ff}
+#ach.c2 .acB{background:conic-gradient(#fff,#9fe4ff,#d7c6ff,#fff,#9fffe6,#9fe4ff,#fff);box-shadow:0 0 0 3px #121738,0 0 26px 6px rgba(160,225,255,.75)}#ach.c2 .acT{background:linear-gradient(90deg,#1b2159,#27468f)}
+#ach.out .acT{animation:acT .35s reverse both}#ach.out .acT>*{opacity:0;animation:none}#ach.out .acB{animation:acO .3s .35s both}
+@keyframes acB{0%{transform:translateY(130px) scale(.4)}5%{transform:translateY(-12px) scale(1.12)}8%{transform:none}100%{transform:none}}
+@keyframes acT{from{clip-path:inset(0 100% 0 0 round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}@keyframes acF{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes acO{to{transform:scale(0);opacity:0}}
+body:has(#jr:not([hidden])) #ach{z-index:62}
+/* the journal */
+#jr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,8,24,.6)}#jr[hidden]{display:none}
+.jrP{width:min(880px,96vw);height:min(680px,92vh);display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:#1b2159;border:3px solid var(--te);border-radius:18px;color:#e8eeff;box-shadow:0 8px 0 rgba(10,14,40,.6)}
+.jrH{display:flex;justify-content:space-between;align-items:center}.jrH h2{margin:0;font-size:28px;color:#fff;text-shadow:var(--ol)}.jrH .chip{min-width:44px}.jrTabs{display:flex;gap:8px;flex-wrap:wrap}.jrB{flex:1;min-height:0;overflow-y:auto;outline:none;padding-right:6px;overscroll-behavior:contain}
+.jrB h3{display:flex;justify-content:space-between;margin:14px 0 6px;font-size:20px;color:var(--ac)}.jrB h3 small{font-size:15px;color:#cfd8ff}.jrS{margin:8px 0 10px;color:#cfd8ff;font-size:15px}
+.jrN{display:flex;align-items:center;gap:12px}.jrN i{flex:1;height:14px;background:#0e1236;border:2px solid var(--te);border-radius:8px;overflow:hidden}.jrN u{display:block;height:100%;background:#f7d34a}
+.jrG{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.jrA{display:flex;gap:12px;align-items:center;padding:8px 10px;background:#141946;border:2px solid #36407f;border-radius:12px;min-width:0}.jrA.got{background:#26307a;border-color:var(--ac)}
+.jrA .acB{width:48px;height:48px;border-radius:50%;border-width:2px;box-shadow:none;font-size:15px}.jrA:not(.got) .acB{background:#2a3270;color:#8d9be8;border-color:#4b57a0}.jrA img{width:34px;height:34px;image-rendering:pixelated}.jrA b{display:block;font-size:16px;color:#c3cbf5}.jrA.got b{color:#fff}.jrA span{display:block;font-size:14px;color:#aab4ea;line-height:1.25}.jrA.got span{color:#dfe6ff}.jrA em{display:block;font-style:normal;font-size:13px;color:var(--ac);margin-top:2px}
+@media (max-height:480px){.jrP{padding:8px 12px;gap:6px}.jrH h2{font-size:20px}#ach{bottom:10px}}
+/* ---------- version 54: Catch Pip, Teffy's calls, the tracker ---------- */
 #penSay{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(600px,calc(100vw - 2*var(--wr) - 40px));min-width:300px;z-index:12;display:none;gap:10px;align-items:flex-end;pointer-events:none}
 #penSay.on{display:flex}#penSay .box p{margin:4px 0;font-size:18px}#penSay .capPort{width:clamp(72px,12vw,120px)}#penSay .capPx{width:100%;height:auto;display:block;image-rendering:pixelated}#penSay.pop .capMain{animation:tdrop .3s cubic-bezier(.2,1.4,.5,1)}body.cine #penSay,body.talking #penSay{display:none}
 #goods{position:relative;display:none;order:1;margin:34px 0 0;padding:8px 14px 12px;width:max-content;max-width:min(660px,calc(100vw - 400px));pointer-events:none;transform-origin:50% -80px}#goods.on{display:block;animation:hang 1.2s cubic-bezier(.2,.7,.3,1)}
@@ -819,7 +844,7 @@ body.nohud #tCall,body.nohud #penSay{visibility:hidden}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=53"></script>
+<script src="game.js?v=54"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
