@@ -151,7 +151,7 @@ function bakeBlocks(){const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=ne
       const c=bx.getCenter(new THREE.Vector3()),r=bx.getSize(v3).length()/2,im=new THREE.InstancedMesh(chunkGeo(K.geo,c,r),K.mat,L.length),ol=new THREE.InstancedMesh(chunkGeo(K.geo,c,r),olM,L.length);
       L.forEach(([x,y,z,s,ry,sh],i)=>{q.setFromEuler(e.set(0,ry,0));m4.compose(v3.set(x,y,z),q,s3.set(s,s,s));im.setMatrixAt(i,m4);const o=s+0.07;m4.compose(v3,q,s3.set(o,o,o));ol.setMatrixAt(i,m4);
         if(K.tint||sh!=null){const v=(sh!=null?sh:1)*(1-(K.tint||0)+Math.random()*(K.tint||0)*1.4);im.setColorAt(i,cc.setRGB(v,v,v*1.04));}});
-      im.castShadow=!LITE;im.receiveShadow=true;im.frustumCulled=ol.frustumCulled=true;scene.add(im,ol);   // (this version of three.js never culls instanced meshes unless you ask)
+      im.castShadow=!EASY;im.receiveShadow=true;im.frustumCulled=ol.frustumCulled=true;scene.add(im,ol);   // (this version of three.js never culls instanced meshes unless you ask)
       const E={box:bx,m:im,ol,far:null,c,r};
       if(K.geo!==UBOX&&K.geo.attributes.position.count>40){const f=new THREE.InstancedMesh(chunkGeo(UBOX,c,r),K.farMat||(K.farMat=new THREE.MeshLambertMaterial({color:0x9aa6b8})),L.length);f.instanceMatrix=im.instanceMatrix;f.castShadow=im.castShadow;f.receiveShadow=true;f.visible=false;f.frustumCulled=true;scene.add(f);E.far=f;}
       CULLS.push(E);}}}
@@ -704,7 +704,7 @@ const topTex=snowTex();topTex.repeat.set(1,1);
 const TMAT={top:new THREE.MeshLambertMaterial({map:topTex,vertexColors:true}),ice:new THREE.MeshPhongMaterial({map:TEXR.ice,shininess:90,specular:0xcfe8ff,vertexColors:true}),
   path:new THREE.MeshLambertMaterial({map:TEXR.path,vertexColors:true}),road:new THREE.MeshLambertMaterial({map:TEXR.road,vertexColors:true}),glacier:new THREE.MeshLambertMaterial({map:glacierTex,vertexColors:true,emissive:0x34506a}),iceside:new THREE.MeshPhongMaterial({map:TEXR.iceside,vertexColors:true,shininess:70,specular:0xbfe3ff,emissive:0x2a4d72}),cap:new THREE.MeshLambertMaterial({map:TEXR.cap,vertexColors:true,emissive:0x5f6f8c}),rock:new THREE.MeshLambertMaterial({map:TEXR.rock,vertexColors:true,emissive:0x586884})};
 (function buildTerrain(){
-  const G={},CH=80;
+  const G={},CH=MID?160:80;   // (tablets: bigger squares, so fewer separate draws)
   const grow=(a,n)=>{if(n<=a.length)return a;const b=new a.constructor(Math.max(n,a.length*2));b.set(a);return b;};
   const quad=(k,v,nr,uv,cl)=>{const key=k+'|'+Math.floor((v[0][0]-GX0)/CH)+'|'+Math.floor((v[0][2]-GZ0)/CH);
     const g=G[key]||(G[key]={k,vc:0,ic:0,p:new Float32Array(3072),n:new Float32Array(3072),u:new Float32Array(2048),c:new Float32Array(3072),ix:new Uint32Array(1536)});
@@ -1625,10 +1625,13 @@ function sepPenguins(){SEPH.clear();for(const a of PG){if(a.hide||a.role==='hudd
     for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=SEPH.get((cx+i)*10007+cz+j);if(!l)continue;for(const o of l){if(o===a)continue;const dx=a.x-o.x,dz=a.z-o.z,d=Math.hypot(dx,dz);if(d>=0.8)continue;
       const ux=d>1e-3?dx/d:Math.cos(a.t),uz=d>1e-3?dz/d:Math.sin(a.t),k=o.mv>0?0.5:1;const q=(0.8-d)*k;a.x+=(ux-uz*0.7)*q;a.z+=(uz+ux*0.7)*q;moved=true;}}   // a bit to the right as well, so two who meet pass each other
     if(moved)bumpP(a,0.42);}}
-function updateColony(dt){
+function updateColony(dt0){let dt=dt0;const cp=camera.position,half=MID&&!cut&&dt0<.03;
   const pp=player.position;colonyFrame++;
   sleepFrame();sepPenguins();ROUTES=2;extrasFrame(dt);
-  for(let i=0;i<NP;i++){const a=PG[i];a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
+  for(let i=0;i<NP;i++){const a=PG[i];
+    // tablets: penguins far away move every other time, with a step twice as long
+    dt=dt0+(a.owed||0);a.owed=0;if(half&&(i+colonyFrame&1)&&(a.x-cp.x)*(a.x-cp.x)+(a.z-cp.z)*(a.z-cp.z)>1600){a.owed=dt;continue;}
+    a.t+=dt;a.mv=0;a.pitch=0;a.hide=!!a.gone;let fzT=0.15;
     if(a.spec)specP(a,dt);else if(nightP(a,dt,i))fzT=0.05;else if(extrasHold(a))a.stT=Math.max(a.stT||0,0.5);else if(a.fol>0&&followP(a,dt))fzT=0.5;else switch(a.role){
       case 'hatch':hatchP(a,dt);break;   // a chick that hatched on its father's feet (p74_life)
       case 'huddle':{a.ha+=dt*0.014;const r=a.hr+Math.sin(a.t*0.35+i)*0.07;a.x=HUD.x+Math.cos(a.ha)*r;a.z=HUD.z+Math.sin(a.ha)*r;a.yaw=2.3+Math.sin(a.t*0.2+i)*0.12;
@@ -1699,6 +1702,7 @@ function updateColony(dt){
     if(inParty){a.bob+=Math.abs(Math.sin(time*Math.PI*2+i*0.7))*0.3*DISCO.k;a.roll=Math.sin(time*Math.PI+i)*0.18*DISCO.k;}
     a.hpv=(a.hpv||0)+((a.hpT||0)-(a.hpv||0))*Math.min(1,dt*3);a.hpT=0;   // the head bows when asleep
   }
+  dt=dt0;
   // the snowball rolls, slows down and stays in its field
   {const b=SNOWBALL;if(!b.m){b.m=new THREE.Mesh(new THREE.SphereGeometry(0.75,14,10),new THREE.MeshLambertMaterial({map:topTex}));b.m.castShadow=true;scene.add(b.m);}
     const dx=b.x-pp.x,dz=b.z-pp.z,d=Math.hypot(dx,dz);if(d<1.3&&d>1e-3&&stage==='play'){b.vx+=dx/d*6*dt*10;b.vz+=dz/d*6*dt*10;}
@@ -6051,11 +6055,27 @@ if(/[?&]fps\b/.test(location.search)){const e=document.createElement('div');e.id
   let l=0,n=0,w=0,s=0;const f=t=>{if(l){const d=t-l;n++;w=Math.max(w,d);s+=d;if(s>=1000){e.textContent=`${Math.round(n*1000/s)} fps | script ${(js/n).toFixed(1)} ms | graphics ${gn?(gp/gn).toFixed(1)+' ms':'?'} | slowest ${w.toFixed(0)} ms | screen ${RES.hz} Hz | ${LITE?'Low':MID?'High (tablet)':'High'} ${Math.round(PERF.ratio*100)}% step ${RES.i} | ${renderer.info.render.calls} draws | ${gpu}`;n=w=s=js=gp=gn=0;}}l=t;requestAnimationFrame(f);};requestAnimationFrame(f);}
 if(LITE)renderer.shadowMap.autoUpdate=false;
 let rawLast=performance.now(),shN=0;
+let crowdDue=false;
+// Tablets: the shadow pass draws only the blocks close enough to throw a shadow into the picture, not the whole big squares they are in.
+// One list for each kind of block, made again when the sun's camera has moved SHNEAR.step further (the margin covers the way in between)
+const SHNEAR={L:null,p:new THREE.Vector3(1e9,0,0),d:new THREE.Vector3(),step:3,n:0};
+function shNear(){const S=SHNEAR,M=sun.shadow.camera,o=sun.target.position,d=_shd.copy(sun.position).sub(o).normalize();
+  if(!S.L){S.L=[];for(const k in BK){const K=BK[k],n=K.list.length;if(!n)continue;const m=new THREE.InstancedMesh(chunkGeo(K.geo,new THREE.Vector3(),1e4),K.mat,n),A=new Float32Array(n*16),q=new THREE.Quaternion(),e=new THREE.Euler(),m4=new THREE.Matrix4(),v=new THREE.Vector3(),s=new THREE.Vector3();
+      K.list.forEach((b,i)=>m4.compose(v.set(b[0],b[1],b[2]),q.setFromEuler(e.set(0,b[4],0)),s.set(b[3],b[3],b[3])).toArray(A,i*16));
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.castShadow=true;m.frustumCulled=false;m.visible=false;m.matrixAutoUpdate=false;m.userData.noDev=true;scene.add(m);S.L.push({m,A,n});}}
+  if(S.p.distanceTo(o)<S.step&&S.d.dot(d)>.9975)return;S.p.copy(o);S.d.copy(d);S.n++;
+  const r=M.right+S.step+5,r2=r*r*2;for(const E of S.L){const A=E.A,B=E.m.instanceMatrix.array;let n=0;
+    for(let i=0,j=0;i<E.n;i++,j+=16){const x=A[j+12]-o.x,y=A[j+13]-o.y,z=A[j+14]-o.z,u=x*d.x+y*d.y+z*d.z;if(x*x+y*y+z*z-u*u>r2)continue;const a=n++*16;for(let q=0;q<16;q++)B[a+q]=A[j+q];}
+    E.m.count=n;E.m.instanceMatrix.updateRange.count=n*16;E.m.instanceMatrix.needsUpdate=true;}}
+const _shd=new THREE.Vector3();
+if(MID){const SM=renderer.shadowMap,r0=SM.render;SM.render=function(l,s,c){if(s!==scene||!SM.needsUpdate&&!SM.autoUpdate)return r0.call(SM,l,s,c);shNear();for(const E of SHNEAR.L)E.m.visible=E.m.count>0;try{r0.call(SM,l,s,c);}finally{for(const E of SHNEAR.L)E.m.visible=false;}};}
 function perfTick(dt){const now=performance.now();resTick((now-rawLast)/1000);rawLast=now;
   const far=curRoom&&stage==='play'&&camMode!=='cut'?80:1600;if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}   // indoors, nothing past the walls is drawn
-  if(crowdNow)drawColony();batchTick(dt);cullTick();farTick();
+  // at more than 80 pictures a second the heavy jobs take turns: one picture moves the crowd, the next one draws it and the shadows
+  const turns=MID&&!cut&&dt<.0125;if(turns){if(crowdNow)crowdDue=true;else if(crowdDue){crowdDue=false;drawColony();}}else if(crowdNow||crowdDue){crowdDue=false;drawColony();}
+  batchTick(dt);cullTick();farTick();
   // the shadows are drawn anew every other frame, on every device that isn't at its best (other scenes, like the menu, draw theirs each time)
-  if(MID){renderer.shadowMap.autoUpdate=false;if(now-shN>(cut?15:27)){shN=now;renderer.shadowMap.needsUpdate=true;}}   // tablets: 30 times a second, also when the picture runs at 120
+  if(MID){renderer.shadowMap.autoUpdate=false;if(now-shN>(cut?15:27)&&!(turns&&crowdNow)){shN=now;renderer.shadowMap.needsUpdate=true;}}   // tablets: 30 times a second, also when the picture runs at 120
   else if(LITE||LENSP.q<2){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=(shN++&1)===0||!!cut;}else renderer.shadowMap.autoUpdate=true;}
 // ======================================================================
 // THE SCREEN: a task board and pop-ups hanging at the top, a clock board with the menu's gear in it on the right,

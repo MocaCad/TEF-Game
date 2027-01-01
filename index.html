@@ -210,8 +210,8 @@ body.introExt #capDlg{display:none}
 #intro::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(30,16,6,.38))}
 body.introExt #intro::after{display:none}
 #fish{background:#3a6ea8!important}
-#discoBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.6);z-index:13;font-size:clamp(28px,6vw,64px);font-weight:700;color:#fff;text-shadow:4px 4px 0 #5a1a6e;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1);white-space:nowrap;animation:dbHue 1s steps(6) infinite}
-#discoBanner.on{opacity:1;transform:translateX(-50%) scale(1)}@keyframes dbHue{0%{color:#ff4fd8}20%{color:#4fd1ff}40%{color:#ffe14d}60%{color:#6bff6b}80%{color:#ff7a2f}100%{color:#ff4fd8}}
+#discoBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.6);z-index:13;font-size:clamp(28px,6vw,64px);font-weight:700;color:#fff;text-shadow:4px 4px 0 #5a1a6e;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+#discoBanner.on{animation:dbHue 1s steps(6) infinite;opacity:1;transform:translateX(-50%) scale(1)}@keyframes dbHue{0%{color:#ff4fd8}20%{color:#4fd1ff}40%{color:#ffe14d}60%{color:#6bff6b}80%{color:#ff7a2f}100%{color:#ff4fd8}}
 #frost{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,230,255,.55) 72%,rgba(240,250,255,.95));box-shadow:inset 0 0 80px 30px rgba(220,240,255,.8)}
 #cold{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;background:rgba(0,0,0,.65);color:#fff;padding:6px 12px;text-shadow:2px 2px 0 #3f3f3f;font-size:15px}
 #cold.on{display:flex}#cold .cb{width:min(220px,40vw);height:16px;background:#373737;border:3px solid #000;position:relative}
@@ -789,9 +789,9 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 .mapFly{position:fixed;z-index:61;pointer-events:none;border:4px solid #0c0f13;border-radius:4px;box-sizing:border-box}
 #animNote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;max-width:92vw;display:flex;align-items:center;gap:10px;background:rgba(26,33,86,.96);border:3px solid #8d9be8;border-radius:12px;padding:8px 12px;color:#fff;font-size:16px;font-weight:700}#animNote button{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#6dff8d;color:#06250f;font:inherit;cursor:pointer}#animNote button+button{background:rgba(255,255,255,.16);color:#fff}#menu.reg #animNote,#menu.panel #animNote,#menu.dive #animNote{display:none}
 </style>
-<script src="lib/three.min.js?v=128b"></script>
+<script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=51"></script>
+<script src="game.js?v=51.1"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>
