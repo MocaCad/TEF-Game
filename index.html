@@ -433,7 +433,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 54.3 &middot; Catch Pip!</div>
+  <div id="mVer">Version 54.4 &middot; Catch Pip!</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -805,6 +805,7 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 @keyframes acB{0%{transform:translateY(130px) scale(.4)}5%{transform:translateY(-12px) scale(1.12)}8%{transform:none}100%{transform:none}}
 @keyframes acT{from{clip-path:inset(0 100% 0 0 round 30px)}to{clip-path:inset(0 0 0 0 round 30px)}}@keyframes acF{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes acO{to{transform:scale(0);opacity:0}}
 body:has(#jr:not([hidden])) #ach{z-index:62}
+.c3{--ac:#c79bff;--ad:#35107a}#ach.c3 .acB{background:radial-gradient(circle at 40% 30%,#e7d2ff,#7a3fd0);box-shadow:0 0 0 3px #121738,0 0 24px 5px rgba(175,110,255,.7)}#ach.c3 .acT{background:linear-gradient(90deg,#1b2159,#3d2470)}.jrA.c3:not(.got){border-style:dashed}
 /* the journal */
 #jr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,8,24,.6)}#jr[hidden]{display:none}
 .jrP{width:min(880px,96vw);height:min(680px,92vh);display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:#1b2159;border:3px solid var(--te);border-radius:18px;color:#e8eeff;box-shadow:0 8px 0 rgba(10,14,40,.6)}
@@ -849,7 +850,7 @@ body.nohud #tCall,body.nohud #penSay{visibility:hidden}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=54.3"></script>
+<script src="game.js?v=54.4"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

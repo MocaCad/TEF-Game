@@ -2424,7 +2424,7 @@ function tickCold(dt,p,moving){const inW=stage==='play'&&!cut&&!ownP&&isWater(p.
   else coldness=Math.max(0,coldness-dt/5);
   coldHud();
   if(coldness>=1&&!freezing)freezeOut();}
-function freezeOut(){freezing=true;if(dOpen)closeTalk();inputLock=true;if(FISH.o)endFish(false);$('white').classList.add('on');shake=0.2;
+function freezeOut(){freezing=true;ACTS.froze=1;if(dOpen)closeTalk();inputLock=true;if(FISH.o)endFish(false);$('white').classList.add('on');shake=0.2;
   setTimeout(()=>{player.position.copy(lastLand);swimming=false;coldness=0.55;$('white').classList.remove('on');inputLock=false;freezing=false;face='frightened';setTimeout(()=>{if(face==='frightened')face=null;},2200);
     toast('Too cold!','You crawled back onto the ice just in time. Icy water steals body heat about 25 times faster than cold air.','feather');},1200);}
 
@@ -2601,7 +2601,7 @@ $('capSkip').addEventListener('click',e=>{e.stopPropagation();if(INT.ph!=='in'||
 $('capNext').addEventListener('click',e=>{e.stopPropagation();if(INT.ph!=='in'||INT.exit>=0)return;if(typing){typing.fin();return;}capI++;if(capI<CAP.length){capLine();return;}
   INT.exit=0;capAnim='wave';capFace='happy';rumbleSnd(0.7,0.1);VOY.forEach(v=>v.st='cheer');fade(1,650);
   setTimeout(()=>{INT.exit=-1;INT.ph='';leaveCabin();dockScene();},reduce?50:1000);});
-$('intro').addEventListener('pointerdown',e=>{if(INT.ph!=='in'||INT.exit>=0||e.target.closest('#capDlg'))return;if(capLaugh<=0){capLaugh=1.1;if(rnd()<0.5&&capAnim!=='tip'){capAnim='tip';capNextAnim=[GEST[capI][0]==='tip'?'wave':GEST[capI][0],1.4];}}});
+$('intro').addEventListener('pointerdown',e=>{if(INT.ph!=='in'||INT.exit>=0||e.target.closest('#capDlg'))return;if(capLaugh<=0){capLaugh=1.1;ACTS.cap=(ACTS.cap||0)+1;if(rnd()<0.5&&capAnim!=='tip'){capAnim='tip';capNextAnim=[GEST[capI][0]==='tip'?'wave':GEST[capI][0],1.4];}}});
 
 // ---------- chapter 0: the dock, the captain sails off, the blizzard ----------
 function runVoy(dt){VOY.forEach((v,i)=>{if(v.gone)return;const g=v.g.position;if(v.sw!=null){v.sw-=dt;if(v.sw<=0){v.gone=true;v.g.visible=false;}}
@@ -4334,7 +4334,7 @@ function itemUses(id){const U=[];const pen=()=>nearPenguin()?true:'Walk up to a 
   if(id==='sled')U.push([SLED.on?'Get off the sled':'Ride the sled',()=>sledToggle(),()=>SLED.on||(!curRoom&&!swimming)?true:'Go outside onto the snow first']);
   if(id==='feather')U.push(['Tickle a penguin',()=>{const a=nearPenguin();if(!a)return;happyPenguin(a,5);if(hasBuff('perfume')||rnd()<0.2)addPeb(1,'the penguin giggles and gives you a pebble');else actionbar('Hee hee! The penguin wriggles.');},pen]);
   if(id==='shell')U.push(['Give it to a penguin',()=>{const a=nearPenguin();if(!a)return;invTake('shell',1);happyPenguin(a,8);addPeb(2+(rnd()<0.5?1:0),'the penguin loves the shiny shell');},pen]);
-  if(id==='medal')U.push(['Show it off',()=>{let n=0;for(const a of PG){if(a.hide||a.gone)continue;if(Math.hypot(a.x-player.position.x,a.z-player.position.z)<9&&n<10){heart(pPos(a),5);n++;}}chirp(10);actionbar(n?'The penguins clap for your medal!':'No one is around to see it');}]);
+  if(id==='medal')U.push(['Show it off',()=>{let n=0;for(const a of PG){if(a.hide||a.gone)continue;if(Math.hypot(a.x-player.position.x,a.z-player.position.z)<9&&n<10){heart(pPos(a),5);n++;}}if(n>=5)ACTS.bow=1;chirp(10);actionbar(n?'The penguins clap for your medal!':'No one is around to see it');}]);
   if(id==='antenna')U.push(['Listen to TEF radio',()=>{const f=RADIOFACTS[(ECO.rf=(ECO.rf||0)+1)%RADIOFACTS.length];toast('TEF radio',f,'antenna');}]);
   if(id==='battery')U.push(['Light a lantern',()=>{invTake('battery',1);placeLantern();actionbar('A little lantern glows on the snow.');},()=>!curRoom&&!swimming?true:'Go outside first']);
   if(id==='wire')U.push(['Strengthen your line',()=>{invTake('wire',1);addBuff('line');actionbar('Your fishing line is extra strong now.');},()=>invCount('rod')?true:'You need a fishing rod']);
@@ -5066,7 +5066,7 @@ const outOf=f=>{const dx=f.x-HUD.x,dz=f.z-HUD.z,L=Math.hypot(dx,dz)||1;return [d
 function hatchOne(show){const slots=PG.filter(a=>a.role==='hatch'&&a.gone);const F=hatchOrder();if(!slots.length||HATCH.n>=F.length)return false;
   const fi=F[HATCH.n],f=PG[fi],a=slots[0];HATCH.n++;f.egg=false;a.gone=false;a.fa=fi;a.pop=show?0:1;a.x=f.x;a.z=f.z;
   if(show){const [ox,oz]=outOf(f),fx=f.x+ox*0.6,fz=f.z+oz*0.6,s=SHELLS[HATCH.n%SHELLS.length];s.g.position.set(fx+0.35,groundY(fx,fz),fz);s.g.rotation.y=rnd()*6;s.g.visible=true;s.t=40;
-    puff(fx,GY+0.5,fz,6,0.4);const near=Math.hypot(player.position.x-fx,player.position.z-fz)<30;if(near){chirp(8);for(let k=0;k<3;k++)heart(new THREE.Vector3(fx,GY,fz),4);youSay('act_hatch');}
+    puff(fx,GY+0.5,fz,6,0.4);const near=Math.hypot(player.position.x-fx,player.position.z-fz)<30;if(near){chirp(8);for(let k=0;k<3;k++)heart(new THREE.Vector3(fx,GY,fz),4);youSay('act_hatch');if(Math.hypot(player.position.x-fx,player.position.z-fz)<18)ACTS.egg=1;}
     toast('A chick hatched!',`An egg in the fathers' huddle just cracked open. ${HATCH.n} chick${HATCH.n===1?' has':'s have'} hatched so far.`,'feather');}
   return true;}
 function hatchP(a,dt){const f=PG[a.fa];if(!f){a.gone=true;return;}a.pop=Math.min(1,(a.pop==null?1:a.pop)+dt*1.4);
@@ -8363,7 +8363,7 @@ function frame(now){
       if(c.heartS)c.heartS.position.y=2.0+Math.sin(c.t*4)*0.08;
       if(dP<best&&stage==='play'&&(chapter==='free'||c.isPip)){best=dP;nearCub=c;}}
     if(c.ownY){}else if(!c.runIn)g.y+=(groundY(g.x,g.z)-g.y)*Math.min(1,dt*12);else g.y=GY;
-    if(c.dspin!=null){c.dspin+=dt;const k=Math.min(1,c.dspin/1.8);c.dang+=dt*(5+34*k*k);c.b.rotation.y=c.dang;hopY+=k*1.1;c.l.rotation.z=-1.5*k;c.r.rotation.z=1.5*k;if(c.dspin>1.8){c.dspin=null;c.b.rotation.y=0;puff(g.x,g.y+0.5,g.z,14,1.8);startDisco(c);}}
+    if(c.dspin!=null){c.dspin+=dt;const k=Math.min(1,c.dspin/1.8);c.dang+=dt*(5+34*k*k);c.b.rotation.y=c.dang;hopY+=k*1.1;c.l.rotation.z=-1.5*k;c.r.rotation.z=1.5*k;if(c.dspin>1.8){c.dspin=null;c.b.rotation.y=0;puff(g.x,g.y+0.5,g.z,14,1.8);startDisco(c);ACTS.disco=1;}}
     else if(DISCO.k>0.4&&(c.settled||c.isPip)){const ph=time*Math.PI*2+(c.idx||0);hopY+=Math.abs(Math.sin(ph))*0.25;c.l.rotation.z=-0.4-Math.abs(Math.sin(ph))*1.2;c.r.rotation.z=0.4+Math.abs(Math.cos(ph))*1.2;c.b.rotation.y=Math.sin(time*Math.PI)*0.6;}
     else if(c.spin>0){c.spin-=dt*1.4;c.b.rotation.y=(1-Math.max(0,c.spin))*Math.PI*2;hopY+=Math.sin(Math.max(0,c.spin)*Math.PI)*0.6;}else c.b.rotation.y=0;
     if(!c.slide&&!(c.isPip&&MD.flop))c.b.rotation.x=0;c.b.position.y=hopY;if(!scared)c.b.position.x=0;
@@ -8476,7 +8476,7 @@ const CO={due:[],days:0,tide:0,taken:[],jobs:-1,near:null,ev:null,said:0,calm:0,
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();},dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
 const seedR=s=>()=>{s=s*1664525+1013904223>>>0;return s/4294967296;};
 // ---------- the achievements: [number, class, name, line, what it was for (only shown once you have it), is it done?] ----------
-const COMMON=0,RARE=1,DIAMOND=2,ACLS=['Common','Rare','Diamond'];
+const COMMON=0,RARE=1,DIAMOND=2,SECRET=3,ACLS=['Common','Rare','Diamond','Secret'];
 const qDone=id=>QST.done.includes(id),tDone=id=>T(id).state==='done',ACTS={};   // ACTS: things that just happened
 const freeNow=()=>stage==='play'&&chapter==='free',bookN=()=>FINDS.filter(f=>META.book[f.id]).length;
 const ACH=[
@@ -8503,27 +8503,48 @@ const ACH=[
   [27,DIAMOND,'Keeper of Stories','The last page is yours.','Filled the whole collection book',()=>bookN()>=FINDS.length],
   [28,DIAMOND,'Part of the Family','This is starting to feel like home.','Finished ten days in the colony',()=>META.days>=10],
   [29,DIAMOND,'Built to Last','Look how far we have come.','Built everything in the colony',()=>freeNow()&&CO.jobs>=BUILDS[BUILDS.length-1].need&&!CO.due.length],
-  [30,DIAMOND,'Legend of the Ice','They will tell stories about you.','Earned every other achievement',()=>ACH.every(a=>a[0]===30||META.got[a[0]])]];
+  [30,DIAMOND,'Legend of the Ice','They will tell stories about you.','Earned every other achievement',()=>ACH.every(a=>a[0]===30||a[1]===SECRET||META.got[a[0]])],
+  // secrets: the journal shows ??? and only the riddle at the end. They don't count for Legend of the Ice
+  [31,SECRET,'Ice, Ice, Party!','Somebody had to turn the music up.','Petted a chick until it danced',()=>ACTS.disco,'Small, fluffy, and it never wants you to stop.'],
+  [32,SECRET,'Permission to Laugh','Even captains are ticklish.','Made the captain laugh five times',()=>stage==='play'&&ACTS.cap>=5,'He looks so serious before you set sail.'],
+  [33,SECRET,'Written in the Stars','You know this sky by heart.','Found every constellation',()=>freeNow()&&STARG.found.size>=SKYC.length,'Look up. Take your time.'],
+  [34,SECRET,'Brain Freeze','Well, that was a bad idea.','Froze in the water and lived',()=>ACTS.froze&&!freezing,'Even a good coat has its limits.'],
+  [35,SECRET,'Night Owl','Who needs sleep anyway?','Stayed up until sunrise',()=>ACTS.owl,'The bed can wait.'],
+  [36,SECRET,'Follow the Leader','Nobody asked where you are going.','Led eight penguins at once',()=>ACTS.parade,'They come when they are called.'],
+  [37,SECRET,'Hello, Little One','You were there.','Was there when a chick hatched',()=>ACTS.egg,'The fathers are very, very patient.'],
+  [38,SECRET,'Take a Bow','Thank you, you are too kind.','Got a round of applause',()=>ACTS.bow,'Some things are meant to be shown off.'],
+  [39,SECRET,'A Familiar Face','Have we met before?','Took a good look at the statue',()=>ACTS.statue,'Stand still and look a little longer.'],
+  [40,SECRET,'The Warmest Place on Earth','Freezing outside. Perfect in here.','Sat out a blizzard with the fathers',()=>ACTS.huddle,'Where do they all go when the wind howls?']];
+// the secrets that take a while: a whole night awake, a long look at the statue, a blizzard among the fathers
+const SECT={t:-1,up:false,st:0,hu:0};
+function secretTick(s){if(!freeNow()||MENU.paused)return;const p=player.position,d=((DAY.t%DAY.len)+DAY.len)%DAY.len,step=(d-SECT.t+DAY.len)%DAY.len;
+  if(SECT.t<0||step>12)SECT.up=false;SECT.t=d;   // (sleeping jumps ahead in time)
+  if(d>=565&&d<600)SECT.up=true;if(SECT.up&&d>=1168){SECT.up=false;ACTS.owl=1;}
+  if(cut||curRoom||dOpen){SECT.st=SECT.hu=0;return;}
+  if(PG.reduce((n,a)=>n+(a.fol>0&&!a.hide&&!a.gone?1:0),0)>=8)ACTS.parade=1;
+  const B=BUILDS.find(b=>b.id==='statue');SECT.st=B.k>=1&&!VIEW.walk&&Math.hypot(p.x-B.x,p.z-B.z)<7?SECT.st+s:0;if(SECT.st>9)ACTS.statue=1;
+  const hd=Math.hypot(p.x-HUD.x,p.z-HUD.z);SECT.hu=shelterMode()==='storm'&&hd<11?SECT.hu+s:0;if(SECT.hu>8)ACTS.huddle=1;
+  if(hd<15&&(HATCH.n>=hatchOrder().length||!PG.some(a=>a.role==='hatch'&&a.gone)))ACTS.egg=1;}   // (all of them are out already: come and say hello)
 // pixel medals: one shape for each class
-const medalSvg=(c,on=true)=>{const M=[['...####...','.########.','.##....##.','##..##..##','##.####.##','##.####.##','##..##..##','.##....##.','.########.','...####...'],['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.##....##.','..........'],['..######..','.##.##.##.','##..##..##','##########','.##.##.##.','.##.##.##.','..######..','...####...','....##....','..........']][c];
+const medalSvg=(c,on=true)=>{const M=[['...####...','.########.','.##....##.','##..##..##','##.####.##','##.####.##','##..##..##','.##....##.','.########.','...####...'],['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.##....##.','..........'],['..######..','.##.##.##.','##..##..##','##########','.##.##.##.','.##.##.##.','..######..','...####...','....##....','..........'],['...####...','..######..','.##....##.','.......##.','.....###..','....###...','....##....','..........','....##....','....##....']][c];
   let p='';M.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')p+=`M${i} ${j}h1v1h-1z`;});return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="${on?p:'M3 1h4v1h1v3h1v4H1V5h1V2h1zM4 2v3h2V2z'}" fill="currentColor" fill-rule="evenodd"/></svg>`;};
 
 function achSnd(c){if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});try{const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.65;out.connect(acOut());ACHP.duck=performance.now()+(c===2?2600:1700);
     const hit=(f,t,d,v,ty,fe)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05);};
     hit(170,t0,.16,.5,'sine',70);                                                                                     // the medal lands
-    const N=[[784,1175],[587,880,1175],[523,659,784,1047,1319,1568]][c],s=c===2?.08:.11;N.forEach((f,i)=>{const t=t0+.42+i*s,last=i===N.length-1,d=last?(c===2?1.9:1.1):.4;hit(f,t,d,.3,'triangle');hit(f*2,t,d*.7,.1,'sine');hit(f*3,t,d*.35,.04,'sine');});   // the card opens
+    const N=[[784,1175],[587,880,1175],[523,659,784,1047,1319,1568],[440,523,622,880,1245]][c],s=c===2?.08:.11;N.forEach((f,i)=>{const t=t0+.42+i*s,last=i===N.length-1,d=last?(c===2?1.9:1.1):.4;hit(f,t,d,.3,'triangle');hit(f*2,t,d*.7,.1,'sine');hit(f*3,t,d*.35,.04,'sine');});   // the card opens
     if(c===2)for(const f of[523,784,1319])hit(f,t0+.42+6*s,2.2,.14,'triangle');}catch(e){}}
 function achPop(a){CALMT.t=0;CALMT.need=10+Math.random()*25;let d=ACHP.el;   // (the next one waits a while, so they never come in a row)
   if(!d){d=ACHP.el=document.createElement('div');d.id='ach';d.setAttribute('role','status');document.body.appendChild(d);}
   const c=a.c;ACHP.on=1;d.className='c'+c;d.innerHTML=`<div class="acB">${medalSvg(c)}</div><div class="acT"><small>${a.small||ACLS[c]+' achievement'}</small><b>${esc(a.n)}</b><span>${esc(a.l)}</span></div>`;void d.offsetWidth;d.classList.add('on');achSnd(c);
   setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.className='';ACHP.on=0;},700);},c===2?6200:5000);}
 // an achievement never talks over a story scene: it waits for a quiet moment
-const achQuiet=()=>!ACHP.on&&(stage!=='play'||CALMT.t>CALMT.need)&&!cut&&!$('capSay').classList.contains('on')&&!['wake','arch','slide','valley','iglooCine'].includes(chapter)&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
+const achQuiet=()=>!ACHP.on&&!DISCO.on&&(stage!=='play'||CALMT.t>CALMT.need)&&!cut&&!$('capSay').classList.contains('on')&&!['wake','arch','slide','valley','iglooCine'].includes(chapter)&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
 function achCheck(){const N=[];if(MENU.started||ACTS.team)for(const a of ACH)if(!META.got[a[0]]&&a[5]()){META.got[a[0]]=Date.now();N.push(a);}
   if(!MENU.started&&!N.length)return;
   if(N.length){if(!META.init&&N.length>3)ACHQ.push({c:COMMON,n:N.length+' achievements',l:'For everything you did before today.',small:'Your journey so far'});else for(const a of N)ACHQ.push({c:a[1],n:a[2],l:a[3]});}
   if(N.length||!META.init&&freeNow()){META.init=true;metaSave();}}
-setInterval(()=>{try{if(!QUIET)achCheck();if(ACHQ.length&&achQuiet())achPop(ACHQ.shift());}catch(e){console.warn('achievements',e);}},400);
+setInterval(()=>{try{if(!QUIET){secretTick(.4);achCheck();}if(ACHQ.length&&achQuiet())achPop(ACHQ.shift());}catch(e){console.warn('achievements',e);}},400);
 {const f=pet;pet=function(c){ACTS.pet=1;return f(c);};}
 {const f=endFish;endFish=function(won){if(won&&FISH.o)ACTS.fish=1;return f(won);};}
 {const f=youSay;youSay=function(k,o){if(k==='bed_morning')ACTS.sleep=1;return f(k,o);};}
@@ -8649,7 +8670,7 @@ function journal(on,tab){let d=JR.el;if(!d){d=JR.el=document.createElement('div'
     addEventListener('keydown',e=>{if(d.hidden)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();journal(false);}},true);}
   if(tab)JR.tab=tab;if(on){JR.back=document.activeElement;for(const k in keys)keys[k]=false;if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();toggleInv(false);toggleTasks(false);morePop(false);jrDraw();d.hidden=false;d.querySelector('[data-x]').focus();}else{d.hidden=true;if(stage==='play')$('c').focus();else if(JR.back&&JR.back.focus)JR.back.focus();}}
 function jrDraw(){const d=JR.el,B=d.querySelector('.jrB');d.querySelectorAll('.jrTabs button').forEach(b=>{const on=b.dataset.t===JR.tab;b.setAttribute('aria-selected',on);b.setAttribute('aria-pressed',on);});const bar=(k,n)=>`<div class="jrN"><i><u style="width:${k/n*100}%"></u></i><b>${k} / ${n}</b></div>`;let h='';
-  if(JR.tab==='ach'){const k=ACH.filter(a=>META.got[a[0]]).length;h=bar(k,ACH.length);ACLS.forEach((c,i)=>{const L=ACH.filter(a=>a[1]===i);h+=`<h3 class="c${i}">${c}<small>${L.filter(a=>META.got[a[0]]).length} / ${L.length}</small></h3><div class="jrG">`+L.map(a=>{const g=META.got[a[0]];return `<div class="jrA c${i}${g?' got':''}"><div class="acB">${medalSvg(i,!!g)}</div><div><b>${esc(a[2])}</b><span>${esc(a[3])}</span>${g?`<em>${esc(a[4])}</em>`:''}</div></div>`;}).join('')+'</div>';});}
+  if(JR.tab==='ach'){const N=ACH.filter(a=>a[1]!==SECRET);h=bar(N.filter(a=>META.got[a[0]]).length,N.length);ACLS.forEach((c,i)=>{const L=ACH.filter(a=>a[1]===i);h+=`<h3 class="c${i}">${c}<small>${L.filter(a=>META.got[a[0]]).length} / ${L.length}</small></h3><div class="jrG">`+L.map(a=>{const g=META.got[a[0]];return `<div class="jrA c${i}${g?' got':''}"><div class="acB">${medalSvg(i,!!g)}</div><div><b>${i===SECRET&&!g?'???':esc(a[2])}</b><span>${esc(i===SECRET&&!g?a[6]:a[3])}</span>${g?`<em>${esc(a[4])}</em>`:''}</div></div>`;}).join('')+'</div>';});}
   else if(JR.tab==='book'){h=bar(bookN(),FINDS.length)+'<p class="jrS">The last keeper of the station began this book. The tide brings something new to the shore every morning.</p><div class="jrG">'+FINDS.map(f=>{const n=META.book[f.id];return `<div class="jrA c${f.r}${n?' got':''}"><div class="acB">${n?`<img src="${ICONS['f_'+f.id]}" alt="">`:'?'}</div><div><b>${n?esc(f.n):'Not found yet'}</b><span>${n?esc(f.l):ACLS[f.r]}</span></div></div>`;}).join('')+'</div>';}
   else{const j=Math.max(0,jobsNow()),last=BUILDS[BUILDS.length-1].need,cur=BUILDS.findIndex(b=>j<b.need);h=bar(Math.min(j,last),last)+'<p class="jrS">Every job you finish for the colony helps to build something that stays.</p><div class="jrG">'+BUILDS.map((b,i)=>{const on=j>=b.need,a=i?BUILDS[i-1].need:0;return `<div class="jrA c1${on?' got':''}"><div class="acB">${on?`<img src="${ICONS.plank}" alt="">`:i===cur?Math.round(buildK(i,j)*100)+'%':'?'}</div><div><b>${on||i===cur?esc(b.n):'Still a plan'}</b><span>${on?esc(b.l):i===cur?`${b.need-j} more ${b.need-j===1?'job':'jobs'} to go`:'First things first.'}</span></div></div>`;}).join('')+'</div>';}
   B.innerHTML=h;B.scrollTop=0;}

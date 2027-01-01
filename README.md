@@ -320,6 +320,12 @@ Story scenes also get their own lights and sounds, in the block called THE FILM 
 
 Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. Low graphics keeps the colours and the haze but leaves out the beams and the glow, and a slow device drops them by itself.
 
+## Achievements and secrets
+
+Open the **Journal** from the main menu or the game menu to see what you have earned, your finds from the shore and what the colony has built. There are 24 achievements: common, rare and diamond. An achievement waits for a quiet moment, so it never talks over a scene.
+
+There are also ten **secret** ones. The journal shows them as **???** with a small riddle, and the name appears when you find it. They are only for fun: *Legend of the Ice* does not need them.
+
 ## Why it stays fun (and what is left out on purpose)
 
 | What keeps people playing | Where it is in this game |
