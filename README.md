@@ -242,7 +242,7 @@ There are no music files for the voyage. Every tune is a set of functions, and t
 
 ### Every scene has one tune
 
-A scene keeps the same tune from its first picture to its last, softly, and softer still while somebody speaks. Only three scenes have a second tune, because there the story turns: when the blizzard reaches the dock, when the ice breaks, and after the silence in the Emperor's igloo. A tune never changes while somebody is speaking.
+A scene keeps the same tune from its first picture to its last, softly, and softer still while somebody speaks. Only four scenes have a second tune, because there the story turns: when the blizzard reaches the dock, when the ice breaks, when you first see the Emperor, and after the silence in his igloo. A tune never changes while somebody is speaking.
 
 | Scene | Tune |
 |---|---|
@@ -251,7 +251,7 @@ A scene keeps the same tune from its first picture to its last, softly, and soft
 | Waking up | Two Small Faces |
 | Into the valley | Valley of Emperors |
 | The ice slide | The Big Slide |
-| The Great Emperor | His Majesty |
+| The Great Emperor | Before the Emperor, then His Majesty from the moment you see him |
 | The night | Southern Lights |
 | The talk about the melting ice | Meltwater |
 | The icequake | White Wall |
@@ -271,6 +271,8 @@ A tune is never cut off. It plays to the end of its phrase while it sinks away, 
 
 - Walking along the edge of the market no longer flips the music. A new part of the valley gets its tune when you stay there for a few seconds and the last tune has had its time.
 - Before the blizzard and the icequake the music sinks first, so the danger has room to arrive.
+- Big moments land on the picture: the first beat falls exactly when the blizzard comes, when the ice breaks, when you first see the Emperor and when the dark bear appears.
+- In the Valley of Emperors the pictures follow the tune. The tunnel is quiet, the first beat is the light in your eyes, the big theme starts when the valley opens, the small busy part belongs to the chicks and the town, and the theme comes back for the last wide view.
 - While somebody talks the music goes down gently instead of stopping.
 
 **Hear the maths**, in the options, plays all of them, and a few more that are only there to listen to.

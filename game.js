@@ -2492,7 +2492,7 @@ const FPLAN={intro:[[0,'sunset',0]],dock:[[0,'farewell',0],[3,'storm',3.2]],arch
 // the sounds: [step, seconds into it, sound, how loud]. hush: the music holds its breath for that many seconds
 const FCUES={intro:[[0,.2,'swell',.55],[0,.5,'boom',.45]],
   dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,1.89,'boom',.65],[8,3.0,'heart',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
-  arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',1.3],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
+  arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',.8],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
   slide:[[1,.2,'heart',.45],[2,.1,'whoosh',.7],[2,.2,'boom',.45]],igloo:[[2,.1,'dread',.5]],
   night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',.85],[15,1.55,'slam',1.1],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
   top:[[1,.1,'heart',.4]],bear:[[1,.2,'dread',.9],[1,2.6,'braam',.6]]};
@@ -2739,31 +2739,33 @@ function jumpTo(k){const ch2=CH2[k];if(ch2){k='free';QUIET=true;setTimeout(()=>{
 // ---------- chapter 2: through the ice arch, into the light ----------
 function archCine(){
   chapter='arch';inputLock=true;bars(true);camMode='cut';const W=-Math.PI/2;
+  // the pictures follow the tune 'reveal': beat 0 is the light, beat 4 the big theme and the valley, beat 20 the small busy part (the chicks, the town), beat 36 the grand return
+  const K={},b=60/65,to=(beat,early=0)=>({until:()=>K.sk||K.c>=beat*b-early,skip(){K.sk=1;}}),on=(beat,early,o)=>{const f=o.update;return Object.assign(to(beat,early),o,{update(t,dt){tuneT(K,'reveal',dt,.12);f&&f.call(this,t,dt);}});};
   runCut([
     // inside the dark ice tunnel, the player walking in against the bright snow (the Minecraft shot)
-    {dur:6.2,start(){camCut.fov=50;autoWalk={a:player.position.clone(),b:new THREE.Vector3(-8.2,0,AZ+0.2),t:0,dur:6.2};},
-      update(t){camCut.pos.set(-9.6,1.45,AZ+0.9);camCut.look.set(6,2.6,AZ-0.4);}},
+    {until(){return K.sk||this.tt>=6.2&&(!ac||SET.music<=0||MUS.dead||!!MUS.buf.reveal||this.tt>8.5);},skip(){K.sk=1;},start(){this.tt=0;windSnd(6);camCut.fov=50;autoWalk={a:player.position.clone(),b:new THREE.Vector3(-8.2,0,AZ+0.2),t:0,dur:6.2};},
+      update(t){this.tt=t;camCut.pos.set(-9.6,1.45,AZ+0.9);camCut.look.set(6,2.6,AZ-0.4);}},
     // the light hits him and he shields his eyes
-    {dur:1.7,start(){autoWalk=null;flash(1);flashB=1;face='squint';coverEyes=1;player.position.set(-11.6,0,AZ-0.6);player.rotation.y=W;windSnd(3);
+    on(0,-1.7,{start(){autoWalk=null;flash(1);flashB=1;face='squint';coverEyes=1;player.position.set(-11.6,0,AZ-0.6);player.rotation.y=W;windSnd(3);
         cubs.forEach((c,i)=>{c.flee=false;c.trail=true;c.ts=24+i*2.2;const q=trailPt(c.ts);c.g.position.set(q.x,groundY(q.x,q.z),q.z);swapMark(c,null);});},
-      update(t){camFront(2.4,0.25,0.02);}},
-    {dur:2.0,start(){flash(0);},update(t){flashB=Math.max(0,1-t/1.6);coverEyes=Math.max(0,1-t/1.1);if(t>0.9)face='awe';camFront(2.4-t*0.15,0.25,0.02);}},
+      update(t){camFront(2.4,0.25,0.02);}}),
+    on(4,0,{start(){flash(0);},update(t){flashB=Math.max(0,1-t/1.6);coverEyes=Math.max(0,1-t/1.1);if(t>0.9)face='awe';camFront(2.4-t*0.15,0.25,0.02);}}),
     // the reveal over his shoulder: a whole valley below
-    {clip:'13',dur:4.6,start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
+    on(10,.35,{clip:'13',start(){camCut.fov=58;glanceOn=true;player.position.set(-16.4,0,2.0);player.rotation.y=W;
         areaTitle('The Valley of Emperors','Antarctica · winter breeding grounds');},
-      update(t){const k=ease(t/4.6),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+3.6*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}},
-    {dur:0.35,start(){fade(1,300);face=null;}},
+      update(t){const k=ease(t/5.2),p=player.position;camCut.pos.set(p.x+2.4+2.6*k,p.y+2.3+3.6*k,p.z+1.1+1.2*k);camCut.look.set(-82-30*k,-31,4+6*k);camCut.fov=60-8*k;}}),
+    on(10,0,{start(){fade(1,300);face=null;}}),
     // drone shots, gliding slowly to the right
-    {dur:5.2,start(){fade(0,450);camCut.fov=42;caption('The fathers huddle together. Each one balances an egg on his feet.',4800);},update(t){slide([HUD.x,GY+1,HUD.z],-Math.PI/2,24,9,14,t/5.2);}},
-    {dur:0.35,start(){fade(1,300);}},
-    {dur:5.0,start(){fade(0,450);camCut.fov=42;caption('The mothers dive at the ice edge to catch fish.',4600);},update(t){slide([-181,GY+0.6,6],-Math.PI/2-0.35,15,5.5,12,t/5);}},
-    {dur:0.35,start(){fade(1,300);}},
-    {dur:5.0,start(){fade(0,450);camCut.fov=42;caption('The chicks wait together in a crèche while a few adults keep watch.',4600);},update(t){slide([CRE.x+3,GY+0.6,CRE.z+5],-2.4,20,8,12,t/5);}},
-    {dur:0.35,start(){fade(1,300);}},
-    {dur:5.4,start(){fade(0,450);camCut.fov=44;caption('And look: they have built a whole town. Homes, a market, and roads between them.',5000);},update(t){slide([PLAZA.x,GY+1.5,PLAZA.z],-2.3,30,13,22,t/5.4);}},
-    {dur:0.35,start(){fade(1,300);}},
-    {dur:5.4,start(){fade(0,450);camCut.fov=50;caption('');},update(t){slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/5.4);}},
-    {dur:0.35,start(){fade(1,300);}},
+    on(15,.35,{start(){fade(0,450);camCut.fov=42;caption('The fathers huddle together. Each one balances an egg on his feet.',4200);},update(t){slide([HUD.x,GY+1,HUD.z],-Math.PI/2,24,9,14,t/4.3);}}),
+    on(15,0,{start(){fade(1,300);}}),
+    on(20,.35,{start(){fade(0,450);camCut.fov=42;caption('The mothers dive at the ice edge to catch fish.',4200);},update(t){slide([-181,GY+0.6,6],-Math.PI/2-0.35,15,5.5,12,t/4.3);}}),
+    on(20,0,{start(){fade(1,300);}}),
+    on(28,.35,{start(){fade(0,450);camCut.fov=42;caption('The chicks wait together in a crèche while a few adults keep watch.',6400);},update(t){slide([CRE.x+3,GY+0.6,CRE.z+5],-2.4,20,8,12,t/7.1);}}),
+    on(28,0,{start(){fade(1,300);}}),
+    on(36,.35,{start(){fade(0,450);camCut.fov=44;caption('And look: they have built a whole town. Homes, a market, and roads between them.',6600);},update(t){slide([PLAZA.x,GY+1.5,PLAZA.z],-2.3,30,13,22,t/7.1);}}),
+    on(36,0,{start(){fade(1,300);}}),
+    on(44,.35,{start(){fade(0,450);camCut.fov=50;caption('');},update(t){slide([-125,GY,8],-Math.PI/2+0.12,105,46,44,t/7.1);}}),
+    on(44,0,{start(){fade(1,300);}}),
   ],()=>{startSlide();},'valley','arch');
 }
 // ---------- chapter 3: the chicks belly-slide down the icy path into the valley, and so do you ----------
@@ -6630,11 +6632,12 @@ function musStop(out=2.4,max=0){const c=MUS.cur;if(!c)return ac.currentTime;MUS.
   if(ct<c.at){try{c.s.stop();}catch(e){}return MUS.tail=ct;}
   const end=max?musPhrase(c,out*.75,max):ct+out,t=Math.max(ct+.02,end-out),d=end-t;try{c.go.gain.setValueCurveAtTime(MDOWN,t,d);c.fo.frequency.setValueAtTime(11000,t);c.fo.frequency.exponentialRampToValueAtTime(520,t+d);c.s.stop(end+.1);}catch(e){try{c.s.stop(end);}catch(q){}}
   return MUS.tail=end;}
-// o: {seg: [out, gap, in, longest wait], from: where in the tune it starts (seconds)}
-function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur,S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
-  const end=was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+.05,end+(was||end>ct+.1?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
+// o: {seg: [out, gap, in, longest wait], from: where in the tune it starts (seconds), hit: its first beat comes exactly this many seconds from now}
+function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur;let S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
+  const hit=o.hit!=null,end=hit?(was&&musStop(Math.max(.3,o.hit)),ct+o.hit):was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+(hit?.02:.05),end+(!hit&&(was||end>ct+.1)?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
+  if(hit)S=[0,0,off>.1?.5:.02,0];
   const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();s.buffer=B.b;s.loop=true;
-  fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;
+  fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(hit?11000:700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;
   s.connect(fi).connect(fo).connect(gi).connect(go).connect(g).connect(musOut());s.start(at,off);MUS.cur={n,s,g,go,fo,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
 // how loud the music is, compared with the slider: soft under speech in scenes, almost silent while people talk in the valley, quiet while you are busy, loud when you stand still
@@ -6642,12 +6645,12 @@ const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE
 // ---------- the score: every scene has ONE tune, from its first picture to its last. Only two scenes have a second one, because there the story turns from calm to danger.
 // The number is the step of the scene (the pictures in p6, p70, p73, p74) where a tune begins. A tune never changes while somebody speaks ----------
 const SCORE={
-  dock:[[0,'sea',.62],[1,'sea',.34],[3,'thrill',.95],[9,'thrill',.4]],     // goodbye · it sinks when the ship is gone · from the moment the blizzard comes · the white cloud swallows the music too
-  arch:[[0,'reveal',1]],slide:[[0,'slide',.75],[3,'',0]],igloo:[[0,'emperor',.95]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
-  crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
-  top:[[0,'home',.85]],bear:[[0,'villain',1.1]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
-  // the last part (p81c_watch). An empty name is silence: only the wind. The fourth thing is how fast the tune begins, where the pictures follow its beats
-  nine:[[0,'nine',.95,[1.6,-.4,.3,1.2]],[4,'',0]],call:[[0,'call',.85]],hall:[[0,'emperor',.95],[3,'',0],[4,'friend',.95]],alone:[[0,'why',.95]],pack:[[0,'valley',.6]],tada:[[0,'morning',.95,[1.3,-.3,.3,0]]],bye:[[0,'farewell',1.05,[1.8,-.4,.4,1.5]],[9,'',0]]};
+  dock:[[0,'sea',.62],[1,'sea',.34],[3,'thrill',.95,0],[9,'thrill',.4]],     // goodbye · it sinks when the ship is gone · from the moment the blizzard comes · the white cloud swallows the music too
+  arch:[[0,'',0],[1,'reveal',1,0]],slide:[[0,'slide',.75,.1],[3,'',0]],igloo:[[0,'hush',.85],[2,'emperor',.95,0]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
+  crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95,0]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
+  top:[[0,'home',.85]],bear:[[0,'villain',1.1,.7]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
+  // the last part (p81c_watch). An empty name is silence: only the wind. The fourth thing is how the tune begins: a number = its first beat falls exactly that many seconds after the picture; a list = how fast it swells (see MSEG)
+  nine:[[0,'nine',.95,[1.6,-.4,.3,1.2]],[4,'',0]],call:[[0,'call',.85]],hall:[[0,'emperor',.95,.4],[3,'',0],[4,'friend',.95]],alone:[[0,'why',.95]],pack:[[0,'valley',.6]],tada:[[0,'morning',.95,[1.3,-.3,.3,0]]],bye:[[0,'farewell',1.05,[1.8,-.4,.4,1.5]],[9,'',0]]};
 // somebody is speaking right now
 const talking=()=>dOpen||performance.now()<TW.until||voiceOn()||!!SAY.k||!!ROBO.u||$('capSay').classList.contains('on');
 // the tune for the scene that is on now: [step, name, how loud], or undefined if the scene has no tune of its own. While somebody speaks, it stays what it was
@@ -6693,7 +6696,8 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];if(LOADS.on)return nul
 const MKR=26,MQUIET=75,MREST=35;   // near the market · a tune plays to its end (this many seconds at least), then the valley is quiet for a while and the next tune takes its turn
 const voiceOn=()=>{const a=VOICE.a;return !!a&&!a.paused&&!a.ended&&!a.error&&a.currentTime>0;};   // a recording that can really be heard (most lines have none yet)
 const musTalk=()=>voiceOn()||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0;
-function musVol(slow){if(!ac)return;const m=musMix(),v=Math.min(1.7,SET.music*m*1.15),up=v>(MUS.v||0);MUS.v=v;musOut().gain.setTargetAtTime(v,ac.currentTime,slow||(performance.now()-(MUS.left||-1e9)<7000&&m>.1?1.8:up?1.1:MUS.hush?.25:.55));}   // after the lively tune it comes down slowly
+function musVol(slow){if(!ac)return;const m=musMix(),v=Math.min(1.7,SET.music*m*1.15),up=v>(MUS.v||0),now=performance.now();MUS.v=v;if(MUS.hush)MUS.hushT=now;if(up&&now-(MUS.hushT||-1e9)<700)slow=.07;   // after a held breath the music is back at once, for the big moment
+  musOut().gain.setTargetAtTime(v,ac.currentTime,slow||(performance.now()-(MUS.left||-1e9)<7000&&m>.1?1.8:up?1.1:MUS.hush?.25:.55));}   // after the lively tune it comes down slowly
 function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performance.now(),dt=Math.min(1,(now-(MUS.last||now))/1000);MUS.last=now;if(ac.state!=='running')return;
   if(!MUS.on.asked){MUS.on.asked=1;if(musWorker())for(const n of mathsSound('names').fx)MUS.w.postMessage(['fx',n,MSR]);}
   // ten seconds without doing anything: a banger. The first move brings the quiet music back
@@ -6711,7 +6715,9 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   if(!Object.keys(MUS.wait).length){const n=soonTunes().find(q=>!MUS.buf[q]);if(n)musNeed(n);}   // have the next tunes ready before their moment
   const c=MUS.cur;if(c&&c.n===key){if(Math.abs(c.level-w[1])>.02){c.level=w[1];c.g.gain.setTargetAtTime(w[1],ac.currentTime,1.1);}return;}
   if(MUS.force){musPlay(key,w[1],{seg:[.7,-.3,.6,0]});return;}
-  if(cue){if(c&&talking())return;const qs=sceneCue()[3];musPlay(key,w[1],qs?{from:0,seg:qs}:c&&!mKind(c.n)&&!mKind(key)?{from:0,seg:[3.2,-1.1,3.2,3.4]}:{from:0});return;}   // a scene: the change starts at once, but not while somebody speaks
+  if(cue){if(c&&talking())return;const qs=sceneCue()[3];
+    if(typeof qs==='number'){const late=MUS.cueN===key?(now-MUS.cueT)/1000-qs:-qs;musPlay(key,w[1],late>.15?{hit:0,from:late}:{hit:Math.max(0,late<0?-late:0),from:0});return;}   // on the picture. If the tune was not ready in time it joins in where it should be by now
+    musPlay(key,w[1],{from:0,seg:qs||[1.8,-.9,1.6,0]});return;}   // a calm scene: the old tune sinks and the new one is there within a second, every time
   if(MUS.bang){musPlay(key,w[1],{seg:[3,-1.2,3,4]});return;}
   if(c&&talking())return;                                                          // nobody talks over a change of music
   const roam=chapter==='free'&&c&&MAMB[c.n]&&MAMB[key];                             // from one part of the valley to the next: only when you really stay there, and never before the last tune had its time
@@ -6916,7 +6922,7 @@ function watchSlept(){if(watchSleep())advanceQuest(qById('watch'));}
 // the tunes of the scenes that are coming, so they are ready in time
 function watchTunes(){if(cut)return null;if(watchFree())return ['nine','call'];const a=watchAct();return a&&chapter==='free'?[['call','emperor'],['emperor','friend'],['why'],['valley','morning'],['morning','farewell'],['farewell']][a.step]||null:null;}
 // how many seconds of this tune have played. K = {} for one scene; it only goes on, never back. No music: it counts by itself after a moment
-function tuneT(K,name,dt,wait=2.8){const m=MUS.cur;if(!K.own&&ac&&ac.state==='running'&&SET.music>0&&m&&m.n===name){K.c=ac.currentTime-m.at;K.live=1;}
+function tuneT(K,name,dt,wait=2.8){const m=MUS.cur;if(!K.own&&ac&&ac.state==='running'&&SET.music>0&&m&&m.n===name){K.c=ac.currentTime-m.t0;K.live=1;}
   else{K.w=(K.w||0)+dt;if(K.live||K.w>wait*(ac&&SET.music>0&&!MUS.dead&&!MUS.buf[name]?2.6:1)||!ac||SET.music<=0){K.own=1;K.c=Math.max(0,K.c||0)+dt;}}return K.c==null?-1:K.c;}
 // ---------- the new clothes: a leather jacket in the colour you picked, rugged boots, a scarf, ear muffs and no cap. Glasses and chains stay ----------
 function newClothes(){Object.assign(CFG,{hat:'muffs',jacket:'leather',boots:'rugged',cape:'none',acc:[...new Set([...(CFG.acc||[]),'scarf'])]});saveCfg();buildPlayer();drawPlayerPortrait('neutral');}
