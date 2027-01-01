@@ -275,14 +275,24 @@ A tune is never cut off. It plays to the end of its phrase while it sinks away, 
 - In the Valley of Emperors the pictures follow the tune. The tunnel is quiet, the first beat is the light in your eyes, the big theme starts when the valley opens, the small busy part belongs to the chicks and the town, and the theme comes back for the last wide view.
 - While somebody talks the music goes down gently instead of stopping.
 
-#### The climb builds its own music
+#### You build the music
 
-The Climb is made in three layers of the same length that play together: the pulse, the drums and the theme. What you do decides which ones you hear (`climbMus` in `game.js`).
+The music behaves like a film trailer: it builds up, stops dead and comes back with a hit. Here it is the player who sets it off (`musLive` and `musSoft` in `game.js`).
 
-- It starts with the pulse alone. The drums join after the sixth lump of ice and the theme after the eleventh, always at the start of a bar.
-- While a lump hangs over you the music stops dead. Dodge it, and everything comes back on the next half beat with one big hit, in the chord of that moment. The hits get louder as you climb. If the ice hits you, there is no hit sound and the theme stays away for four seconds.
-- On the last free stretch the bass is taken away, so the hit at the top is the biggest. Then a second of silence, and Home Again.
-- On low graphics the tune stays in one piece to save memory. The stops and the hits are the same.
+Three tunes are made in three layers of the same length that play together: the pulse, the drums and the theme.
+
+| Where | What the music does |
+|---|---|
+| Climbing the icicle | The pulse starts alone. The drums join after the sixth lump of ice, the theme after the eleventh. A lump over your head stops the music dead, and a dodge brings it back with one big hit on the next half beat. If the ice hits you there is no hit, and the theme stays away for four seconds. The bass goes before the top, so the last hit is the biggest |
+| Running after the chicks | The closer you get to the ice arch, the more of the tune you hear. The bass goes just before the arch |
+| The ice slide | The pulse, a held breath, a hit when you let go, then the theme. No bass while you look through your own eyes, and a hit in the snow drift |
+| The blizzard, the falling icicle, the dark bear | A held breath, then a hit on the picture |
+| A scene where time stands still | The music stops with it and comes back with a hit |
+| Walking in the valley | The calm tunes stay as they are. While you run, skate, sled, reel in trash or push the heavy sledge, a light beat joins in, and it fades when you slow down |
+| Catching Pip, pulling something out of the water | One hit, on the beat |
+| In the water | The music gets duller the colder you are, and opens up when you climb out |
+
+Every hit is a chord in the key of the tune that is playing, moved onto the chord of that moment. New layers always come in at the start of a bar. On low graphics the three tunes stay in one piece to save memory; the stops, the hits and the beat are the same.
 
 **Hear the maths**, in the options, plays all of them, and a few more that are only there to listen to.
 

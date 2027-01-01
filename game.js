@@ -2491,11 +2491,11 @@ const FLOOK=(()=>{const C=h=>new THREE.Color(h),V=(x,y,z)=>new THREE.Vector3(x,y
 const FPLAN={intro:[[0,'sunset',0]],dock:[[0,'farewell',0],[3,'storm',3.2]],arch:[[0,'cave',0],[1,'cold',0],[3,'reveal',0]],slide:[[0,'gold',0]],igloo:[[0,'grade',0]],crack:[[0,'grade',0],[10,'cold',2.5]],top:[[0,'cold',0]],bear:[[0,'cold',0],[1,'noir',0],[8,'cold',0]],night:[[0,'night',0]],bed:[[0,'night',0],[4,'grade',0]],hall:[[0,'grade',0]],alone:[[0,'grade',0],[2,'lonely',0]],pack:[[0,'grade',0]],tada:[[0,'grade',0]],wave:[[0,'gold',0]]};
 // the sounds: [step, seconds into it, sound, how loud]. hush: the music holds its breath for that many seconds
 const FCUES={intro:[[0,.2,'swell',.55],[0,.5,'boom',.45]],
-  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,1.89,'boom',.65],[8,3.0,'heart',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
+  dock:[[0,.3,'swell',.45],[3,.2,'gust',.55],[3,1.2,'braam',.75],[4,.1,'boom',.5],[4,1.8,'heart',.5],[5,.1,'heart',.7],[6,.2,'riser',.55],[6,2.75,'hush',.9],[7,.05,'slam',.8],[8,1.89,'boom',.65],[8,1.89,'hit',.55],[8,3.0,'heart',.6],[9,.1,'gust',.6],[9,.2,'whoosh',.7]],
   arch:[[0,.4,'swell',.4],[0,3.4,'riser',.35],[1,.02,'whoosh',.6],[1,.1,'boom',.5],[2,.9,'hush',.8],[3,.05,'boom',.95],[3,.15,'swell',.7],[13,.1,'swell',.5]],
   slide:[[1,.2,'heart',.45],[2,.1,'whoosh',.7],[2,.2,'boom',.45]],igloo:[[2,.1,'dread',.5]],
-  night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',.85],[15,1.55,'slam',1.1],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
-  top:[[1,.1,'heart',.4]],bear:[[1,.2,'dread',.9],[1,2.6,'braam',.6]]};
+  night:[[5,.1,'dread',.6]],crack:[[8,.1,'dread',.7],[10,.05,'slam',.8],[10,1.2,'crackle',.7],[12,.1,'heart',.6],[14,.05,'crackle',.9],[14,.6,'riser',.5],[15,.55,'hush',1.0],[15,1.55,'slam',1.1],[15,1.55,'hit',.8],[16,.4,'heart',.6],[24,.1,'whoosh',.5]],
+  top:[[1,.1,'heart',.4]],bear:[[1,.2,'dread',.9],[1,2.0,'hush',.6],[1,2.6,'braam',.6],[1,2.6,'hit',.5]]};
 const FSND={b:{},on:[],asked:false};
 function filmLoad(){if(FSND.asked||!ac)return;FSND.asked=true;for(const k of['boom','slam','braam','riser','whoosh','heart','crackle','gust','swell','dread'])fetch(`audio/film/${k}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b,q=>{FSND.b[k]=q;},()=>{})).catch(()=>{});}
 function filmSnd(k,v){const b=FSND.b[k];if(!b||!sndOK())return;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(acOut());s.start();const o={s,g};FSND.on.push(o);s.onended=()=>{FSND.on=FSND.on.filter(q=>q!==o);};}catch(e){}}
@@ -2509,7 +2509,7 @@ function filmAim(L,o){if(!L.sun){o.dir=L.dir.clone();o.sunAt=L.dir.clone().setY(
 function filmTick(dt){const F=FILM,key=filmScene(),i=stage==='intro'?0:cut?cut.i:-1,t=stage==='intro'?INT.t:cut?cut.t:0;
   // sounds
   if(key){if(F.key!==key||i<F.step)F.done=new Set();F.key=key;filmLoad();
-    for(const [n,c] of (FCUES[key]||[]).entries())if(c[0]===i&&t>=c[1]&&!F.done.has(n)&&!(stage==='intro'&&INT.ph!=='ext')){F.done.add(n);if(t-c[1]<.6){if(c[2]==='hush')F.hush=performance.now()+c[3]*1000;else filmSnd(c[2],c[3]);}}}
+    for(const [n,c] of (FCUES[key]||[]).entries())if(c[0]===i&&t>=c[1]&&!F.done.has(n)&&!(stage==='intro'&&INT.ph!=='ext')){F.done.add(n);if(t-c[1]<.6){if(c[2]==='hush')F.hush=performance.now()+c[3]*1000;else if(c[2]==='hit')musHit(MUS.cur,ac?ac.currentTime+.01:0,c[3]);else filmSnd(c[2],c[3]);}}}
   if(F.skip){F.skip=false;filmHush();}
   // picture
   const on=key&&SET.film,night=NIGHT.k>.6;let n='';
@@ -6331,15 +6331,23 @@ function mathsSound(kind,name,SR){
   // air rushing in: the random function, louder and brighter with u^3
   function riser(beat,dur,g){const i0=round(beat*B*SR),n=floor(dur*B*SR);let a=0,b=0;for(let i=0;i<n;i++){const u=i/n,c=.03+.35*u*u,x=rnd();a+=(x-a)*c;b+=(a-b)*c*.35;add(i0+i,(a-b)*g*u*u*u*min(1,(n-i)/500),.9,1,.35);}}
   function tick(beat,g,m=91){const i0=round(beat*B*SR),n=floor(.05*SR);for(let i=0;i<n;i++){const t=i/SR;add(i0+i,(sin(PI2*hz(m)*t)+.5*sin(PI2*hz(m)*2.76*t))*g*exp(-t*95),.8,1,.25);}}
+  // which layer of a tune a sound belongs to: every drum is layer 1, a melody (line) is layer 2, all the rest is layer 0
+  let Y=()=>{},YN=0;const inY=(i,f)=>(...a)=>{const was=YN;Y(i);f(...a);Y(was);};
+  kick=inY(1,kick);snare=inY(1,snare);hat=inY(1,hat);clap=inY(1,clap);tom=inY(1,tom);boom=inY(1,boom);riser=inY(1,riser);tick=inY(1,tick);
+  // one big chord in the key of the tune: what you hear when everything stops and comes back (musHit)
+  const HIT=T=>({bpm:138,beats:8,root:mod(T.root-46,12)+46,sc:T.sc||'maj',room:[.8,.4],echo:0,vol:1.1,play(){const m=mod(T.root-46,12)+46;boom(0,1,m-24,2.6);tom(0,m-12,.5);snare(0,.34);brass(0,1.6,m-12,.30,-.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.6,m-5,.24,.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.3,m,.18,0,.6,{b:.9,at:.012,rel:1.2});str(0,2,m+12,.07,.2,.8,{at:.01,rel:1.4});}});
+  // two bars of light drums that join the calm tunes while you run, skate, sled, fish or push. Slow tunes get them twice as fast
+  const BEAT=T=>({bpm:T.bpm,beats:8,root:48,room:[.7,.2],echo:0,vol:.62,play(){const q=T.bpm<100?.5:1;for(let k=0;k<8/q;k++){const b=k*q;if(k%2===0)kick(b,k%4?.34:.46);else snare(b,.13);hat(b,.05);hat(b+q/2,.10,k%4===3);}tom(8-q,50,.22);tom(8-q/2,46,.2);}});
   const parse=s=>s.replace(/\|/g,' ').trim().split(/\s+/);   // numbers are steps of the scale, a dot holds, a dash is a rest
   // walks a line of numbers: gives beat, length, step
-  function line(s,div,fn,from=0){const q=parse(s);for(let i=0;i<q.length;i++){if(q[i]==='.'||q[i]==='-')continue;let j=i+1;while(q[j]==='.')j++;fn(from+i/div,(j-i)/div,+q[i]);}}
-  // ly: how many layers the tune is made in. Y(i) says which layer the next notes belong to. Added together they are the whole tune
-  function song(T,ly=1){B=60/T.bpm;N=round(T.beats*B*SR);TR=[];const SETS=Array.from({length:ly},()=>[0,0,0,0].map(()=>new Float32Array(N))),Y=i=>{[L,R,SL,SRv]=SETS[i%ly];};Y(0);const s=SC[T.sc||'maj'],z=s.length,K=T.root,D=(d,o=0)=>K+12*o+12*floor(d/z)+s[mod(d,z)];
+  function line(s,div,fn,from=0){const q=parse(s);for(let i=0;i<q.length;i++){if(q[i]==='.'||q[i]==='-')continue;let j=i+1;while(q[j]==='.')j++;sing(fn,from+i/div,(j-i)/div,+q[i]);}}
+  const sing=inY(2,(fn,...a)=>fn(...a));
+  // ly: how many layers the tune is made in. Added together they are the whole tune
+  function song(T,ly=1){B=60/T.bpm;N=round(T.beats*B*SR);TR=[];const SETS=Array.from({length:ly},()=>[0,0,0,0].map(()=>new Float32Array(N))),one=ly===1;YN=0;Y=i=>{YN=i;if(!one||!i)[L,R,SL,SRv]=SETS[i%ly];};Y(0);const s=SC[T.sc||'maj'],z=s.length,K=T.root,D=(d,o=0)=>K+12*o+12*floor(d/z)+s[mod(d,z)];
     // everything a tune draws goes on the graph too: [beat, length, pitch, which line, pitch at the end]
     const G=(i,b,d,m,e)=>{TR.push([b%T.beats,d,m,i,e??m]);};
     const bar=T.bar||4,ch=T.ch||[],c=b=>ch[floor(b/bar)%ch.length],tri=(d,q=3)=>Array.from({length:q},(_,i)=>d+2*i);
-    T.play({D,G,bar,c,ch,tri,s,z,Y});
+    T.play({D,G,bar,c,ch,tri,s,z});
     // the room: an echo three quarters of a beat behind, and four loops of different length that fill the gaps. Run twice, so the end flows into the start
     for(const [A0,A1,A2,A3] of SETS){const out=[A0,A1],snd=[A2,A3],sc=SR/44100;for(let k=0;k<2;k++){const x=snd[k],o=out[k],e=new Float32Array(max(1,round(B*0.75*SR))),C=[1116,1188,1277,1356,1491].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0,l:0})),A=[556,225].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0}));let ei=0,el=0;const fb=T.room?.[0]??0.8,wet=(T.room?.[1]??0.35)*.45,ec=(T.echo??0.25)*.35;   // (more than this and the notes blur into an echo)
       for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.2;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}}
@@ -6392,7 +6400,7 @@ function mathsSound(kind,name,SR){
       for(const [b,a,e] of[[96,7,9],[104,9,10],[112,8,6]])curve(b,8,x=>D(a,1)+(D(e,1)-D(a,1))*(.5+.5*tanh((x-5)*1.4))+.2*sin(x*4.4),.045,.2*cos(b),.9,{a:3,r:4});
       for(let k=0;k<384;k++){const x=32+k/4,w=up(x,48,112,6);if(!w)continue;if(k%16===0||k%16===10)kick(x,.30*w);if(k%16===8)snare(x,.07*w);if(mod(5*k,16)<6)hat(x,.045*w);}}},
     // running after the chicks. The beat is uneven on purpose: 3 + 3 + 2, a push wherever mod(3k, 8) < 3
-    run:{bpm:126,beats:96,root:51,room:[.8,.36],echo:.2,vol:.95,ch:[0,0,4,4,1,1,3,3,0,0,4,4,5,5,3,4,5,5,2,2,3,3,1,4],play({D,G,c,tri}){
+    run:{layers:3,bpm:126,beats:96,root:51,room:[.8,.36],echo:.2,vol:.95,ch:[0,0,4,4,1,1,3,3,0,0,4,4,5,5,3,4,5,5,2,2,3,3,1,4],play({D,G,c,tri}){
       const T=[0,4,2,7,4,9,7];for(let k=0;k<384;k++){const x=k/4,g=.6+.4*sin(Math.PI*x/96);if(mod(5*k,8)>4)continue;const d=c(x)+T[mod(k,7)],a=mod(3*mod(k,8),8)<3;struck(SNAP,x,.3,D(d,0),(a?.17:.10)*g,-.4+.8*mod(k,2),.3,.12,.003);if(x>=32)struck(SNAP,x,.3,D(d,1),(a?.075:.045)*g,.4-.8*mod(k,2),.4,.12,.003);G(0,x,.2,D(d,0));}
       for(let b=0;b<96;b+=4){const r=c(b),lo=D(r,-1)<41?D(r,0)-(D(r,0)>52?12:0):D(r,-1),q=.55+.45*sin(Math.PI*(b+6)/108);for(const [o,l] of[[0,1.4],[1.5,1.4],[3,.9]]){struck(BASS,b+o,l,lo,.30*q,0,.08,.2,.005);G(2,b+o,l,lo);}pad(b,4,[...tri(r).map(d=>D(d,0)),D(r+4,1)],.050*q,.5,.3);
         if(b>=16){kick(b,.36*q);kick(b+1.5,.24*q);kick(b+3,.28*q);}if(b>=32){tom(b+2,45,.22*q);tom(b+3.5,42,.16*q);}if(b%32===28)for(let i=0;i<8;i++)tom(b+2+i/4,40+i,.07+.022*i);}
@@ -6426,12 +6434,11 @@ function mathsSound(kind,name,SR){
       line('0 . . . . . . . | 2 . . . 1 . . . | 5 . . . . . . . | 7 . . . 5 . . . | 3 . . . . . . . | 5 . . . 3 . . . | 4 . . . . . . . | . . . . - - - - | 7 . . . . . . . | 9 . . . 8 . . . | 5 . . . 7 . . . | 9 . . . . . 8 . | 7 . . . 5 . . . | 3 . . . 5 . . . | 4 . . . . . . . | . . . . - - - -',2,(b,l,d)=>{tone(b,l*.97,D(d,0),.12,-.15,.5,{drive:1.5,scoop:.8,at:.06,vib:.25});tone(b,l*.97,D(d,-1),.09,.15,.4,{drive:1.2,scoop:.5,at:.06,vib:.2});G(1,b,l,D(d,0));});
       for(const b of[24,56]){curve(b,8,x=>62+5*tanh(tan(pow(x/8*3.05,3)/20)),.045,0,.6,{drive:1.4,a:3,r:14});G(3,b,8,60,69);}                                                                                                          // the siren: tan(x^3/20)
       for(let b=0;b<64;b++){if([0,1.5,2.5].includes(b%4)||b%4===0){kick(b,.5);kick(b+1.5,.36);}if(b%4===2){tom(b,43,.34);tom(b+.75,40,.24);}hat(b+.5,.05);}for(let b=0;b<64;b+=16)wind(b,16,.10);}},
-    climb:{layers:3,hit:{bpm:138,beats:8,root:52,sc:'min',room:[.8,.4],echo:0,vol:1.1,play({D}){boom(0,1,28,2.6);tom(0,40,.5);snare(0,.34);brass(0,1.6,D(0,-1),.30,-.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.6,D(4,-1),.24,.3,.5,{b:.9,at:.012,rel:1.1});brass(0,1.3,D(0,0),.18,0,.6,{b:.9,at:.012,rel:1.2});str(0,2,D(0,1),.07,.2,.8,{at:.01,rel:1.4});}},   // three layers: 0 the pulse, 1 the drums, 2 the theme (climbMus turns them up and down). hit: one big chord, moved onto the chord of the moment
-      bpm:138,beats:64,root:52,sc:'min',room:[.76,.28],echo:.18,ch:[0,4,5,6,0,4,3,0,5,6,0,0,5,6,4,4],play({D,G,c,tri,Y}){
-      Y(2);line(A1+A2+'| 9 . 9 . 8 . 7 . | 8 . 8 . 10 . 8 . | 7 . . . 9 . 11 . | 11 . . . . . - - | 9 . 9 . 8 . 7 . | 8 . 10 . 12 . 10 . | 11 . . . 8 . 6 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.94,D(d,1),.135,.08,.35,{drive:2.1});tone(b,l*.94,D(d,0),.07,-.2,.3,{drive:1.4});G(1,b,l,D(d,1));});
-      Y(0);for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*abs(mod(k,6)-3);struck(KALIMBA,x,.3,D(d,1),.11,.45*(k%2?1:-1),.3,.2);G(0,x,.2,D(d,1));}                                                                                             // y = c(x) + 2|mod(4x, 6) - 3|
-      for(let b=0;b<64;b++){Y(1);kick(b,.46);if(b%2)snare(b,.20);hat(b+.5,.09,b%4===3);hat(b,.05);Y(0);const r=c(b),lo=D(r,-1);const m=lo<36?lo+12:lo;struck(BASS,b+.5,.42,m,.42,0,.05,.1);struck(BASS,b,.42,m,.3,0,.05,.1);G(2,b,.9,m);}Y(1);for(let i=0;i<8;i++)tom(60+i*.5,47-i,.2+.02*i);}},
-    slide:{bpm:152,beats:64,root:57,room:[.7,.22],echo:.15,ch:[0,4,5,3,0,4,3,0,5,2,3,0,5,2,3,4],play({D,G,c,tri}){
+    climb:{layers:3,bpm:138,beats:64,root:52,sc:'min',room:[.76,.28],echo:.18,ch:[0,4,5,6,0,4,3,0,5,6,0,0,5,6,4,4],play({D,G,c,tri}){
+      line(A1+A2+'| 9 . 9 . 8 . 7 . | 8 . 8 . 10 . 8 . | 7 . . . 9 . 11 . | 11 . . . . . - - | 9 . 9 . 8 . 7 . | 8 . 10 . 12 . 10 . | 11 . . . 8 . 6 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.94,D(d,1),.135,.08,.35,{drive:2.1});tone(b,l*.94,D(d,0),.07,-.2,.3,{drive:1.4});G(1,b,l,D(d,1));});
+      for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*abs(mod(k,6)-3);struck(KALIMBA,x,.3,D(d,1),.11,.45*(k%2?1:-1),.3,.2);G(0,x,.2,D(d,1));}                                                                                             // y = c(x) + 2|mod(4x, 6) - 3|
+      for(let b=0;b<64;b++){kick(b,.46);if(b%2)snare(b,.20);hat(b+.5,.09,b%4===3);hat(b,.05);const r=c(b),lo=D(r,-1);const m=lo<36?lo+12:lo;struck(BASS,b+.5,.42,m,.42,0,.05,.1);struck(BASS,b,.42,m,.3,0,.05,.1);G(2,b,.9,m);}for(let i=0;i<8;i++)tom(60+i*.5,47-i,.2+.02*i);}},
+    slide:{layers:3,bpm:152,beats:64,root:57,room:[.7,.22],echo:.15,ch:[0,4,5,3,0,4,3,0,5,2,3,0,5,2,3,4],play({D,G,c,tri}){
       line('7 - 7 4 7 - 8 - | 6 - 6 4 6 . - - | 5 - 5 7 9 - 8 7 | 8 . 7 . 5 . - - | 7 - 7 4 7 - 8 - | 6 - 6 4 6 . 8 - | 10 . 8 . 7 . 5 . | 7 . . . - - - - | 9 - 9 8 7 - 5 - | 6 - 6 7 8 . - - | 7 - 7 5 3 - 5 - | 4 . 5 . 7 . - - | 9 - 9 10 11 - 9 - | 8 - 8 6 4 . - - | 5 - 7 - 10 . 8 . | 8 . . . 6 . 4 .',2,(b,l,d)=>{tone(b,l*.8,D(d,0),.15,0,.25,{drive:2.6});G(1,b,l*.8,D(d,0));});
       for(let k=0;k<256;k++){const x=k/4,d=c(x)+2*floor(3.99*mod(x*1.25,1));struck(KALIMBA,x,.25,D(d,1),.09,.5*cos(k*1.1),.3,.18);G(0,x,.2,D(d,1));}                                                                                  // a saw: y = c(x) + 2 floor(4 mod(5x/4, 1))
       for(let b=0;b<64;b++){kick(b,.42);if(b%2)snare(b,.17);hat(b+.5,.10,1);const r=c(b),lo=D(r,-2),m=lo<36?lo+12:lo;struck(BASS,b,.4,m,.25,0,.05,.1);struck(BASS,b+.5,.4,m+12,.19,0,.05,.1);G(2,b,.9,m);}}},
@@ -6599,8 +6606,9 @@ Object.assign(FX,{
   watch:[.34,x=>x<.38?93:98,{g:.09,d:2.4,k:1}],
   transfer:[2.6,x=>50+floor(x*30)+(floor(x*60)%2?12:0),{g:.085,d:-.4,k:1.6}],                              // she climbs over into the watch: y = floor(30x), and every other step an octave up
   door:[.9,x=>43-6*x,{g:.16,d:3,k:2.6}]});
+  const WALK={valley:1,steps:1,night:1,stars:1,prime:1,market:1,cave:1};   // the tunes you walk around to
   if(kind==='names')return {tunes:Object.keys(TUNES),fx:Object.keys(FX)};
-  if(kind==='tune'||kind==='layers'){const T=TUNES[name],o=song(T,kind==='layers'?T.layers||1:1);if(T.hit)o.hit=song(T.hit);return o;}
+  if(kind==='tune'||kind==='layers'){const T=TUNES[name],o=song(T,kind==='layers'?T.layers||1:1);o.hit=song(HIT(T));if(WALK[name])o.beat=song(BEAT(T));return o;}
   const [len,fy,o]=FX[name];N=floor((len+.5)*SR);L=new Float32Array(N);R=new Float32Array(N);let t1=0,t2=0,py=0,at=0;const n=floor(len*SR),pts=[];
   for(let i=0;i<n;i++){const x=i/n;let y=fy(x);if(o.st){const s=floor(x*o.st);if(abs(y-py)>.01||(!i)){at=i;}y+=2.5*exp(-18*(i-at)/SR);py=fy(x);}t1+=PI2*hz(y)/SR;t2+=PI2*hz(y-(o.two||0))/SR;const f=q=>o.k?tanh(o.k*sin(q))*.8:sin(q)+.2*sin(2*q),e=min(1,i/(SR*.006))*exp(-(o.st?(i-at)/SR*3:x*o.d))*min(1,(n-i)/(SR*.03)),v=(f(t1)+(o.two?.6*f(t2):0))*o.g*e;L[i]+=v*.9;R[i]+=v*.9;if(i%floor(n/160)===0)pts.push([x,fy(x)]);}
   for(const [d,g,k] of[[.11,.34,0],[.17,.26,1],[.23,.18,0],[.31,.12,1]]){const q=floor(d*SR),X=k?R:L;for(let i=N-1;i>=q;i--)X[i]+=(k?L:R)[i-q]*g*.6;}
@@ -6611,14 +6619,14 @@ Object.assign(FX,{
 // Tunes are worked out once in a worker, kept as sound (three at a time), and looped. Two tunes swap over by fading.
 var MUS={cur:null,want:'',wantT:0,t0:0,force:null,buf:{},fx:{},lru:[],wait:{},rest:0,turn:0,bang:null,bi:0,act:0,hold:false,on:{},w:null,g:null,dead:false,pos:{},night:false,aur:false,wx:'',ts:1};
 const MSR=24000;
-function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[...new Set([s.L,s.R,...(s.S||[]).flat(),...(s.hit?[s.hit.L,s.hit.R]:[])].map(a=>a.buffer))]);};';
+function musWorker(){if(MUS.w||MUS.dead)return MUS.w;try{const src='const M='+mathsSound.toString()+';onmessage=e=>{const [k,n,sr]=e.data,s=M(k,n,sr);postMessage({k,n,s},[...new Set([s.L,s.R,...(s.S||[]).flat(),...[s.hit,s.beat].flatMap(q=>q?[q.L,q.R]:[])].map(a=>a.buffer))]);};';
     const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>musGot(e.data);w.onerror=()=>{MUS.dead=true;MUS.w=null;};MUS.w=w;}catch(e){MUS.dead=true;}return MUS.w;}
 function musGot({k,n,s}){if(!ac)return;const mk=(l,r)=>{const b=ac.createBuffer(2,l.length,MSR);b.copyToChannel(l,0);b.copyToChannel(r,1);return b;},b=mk(s.L,s.R);
   if(k==='fx'){MUS.fx[n]={b,pts:s.pts,len:s.len};return;}
-  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,bar:s.bar*60/s.bpm,notes:s.notes,S:s.S.length>1?s.S.map((q,i)=>i?mk(...q):b):null,hit:s.hit?mk(s.hit.L,s.hit.R):null,ch:s.ch};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
+  delete MUS.wait[n];MUS.buf[n]={b,beats:s.beats,bpm:s.bpm,bar:s.bar*60/s.bpm,notes:s.notes,S:s.S.length>1?s.S.map((q,i)=>i?mk(...q):b):null,hit:s.hit?mk(s.hit.L,s.hit.R):null,beat:s.beat?mk(s.beat.L,s.beat.R):null,ch:s.ch};MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);
   const soon=soonTunes(),most=soon.length?9:4;while(MUS.lru.length>most){const o=MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n&&!soon.includes(q))||MUS.lru.find(q=>q!==MUS.cur?.n&&q!==n);if(!o)break;MUS.lru.splice(MUS.lru.indexOf(o),1);delete MUS.buf[o];}}
 function musNeed(n){if(MUS.buf[n]){MUS.lru=MUS.lru.filter(q=>q!==n);MUS.lru.push(n);return true;}if(!MUS.wait[n]&&ac&&musWorker()){MUS.wait[n]=1;MUS.w.postMessage([LITE?'tune':'layers',n,MSR]);}return false;}   // (low graphics: one layer, to save memory)
-function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.g.connect(ac.destination);}return MUS.g;}
+function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gain.value=0;MUS.lp=ac.createBiquadFilter();MUS.lp.type='lowpass';MUS.lp.Q.value=.3;MUS.lp.frequency.value=MUS.lf=18000;MUS.g.connect(MUS.lp).connect(ac.destination);}return MUS.g;}
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
 function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
 // ---------- from one tune to the next, the way a film does it ----------
@@ -6638,9 +6646,10 @@ function musStop(out=2.4,max=0){const c=MUS.cur;if(!c)return ac.currentTime;MUS.
 function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur;let S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
   const hit=o.hit!=null,end=hit?(was&&musStop(Math.max(.3,o.hit)),ct+o.hit):was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+(hit?.02:.05),end+(!hit&&(was||end>ct+.1)?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
   if(hit)S=[0,0,off>.1?.5:.02,0];
-  const SS=(B.S||[B.b]).map(b=>{const q=ac.createBufferSource();q.buffer=b;q.loop=true;return q;}),s=SS.length>1?{stop:t=>SS.forEach(q=>q.stop(t))}:SS[0],y=n==='climb'?SS.map((q,i)=>{const v=ac.createGain();v.gain.value=CL.on&&B.S&&i?0:1;return v;}):null,fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();let hp=null;if(y){hp=ac.createBiquadFilter();hp.type='highpass';hp.Q.value=.5;hp.frequency.value=10;hp.connect(fi);}
+  const SS=(B.S||[B.b]).map(b=>{const q=ac.createBufferSource();q.buffer=b;q.loop=true;return q;}),build=n==='climb'&&CL.on||n==='run'&&chapter==='flee'||n==='slide'&&!!cut&&cut.score==='slide',y=MLAY[n]?SS.map((q,i)=>{const v=ac.createGain();v.gain.value=build&&B.S&&i?0:1;return v;}):null,fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();let hp=null;if(y){hp=ac.createBiquadFilter();hp.type='highpass';hp.Q.value=.5;hp.frequency.value=10;hp.connect(fi);}
   fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(hit?11000:700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;
-  SS.forEach((q,i)=>{if(y)q.connect(y[i]).connect(hp);else q.connect(fi);q.start(at,off);});fi.connect(fo).connect(gi).connect(go).connect(g).connect(musOut());MUS.cur={n,s,g,go,fo,y,hp,lv:y&&y.map(v=>v.gain.value),B,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
+  SS.forEach((q,i)=>{if(y)q.connect(y[i]).connect(hp);else q.connect(fi);q.start(at,off);});let bg=null;if(B.beat){const q=ac.createBufferSource();q.buffer=B.beat;q.loop=true;bg=ac.createGain();bg.gain.value=0;q.connect(bg).connect(fi);q.start(at,off%B.beat.duration);SS.push(q);}
+  const s={stop:t=>SS.forEach(q=>q.stop(t))};fi.connect(fo).connect(gi).connect(go).connect(g).connect(musOut());MUS.cur={n,s,g,go,fo,y,bg,build,hp,lv:y&&y.map(v=>v.gain.value),B,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
 // how loud the music is, compared with the slider: soft under speech in scenes, almost silent while people talk in the valley, quiet while you are busy, loud when you stand still
 const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE=10000,BANG=['dance','rush','run','climb'];
@@ -6672,7 +6681,7 @@ addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true})
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
   if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||chapter==='valley'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
 function musMix(){const m=musMix0();return ACHP.duck>performance.now()?m*.35:m;}   // (the music makes room for an achievement)
-function musMix0(){MUS.hush=false;if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?(MUS.hush=true,.04):talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+function musMix0(){MUS.hush=false;if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return (performance.now()<FILM.hush||SHOT.ts<.3)&&!talking()?(MUS.hush=true,.04):talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
   if(stage==='play'&&musTalking()){MUS.said=performance.now();return MIX.under;}if(performance.now()-(MUS.said||-1e9)<1800)return MIX.under;   // it stays down between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];if(LOADS.on)return null;   // quiet while the next place is loading
@@ -6707,7 +6716,7 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
   if(idle>IDLE&&!MUS.bang&&MUS.buf[BANG[MUS.bi%BANG.length]]&&SET.music>0){MUS.bang=BANG[MUS.bi++%BANG.length];MUS.pos={};}
   else if(MUS.bang&&idle<IDLE){MUS.bang=null;MUS.left=now;}
   else if(MUS.bang&&MUS.cur&&MUS.cur.n===MUS.bang&&ac.currentTime-MUS.cur.t0>MUS.cur.len*(MUS.cur.len<50?2:1)-2){const n=BANG[MUS.bi%BANG.length];if(musNeed(n)){MUS.bang=n;MUS.bi++;}}   // still there? then the next one
-  musVol();
+  musVol();musSoft();
   if(SET.music<=0){if(MUS.cur)musStop(.4);return;}
   const w=musPick(),key=w?w[0]:'';if(key!==MUS.want){MUS.want=key;MUS.wantT=now;MUS.rest=0;}
   if(!w){if(MUS.cur)musStop(2);return;}
@@ -6728,22 +6737,50 @@ function musTick(){if(!ac||MUS.dead||document.hidden)return;const now=performanc
 const MAMB={market:1,valley:1,steps:1,night:1,stars:1,prime:1,cave:1,station:1,lone:1,storm:1,feast:1};
 setInterval(musTick,200);
 // every frame: the moments that have a sound of their own
-// ---------- the climb builds its music like a film trailer does ----------
-// The pulse starts alone. The drums come in after the sixth lump of ice, the theme after the eleventh (k: the lumps take nearly all of the time, and the last free stretch is the end of it), always at the start of a bar. When a lump of ice hangs over you everything stops dead,
-// and when you have dodged it the music is back with one big hit on the next half beat. On the last stretch the bass is taken away, so the hit at the top is the biggest
-const CLM={k:0,st:0,hurt:0,on:false,p1:0},CLK=[.32,.62];
+// ---------- the music builds like a film trailer, and you are the one who builds it ----------
+// Three tunes are made in three layers of the same length: the pulse, the drums and the theme (MLAY). What happens in the game turns them up and down:
+//   climb: the drums come in after the sixth lump of ice, the theme after the eleventh. A lump over your head stops the music dead, a dodge brings it back with a hit
+//   run:   the closer you get to the ice arch, the more of the tune you hear
+//   slide: the pulse, a held breath, a hit when you let go, the theme when you look at his face, no bass while you look through his eyes, a hit in the snow drift
+// Everywhere else the tune stays calm and whole. While you run, skate, sled, fish or push the sledge, a light beat joins it (bg). In the water the music gets duller, the colder you are
+const MLAY={climb:1,run:1,slide:1},CLM={k:0,st:0,hurt:0,on:false,p1:0},CLK=[.32,.62],MLV={run0:0,sl:0,ts:1,pip:0,fish:0,bt:0};
 const nextBeat=(c,g)=>{const ct=ac.currentTime;return Math.max(ct,c.t0+Math.ceil((ct+.02-c.t0)/g-1e-6)*g);};
-function musHit(c,at,v){if(!c.B.hit)return;const s=ac.createBufferSource(),g=ac.createGain(),n=c.B.ch.length||1,d=c.B.ch[((Math.floor((at-c.t0)/c.bar+.01)%n)+n)%n]||0;s.buffer=c.B.hit;s.playbackRate.value=Math.pow(2,d/12);g.gain.value=v;s.connect(g).connect(musOut());s.start(at);MUS.on.hit=(MUS.on.hit||0)+1;}
-function climbMus(){const c=MUS.cur,was=CLM.on;CLM.on=CL.on;if(!CL.on&&!was){return;}
-  if(!was)Object.assign(CLM,{k:0,st:0,hurt:0});if(!c||!c.y||ac.state!=='running')return;const ct=ac.currentTime;
-  const set=(i,v,at,tau)=>{if(c.lv[i]===v)return;c.lv[i]=v;const q=c.y[i].gain;q.cancelScheduledValues(ct);q.setValueAtTime(q.value,ct);q.setTargetAtTime(v,at,tau);};
-  if(!CL.on){for(let i=0;i<c.y.length;i++)set(i,0,ct,.03);if(CL.top)musHit(c,ct+.01,1.15*c.level);return;}   // the top: one hit, and silence. topScene brings the next tune in after a breath
-  const e=CL.ev,es=e?e.state:'',st=es==='fall'?2:es==='crack'||es==='drop'?1:0,N=Math.max(1,CL.evs.length),last=CL.i>=N&&!e;if(!last)CLM.p1=CL.phi;const u=last?k01(CL.phi-CLM.p1,Math.max(.01,Math.PI/2-.07-CLM.p1)):0,k=CLM.k=Math.max(CLM.k,CL.i/N*.85+.15*u);
-  let at=ct,tau=.03;const back=CLM.st===2&&st!==2,hurt=es==='hit';if(back){at=nextBeat(c,c.bar/8);tau=.006;if(hurt)CLM.hurt=ct+4;else musHit(c,at,(.32+.5*k)*c.level);}
-  if(c.y.length>1){const want=[st===2?.05:k<CLK[0]?.85:1,st===2||k<CLK[0]?0:st===1?.5:k<CLK[1]?1.2:1.5,st===2||k<CLK[1]||ct<CLM.hurt?0:1.4];want.forEach((v,i)=>{const up=v>c.lv[i];set(i,v,back?at:st===2?ct:up?nextBeat(c,c.bar):ct,back||st===2?tau:up?.012:.12);});}
-  else set(0,st===2?.04:st===1?.6:1,at,st===2||back?tau:.12);
-  CLM.st=st;const f=Math.round(10*Math.pow(32,k01(u-.35,.5)));if(Math.abs(f-(c.hf||10))>(c.hf||10)*.12){c.hf=f;c.hp.frequency.setTargetAtTime(f,ct,.08);}}
-function musFrame(){if(!ac||stage!=='play')return;climbMus();{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
+function musHit(c,at,v){const B=c&&(c.B||MUS.buf[c]);if(!ac||!B||!B.hit||SET.music<=0)return;const s=ac.createBufferSource(),g=ac.createGain(),n=B.ch.length,d=n&&c.B?B.ch[((Math.floor((at-c.t0)/c.bar+.01)%n)+n)%n]:0;s.buffer=B.hit;s.playbackRate.value=Math.pow(2,d/12);g.gain.value=v*Math.min(1,SET.music*.85);s.connect(g).connect(ac.destination);s.start(at);if(cut)musVol(.05);MUS.on.hit=(MUS.on.hit||0)+1;}   // (past the music's own volume, which is still down at that moment)
+// turn layer i of this tune to v, from the moment at
+function laySet(c,i,v,at,tau){if(!c.y||i>=c.y.length||c.lv[i]===v)return;const ct=ac.currentTime,q=c.y[i].gain;c.lv[i]=v;q.cancelScheduledValues(ct);q.setValueAtTime(q.value,ct);q.setTargetAtTime(v,Math.max(ct,at),tau);}
+// all three at once. More comes in at the start of a bar, less goes away right now
+function layAll(c,w,at,tau){const ct=ac.currentTime;if(c.y.length===1){laySet(c,0,Math.max(w[0],w[3]||0),at??ct,tau||.12);return;}for(let i=0;i<3;i++)laySet(c,i,w[i],at??(w[i]>c.lv[i]?nextBeat(c,c.bar):ct),tau||(w[i]>c.lv[i]?.012:.12));}
+// 0 ... 1: how much of the bass is taken away
+function layBass(c,u){const f=Math.round(10*Math.pow(32,u)),o=c.hf||10;if(c.hp&&(Math.abs(f-o)>o*.12||f===10&&o!==10)){c.hf=f;c.hp.frequency.setTargetAtTime(f,ac.currentTime,.06);}}
+function climbMus(){const c=MUS.cur,was=CLM.on;CLM.on=CL.on;if(!CL.on&&!was)return;if(!was)Object.assign(CLM,{k:0,st:0,hurt:0});if(!c||c.n!=='climb'||!c.y)return;const ct=ac.currentTime;
+  if(!CL.on){layAll(c,[0,0,0],ct,.03);if(CL.top)musHit(c,ct+.01,1.15*c.level);return;}   // the top: one hit, and silence. topScene brings the next tune in after a breath
+  const e=CL.ev,es=e?e.state:'',st=es==='fall'?2:es==='crack'||es==='drop'?1:0,N=Math.max(1,CL.evs.length),last=CL.i>=N&&!e;if(!last)CLM.p1=CL.phi;
+  const u=last?k01(CL.phi-CLM.p1,Math.max(.01,Math.PI/2-.07-CLM.p1)):0,k=CLM.k=Math.max(CLM.k,CL.i/N*.85+.15*u),back=CLM.st===2&&st!==2;CLM.st=st;
+  if(st===2)layAll(c,[.05,0,0],ct,.03);
+  else{let at;if(back){at=nextBeat(c,c.bar/8);if(es==='hit')CLM.hurt=ct+4;else musHit(c,at,(.32+.5*k)*c.level);}
+    layAll(c,[k<CLK[0]?.85:1,k<CLK[0]?0:st===1?.5:k<CLK[1]?1.2:1.5,k<CLK[1]||ct<CLM.hurt?0:1.4,st===1?.6:1],at,back?.006:0);}
+  layBass(c,k01(u-.35,.5));}
+function runMus(c){const d=Math.hypot(player.position.x-8,player.position.z-AZ);if(!MLV.run0||d>MLV.run0)MLV.run0=Math.max(d,12);const k=MLV.rk=Math.max(MLV.rk||0,1-d/MLV.run0);
+  layAll(c,[k<.25?.85:1,k<.25?0:k<.55?1.1:1.3,k<.55?0:1.3,1]);layBass(c,k01(k-.82,.14));}
+function slideMus(c){const i=cut.i,s=SL.s,ct=ac.currentTime,p=i===0?0:i===1?cut.t<1.2?1:2:s<58?3:s<98?4:s<132?5:6;if(p===MLV.sl)return;const was=MLV.sl;MLV.sl=p;
+  if(p===0||p===1)layAll(c,[1,0,0,.8]);else if(p===2)layAll(c,[.05,0,0],ct,.03);
+  else if(p===3){const at=nextBeat(c,c.bar/8);musHit(c,at,.7*c.level);layAll(c,[1,1.2,0,1],at,.006);}
+  else if(p===4)layAll(c,[1,1.2,1.3,1]);else if(p===5){layBass(c,1);layAll(c,[.8,0,1,.7]);}
+  else{const at=nextBeat(c,c.bar/8);layBass(c,0);layAll(c,[1,1.4,1.4,1],at,.006);if(was===5)musHit(c,at,.6*c.level);}}
+// every frame
+function musLive(){const c=MUS.cur,ct=ac.currentTime;if(ac.state!=='running')return;climbMus();
+  const fl=chapter==='flee';if(!fl)MLV.run0=MLV.rk=0;const sl=!!cut&&cut.score==='slide';if(!sl)MLV.sl=-1;
+  if(c&&c.y){if(c.n==='run'&&fl)runMus(c);else if(c.n==='slide'&&sl&&cut.i<3)slideMus(c);else if(!(c.n==='climb'&&(CL.on||CL.top))&&!sl){layAll(c,[1,1,1,1]);layBass(c,0);}}
+  if(sl&&cut.i===3&&!slideP){if(!MLV.land){MLV.land=1;musHit('slide',ct+.01,.6);}}else if(slideP)MLV.land=0;
+  // time stands still in a scene: the music too (musMix), and it comes back with a hit
+  const T=cut?SHOT.ts:1;if(T>=.3&&MLV.ts<.3&&cut&&c)musHit(c,ct+.03,.5*c.level);MLV.ts=T;
+  // Pip is caught, something is on the hook: a small hit on the beat
+  const pip=QST.flags.mk|0,fw=!!FISH.won;if(c&&!cut&&(pip>MLV.pip&&pip<=6&&chapter==='free'||fw&&!MLV.fish))musHit(c,nextBeat(c,c.bar/8),.5*c.level);MLV.pip=pip;MLV.fish=fw;}
+// five times a second: the beat under the calm tunes, and the cold water
+function musSoft(){const c=MUS.cur,now=performance.now(),p=stage==='play'&&!cut&&!dOpen&&!swimming,go=stage==='net'?(NETV.push||0)>now-400:p&&(SPR.k>.5&&SND.sp>4||SKATE.on&&SND.sp>4||SLED.on&&SND.sp>4.5||!!FISH.o&&!FISH.won&&FISH.p>0);
+  if(go)MLV.bt=now;if(c&&c.bg){const v=!MUS.bang&&now-MLV.bt<2200&&MLV.bt?1:0;if(v!==c.bv&&(v||c.bv)){c.bv=v;const g=c.bg.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.setTargetAtTime(v*.5,v?nextBeat(c,c.bar/4):ac.currentTime,v?.25:.9);}}
+  const f=swimming&&stage==='play'&&!cut?420+900*(1-Math.min(1,coldness)):18000;if(MUS.lp&&Math.abs(f-MUS.lf)>MUS.lf*.08){MUS.lf=f;MUS.lp.frequency.setTargetAtTime(f,ac.currentTime,f>9000?.25:.35);}}
+function musFrame(){if(!ac||stage!=='play')return;musLive();{const q=cut?sceneCue():undefined,n=q?q[1]:'';if(n!==MUS.cueN){MUS.cueN=n;MUS.cueT=performance.now();if(n)musTick();}}   // a new moment: change the tune on the spot
   const T=Math.min(SHOT.ts,CL.on?CL.ts:1);if(T<.3&&MUS.ts>=.3)mfx('freeze',CL.on?.55:1);else if(T>=.3&&MUS.ts<.3)mfx('resume',CL.on?.5:1);MUS.ts=T;
   if(chapter!=='free')return;const n=NIGHT.k>.5,a=WEA.aur>.35&&!curRoom,k=WEA.k;
   if(MUS.night&&!n)mfx('dawn');if(a&&!MUS.aur)mfx('aurora');if(k==='storm'&&MUS.wx&&MUS.wx!=='storm')mfx('warn',.8);MUS.night=n;MUS.aur=a;MUS.wx=k;}
@@ -7799,7 +7836,7 @@ function netBall(o,x,y,z,vx,vy,vz,id){const m=NETV.bm.find(q=>!q.visible);if(!m)
 function netFrame(dt){sndFrame(dt);ambTick();const C=NETV.C;if(!C)return;C.frame(dt);const K=NETV.keys;let ix=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+NETV.jx,iz=(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)-NETV.jy;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;}
   const s=Math.sin(NETV.yaw),c=Math.cos(NETV.yaw),mx=s*iz-c*ix,mz=c*iz+s*ix;NETV.faceT-=dt;if(l>.12&&NETV.faceT<0)NETV.face=lerpA(NETV.face,Math.atan2(mx,mz),Math.min(1,dt*13));
   if(NETV.auto&&l>.3)teamJoinIn();
-  if(C.id&&NETV.auto){const p=C.self(1);NETV.pos=p;p.v=Math.hypot(C.st.vx,C.st.vz);if(p.v>.4)NETV.face=lerpA(NETV.face,Math.atan2(C.st.vx,C.st.vz),Math.min(1,dt*8));C.pr={...C.st};if(NETV.me)avMove(NETV.me,p,dt,true);netCam(p,dt);}
+  if(C.id&&NETV.auto){const p=C.self(1);NETV.pos=p;p.v=Math.hypot(C.st.vx,C.st.vz);if(p.v>.5)NETV.push=performance.now();if(p.v>.4)NETV.face=lerpA(NETV.face,Math.atan2(C.st.vx,C.st.vz),Math.min(1,dt*8));C.pr={...C.st};if(NETV.me)avMove(NETV.me,p,dt,true);netCam(p,dt);}
   else if(C.id){NETV.acc=Math.min(.25,NETV.acc+dt);while(NETV.acc>=NETS.DT){NETV.acc-=NETS.DT;let b=0,up=0,yaw=NETV.face;if(NETV.thr&&C.st.cd<=1&&C.st.fz<=0){b=1;[yaw,up]=netAim();NETV.face=yaw;NETV.faceT=.4;NETV.thr=false;}
       const shot=C.step({mx:Math.round(mx*100),mz:Math.round(mz*100),yaw,b,up});if(shot){const q=Math.cos(up),dx=Math.sin(yaw)*q,dz=Math.cos(yaw)*q,B=netBall(C.id,C.st.x+dx*.6,C.st.y+1.5,C.st.z+dz*.6,dx*NETS.BALLV,Math.sin(up)*NETS.BALLV+1.6,dz*NETS.BALLV);if(B)NETV.mine.push(B);}}
     const p=C.self(NETV.acc/NETS.DT);NETV.pos=p;if(NETV.me)avMove(NETV.me,p,dt,true);netCam(p,dt);}
