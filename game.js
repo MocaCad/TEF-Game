@@ -8175,17 +8175,11 @@ const qDone=id=>QST.done.includes(id),tDone=id=>T(id).state==='done',ACTS={};   
 const freeNow=()=>stage==='play'&&chapter==='free',bookN=()=>FINDS.filter(f=>META.book[f.id]).length;
 const ACH=[
   [1,COMMON,'Welcome to Antarctica!','The journey begins.','Woke up after the blizzard',()=>stage==='play'&&!['none','dock'].includes(chapter)],
-  [2,COMMON,'No Way Back Up','Some paths only lead down.','Slid down the icy path',()=>stage==='play'&&['trail','valley','free'].includes(chapter)],
-  [3,COMMON,'A Great Audience','It is polite to bow.','Met the Great Emperor',freeNow],
   [4,COMMON,'Soft Spot','Small, fluffy and worth it.','Petted a chick',()=>ACTS.pet],
   [5,COMMON,'Something on the Line','Hold on tight.','Reeled in a first catch',()=>ACTS.fish],
-  [6,COMMON,'Leave Only Footprints','The ice remembers kindness.','Recycled some trash',()=>ACTS.recycle],
   [7,COMMON,'A Helping Hand','Word travels fast on the ice.','Finished a first penguin task',()=>TASKS.some(t=>t.state==='done')],
-  [8,COMMON,'Worth Its Weight','Down here, stones are gold.','Traded at the market',()=>ACTS.trade],
   [9,COMMON,'Sweet Dreams','Tomorrow is another day.','Slept through the night',()=>ACTS.sleep],
-  [10,COMMON,'Hold On to Your Hat!','Who needs brakes?','Rode the sled',()=>SLED.on],
   [11,COMMON,'Never a Dull Day','Something is always going on.','Finished a day in the colony',()=>META.days>=1],
-  [12,COMMON,'A Gift from the Sea','What goes out comes back in.','Picked up a find on the shore',()=>ACTS.find],
   [13,RARE,'Crystal Clear','Look at it shine.','Cleaned the pond and the shore',()=>tDone('pond')&&tDone('shore')],
   [14,RARE,'One of Us','They know your name here.','Finished all five penguin tasks',()=>TASKS.every(t=>t.state==='done')],
   [15,RARE,'Nerves of Ice','Nobody gets left behind.','Rescued the chicks from the ice',()=>freeNow()&&EPI.k>=5],
@@ -8222,7 +8216,6 @@ function achCheck(){const N=[];if(MENU.started||ACTS.team)for(const a of ACH)if(
 setInterval(()=>{try{if(!QUIET)achCheck();if(ACHQ.length&&achQuiet())achPop(ACHQ.shift());}catch(e){console.warn('achievements',e);}},400);
 {const f=pet;pet=function(c){ACTS.pet=1;return f(c);};}
 {const f=endFish;endFish=function(won){if(won&&FISH.o)ACTS.fish=1;return f(won);};}
-{const f=addPeb;addPeb=function(n,why){if(why&&/^recycled/.test(why))ACTS.recycle=1;else if(n&&$('market').classList.contains('open'))ACTS.trade=1;return f(n,why);};}
 {const f=youSay;youSay=function(k,o){if(k==='bed_morning')ACTS.sleep=1;return f(k,o);};}
 {const f=teamEv;teamEv=function(e){if(e[0]==='res'&&!NETV.auto)ACTS.team=1;return f(e);};}
 // ---------- the collection book: what the tide brings in. The last keeper of the station began it, so the first pages are already full ----------
@@ -8238,7 +8231,7 @@ for(const f of FINDS)ICONS['f_'+f.id]=(()=>{const c=document.createElement('canv
   FSHAPE[f.id].forEach((r,j)=>{for(let i=0;i<10;i++)if(r[i]!=='.'){x.fillStyle=d;x.fillRect(i+1,j+4,1,1);}});FSHAPE[f.id].forEach((r,j)=>{for(let i=0;i<10;i++)if(r[i]!=='.'){x.fillStyle=r[i]==='+'?h:f.c;x.fillRect(i+1,j+3,1,1);}});return c.toDataURL();})();
 // what is it this time? Now and then something rare, and more and more often something you don't have yet
 function pickFind(R,fresh){const miss=FINDS.filter(f=>!META.book[f.id]),u=R(),r=u<.06?2:u<.32?1:0;if(miss.length&&(fresh||R()<.28)){const m=miss.filter(f=>f.r<=r);return (m.length?m:miss)[Math.floor(R()*(m.length||miss.length))];}const L=FINDS.filter(f=>f.r===r);return L[Math.floor(R()*L.length)];}
-function addFind(f,from){ACTS.find=ACTS.find||from==='shore';const old=META.book[f.id]|0;META.book[f.id]=old+1;metaSave();foundSnd();if(old){addPeb(2+f.r*3,f.n.toLowerCase()+', you have one already');return;}
+function addFind(f){const old=META.book[f.id]|0;META.book[f.id]=old+1;metaSave();foundSnd();if(old){addPeb(2+f.r*3,f.n.toLowerCase()+', you have one already');return;}
   toast(f.n,f.l+` (${bookN()} of ${FINDS.length} in your book)`,'f_'+f.id);}
 const TIDE={m:[],key:'',spots:null};
 function tideSpots(){if(TIDE.spots)return TIDE.spots;const L=[];for(let z=-12;z<=48;z+=2)for(let x=-181;x<=-163;x+=2)if(!isWater(x,z)&&strayFree(x,z)&&[[3,0],[0,3],[0,-3],[6,0]].filter(([a,b])=>canStep({x,z},x+a*.2,z+b*.2)).length>2)L.push([x,z]);return TIDE.spots=L;}
@@ -8316,7 +8309,7 @@ function colonyTick(dt){CO.near=null;if(!freeNow())return;const p=player.positio
   // a new tide every morning
   const t=((DAY.t%DAY.len)+DAY.len)%DAY.len;if(CO.dayT>=0&&t<CO.dayT-DAY.len/2){CO.tide++;CO.taken=[];}CO.dayT=t;
   if(Math.abs(p.x+172)<70)tideLay();
-  for(let i=TIDE.m.length-1;i>=0;i--){const o=TIDE.m[i];o.g.visible=Math.abs(p.x-o.x)<42&&Math.abs(p.z-o.z)<42;if(!o.g.visible)continue;o.s.position.y=1+Math.sin(time*2.4+o.i)*.12;o.s.material.opacity=.65+.35*Math.sin(time*3.1);if(!cut&&!curRoom&&Math.hypot(p.x-o.x,p.z-o.z)<1.6){scene.remove(o.g);TIDE.m.splice(i,1);CO.taken.push(o.i);puff(o.x,o.g.position.y+.4,o.z,4,.7);addFind(pickFind(Math.random),'shore');}}
+  for(let i=TIDE.m.length-1;i>=0;i--){const o=TIDE.m[i];o.g.visible=Math.abs(p.x-o.x)<42&&Math.abs(p.z-o.z)<42;if(!o.g.visible)continue;o.s.position.y=1+Math.sin(time*2.4+o.i)*.12;o.s.material.opacity=.65+.35*Math.sin(time*3.1);if(!cut&&!curRoom&&Math.hypot(p.x-o.x,p.z-o.z)<1.6){scene.remove(o.g);TIDE.m.splice(i,1);CO.taken.push(o.i);puff(o.x,o.g.position.y+.4,o.z,4,.7);addFind(pickFind(Math.random));}}
   for(const B of BUILDS)if(B.g){const n=Math.hypot(p.x-B.x,p.z-B.z)<34;if(B.m.castShadow!==n)B.m.castShadow=B.sc.castShadow=n;}   // (shadows only near you, like the rest of the town)
   for(const B of BUILDS)if(B.lm&&B.lm.visible&&B.id==='fire'){const k=1+.1*Math.sin(time*9)+.06*Math.sin(time*23);B.lm.scale.set(1,k,1);}
   const E=CO.ev;if(E&&E.k!==dayKey()){dayClear();return;}
