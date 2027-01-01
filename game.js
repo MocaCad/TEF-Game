@@ -588,6 +588,8 @@ const ROADOUT=[[-194,-34,-30],[-207,-30.5,-30],[-224,-33,-29],[-240,-40,-25],[-2
 function roadOutAt(x,z){let best={d:1e9,h:-30,s:0},acc=0;for(let i=0;i<ROADOUT.length-1;i++){const [ax,az,ah]=ROADOUT[i],[bx,bz,bh]=ROADOUT[i+1],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),
     u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(L*L))),d=Math.hypot(x-(ax+dx*u),z-(az+dz*u));if(d<best.d)best={d,h:ah+(bh-ah)*u,s:acc+L*u};acc+=L;}return best;}
 ROADOUT.gate=(()=>{const [ax,az]=ROADOUT[ROADOUT.length-2],[bx,bz,bh]=ROADOUT[ROADOUT.length-1],u=0.72;return {x:ax+(bx-ax)*u,z:az+(bz-az)*u,ry:Math.atan2(bx-ax,bz-az)};})();
+// behind the gate: a straight way through the ice, out of the world (p81c_watch builds the rest of it, and the mist where it goes on)
+function iceWayAt(x,z){const G=ROADOUT.gate,fx=Math.sin(G.ry),fz=Math.cos(G.ry),dx=x-G.x,dz=z-G.z,l=dx*fx+dz*fz;return {l,d:Math.abs(dx*fz-dz*fx)};}
 // the bigger bay: the old fishing shore west of the bay and the land north of it are open water now. On the west the water
 // stops short of the hills, leaving a strip of shore for the path to Fin's fishing grounds; on the east it stops at the colony.
 // the long arm of the bay south of the fishing grounds: a straight channel past the glacier that widens into a mouth on the sea
@@ -633,6 +635,7 @@ function terrainAt(x,z){
     if(z>104)h=h-(h-Math.min(h,-33.4+(149-z)*0.9+n))*sst01((-118-x)/22);
     if(h<h0-2){if(m===3)m=0;}}
   if(x<-186&&x>-290&&z>-75&&z<-15){const t=roadOutAt(x,z);if(t.d<14){const hh=t.h+Math.max(0,t.d-3.4)*1.5;if(h>hh)h=hh;if(t.d<3.4){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h-t.h)<0.6)m=4;}}   // the road out of the valley
+  if(x<-264&&z>-80&&z<-44){const t=iceWayAt(x,z);if(t.l>0.9&&t.d<13){const hh=-17.5+Math.max(0,t.d-3.3)*2.7;if(h>hh)h=hh;if(t.d<3.3){h=-17.5;mtn=0;m=1;}}}   // behind the gate
   if(x<-190&&x>-280&&z>-10&&z<92&&h>-30){const k=fishFlat(x,z);if(k>0){h=-30+(h+30)*(1-k);if(k>0.55){m=0;mtn=0;}}}   // Fin's fishing grounds
   if(x<-196&&x>-262&&z>-40&&z<60){const t=fpathAt(x,z);if(t.d<12){const hh=-30+Math.max(0,t.d-3.2)*1.4;if(h>hh)h=hh;if(t.d<3.2){mtn=0;if(m===3)m=0;}if(t.d<2.1&&Math.abs(h+30)<0.6)m=4;}}   // the path to the fishing grounds
   if(x<-178&&x>-252&&z>-16&&z<52&&bayMore(x,z)){h=-34;m=0;mtn=0;}   // the bigger bay
@@ -1119,12 +1122,14 @@ DEBRIS.forEach(([k,x,z,s,r,ax])=>prop(k,x,z,s,r,ax));
 // the closed gate at the top of the road out of the valley, with a sign
 {const G=ROADOUT.gate,y=gH(G.x,G.z),g=grp(scene,G.x,y,G.z);g.rotation.y=G.ry+Math.PI;const W=0x7b4e2e,D=0x5e3b22;
   for(const s of[-1,1]){box(g,0.3,2.6,0.3,D,s*2.5,1.3,0);box(g,0.42,0.2,0.42,0xf6f7fb,s*2.5,2.66,0);}
-  for(const [y2,rz] of[[0.7,0.05],[1.35,-0.04],[2.0,0.03]]){const b=box(g,5.2,0.22,0.14,W,0,y2,0);b.rotation.z=rz;}
-  {const b=box(g,5.4,0.2,0.14,W,0,1.35,0.02);b.rotation.z=0.42;}
-  const sp=box(g,0.18,1.9,0.18,D,-3.6,0.95,0.6);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.62,0.1),[0,0,0,0,signMat('COMING SOON','#8a5a36'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
-  sg.position.set(-3.6,1.95,0.7);g.add(sg);const s2=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.5,0.1),[0,0,0,0,signMat('TO NEW LANDS','#6d4429'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));s2.position.set(-3.6,1.35,0.7);g.add(s2);
+  const wing=ROADOUT.wing=[-1,1].map(s=>{const w=grp(g,s*2.42,0,0);for(const [y2,rz] of[[0.7,0.05],[1.35,-0.04],[2.0,0.03]]){const b=box(w,2.4,0.22,0.14,W,-s*1.2,y2-s*rz*1.2,0);b.rotation.z=rz;}
+    {const b=box(w,2.62,0.2,0.12,W,-s*1.2,1.35+s*0.5,0.03);b.rotation.z=0.42;}box(w,0.16,1.66,0.18,D,-s*2.32,1.35,0);w.traverse(o=>{o.userData.noDev=true;});return w;});
+  const sgn=ROADOUT.sign=grp(g,0,0,0),sp=box(sgn,0.18,1.9,0.18,D,-3.6,0.95,0.6);const sg=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.62,0.1),[0,0,0,0,signMat('COMING SOON','#8a5a36'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));
+  sg.position.set(-3.6,1.95,0.7);sgn.add(sg);const s2=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.5,0.1),[0,0,0,0,signMat('TO NEW LANDS','#6d4429'),0].map(m=>m||new THREE.MeshLambertMaterial({color:W})));s2.position.set(-3.6,1.35,0.7);sgn.add(s2);sgn.traverse(o=>{o.userData.noDev=true;});
   // snow drifts against the gate
-  for(const [x2,s2v] of[[-1.4,1.2],[0.9,0.9],[2.1,1.1]])box(g,s2v*1.4,s2v*0.5,s2v,0xffffff,x2,s2v*0.22,-0.8);
+  const dr=ROADOUT.drift=grp(g,0,0,0);for(const [x2,s2v] of[[-1.4,1.2],[0.9,0.9],[2.1,1.1]])box(dr,s2v*1.4,s2v*0.5,s2v,0xffffff,x2,s2v*0.22,-0.8);dr.traverse(o=>{o.userData.noDev=true;});
+  // 0: shut, 1: wide open, away from the valley
+  ROADOUT.swing=k=>{wing[0].rotation.y=1.85*k;wing[1].rotation.y=-1.85*k;dr.scale.set(1+0.5*k,Math.max(0.02,1-1.2*k),1+0.4*k);dr.visible=k<0.8;};
   ROADOUT.gateY=y;}
 // a signpost where the path to Fin's fishing grounds leaves the road out of the valley (the sign faces people coming up the road)
 {const [ax,az]=FPATH[0],[bx,bz]=FPATH[1],x=ax-1.6,z=az+2.4,y=gH(x,z),g=grp(scene,x,y,z);g.rotation.y=Math.atan2(bx-ax,bz-az)+Math.PI/2;const W=0x7b4e2e,D=0x5e3b22;
@@ -2409,6 +2414,12 @@ let stage='creator',dOpen=false,nearTalk=null,nearCub=null,pHappy=0,pBlink=3,com
 let wakeT=1,wakePhase='up',povT=0,dizzyT=0,face=null,tumble=-1,chapter='none',camMode='creator',camYaw=-Math.PI/2,shake=0,inputLock=false,elderWalk=false,elderMood='neutral';
 let hideSelf=false,shipV=0,coverEyes=0,autoWalk=null,sightOn=false,sightNext=0,elderHome=null;
 const camCut={pos:new THREE.Vector3(),look:new THREE.Vector3(),fov:34};
+// composition: turns the cut camera so that a point lands exactly where it should be in the picture, on every screen shape.
+// x: -1 left edge, 1 right edge. y: -1 and 1 are the edges of the black bars. THIRD puts it on a line of thirds, PHI on a line of the golden ratio
+const THIRD=1/3,PHI=0.236,BARS=0.78;
+function frameOn(v,x,y,fov){if(fov)camCut.fov=fov;const T=Math.tan(camCut.fov*Math.PI/360),A=T*camera.aspect,C=camCut.pos,dx=v.x-C.x,dy=v.y-C.y,dz=v.z-C.z;let a=Math.atan2(dx,dz),p=Math.atan2(dy,Math.hypot(dx,dz));
+  for(let i=0;i<7;i++){const cp=Math.cos(p),sp=Math.sin(p),sa=Math.sin(a),ca=Math.cos(a),f=dx*sa*cp+dy*sp+dz*ca*cp,r=-dx*ca+dz*sa,u=-dx*sa*sp+dy*cp-dz*ca*sp;a+=Math.atan(x*A)-Math.atan2(r,f);p-=Math.atan(y*BARS*T)-Math.atan2(u,f);}
+  camCut.look.set(C.x+Math.sin(a)*Math.cos(p)*10,C.y+Math.sin(p)*10,C.z+Math.cos(a)*Math.cos(p)*10);}
 function setStage(s){stage=s;document.body.dataset.stage=s;if(s==='play')$('c').focus();}
 function setObj(t){const o=$('obj');if(o.textContent===t)return;o.textContent=t;boardDrop();}   // a new task: the board drops down for a few seconds (p79_hud)
 function swapMark(c,ch,col){if(c.mark)c.g.remove(c.mark);c.mark=ch?emote(ch,col):null;if(c.mark){c.mark.position.y=c.markY||1.9;c.mark.scale.set(0.7,0.7,1);c.g.add(c.mark);}}
@@ -3743,7 +3754,7 @@ function questCards(L){const add=(q,a)=>{const n=q.steps.length,k=a?Math.min(a.s
 function questSave(){return {act:QST.act.map(a=>({id:a.id,step:a.step,fixed:[...(a.fixed||[])],taken:[...(a.taken||[])],got:a.got||0,again:!!a.again})),done:[...QST.done],flags:{...QST.flags}};}
 function questLoad(o){for(const a of QST.act)stepTeardown(qById(a.id),a);QST.act=[];QST.done=Array.isArray(o.done)?o.done.filter(qById):[];QST.flags=o.flags||{};
   for(const x of(o.act||[])){const q=qById(x.id);if(!q)continue;const a={id:x.id,step:x.step|0,fixed:x.fixed||[],taken:x.taken||[],home:0,got:Math.max(0,x.got|0),again:!!x.again};QST.act.push(a);stepSetup(q,a);}
-  for(const k in QST.flags)if(QFLAG[k])QFLAG[k](QST.flags[k]);}
+  if(!QST.flags.gate)QFLAG.gate(false);for(const k in QST.flags)if(QFLAG[k])QFLAG[k](QST.flags[k]);}
 const QFLAG={};   // things a quest changed in the world, re-applied after loading (filled in p70)
 function setFlag(k,v=true){QST.flags[k]=v;if(QFLAG[k])QFLAG[k](v);}
 // ---------- a hold-to-act prompt: a round button (or a letter key) you keep pressed until the ring fills ----------
@@ -4361,7 +4372,7 @@ function nightLamps(k){const glow=sstep(0.42,0.8,k);if(LAMPGLOW){LAMPGLOW.g.visi
   const lamp=ECO.perks.lamp&&glow>0.02&&stage==='play'&&!curRoom;HEADLAMP.intensity=lamp?0.9*glow:0;if(lamp){const d=fwdOf(player.rotation.y);HEADLAMP.position.set(player.position.x+d.x*2.2,player.position.y+2.6,player.position.z+d.z*2.2);}}
 // ---------- every frame ----------
 function ecoTick(dt){let ch=false;
-  {const G=ROADOUT.gate,d=Math.hypot(player.position.x-G.x,player.position.z-G.z);if(stage==='play'&&!cut&&d<6.5&&!ROADOUT.told){ROADOUT.told=true;actionbar('The road out of the valley is closed for now. New lands are coming soon!');}else if(d>11)ROADOUT.told=false;}   // the closed gate at the top of the road
+  {const G=ROADOUT.gate,d=Math.hypot(player.position.x-G.x,player.position.z-G.z);if(stage==='play'&&!cut&&!QST.flags.gate&&d<6.5&&!ROADOUT.told){ROADOUT.told=true;actionbar('The road out of the valley is closed for now. New lands are coming soon!');}else if(d>11)ROADOUT.told=false;}   // the closed gate at the top of the road
   for(const id in ECO.buffs)if(ECO.buffs[id]>0){ECO.buffs[id]-=dt;if(ECO.buffs[id]<=0){delete ECO.buffs[id];ch=true;if(BUFFS[id])actionbar(BUFFS[id].name+' wore off');}}drawBuffs(ch);
   for(let i=HOLES.length-1;i>=0;i--){const h=HOLES[i];h.t-=dt;h.ring.scale.setScalar(1+Math.sin(time*2.4+i)*0.12);if(h.t<=0){scene.remove(h.g);HOLES.splice(i,1);}}
   for(let i=LANTS.length-1;i>=0;i--){const l=LANTS[i];l.t-=dt;if(l.t<=0){scene.remove(l.g);LANTS.splice(i,1);}}
@@ -6505,6 +6516,7 @@ Object.assign(FX,{
   siren:[4.6,x=>60+13*pow(sin(Math.PI*min(1,x*1.02)*2),2)+.12*sin(x*420),{g:.17,d:.15,k:2.1,two:.12}],     // y = sin^2(2 pi x): an old siren that somebody turns by hand
   watch:[.34,x=>x<.38?93:98,{g:.09,d:2.4,k:1}],
   transfer:[2.6,x=>50+floor(x*30)+(floor(x*60)%2?12:0),{g:.085,d:-.4,k:1.6}],                              // she climbs over into the watch: y = floor(30x), and every other step an octave up
+  creak:[1.7,x=>44+5*sin(9*x)+2.4*sin(47*x),{g:.11,d:1.1,k:3.2,two:.35}],
   door:[.9,x=>43-6*x,{g:.16,d:3,k:2.6}]});
   if(kind==='names')return {tunes:Object.keys(TUNES),fx:Object.keys(FX)};
   if(kind==='tune')return song(TUNES[name]);
@@ -6560,7 +6572,7 @@ const SCORE={
   crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
   top:[[0,'home',.85]],bear:[[0,'villain',1.1]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
   // the last part (p81c_watch). An empty name is silence: only the wind. The fourth thing is how fast the tune begins, where the pictures follow its beats
-  nine:[[0,'nine',.95,[1.6,-.4,.3,1.2]],[4,'',0]],call:[[0,'call',.85]],hall:[[0,'emperor',.95],[3,'',0],[4,'friend',.95]],alone:[[0,'why',.95]],pack:[[0,'valley',.6]],tada:[[0,'morning',.95,[1.3,-.3,.3,0]]],bye:[[0,'farewell',1.05,[1.8,-.4,.4,1.5]],[6,'',0]]};
+  nine:[[0,'nine',.95,[1.6,-.4,.3,1.2]],[4,'',0]],call:[[0,'call',.85]],hall:[[0,'emperor',.95],[3,'',0],[4,'friend',.95]],alone:[[0,'why',.95]],pack:[[0,'valley',.6]],tada:[[0,'morning',.95,[1.3,-.3,.3,0]]],bye:[[0,'farewell',1.05,[1.8,-.4,.4,1.5]],[9,'',0]]};
 // somebody is speaking right now
 const talking=()=>dOpen||performance.now()<TW.until||voiceOn()||!!SAY.k||!!ROBO.u||$('capSay').classList.contains('on');
 // the tune for the scene that is on now: [step, name, how loud], or undefined if the scene has no tune of its own. While somebody speaks, it stays what it was
@@ -6653,7 +6665,7 @@ const SCENEINFO={nine:['Nine Days','Nine days without news','one bar for each da
   reveal:['Valley of Emperors','Into the valley','W(x) = sin(x) + sin(2x)/2^1.2 + sin(3x)/3^1.2 ...','The main theme, as big as it gets.'],emperor:['His Majesty','The Great Emperor','b = 0.45 · louder means brighter','Very low brass. When it gets louder it also gets brighter, like a real horn.'],mystery:['Someone Is Watching','The sleeping computer','y = c(x) + [0, 4, 7, 9, 7, 4]','A music box in threes. One note is too high for the key, and that makes it strange.'],melt:['Meltwater','The melting ice','y = c(x) + [9, 7, 4, 2, 7, 4, 2, 0]','Every little run of notes goes down, like water.'],
   quake:['It Breaks!','Not in the story, only here to listen to','y = 57 + 24(x / 12)²','Drums in 3 + 3 + 2. The siren at the end is x squared.'],plea:['Our Little Ones','Not in the story, only here to listen to','the main theme in minor, an octave lower','One low string player, and a second one who joins to help.'],hero:['Leave It to Me!','Not in the story, only here to listen to','a drum at x = 0, 1/2 and 3/4 of every beat','The main theme as a march with a galloping drum.'],villain:['Red Eyes','The bear','y = 0, 1 · two notes side by side','The two closest notes there are, and a slow heart: boom-boom, rest.']};
 Object.assign(TUNEINFO,SCENEINFO);
-const FXINFO={siren:['The siren','y = 60 + 13sin²(2πx)'],watch:['Click, on your arm','y = 93, then 98'],transfer:['Into the watch','y = 50 + ⌊30x⌋'],door:['The door','y = 43 − 6x'],accept:['New quest','y = 67 + step(⌊5x⌋)'],done:['Quest complete','the first notes of the main theme'],found:['Found it','y = 84 + 7e^(−3x) · sin(8/x)'],coin:['Next step','y = 83, then 88'],no:['Not enough','y = 55, then 50'],fall:['Falling icicle','y = 88 − 46x²'],freeze:['Time slows','y = 40 + 30/(1 + 9x)'],resume:['Time runs again','y = 40 + 30x³'],
+const FXINFO={siren:['The siren','y = 60 + 13sin²(2πx)'],watch:['Click, on your arm','y = 93, then 98'],transfer:['Into the watch','y = 50 + ⌊30x⌋'],door:['The door','y = 43 − 6x'],creak:['The old gate','y = 44 + 5sin(9x) + 2.4sin(47x)'],accept:['New quest','y = 67 + step(⌊5x⌋)'],done:['Quest complete','the first notes of the main theme'],found:['Found it','y = 84 + 7e^(−3x) · sin(8/x)'],coin:['Next step','y = 83, then 88'],no:['Not enough','y = 55, then 50'],fall:['Falling icicle','y = 88 − 46x²'],freeze:['Time slows','y = 40 + 30/(1 + 9x)'],resume:['Time runs again','y = 40 + 30x³'],
   emperor:['The Emperor','y = 38 − 3⌊3x⌋'],aurora:['Lights in the sky','y = 5cos(3πx) + 2.5cos(9πx) + 1.2cos(27πx)'],dawn:['Morning','y = 62 + step(⌊8x⌋)'],warn:['Blizzard coming','y = 66 + 5tanh(tan((3.3x)³ / 9))'],zip:['Open the bag','y = 60 + √x'],zoom:['Open the map','y = 62 + 13tanh(4x − 1)']};
 const MSHOW={k:'tune',n:'menu',fxT:0,raf:0};
 function openMaths(){const chip=(k,n,t)=>`<button type="button" class="chip" data-mk="${k}" data-mn="${n}" aria-pressed="false">${t}</button>`;
@@ -6813,7 +6825,7 @@ function tvTick(dt){TV.t+=dt;if((TV.next-=dt)>0)return;const c=camera.position,d
 //   the quest     THE KEEPER'S WATCH. Headquarters calls (callScene), the Emperor has the watch (hallScene), Teffy gets it (aloneScene),
 //                 one night of sleep, the bag is packed (packScene), Teffy moves into the watch (tadaScene), goodbye (byeScene)
 // Then everything turns white. The Valley of the Beginning is the next map, so until it is there you wake up at the gate again.
-// Flags: wait (seconds since the last quest), arm (2: Teffy lives in the watch on your arm).
+// Flags: wait (seconds since the last quest), arm (2: Teffy lives in the watch on your arm), gate (the gate out of the valley is open).
 // The pictures of nineScene, tadaScene and byeScene follow the beats of their tunes (tuneT). Without music they follow the clock.
 // ======================================================================
 const WAITQ=120;   // seconds of quiet after the last quest
@@ -6972,32 +6984,77 @@ function tadaScene(next){const K={},b=60/116,S={};
     {start(){hide(false);stand(-0.86,-0.2,1);WGLOW.off();P.watch.scale.setScalar(1);face=null;pHappy=4;WS.mood='happy';P.watch.userData.scr.rotation.z=1.95;ownPose=()=>{P.armL.rotation.set(0,0,-1.95+Math.sin(time*9)*0.05);P.armR.rotation.set(-0.3,0,0.9+Math.sin(time*9)*0.2);P.head.rotation.set(0,0,-0.08);return Math.abs(Math.sin(time*9))*0.12;};},until(){return this.sk||K.c>=TADA+5.9;},skip(){this.sk=1;},update(t,dt){tuneT(K,'morning',dt);const h=headPos(),f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y),w=watchAt();const m=h.clone().lerp(w.p,0.42);camCut.pos.copy(m).addScaledVector(f,3.0).addScaledVector(r,-0.35);camCut.look.copy(m);camCut.look.y+=0.06;camCut.fov=58-4*k01(t,2.4);WGLOW.put(WGLOW.soft,w.p.clone().addScaledVector(f,-0.2),1.6,0x3dff8a,0.5);WS.now=1;}},
     talkStep('w_t_8',(t,dt)=>{watchCam(1.00-0.06*k01(t,4),-0.80,0.03,48,0.34);const w=watchAt();WGLOW.put(WGLOW.soft,w.p.clone().addScaledVector(w.n,-0.13),1.4,0x3dff8a,0.35);WS.now=1;},{start(){hide(true);stand();P.watch.userData.scr.rotation.z=Math.PI;ownPose=armUp;WS.m='idle';WS.mood='happy';}})
   ],()=>{hide(false);atDesk();WGLOW.off();FLYW.visible=DESKW.visible=false;CRT.solo=null;setFlag('arm',2);next();},'tada');}
+// ---------- the way behind the gate: ice, straight on, until the mist takes it ----------
+const ICEW=(()=>{const G=ROADOUT.gate,g=grp(scene,G.x,-17.5,G.z),P2=[],R=k=>hsh(k,911);g.rotation.y=G.ry;g.visible=false;g.userData.noDev=true;
+  const c=document.createElement('canvas');c.width=256;c.height=1024;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,256,0);q.addColorStop(0,'#3f97d6');q.addColorStop(.2,'#6fbbe8');q.addColorStop(.5,'#9ad6f4');q.addColorStop(.8,'#6fbbe8');q.addColorStop(1,'#3f97d6');x.fillStyle=q;x.fillRect(0,0,256,1024);
+  for(let i=0;i<46;i++){x.strokeStyle=`rgba(255,255,255,${.25+.5*R(i)})`;x.lineWidth=1+3*R(i+50);const a=R(i+100)*256,y=R(i+150)*1024;x.beginPath();x.moveTo(a,y);x.lineTo(a+(R(i+200)-.5)*40,y+60+R(i+250)*200);x.stroke();}   // where skates and sleds went
+  for(let i=0;i<13;i++){x.strokeStyle='rgba(28,104,168,.6)';x.lineWidth=2;let a=R(i+300)*256,y=R(i+350)*1024;x.beginPath();x.moveTo(a,y);for(let k=0;k<5;k++){a+=(R(i*7+k)-.5)*90;y+=(R(i*7+k+40)-.5)*70;x.lineTo(a,y);}x.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,8);const f=new THREE.Mesh(new THREE.PlaneGeometry(6.4,173),new THREE.MeshLambertMaterial({map:t}));f.rotation.x=-Math.PI/2;f.position.set(0,0.05,87.6);f.receiveShadow=true;g.add(f);
+  for(const s of[-1,1])for(let i=0;i<27;i++){const z=29+i*5.2,h=9+13*R(i+s*31+60)+(i%3?0:7),w=4+3*R(i+s*17+9);P2.push([w,h+8,5.6,[0x7db9e8,0x95cbf1,0x6caee2][(i+(s>0?1:0))%3],s*(3.3+w/2+1.1*R(i+s*5+20)),h/2-4,z],[w+0.1,0.5,5.7,0xeaf8ff,s*(3.3+w/2+1.1*R(i+s*5+20)),h,z]);}
+  P2.push([60,3,150,0xdceffa,0,-1.6,104]);const m=mergeBoxes(P2);g.add(m);
+  // the mist
+  const mc=document.createElement('canvas');mc.width=mc.height=128;{const y=mc.getContext('2d'),r=y.createRadialGradient(64,70,8,64,70,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.55,'rgba(255,255,255,.75)');r.addColorStop(1,'rgba(255,255,255,0)');y.fillStyle=r;y.fillRect(0,0,128,128);}
+  const mt=new THREE.CanvasTexture(mc),M=[[13,.10,16],[19,.16,18],[26,.24,20],[34,.34,23],[43,.46,26],[54,.62,30],[67,.8,34],[82,.95,40]].map(([z,a,w],i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:mt,transparent:true,opacity:a,depthWrite:false,fog:false,toneMapped:false}));p.scale.set(w,w*0.8,1);p.position.set(0,w*0.20,z);p.rotation.y=Math.PI;p.renderOrder=20-i;p.userData={a,z,w};g.add(p);return p;});
+  const end=new THREE.Mesh(new THREE.PlaneGeometry(90,70),new THREE.MeshBasicMaterial({color:0xffffff,fog:false,toneMapped:false}));end.position.set(0,20,97);end.rotation.y=Math.PI;g.add(end);return {g,M,end,on:false,t:0};})();
+const MISTC=new THREE.Color();
+function iceWay(on){ICEW.on=on;ICEW.g.visible=on;}
+function iceWayTick(dt){const on=ICEW.on||player.position.x<-215||camera.position.x<-215;if(ICEW.g.visible!==on)ICEW.g.visible=on;if(!on)return;ICEW.t+=dt;const nk=sstep(.42,.9,NIGHT.k);MISTC.setRGB(.95-.72*nk,.98-.66*nk,1-.46*nk);ICEW.end.material.color.copy(MISTC);
+  ICEW.M.forEach((p,i)=>{p.material.color.copy(MISTC);p.position.x=Math.sin(ICEW.t*0.17+i*1.9)*1.1;p.material.opacity=p.userData.a*(0.92+0.08*Math.sin(ICEW.t*0.5+i));});}
+const GATEBOX=colliders.find(c=>c.gate);
+QFLAG.gate=v=>{ROADOUT.sign.visible=!v;ROADOUT.swing(v?1:0);const i=colliders.indexOf(GATEBOX);if(v&&i>=0)colliders.splice(i,1);else if(!v&&i<0)colliders.push(GATEBOX);if(!v)iceWay(false);};
+// afterwards the gate stays open. The next map begins out there; until it is ready, the white brings you back
+function gateWalk(){if(!QST.flags.gate||cut||dOpen||LOADS.on||WHITE._b||DEV.fly||DEV.noclip)return;const p=player.position,t=iceWayAt(p.x,p.z);if(t.l<7||t.d>9||p.x>-262)return;WHITE._b=1;inputLock=true;uiAnim(WHITE,[{opacity:0},{opacity:1}],1100,'ease-in');WHITE.style.opacity=1;
+  setTimeout(()=>{const G=ROADOUT.gate,f=fwdOf(G.ry);p.set(G.x-f.x*6,0,G.z-f.z*6);p.y=standY(p.x,p.z);player.rotation.y=G.ry+Math.PI;camYaw=player.rotation.y;camPos.copy(p);uiAnim(WHITE,[{opacity:1},{opacity:1,offset:.45},{opacity:0}],2300,'ease-out');WHITE.style.opacity=0;inputLock=false;WHITE._b=0;toast('The Valley of the Beginning','is coming soon. The ice goes on and on out there...');},1500);}
 // ---------- goodbye ----------
 const WHITE=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#fff;z-index:13;pointer-events:none;opacity:0';d.setAttribute('aria-hidden','true');document.body.appendChild(d);return d;})();
 const waveArm=(a=0)=>()=>{P.armR.rotation.set(0,0,2.5+Math.sin(time*9)*0.35);P.head.rotation.y=a;return Math.abs(Math.sin(time*4.5))*0.05;};
 function byeScene(next){const K={},b=60/74,PX=PLAZA.x,PZ=PLAZA.z,X=PX+2,Z=PZ+27,G=ROADOUT.gate,gf=fwdOf(G.ry),wx=WEA.force,back={},eh=(elderHome||elder.position).clone(),T=()=>player.position,CX=PX+4,CZ=PZ+27;
+  // Every picture follows one rule of composition: thirds (you and the Elder on the two lines), foreground (you, close, the colony behind you), symmetry (a chick on each side), leading lines
+  // (the road up to the gate), golden ratio (the two gate posts), frame within a frame (the valley between the walls of ice), negative space (you, small, under all that white)
   // everybody comes: the Elder, Fin, Bram and Nora in front, and a crowd behind them
-  const NS=[['fin',-2.6,-5.6],['bram',4.6,-5.4],['nora',-0.4,-6.4]],SP=[];for(let r=0;r<3;r++)for(let i=0;i<6;i++)SP.push([X+(i-2.5)*2.0+(r%2)*0.9,Z-8.8-r*1.8]);
-  const wide=c=>{const p=T(),k=ease(k01(c,7.6));camCut.pos.set(p.x+2.9-0.8*k,p.y+2.6+0.7*k,p.z+6.4+0.9*k);camCut.look.set(p.x+0.5,p.y+1.7,p.z-5);camCut.fov=50;};
+  const NS=[['fin',-3.0,-5.8],['bram',1.5,-6.3],['nora',-0.8,-6.6]],SP=[];for(let r=0;r<3;r++)for(let i=0;i<6;i++)SP.push([X+(i-2.5)*2.0+(r%2)*0.9,Z-8.8-r*1.8]);
+  // along the way out: d steps from the gate (less than 0: this side of it), x to the side
+  const GP=(d,x=0)=>{const X2=G.x+gf.x*d+gf.z*x,Z2=G.z+gf.z*d-gf.x*x;return v3n(X2,standY(X2,Z2),Z2);},WK={L:null,d:0};
+  const walkD=(a,z,c0,c1,xa,xb)=>{WK.L=[a,z,c0,c1,xa,xb];autoWalk=null;},walkAt=c=>{const L=WK.L;if(!L)return;const u=k01(c-L[2],L[3]-L[2]),at=v=>GP(L[0]+(L[1]-L[0])*v,mixN(L[4],L[5],ease(k01(v,0.58)))),p=player.position,q=at(u),m=at(Math.min(1,u+0.04));WK.d=L[0]+(L[1]-L[0])*u;
+      p.x=q.x;p.z=q.z;p.y+=(q.y-p.y)*0.35;if(Math.abs(q.y-p.y)>2)p.y=q.y;if(u>=1){autoWalk=null;return;}if(u<0.96)player.rotation.y=lerpA(player.rotation.y,Math.atan2(m.x-q.x,m.z-q.z),0.3);
+      if(!autoWalk)autoWalk={a:v3n(0,0,0),b:v3n(0,0,0),t:0,dur:1e9};autoWalk.a.copy(p);autoWalk.b.set(p.x+Math.sin(player.rotation.y)*1e-3,0,p.z+Math.cos(player.rotation.y)*1e-3);};
+  // The pictures are composed (frameOn, p6_story). Behind his back: he stands on the left line of thirds, the cabin and the market lie on the right one, the colony runs along the
+  // upper one, the walls of ice are the frame and the road leads the eye down. OUT: the end of the ice way, on the middle line, with everything else the same on both sides
+  const HERE=GP(-9.5,-1.4);HERE.y+=1.65;const OUT=GP(60);OUT.y=-17.5;
+  const backCam=(u,x=-THIRD)=>{const q=GP(-2.7-0.7*u,1.2);camCut.pos.set(q.x,-16.6-0.2*u,q.z);frameOn(HERE,x,-0.1,46);};
+  const wide=c=>{const p=T(),k=ease(k01(c,7.6));camCut.pos.set(p.x+2.9-0.8*k,p.y+2.6+0.7*k,p.z+6.4+0.9*k);frameOn(v3n(p.x,p.y+1.65,p.z),-THIRD,-0.02,50);};
+  const flank=()=>{[['fin',-7.4,-8],['bram',4.7,-6.6],['nora',7.4,-8]].forEach(([k,x,z])=>{const o=NPC[k];if(!o)return;o.g.position.set(CX+x,standY(CX+x,CZ+z),CZ+z);o.g.rotation.y=Math.atan2(CX-o.g.position.x,CZ-o.g.position.z);});elder.position.set(CX-4.7,GY,CZ-6.6);elderYaw=Math.atan2(4.7,6.6);};
   const people=dt=>{NS.forEach(([k,x,z],i)=>{const o=NPC[k];if(!o)return;o.g.position.set(X+x,standY(X+x,Z+z)+Math.abs(Math.sin(time*7+i*1.7))*0.2,Z+z);o.g.rotation.y=Math.atan2(T().x-o.g.position.x,T().z-o.g.position.z);o.talk=true;});};
   wPlay([{dur:0.45,start(){fade(1,380);cutRoom=curRoom;camPut(camHere());}},
     {start(){cutRoom=null;fade(0,900);if(DAY.t>500&&DAY.t<1180||DAY.t<60)DAY.t=120;NIGHT.k=cycleK();WEA.force='clear';WEA.k='clear';Object.assign(WEA.cur,WXDEF.clear);player.position.set(X,standY(X,Z),Z);player.rotation.y=Math.PI;NS.forEach(([k])=>{if(NPC[k])back[k]={p:NPC[k].g.position.clone(),r:NPC[k].g.rotation.y};});
-        elder.visible=true;elder.position.set(X+1.9,GY,Z-4.9);elderYaw=0;elderMood='happy';crowdCall(SP,{mood:'cheer',look:T,spread:0.4,run:7,from:[0,-6]});SPC.L.forEach((a,i)=>{if(a&&a.spec&&SP[i]){a.x=a.spec.x;a.z=a.spec.z;a.y=groundY(a.x,a.z);a.px=null;a.spec.at=true;a.spec.d=0;a.yaw=Math.atan2(X-a.x,Z-a.z);}});ownPose=waveArm();},until(){return this.sk||K.c>=0;},skip(){this.sk=1;},update(t,dt){tuneT(K,'farewell',dt);people(dt);wide(0);}},
+        elder.visible=true;elder.position.set(X+4.2,GY,Z-4.9);elderYaw=0;elderMood='happy';crowdCall(SP,{mood:'cheer',look:T,spread:0.4,run:7,from:[0,-6]});SPC.L.forEach((a,i)=>{if(a&&a.spec&&SP[i]){a.x=a.spec.x;a.z=a.spec.z;a.y=groundY(a.x,a.z);a.px=null;a.spec.at=true;a.spec.d=0;a.yaw=Math.atan2(X-a.x,Z-a.z);}});ownPose=waveArm();},until(){return this.sk||K.c>=0;},skip(){this.sk=1;},update(t,dt){tuneT(K,'farewell',dt);people(dt);wide(0);}},
     // you wave to everybody, and everybody waves back
     {start(){this.n=0;},until(){return this.sk||K.c>=16*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),p=T();people(dt);if(((c*1.2)|0)!==this.n){this.n=(c*1.2)|0;const a=SPC.L[(this.n*5)%Math.max(1,SPC.L.length)];if(a&&this.n%2)heart(pPos(a),4);if(this.n%3===0)chirp(3+this.n);}
-        if(c<8*b)wide(c);else{if(!this.r){this.r=1;pHappy=9;player.rotation.y=0.3;}const u=c-8*b,f=fwdOf(0.42-0.05*u),D=4.5+0.12*u;camCut.pos.set(p.x+f.x*D,p.y+2.2+0.05*u,p.z+f.z*D);camCut.look.set(p.x+0.35,p.y+1.75,p.z);camCut.fov=46;}}},
+        if(c<8*b)wide(c);else{if(!this.r){this.r=1;pHappy=9;player.rotation.y=0.3;}const u=c-8*b,f=fwdOf(0.42-0.05*u),D=4.1+0.09*u;camCut.pos.set(p.x+f.x*D,p.y+2.3+0.04*u,p.z+f.z*D);frameOn(v3n(p.x,p.y+1.65,p.z),-THIRD,-0.33,50);}}},
     // the two little ones, last of all
     {start(){this.n=-1;stageZone(CX,CZ,7);player.position.set(CX,standY(CX,CZ),CZ);player.rotation.y=-Math.PI/2;pHappy=9;cubs.forEach((c,i)=>{c.settled=true;c.seq=null;c.runIn=null;c.ownY=false;c.spot=v3n(CX+(i?1.55:-1.55),GY,CZ+(i?-0.15:0.1));c.g.position.copy(c.spot);c.g.visible=true;});ownPose=()=>{const w=Math.sin(time*7);pb.rotation.x=0.12;P.armR.rotation.set(-1.75+w*0.16,0,-0.12);P.armL.rotation.set(-1.45-w*0.12,0,0.16);P.head.rotation.x=0.10;return 0;};},
-      until(){return this.sk||K.c>=28*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),n=Math.floor(c/b);if(n!==this.n){this.n=n;const q=cubs[n<22?0:1];q.sqv=-8.5;q.happy=1.6;heart(q.g.position,5);chirp(4+n%6);}const p=T(),k=ease(k01(t,9)),e=ease(k01(c-21.4*b,0.7));player.rotation.y=-Math.PI/2+Math.PI*e;camCut.pos.set(p.x-1.0+1.8*k,p.y+1.9-0.2*k,p.z+6.3-0.6*k);camCut.look.set(p.x-0.35+0.7*k,p.y+1.25,p.z);camCut.fov=42;}},
-    // up the road to the closed valley, until everything is white
-    {start(){ownPose=null;crowdGo();pHappy=0;this.w=0;const A=v3n(G.x-gf.x*26,0,G.z-gf.z*26),B=v3n(G.x-gf.x*4.5,0,G.z-gf.z*4.5);player.position.set(A.x,standY(A.x,A.z),A.z);autoWalk={a:A,b:B,t:0,dur:16.6};stageZone(A.x,A.z,26);},until(){return this.sk||K.c>=48*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),p=T(),q=v3n(p.x-gf.x*6.4+gf.z*1.2,0,p.z-gf.z*6.4-gf.x*1.2);p.y=standY(p.x,p.z);q.y=Math.max(groundY(q.x,q.z)+1.7,p.y+2.9);if(!this.c)this.c=q.clone();this.c.lerp(q,Math.min(1,dt*4));camCut.pos.copy(this.c);camCut.look.set(p.x+gf.x*5,p.y+2.3,p.z+gf.z*5);camCut.fov=50;WHITE.style.opacity=Math.min(1,Math.max(0,(c-(48*b-3.6))/3.5)**1.6).toFixed(3);}},
+      until(){return this.sk||K.c>=26*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),n=Math.floor(c/b);if(n!==this.n){this.n=n;const q=cubs[n<22?0:1];q.sqv=-8.5;q.happy=1.6;heart(q.g.position,5);chirp(4+n%6);}const p=T(),k=ease(k01(t,9)),e=ease(k01(c-21.4*b,0.7));player.rotation.y=-Math.PI/2+Math.PI*e;camCut.pos.set(p.x,p.y+2.0-0.2*k,p.z+7.4-1.1*k);frameOn(v3n(p.x,p.y+1.65,p.z),0,0,42);flank();}},
+    // up the road. The sign is gone, and the old gate swings open: behind it a way of ice that nobody can see the end of
+    {start(){ownPose=null;crowdGo();pHappy=0;setFlag('gate',1);ROADOUT.swing(0);iceWay(true);this.n=0;player.rotation.y=G.ry;walkD(-17,-4,26*b,31.6*b,0,0);stageZone(GP(-14).x,GP(-14).z,30);},until(){return this.sk||K.c>=32*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),k=ease(k01(c-28*b,2.2));walkAt(c);if(c>28*b&&!this.n){this.n=1;if(!mfx('creak',.9))thudSnd();windSnd(5);}ROADOUT.swing(k*(1+0.06*Math.sin(k*Math.PI)));
+        // the steps and the walls all run to the gate, and he walks up the middle. The lens rises until the posts stand on the golden lines and the ice shows between them
+        const u=ease(k01(c-27*b,3.4)),D=Math.max(10,Math.min(16,2.5/(PHI*Math.tan(25*Math.PI/180)*camera.aspect))),q=GP(Math.min(WK.d-8.2,mixN(WK.d-8.2,-D,u)));q.y=mixN(T().y+1.9,-13.5,u);if(!this.c)this.c=q.clone();this.c.lerp(q,Math.min(1,dt*7));camCut.pos.copy(this.c);const M=GP(mixN(0,60,u));M.y=-17-0.5*u;frameOn(M,0,mixN(0.3,0.53,u),50);}},
+    // he turns round once more. The whole valley, and all of the music
+    {start(){WK.L=null;autoWalk=null;player.position.copy(GP(-9.5,-1.4));player.rotation.y=this.y=G.ry+Math.PI;},until(){return this.sk||K.c>=39.7*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt),r=ease(k01(c-37.1*b,0.9));backCam(ease(k01(c-32*b,5.6*b)));
+        // one long look, and then he smiles
+        player.rotation.y=this.y-Math.PI*0.87*r;pHappy=r>0.3?1.2:0;ownPose=()=>{const q=1-r;P.head.rotation.set(-0.05*q-0.04*r,0.17*Math.sin((c-32*b)*0.8)*q-0.10*q,0);pb.rotation.x=0.02*Math.sin(time*1.6);return Math.sin(time*1.8)*0.012;};}},
+    // he walks past the lens, and the lens keeps looking at the valley. When he is gone, the valley takes the middle
+    {start(){ownPose=null;pHappy=1.5;walkD(-9.5,7.2,39.7*b,47.6*b,-1.4,0);},until(){return this.sk||K.c>=43.2*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt);walkAt(c);backCam(1,-THIRD-0.2*ease(k01(c-41.2*b,2*b)));}},
+    // now it turns to him. He steps out of the gate, in the middle of the picture, and everything turns white
+    {start(){WK.k=0;},until(){return this.sk||K.c>=48*b;},skip(){this.sk=1;},update(t,dt){const c=tuneT(K,'farewell',dt);walkAt(c);const C=camCut.pos,L=camCut.look,ang=()=>[Math.atan2(L.x-C.x,L.z-C.z),Math.atan2(L.y-C.y,Math.hypot(L.x-C.x,L.z-C.z))];backCam(1,-THIRD-0.2);const A0=ang(),C0=C.clone(),k=ease(k01(c-43.2*b,1.1)),F2=GP(-Math.max(8,Math.min(13,2.5/(THIRD*Math.tan(23*Math.PI/180)*camera.aspect))));F2.y=-14.9;C.copy(F2);frameOn(OUT,0,mixN(THIRD,-0.12,ease(k01(c-44.4*b,3.4*b))),46);
+        if(k<1){const A1=ang(),da=((A1[0]-A0[0])%(2*Math.PI)+2*Math.PI)%(2*Math.PI),a=A0[0]+da*k,p=A0[1]+(A1[1]-A0[1])*k;C.lerpVectors(C0,F2,k);L.set(C.x+Math.sin(a)*Math.cos(p)*10,C.y+Math.sin(p)*10,C.z+Math.cos(a)*Math.cos(p)*10);}
+        const out=k01(c-44.7*b,3.3*b);WHITE.style.opacity=(out*out*(3-2*out)).toFixed(3);}},
     // white. The last notes ring out, and it is quiet
     {start(){WHITE.style.opacity=1;autoWalk=null;caption('');if(cut)cut.lock=true;this.t0=performance.now();},until(){return performance.now()-this.t0>5600;}},
     // then the sign comes down on its chains
     {start(){this.t0=performance.now();finishQuest(qById('watch'));},until(){return performance.now()-this.t0>6000;}},
     // it is gone again, and the white stays for a moment
     {start(){this.t0=performance.now();},until(){return performance.now()-this.t0>1700;}}
-  ],()=>{autoWalk=null;ownPose=null;inputLock=true;bars(true);WHITE.style.opacity=1;loadTo(()=>{bars(false);inputLock=false;crowdGo();WHITE.style.opacity=0;WEA.force=wx||null;for(const k in back){NPC[k].g.position.copy(back[k].p);NPC[k].g.rotation.y=back[k].r;NPC[k].talk=false;}elder.position.copy(eh);elderYaw=null;elderMood='neutral';
+  ],()=>{autoWalk=null;ownPose=null;ROADOUT.swing(1);iceWay(false);inputLock=true;bars(true);WHITE.style.opacity=1;loadTo(()=>{bars(false);inputLock=false;crowdGo();WHITE.style.opacity=0;WEA.force=wx||null;for(const k in back){NPC[k].g.position.copy(back[k].p);NPC[k].g.rotation.y=back[k].r;NPC[k].talk=false;}elder.position.copy(eh);elderYaw=null;elderMood='neutral';
     const p=player.position;p.set(G.x-gf.x*9,0,G.z-gf.z*9);p.y=standY(p.x,p.z);player.rotation.y=G.ry;camYaw=G.ry;camPos.copy(p);next();refreshQ();
     setTimeout(()=>toast('The Valley of the Beginning','is coming soon. This is where your road will go on!'),2600);},{min:6.8,max:12,tunes:['valley']});},'bye');}   // the next map will be loaded here
 // ---------- what everybody says (MocaCad's lines) ----------
@@ -7040,7 +7097,7 @@ QUESTS.push({id:'watch',kind:'main',title:"The Keeper's Watch",self:true,quiet:t
   {do:'visit',x:PLAZA.x+3,z:PLAZA.z+20,r:7,text:'Say goodbye to everyone at the market',scene:n=>byeScene(n)}]});
 questNodes(qById('watch'));
 // ---------- every frame ----------
-function watchTick(dt){if(stage!=='play')return;if(roomDim<1&&!cut)roomDim=1;if(armOnly&&!cut)onlyArm(false);WS.t+=dt;CRT.solo&&!cut&&(CRT.solo=null);
+function watchTick(dt){iceWayTick(dt);if(stage!=='play')return;if(!QST.flags.gate&&!cut&&QST.done.includes('watch'))setFlag('gate',1);gateWalk();if(roomDim<1&&!cut)roomDim=1;if(armOnly&&!cut)onlyArm(false);WS.t+=dt;CRT.solo&&!cut&&(CRT.solo=null);
   if(watchFree()&&!cut&&!dOpen&&!MENU.paused&&!document.hidden){const F=QST.flags;if(F.asked!==2){WS.ask=qFree()&&!QS.q.length&&!QBAN.classList.contains('on')&&!DISCO.on&&!slideP?(WS.ask||0)+dt:0;if(WS.ask>1.6){WS.ask=0;F.asked=2;talk('w_ask');}return;}
     F.wait=(F.wait||0)+dt;if(F.wait>=WAITQ&&qFree()&&!QS.q.length&&!DISCO.on&&!slideP&&!CL.on)nineScene();}
   if(!armWatch||!WATCH.cv)return;WS.tk-=dt;if(WS.tk>0)return;const near=WS.now;WS.now=0;if(!near&&(WS.m!=='idle'||camera.position.distanceTo(player.position)>9)){WS.tk=0.3;return;}WS.tk=near?(LITE?0.06:0.033):LITE?0.4:0.16;watchPaint();}

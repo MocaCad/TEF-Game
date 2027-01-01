@@ -140,7 +140,7 @@ When the Elder is done thanking you, he points you to a cabin: press **Sleep** a
 
 The valley also has a cave inside a rocky, snow-capped mountain (on the map). Three treasure chests in its chamber hold pebbles, rope, planks, squid and a TEF pin; walk up to one and press **Open**. The path where you chase the chicks runs through a canyon of icicles.
 
-At the west end of the valley, past the small igloo, a road climbs through the hills to a closed gate. It leads to the next lands, which are coming soon.
+At the west end of the valley, past the small igloo, a road climbs through the hills to a gate. It is closed, with a sign beside it, until your work in Antarctica is done. When you say goodbye the sign is gone and the gate swings open: behind it a path of ice runs straight on into the mist, and nobody can see where it ends. From then on it stays open.
 
 The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes. The hill from the ice arch down into the valley has swells, gullies and boulders now, the hills beside the top of the slide come down to it instead of standing over it as sheer walls, and the old shipwrecks are full size: one is jammed against the icicle canyon by the arch, one lies on the open ice near the dock, and one ran aground by the crèche.
 
@@ -175,7 +175,7 @@ When every quest is done, the station goes quiet, and Teffy asks if you want to 
 4. Take the watch. Teffy lives on your left arm from now on.
 5. Say goodbye to everyone at the market, and walk up to the closed valley.
 
-Then everything turns white and quiet. The sign comes down on its chains, **Task complete**, the white stays for a moment, and the loading screen comes. The Valley of the Beginning is the next map, and it is not there yet, so you wake up at the gate and can go on playing.
+Up at the gate you turn round once more. The whole valley lies in front of you, you smile, and you walk past the lens, which keeps looking at the valley for a moment before it turns to you. You step through the open gate onto the ice, and everything turns white and quiet. Every picture of the goodbye follows one rule of composition: the rule of thirds for you and the Elder, foreground when you wave, symmetry with a chick on each side, leading lines up the road, the golden ratio for the two gate posts, a frame within a frame for the valley between its walls of ice, and negative space for the last one, with you small under all that white. The sign comes down on its chains, **Task complete**, the white stays for a moment, and the loading screen comes. The Valley of the Beginning is the next map, and it is not there yet, so you wake up at the gate and can go on playing.
 
 ## The music is maths
 
@@ -263,7 +263,7 @@ The other sounds are worked out from functions too, and each one comes from the 
 
 ## Playing together (getting ready)
 
-The new valley behind the closed gate will be a place to play with others. Its map and story are still to come, so the gate stays shut, but what is needed underneath is done: a server that decides where everybody is, movement that feels instant and looks smooth on slow connections, rooms, and a chat with quick phrases or up to 12 words. How it works, and how to put the server online, is in [server/README.md](server/README.md).
+The new valley at the end of the ice path will be a place to play with others. Its map and story are still to come, so the white brings you back to the gate for now, but what is needed underneath is done: a server that decides where everybody is, movement that feels instant and looks smooth on slow connections, rooms, and a chat with quick phrases or up to 12 words. How it works, and how to put the server online, is in [server/README.md](server/README.md).
 
 Options has a setting for the chat: everyone's messages, quick phrases only, or off.
 
