@@ -96,7 +96,7 @@ If someone records a boy voice later, use the same names with `boy_` instead of 
 
 ## The TEF Station
 
-**Teffy** is the AI who lives in the old computer inside the TEF Station. Her lines, the note of the last keeper, and the ones from Headquarters are already in this folder. Teffy is a friendly woman's computer voice, made with Kokoro (an open text-to-speech model, Apache 2.0), and so are the others. If a friend wants to read one of them instead, upload a file with the same name and it takes the place of the old one.
+**Teffy** is the AI who lives in the old computer inside the TEF Station. Her lines, the note of the last keeper, and the ones from Headquarters are already in this folder. Teffy is a friendly woman's computer voice, acted line by line with Qwen3-TTS and given her own sound with Chatterbox and Kokoro (open text-to-speech models), and so are the others. If a friend wants to read one of them instead, upload a file with the same name and it takes the place of the old one.
 
 | File name | Who | Line |
 |---|---|---|
