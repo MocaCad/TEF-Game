@@ -431,7 +431,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 52 &middot; Into the Mist</div>
+  <div id="mVer">Version 53 &middot; Catch Pip!</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -788,10 +788,38 @@ body.pov #fsBtn,body.cine #fsBtn,body.talking #fsBtn,body.nohud #fsBtn,body:has(
 #zoomW{position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(circle,#fff 30%,#dcebfb);opacity:0}
 .mapFly{position:fixed;z-index:61;pointer-events:none;border:4px solid #0c0f13;border-radius:4px;box-sizing:border-box}
 #animNote{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;max-width:92vw;display:flex;align-items:center;gap:10px;background:rgba(26,33,86,.96);border:3px solid #8d9be8;border-radius:12px;padding:8px 12px;color:#fff;font-size:16px;font-weight:700}#animNote button{min-height:44px;padding:4px 14px;border:0;border-radius:8px;background:#6dff8d;color:#06250f;font:inherit;cursor:pointer}#animNote button+button{background:rgba(255,255,255,.16);color:#fff}#menu.reg #animNote,#menu.panel #animNote,#menu.dive #animNote{display:none}
+/* ---------- version 53: Catch Pip, Teffy's calls, the tracker ---------- */
+#penSay{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(600px,calc(100vw - 2*var(--wr) - 40px));min-width:300px;z-index:12;display:none;gap:10px;align-items:flex-end;pointer-events:none}
+#penSay.on{display:flex}#penSay .box p{margin:4px 0;font-size:18px}#penSay .capPort{width:clamp(72px,12vw,120px)}#penSay .capPx{width:100%;height:auto;display:block;image-rendering:pixelated}#penSay.pop .capMain{animation:tdrop .3s cubic-bezier(.2,1.4,.5,1)}body.cine #penSay,body.talking #penSay{display:none}
+#goods{position:relative;display:none;order:1;margin:34px 0 0;padding:8px 14px 12px;width:max-content;max-width:min(660px,calc(100vw - 400px));pointer-events:none;transform-origin:50% -80px}#goods.on{display:block;animation:hang 1.2s cubic-bezier(.2,.7,.3,1)}
+body.cine #goods,body.talking #goods,body.pov #goods{display:none}#topMid:has(#goods.on){width:max-content;max-width:calc(100vw - 400px)}#topMid:has(#goods.on) #boardTab{visibility:hidden;margin-bottom:-42px}#topMid:has(#goods.on) #board{display:none}
+.gdH{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin:0 2px 7px;color:#fff;text-shadow:var(--ol1)}.gdH b{font-size:17px;letter-spacing:.06em}.gdH span{font-size:15px;color:#fff}.gdH u{text-decoration:none;font-weight:700;color:#ffe27a;font-size:16px}
+.gdL{display:flex;justify-content:center;gap:7px}.gdL.many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.gd{position:relative;flex:1 1 112px;min-width:96px;max-width:150px;padding:7px 6px 6px;border-radius:5px;background:rgba(54,32,12,.66);border:2px solid rgba(255,226,178,.38);color:#fff;text-align:center;animation:gdpop .34s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.33s + var(--i)*.13s)}
+.gd.me{background:rgba(122,74,16,.86);border-color:#ffd94a;box-shadow:0 0 0 2px rgba(255,217,74,.28)}.gd>img{width:30px;height:30px;image-rendering:pixelated;display:block;margin:0 auto 3px}.gd b{display:block;font-size:14px;line-height:1.1;color:#ffe27a}.gd span{display:block;font-size:12.5px;line-height:1.2;margin-top:2px}
+.gd em{position:absolute;right:4px;top:3px;font-style:normal;font-size:12px;font-weight:700;color:#ffe9b8}.gd em img{width:11px;height:11px;image-rendering:pixelated;vertical-align:-1px;margin-left:1px}
+.gdL.many .gd{padding:5px 4px 4px;min-width:0}.gdL.many .gd>img{width:24px;height:24px;margin-bottom:1px}.gdL.many .gd b{font-size:13px}.gdL.many .gd span{font-size:11.5px}
+@keyframes gdpop{from{opacity:0;transform:translateY(10px) scale(.6)}to{opacity:1;transform:none}}
+#objP{display:flex;justify-content:center;gap:5px;margin-top:5px}#objP:empty{display:none}#objP i{width:11px;height:11px;border-radius:2px;background:rgba(40,22,6,.7);border:2px solid rgba(255,226,178,.55);box-sizing:border-box}#objP i.y{background:#ffd94a;border-color:#fff1b8}#objP i.c{animation:dotnow 1.1s ease-in-out infinite}
+@keyframes dotnow{50%{background:#ffb52e;transform:scale(1.25)}}
+.qb .nx{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:4px;background:rgba(40,22,6,.55);font-style:normal;font-size:15px;letter-spacing:.05em;color:#ffe9b8}
+#tCall{position:fixed;left:50%;top:46px;transform:translate(-50%,0);z-index:25;display:none;gap:12px;align-items:stretch;width:min(560px,calc(100vw - 420px));min-width:min(380px,94vw);padding:10px;background:rgba(9,38,32,.95);border:3px solid #5dffb0;border-radius:12px;box-shadow:0 6px 0 rgba(3,16,13,.55),0 0 24px rgba(93,255,176,.28);color:#eafff5}
+#tCall.on{display:flex}body.cine #tCall,body.talking #tCall,body:not([data-stage=play]) #tCall,body:has(#inv.open,#map.open,#tasks.open,#market.open,#reel.open) #tCall{display:none}
+#tCall canvas{width:118px;height:100px;flex:none;align-self:center;border-radius:8px;border:2px solid #1f6b53}#tCall .tcM{flex:1;min-width:0;display:flex;flex-direction:column}#tCall .tcM>b{font-size:14px;letter-spacing:.16em;color:#5dffb0}#tCall p{margin:2px 0 8px;font-size:16px;line-height:1.35;min-height:2.7em}
+#tCall .tcB{display:flex;gap:10px;margin-top:auto}#tCall button{flex:1;min-height:46px;padding:5px 12px;font:inherit;font-size:17px;font-weight:700;line-height:1.1;color:#eafff5;background:#14523f;border:2px solid #5dffb0;border-radius:8px;cursor:pointer}#tCall button small{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.85}
+#tCall button.go{color:#0a2b21;background:#5dffb0;border-color:#c9ffe5}#tCall button.nx{flex:none;margin-left:auto;min-width:110px;min-height:38px;font-size:15px}#tCall button:active{transform:translateY(2px)}#tCall button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+#tCall.big{top:46%;transform:translate(-50%,-50%);width:min(640px,94vw);padding:16px;gap:18px;box-shadow:0 8px 0 rgba(3,16,13,.6),0 0 0 100vmax rgba(4,10,22,.28),0 0 40px rgba(93,255,176,.35)}#tCall.big canvas{width:176px;height:150px}#tCall.big p{font-size:19px}#tCall.big button{min-height:62px;font-size:20px}#tCall.big button small{font-size:13px}
+body:has(#tCall.on:not(.big)) :is(#boardTab,#board){visibility:hidden}body:has(#tCall.on:not(.big)) #topMid{margin-top:170px}
+#stay{order:3;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:40px;font:inherit;font-size:16px;color:#eafff5;background:rgba(9,38,32,.9);border:2px solid #5dffb0;border-radius:22px;cursor:pointer}#stay[hidden]{display:none}#stay b{color:#5dffb0}#stay small{opacity:.8;font-size:12.5px}#stay img{width:20px;height:20px;image-rendering:pixelated}body.cine #stay,body.talking #stay,body:has(#tCall.on) #stay{display:none}
+@media (max-width:900px){#goods,#topMid:has(#goods.on){max-width:min(560px,calc(100vw - 300px))}.gd{min-width:78px}.gd span{font-size:11.5px}#tCall:not(.big){width:min(480px,calc(100vw - 396px));min-width:300px;gap:8px;padding:8px}}
+@media (max-width:720px){#goods,#topMid:has(#goods.on){max-width:min(440px,calc(100vw - 290px))}.gd{min-width:62px;padding:4px 3px}.gd>img{width:22px;height:22px}.gd em{display:none}.gd b{font-size:12px}.gd span{font-size:10.5px}#tCall.big canvas{width:110px;height:94px}#tCall.big p{font-size:16px}}
+@media (max-height:460px){#goods{margin-top:8px;padding:5px 10px 8px}.gdH{margin-bottom:3px}.gdL.many .gd span{display:none}.gd>img{width:20px;height:20px}#tCall:not(.big){top:6px}#tCall:not(.big) canvas{width:84px;height:72px}#tCall p{font-size:14px}#tCall.big canvas{width:120px;height:102px}body:has(#tCall.on:not(.big)) #topMid{margin-top:130px}}
+body.nohud #tCall,body.nohud #penSay{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.gd,#goods.on,#objP i.c,#penSay.pop .capMain{animation:none}}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=52.2"></script>
+<script src="game.js?v=53"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

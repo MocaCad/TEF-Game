@@ -298,6 +298,24 @@ These play when the player taps or clicks something in the world (on a laptop, t
 | `tef2.mp3` | Logbook narrator (optional) | [hopeful] [inviting] 'Next stops: the Arctic, coral reefs, rainforests, rivers, big cities, and anywhere people and animals need a hand. Whoever reads this: welcome to the crew!' |
 | `tef_who.mp3` | Logbook narrator (optional) | [curious] [amused] A scribbled note: 'Did you know? Scientists find emperor colonies from space, by spotting the brown penguin droppings on the white snow in satellite photos!' |
 
+## Catch Pip! (the quest at the market)
+
+These lines come after the night in the cabin. Nobody has recorded them yet: put a file with this name in this folder and the game plays it.
+
+| File name | Character | Line |
+|---|---|---|
+| `mk_go.mp3` | The Elder | [worried] [amused] Good morning, voyager! Oh dear, little Pip has sneaked off to the market again. He grabs everything he sees! Will you catch him for us? |
+| `girl_mk_go_1.mp3` | The voyager | [surprised] [determined] Leave Pip to me! |
+| `mk_wait.mp3` | The Elder | [happy] [laughing] Just follow the noise, voyager. Pip never goes anywhere quietly! |
+| `girl_mk_wait_1.mp3` | The voyager | [happy] [determined] On my way! |
+| `mk_say_fish.mp3` | Fish seller | [worried] [happy] Psst! Nothing stops a penguin like a fish. Throw him one! |
+| `mk_say_soup.mp3` | Soup cook | [angry] [happy] Hands off my pot, Pip! Here, voyager, a cup for you. It keeps you warm. |
+| `mk_say_pebble.mp3` | Pebble trader | [proud] [surprised] Big pockets! They hold so much more. And look, somebody is trying them too... |
+| `mk_say_crate.mp3` | Finder | [worried] [puzzled] My whistle is gone! And since when does a heap of snow breathe? Take my shovel. |
+| `mk_say_ice.mp3` | Ice artist | [proud] [laughing] Nobody walks past my ice penguins. Put one down, and wait for him! |
+| `mk_say_shell.mp3` | Shell lady | [surprised] [happy] He is on my roof! Quick, one spray of this. Penguins just can't resist it. |
+| `girl_mk_end.mp3` | The voyager | [laughing] [happy] Ha, he wants to show me something! His friends are playing on the ice. Let's go and see! |
+
 ## The Keeper's Watch (the last part of Antarctica)
 
 Here all the lines of the last part are in the order of the story, so you can hear what comes before yours.

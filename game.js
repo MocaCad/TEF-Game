@@ -1714,7 +1714,7 @@ function updateColony(dt0){let dt=dt0;const cp=camera.position,half=MID&&!cut&&d
   // chimney smoke and soup steam
   smokeT-=dt;if(smokeT<0){smokeT=0.35;for(const [x,y,z] of SMOKERS.concat(STEAM)){if(camera.position.distanceToSquared(_v.set(x,y,z))>140*140||rnd()<0.4)continue;const f=SMK[smi++%SMK.length];f.s.position.set(x,y,z);f.life=1;f.s.visible=true;}}
   for(const f of SMK)if(f.life>0){f.life-=dt*0.45;f.s.position.y+=dt*0.9;f.s.position.x+=dt*0.35;const z=0.5+(1-f.life)*1.6;f.s.scale.set(z,z,1);f.s.material.opacity=Math.max(0,f.life)*0.55;if(f.life<=0)f.s.visible=false;}
-  for(const e of EP)if(e.life>0){e.life-=dt;const a=e.a;e.s.position.set(a.x,a.y+(a.chick?1.6:2.6)+Math.sin(e.life*6)*0.06,a.z);const k=Math.min(1,e.life*3,(2.4-e.life)*6);e.s.scale.set(0.8*k,0.8*k,1);if(e.life<=0)e.s.visible=false;}
+  for(const e of EP)if(e.life>0){e.life-=dt;const a=e.a;e.s.position.set(a.x,a.y+(a.chick?1.6:2.6)+Math.sin(e.life*6)*0.06,a.z);const k=a.xh?0.001:Math.min(1,e.life*3,(2.4-e.life)*6);e.s.scale.set(0.8*k,0.8*k,1);if(e.life<=0)e.s.visible=false;}
 }
 
 // ---------- drawing the colony: runs once a frame, after the camera has moved ----------
@@ -1739,7 +1739,7 @@ function putPart(k,m,ty){const n=PN[k]++;m.toArray(IM[k].instanceMatrix.array,n*
 function drawColony(){for(const k in PN)PN[k]=0;PDRAW.full=PDRAW.mid=PDRAW.far=0;let nf=0;
   camera.updateMatrixWorld();PFR.setFromProjectionMatrix(PVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/0.51,lim=Math.min(scene.fog.far+6,420),arr=PIMP.im.instanceMatrix.array;
   if(!(curRoom&&stage==='play'))for(let i=0;i<NP;i++){const a=PG[i];if(a.hide)continue;const dx=a.x-c.x,dy=a.y+1-c.y,dz=a.z-c.z,d0=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d0>lim)continue;
-    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;const vis=PFR.intersectsSphere(PSP);let xs=1;if(EXS.on||a.xh||a.xs<1)xs=extraSeen(a,c,vis);if(!vis||xs<=0.02)continue;   // (close by, leave room for shadows falling into view)
+    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;const vis=PFR.intersectsSphere(PSP);let xs=1;if(EXS.on||a.xh||a.xs<1||d0<3.4)xs=extraSeen(a,c,vis);if(!vis||xs<=0.02)continue;   // (close by, leave room for shadows falling into view)
     const d=d0*zoom,ty=PKIND[i];
     if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s*xs;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
     const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s*xs;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
@@ -2167,7 +2167,7 @@ function updatePicks(dt){const p=player.position;const was=nearFish;nearFish=nul
     if(o.far){const ready=T('pond').got>=5;if(ready&&!o.g.visible){o.g.visible=true;toast('One last piece!','It drifted far out into the melted middle of the pond. Swim out to it, but get out fast: the water is freezing!','bag');}if(!ready)continue;}o.g.rotation.y+=dt*(o.float?0.4:1.2);o.g.position.y=o.y0+Math.sin(o.t*2)*0.06+(o.float?Math.sin(o.t*1.3)*0.05:0);
     const t=T(o.task),live=chapter==='free'&&t.state==='active';o.glow.visible=live&&Math.sin(o.t*5)>-0.4;
     if(live&&o.float){const d=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(d<FISHR&&d<fishBest&&!FISH.o){fishBest=d;nearFish=o;}continue;}
-    if(live&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<1.7){o.taken=true;o.g.visible=false;invAdd(o.id);puff(o.g.position.x,o.g.position.y,o.g.position.z,3,0.5);popSnd();
+    if(live&&Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z)<1.7){o.taken=true;o.g.visible=false;invAdd(o.id);puff(o.g.position.x,o.g.position.y,o.g.position.z,3,0.5);pickJuice(o.g.position);
       actionbar('+1 '+ITEMS[o.id].name);if(o.task==='pond'||o.task==='shore'){t.got=Math.min(t.need,t.got+1);t.stage=t.got>=t.need?'take it to the recycling bin':'collect';}
       if(o.task==='bram'){t.got=invCount('plank');t.stage=t.got>=3?'bring them to Bram':'collect';youSay(t.got===1?'act_plank1':t.got===3?'act_plank3':null);}if(o.task==='fin'){t.stage='bring it to Fin';}
       drawTasks();refreshObj();}}
@@ -2341,7 +2341,7 @@ function drawPinList(){const L=$('pinList');L.innerHTML='';
 function taskSpot(id){return id==='pond'?[POND.x,POND.z]:id==='shore'?[edgeX(58)+2,58]:NPC[id]?[NPC[id].g.position.x,NPC[id].g.position.z]:null;}
 function drawGmSide(){const L=$('gmList');L.innerHTML='';const add=(t,sub,k,n,p,cls)=>{const b=document.createElement('button');b.type='button';b.className='gmTask'+(cls||'');b.innerHTML=`<b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${n?`<i><u style="width:${Math.min(100,k/n*100)}%"></u></i><em>${k} / ${n}</em>`:''}`;
     b.addEventListener('click',e=>{e.stopPropagation();if(p){mapGo(p[0],p[1],Math.max(8,MV.z),0.6);}});L.appendChild(b);};
-  for(const a of QST.act){const q=qById(a.id),m=questMarks().find(m=>m.n===q.title);add(q.title,aDone(a)?'Go back to the TEF Station':stepText(q,a),Math.min(a.step,q.steps.length),q.steps.length,m?m.p:[QK.x,QK.z]);}
+  for(const a of QST.act){const q=qById(a.id),m=questMarks().find(m=>m.n===q.title);add(q.title,aDone(a)?'All done!':stepText(q,a),Math.min(a.step,q.steps.length),q.steps.length,m?m.p:[QK.x,QK.z]);}
   for(const t of TASKS.filter(t=>t.state==='active'))add(t.title,t.where,t.got,t.need,taskSpot(t.id));
   if(!L.children.length)add($('obj').textContent||'Explore the valley','',0,0,(mapMarks().find(m=>m.hi)||{}).p||null);}
 // dragging, pinching, scrolling and tapping the big map
@@ -2872,7 +2872,7 @@ const D={
   nora_done:{who:'nora',e:'happy',t:"Pip has been following your footprints around all day.",c:[["Hi, Pip!",null,'happy']]}
 };
 function npcNode(k){
-  if(k==='elder')return storyDone?(EPI.k<2?'rest':EPI.k<5?'elder_morning':awake()?'elder_day2':'elder_day'):TASKS.every(t=>t.state==='done')?'final':'after';
+  if(k==='elder')return storyDone?(EPI.k<2?'rest':EPI.k===2.5?(QST.flags.mk==null?'mk_go':'mk_wait'):EPI.k<5?'elder_morning':awake()?'elder_day2':'elder_day'):TASKS.every(t=>t.state==='done')?'final':'after';
   const t=T(k);if(t.state==='locked')return k+'_intro';if(t.state==='done')return k+'_done';
   if(k==='fin')return invCount('net')?'fin_give':'fin_wait';
   if(k==='bram')return invCount('plank')>=3?'bram_give':'bram_wait';
@@ -2914,7 +2914,7 @@ function openTalk(){if(dOpen||stage!=='play'||inputLock||!nearTalk)return;const 
   if(k==='qfix'){doQuestFix();return;}
   if(k==='qgive'){doQuestGive();return;}
   if(k==='fishspot'){const f=fishSpotNear(player.position);if(f)castAt(f);return;}
-  if(k==='market'){openMarket();return;}
+  if(k==='market'){openMarket();return;}if(k==='mkq'){mdUse();return;}
   if(k==='chest'){openChest();return;}
   if(k!=='elder'){swapMark(NPC[k],null);NPC[k].g.rotation.y=Math.atan2(player.position.x-NPC[k].g.position.x,player.position.z-NPC[k].g.position.z);}else eMark.visible=false;
   talk(questTalk(k)||npcNode(k));}
@@ -3185,7 +3185,7 @@ function applyFree(f){
   if(T('bram').state==='done')fixWindbreak();
   for(const k in NPC)if(T(k)&&T(k).state!=='locked')swapMark(NPC[k],null);
   PINS.length=0;(f.pins||[]).slice(0,MAXPINS).forEach(p=>{if(p&&Array.isArray(p.p))PINS.push({key:p.key==='mark'?'mark':'custom',n:String(p.n||'Your pin'),p:[+p.p[0]||0,+p.p[1]||0]});});
-  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,f.epi|0):1):0;ecoLoad(f.eco);STARG.found=new Set((f.sky||[]).filter(id=>SKYC.some(c=>c.id===id)));STARG.tip=STARG.found.size>0;epiRestore();questLoad(f.quests||{});
+  storyDone=!!f.story;EPI.k=storyDone?(f.epi!=null?Math.min(5,+f.epi||0):1):0;ecoLoad(f.eco);STARG.found=new Set((f.sky||[]).filter(id=>SKYC.some(c=>c.id===id)));STARG.tip=STARG.found.size>0;epiRestore();questLoad(f.quests||{});
   if(storyDone){eMark.visible=false;setObj(questObj()||'Explore the valley');}
   else if(TASKS.every(t=>t.state==='done')){eMarkSet('?','#ffcf3a');eMark.visible=true;setObj('Go back and talk to the Elder');}
   else refreshObj();
@@ -3342,7 +3342,7 @@ const PLACES=()=>{const st=ROOMS.find(R=>R.kind==='station'),q=trailPt(0);return
   ['TEF Field Station',st.door[0],st.door[1]],['The big blue bay',LAKE.meet.x+4,LAKE.meet.z],['Mountain cave',WX.cave.mouth[0],WX.cave.mouth[1]]];};
 function devTeleport(x,z){const p=player.position;p.set(x,standY(x,z)+(DEV.fly?2:0),z);lastLand.copy(p);camPos.set(p.x-Math.sin(camYaw)*5.4,p.y+4.3,p.z-Math.cos(camYaw)*5.4);toast('Teleported','You are at '+x.toFixed(0)+', '+z.toFixed(0),'feather');}
 const DEVCH1=[['start','The beginning'],['slide','The ice slide'],['igloo',"The Emperor's igloo"],['free','Free play']],
-  DEVCH2=[['night','Night in the cabin'],['morning','The next morning'],['bay','The bay: the melting ice'],['quake','The icequake'],['climb','Climbing the icicle'],['top','Top of the icicle'],['bear','The shadow on the cliff'],['computer','The Sleeping Computer'],['station','TEF Station quests'],['ask','Wait or continue'],['nine','Nine days'],['call','Headquarters calls'],['keeper','The Emperor and the watch'],['tada','Teffy in the watch'],['bye','Goodbye']];
+  DEVCH2=[['night','Night in the cabin'],['morning','The next morning'],['pip','Catch Pip!'],['bay','The bay: the melting ice'],['quake','The icequake'],['climb','Climbing the icicle'],['top','Top of the icicle'],['bear','The shadow on the cliff'],['computer','The Sleeping Computer'],['station','TEF Station quests'],['ask','Wait or continue'],['nine','Nine days'],['call','Headquarters calls'],['keeper','The Emperor and the watch'],['tada','Teffy in the watch'],['bye','Goodbye']];
 function devJump(k){if(!MENU.started&&stage!=='play'){MENU.started=true;toggleDev(false);if(k==='start')startIntro();else jumpTo(k);return;}
   const u=new URL(location.href);u.searchParams.set('start',k);location.href=u.toString();}
 // the panel is split into tabs, and every tab is just buttons
@@ -3586,7 +3586,7 @@ function youSay(key,o){if(!key||!SAYS[key])return;o=o||{};
   if(stage!=='play'||dOpen||$('capSay').classList.contains('on'))return;
   if(o.once){if(SAY.used[key])return;SAY.used[key]=1;}
   if(SAY.k===key&&time-SAY.t<2.5)return;
-  const [txt,mood]=SAYS[key],tok=++SAY.n;SAY.k=key;SAY.t=time;
+  if(MDB.t>0)penHide();const [txt,mood]=SAYS[key],tok=++SAY.n;SAY.k=key;SAY.t=time;
   if(!feelPlayer(key,300+txt.length*22)){setPMood(mood);drawPlayerPortrait(mood);}const pc=$('youPortC').getContext('2d');pc.imageSmoothingEnabled=false;pc.clearRect(0,0,64,64);pc.drawImage($('portP'),0,0);
   const el=$('youSay'),pe=$('youSayTxt'),port=$('youPort');el.classList.add('on');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
   if(SAY.typ)SAY.typ.stop();clearTimeout(SAY.hide);port.classList.add('talk');SAY.typ=typeIn(pe,txt,{who:'you'});
@@ -3635,7 +3635,7 @@ function questReady(){return questsOpen()&&(QST.act.some(aDone)||!!nextQuest());
 function stepGot(s,a){return s.pick?(a.taken||[]).length:a.got||0;}
 function questCaught(id){if(!questsOpen())return;let hit=false;for(const a of [...QST.act]){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='collect'&&!s.pick&&s.item===id&&stepGot(s,a)<s.n){a.got=(a.got||0)+1;hit=true;refreshQ();}}if(hit)questFound(id);}   // (endFish calls this for every catch)
 function questFound(id){if(FOUND[id]&&!QST.flags['got_'+id]){QST.flags['got_'+id]=true;qQueue(()=>foundShot(id,FOUND[id]));}}
-function stepText(q,a){const s=q.steps[a.step];if(!s)return q.quiet?q.steps[q.steps.length-1].text:'go back to the TEF Station';
+function stepText(q,a){const s=q.steps[a.step];if(!s)return q.quiet?q.steps[q.steps.length-1].text:q.autoFinish?'go back to the TEF Station':'all done!';
   if(s.do==='collect')return `${s.text} (${Math.min(stepGot(s,a),s.n)}/${s.n})`;
   if(s.do==='fix'&&s.spots.length>1)return `${s.text} (${(a.fixed||[]).length}/${s.spots.length})`;
   if(s.do==='herd'){const f=STRAYS.filter(c=>c.fol).length;return `${s.text} (${a.home||0}/${s.n})${f?`, ${f} following you`:''}`;}
@@ -3697,12 +3697,12 @@ function acceptQuest(q){if(qAct(q.id))return;const a={id:q.id,step:0,fixed:[],ta
 function stepLook(q,a,title){const s=q.steps[a.step];if(!s||!s.look)return false;qQueue(()=>{if(qAct(q.id)!==a||q.steps[a.step]!==s)return;lookShot(typeof s.look==='function'?s.look():s.look,title);});return true;}
 function advanceQuest(q){const a=qAct(q.id);if(!a)return;const s=q.steps[a.step];stepTeardown(q,a);a.step++;a.fixed=[];a.taken=[];a.home=0;a.got=0;if(!mfx('coin'))chirp(4);if(s&&s.end)s.end();stepSetup(q,a);refreshQ();
   // first how the step ends, then where the next one is
-  const next=()=>{if(qAct(q.id)!==a)return;if(aDone(a)){if(q.quiet)qQueue(()=>finishQuest(q));else if(q.autoFinish)qQueue(()=>{if(qAct(q.id)===a)talk(`q_${q.id}_outro_1`);});else toast('Quest step done','Go back to the TEF Station');return;}if(!stepLook(q,a))toast('Quest updated',q.steps[a.step].text);};
+  const next=()=>{if(qAct(q.id)!==a)return;if(aDone(a)){if(q.quiet)qQueue(()=>finishQuest(q));else if(q.autoFinish)qQueue(()=>{if(qAct(q.id)===a)talk(`q_${q.id}_outro_1`);});else qQueue(()=>jobDone(q));return;}if(!stepLook(q,a))toast('Quest updated',q.steps[a.step].text);};
   if(s&&s.scene)(s.now?f=>f():qQueue)(()=>s.scene(()=>setTimeout(next,60)));else next();}
 function finishQuest(q){const a=qAct(q.id);if(!a)return;const peb=a.again?5:q.pebbles||10;for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
   const got=[['pebble','+'+peb+' pebbles']];if(!a.again&&q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();got.push([q.reward.item,ITEMS[q.reward.item].name+((q.reward.n||1)>1?' x'+q.reward.n:'')]);}
-  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);if(!q.signNow)chirp(8);addPeb(peb,'quest reward');if(q.signNow)questBanner(q,got);else qQueue(()=>questBanner(q,got));if(q.onDone)q.onDone();refreshQ();
-  if(nextQuest())setTimeout(()=>toast('The TEF Station','has another quest for you'),6200);}
+  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);if(!q.signNow)chirp(8);addPeb(peb,'quest reward');const nx=()=>{const n=!a.again&&!q.signNow&&nextQuest();return n?n.title:null;};if(q.signNow)questBanner(q,got);else qQueue(()=>questBanner(q,got,nx()));if(q.onDone)q.onDone();refreshQ();
+  if(!q.signNow&&nextQuest()&&q.autoFinish)CALLQ.push(()=>jobOffer());}   // the next job comes to you (p81e_calls)
 function questTalk(k){for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='talk'&&s.who===k)return `q_${q.id}_talk_${a.step+1}`;}return null;}
 // ---------- world bits a step needs: things to pick up, spots to fix, scattered chicks ----------
 const QOBJ=[];   // {q,a,kind,i,g,p} or {q,a,kind:'herd',i,c}
@@ -3759,12 +3759,13 @@ function doQuestFix(){const o=questFixNear(player.position);if(!o)return;const s
 function questMarks(){const out=epiMarks();for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(!s)continue;
   if(s.do==='tune'||s.do==='use'||s.do==='enter')out.push({n:q.title,p:[QK.x,QK.z],c:'#15b3b5',g:'!',hi:true});
   if(s.do==='visit'||s.do==='deliver')out.push({n:q.title,p:[s.x,s.z],c:'#15b3b5',g:'!',hi:true});
+  if(s.do==='collect'&&!s.pick&&FOOD.includes(s.item)&&FSPOTS.length){const p=player.position,f=FSPOTS.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<=Math.hypot(b.x-p.x,b.z-p.z)?a:b);out.push({n:q.title,p:[f.x,f.z],c:'#15b3b5',g:'!',hi:true});}   // the nearest bubbling water
   if(s.do==='sleep'&&REST&&REST.bed)out.push({n:'A bed',p:[REST.R.x,REST.R.z],c:'#15b3b5',g:'!',hi:true});
   for(const o of QOBJ)if(o.a===a){if(o.kind==='herd'){if(!o.c.done&&!o.c.going&&!o.c.fol)out.push({n:'Lost chick',p:[o.c.g.position.x,o.c.g.position.z],c:'#3a86ff',g:'!',hi:true});}else out.push({n:q.title,p:[o.g.position.x,o.g.position.z],c:o.kind==='fix'?'#f2c14e':'#15b3b5',g:o.kind==='fix'?'\u2692':'!',hi:true});}}
   return out;}
 // quests in the Tasks list
 function questCards(L){const add=(q,a)=>{const n=q.steps.length,k=a?Math.min(a.step,n):n,d=document.createElement('div');d.className='task'+(a?'':' done');
-    d.innerHTML=`<img src="img/globe-turquoise.png" alt=""><div><b>${esc(q.title)}${a?'':' \u2714'}</b><span>${a?esc(k<n?stepText(q,a):'Go back to the TEF Station'):'Finished'}</span><span class="w">${q.kind==='side'?'Side quest':'Main quest'} \u00b7 TEF Station</span>
+    d.innerHTML=`<img src="img/globe-turquoise.png" alt=""><div><b>${esc(q.title)}${a?'':' \u2714'}</b><span>${a?esc(k<n?stepText(q,a):'All done!'):'Finished'}</span><span class="w">${q.kind==='side'?'Side quest':'Main quest'} \u00b7 TEF Station</span>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${k}"><i style="width:${n?k/n*100:100}%"></i></div><span class="n">${k} / ${n} steps</span></div>`;L.appendChild(d);};
   QST.act.forEach(a=>add(qById(a.id),a));QST.done.filter(id=>!qAct(id)).map(qById).filter(Boolean).forEach(q=>add(q,null));}
 // saving and loading
@@ -4098,8 +4099,8 @@ function drawHQPortrait(){drawStationPortrait();const r=pctx2('portE');r('#ffd94
 function pctx2(id){const x=$(id).getContext('2d');return (c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};}
 // ---------- step 1: rest in the cabin ----------
 function startRest(){EPI.k=1;REST.mk.visible=true;toast('The Elder','points you to a cabin for the night');refreshObj();}
-function epiObj(){if(chapter!=='free')return null;return {1:'Rest in the cabin the Elder pointed to',2:'Go outside',3:'Visit the chicks playing on the ice at the end of the bay',4:'Climb the ice and save the chicks'}[EPI.k]||null;}
-function epiMarks(){if(EPI.k===1)return [{n:'Your cabin for the night',p:[REST.R.x,REST.R.z],c:'#9db8ff',g:'Z',hi:true}];if(EPI.k===3||EPI.k===4)return [{n:'The chicks on the bay ice',p:[LAKE.meet.x,LAKE.meet.z],c:'#3a86ff',g:'!',hi:true}];return [];}
+function epiObj(){if(chapter!=='free')return null;return {1:'Rest in the cabin the Elder pointed to',2:'Go outside',2.5:mdObj(),3:'Visit the chicks playing on the ice at the end of the bay',4:'Climb the ice and save the chicks'}[EPI.k]||null;}
+function epiMarks(){if(EPI.k===2.5)return QST.flags.mk==null?[{n:'The Elder is calling you',p:[elder.position.x,elder.position.z],c:'#f2c14e',g:'!',hi:true}]:[mdMark()];if(EPI.k===1)return [{n:'Your cabin for the night',p:[REST.R.x,REST.R.z],c:'#9db8ff',g:'Z',hi:true}];if(EPI.k===3||EPI.k===4)return [{n:'The chicks on the bay ice',p:[LAKE.meet.x,LAKE.meet.z],c:'#3a86ff',g:'!',hi:true}];return [];}
 // lying down: feet at pos, head pointing along yaw's -z (the pillow end of a bed); sc shrinks the big chibi head to fit the bed
 function lieOn(pos,yaw,sc){ownP=true;player.rotation.order='YXZ';player.rotation.set(-Math.PI/2,yaw,0);player.position.copy(pos);player.scale.setScalar(sc||1);}
 function standUp(){player.rotation.order='XYZ';player.rotation.set(0,player.rotation.y,0);player.scale.setScalar(1);ownP=false;ownPose=null;}
@@ -4155,11 +4156,11 @@ function elderWave(){inputLock=true;bars(true);camMode='cut';const R=REST.R,o=RE
       if(t>1.1)elder.rotation.y=lerpA(elder.rotation.y,Math.atan2(P0.x-EP.x,P0.z-EP.z),0.08);}},
     {dur:2.6,start(){ownPose=null;ELW.t=2.6;elderMood='happy';elderHop=0.6;const f=new THREE.Vector3(EP.x-P0.x,0,EP.z-P0.z).normalize();this.c=P0.clone().addScaledVector(f,-1.6).add(new THREE.Vector3(f.z,0,-f.x).multiplyScalar(2.4));},update(t){camCut.pos.set(this.c.x,GY+3.1,this.c.z);camCut.look.set(EP.x,GY+3.3,EP.z);camCut.fov=52;}},
     {start(){youSay('st_trust');},until(){return this.tt>1&&!SAY.k;},update(t){this.tt=t;camFront(3.5-0.7*ease(t/3),0.6,0.1);camCut.fov=46;}}
-  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;elderMood='neutral';elderHome=elder.position.clone();EPI.k=3;setupLake();refreshObj();toast('Next','Visit the chicks on the ice at the end of the bay');},null,'wave');}
+  ],()=>{bars(false);camMode='chase';camPos.copy(player.position);inputLock=false;elderMood='neutral';elderHome=elder.position.clone();EPI.k=2.5;refreshObj();talk('mk_go');},null,'wave');}   // then: Catch Pip! (p81d_pip), and only after that the chicks on the ice
 const ELW={t:0};
 function wavePose(){P.armR.rotation.set(0,0,2.5+Math.sin(time*12)*0.35);P.armL.rotation.set(0,0,-0.15);return null;}
 // after loading a save: put the world back the way the story left it
-function epiRestore(){if(EPI.k===2)EPI.k=3;REST.mk.visible=EPI.k===1;REST.inside=false;if(EPI.k>=3){if(EPI.k===4)EPI.k=3;setupLake(EPI.k>=5);if(EPI.k>=5){elderHome=elder.position.clone();}}}
+function epiRestore(){if(EPI.k===2)EPI.k=2.5;if(EPI.k===2.5)elderHome=elder.position.clone();REST.mk.visible=EPI.k===1;REST.inside=false;if(EPI.k>=3){if(EPI.k===4)EPI.k=3;setupLake(EPI.k>=5);if(EPI.k>=5){elderHome=elder.position.clone();}}}
 // ---------- every frame ----------
 function rescueTick(dt){
   if(elderPointT>0&&elder.visible){elderPointT-=dt;elder.rotation.y=lerpA(elder.rotation.y,Math.atan2(REST.R.x-elder.position.x,REST.R.z-elder.position.z),Math.min(1,dt*4));E.flR.rotation.set(-1.4,0,0.3);}
@@ -4208,8 +4209,8 @@ FISHERS.ps.forEach(o=>{const m=emote('?','#3a86ff');m.position.y=2.4;o.g.add(m);
 QUESTS.push(
   {id:'feast',kind:'main',title:'A feast for the colony',
    intro:["Our first job together! The whole valley is talking about how you saved those chicks.","Tonight the colony wants a feast. Emperor penguins eat Antarctic silverfish, squid and krill. Can you catch some for them?","Look for the bubbling fishing spots along the ice edge, and cast your rod there."],
-   steps:[{do:'collect',item:'silverfish',n:3,text:'Catch Antarctic silverfish at the fishing spots',look:()=>fishLook()},{do:'collect',item:'squid',n:2,text:'Catch squid at the fishing spots'},{do:'collect',item:'krill',n:3,text:'Scoop up krill at the fishing spots'},
-     {do:'deliver',x:FEAST.x,z:FEAST.z,r:3.6,items:[['silverfish',3],['squid',2],['krill',3]],text:'Bring it all to the long table by the market',btn:'Lay the table',need:'Bring 3 silverfish, 2 squid and 3 krill',setup:()=>feastTable(false),end:()=>setFlag('feast'),scene:n=>feastScene(n),
+   steps:[{do:'collect',item:'silverfish',n:2,text:'Catch Antarctic silverfish at the fishing spots',look:()=>fishLook()},{do:'collect',item:'squid',n:1,text:'Catch a squid at the fishing spots'},{do:'collect',item:'krill',n:2,text:'Scoop up krill at the fishing spots'},
+     {do:'deliver',x:FEAST.x,z:FEAST.z,r:3.6,items:[['silverfish',2],['squid',1],['krill',2]],text:'Bring it all to the long table by the market',btn:'Lay the table',need:'Bring 2 silverfish, 1 squid and 2 krill',setup:()=>feastTable(false),end:()=>setFlag('feast'),scene:n=>feastScene(n),
       look:{c:[FEAST.x,GY+0.8,FEAST.z],a:[0.3,1.3],d:[15,8],h:[7,3.4],name:'The long table by the market',sub:'You have everything. Lay it out, and ring the bell!'}}],
    outro:["That's a feast fit for an Emperor! Thank you, voyager.","Did you know? Silverfish and krill are at the heart of the Southern Ocean food web. Without them, there would be no penguins at all."],
    pebbles:20,reward:{item:'tefpin',n:1}},
@@ -4962,9 +4963,9 @@ const STOCK={
 const STOCKHINT='Fresh Fish: fish and fishing gear · Krill Soup: krill and hot soup · Pebbles: big perks · Wreck Finds: parts and tools · Ice Art: ice sculptures and grippers · Shells: shells and perfume';
 function drawStock(h,row){const S=STOCK[MK.stall&&MK.stall.goods]||{things:SHOP,buffs:Object.keys(BUFFS).filter(k=>BUFFS[k].price),perks:Object.keys(PERKS)};
   if(S.things&&S.things.length){h('For sale');for(const [id,p] of S.things)row(ICONS[id],`${ITEMS[id].name} · ${p} pebbles`,ITEMS[id].tip,[['Buy',()=>{ECO.peb-=p;invAdd(id,1);mfx('coin',1,1.12);actionbar('+1 '+ITEMS[id].name);},ECO.peb>=p]]);}
-  if(S.buffs&&S.buffs.length){h('Buffs (last a few minutes)');for(const id of S.buffs){const b=BUFFS[id];row(ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);mfx('coin',1,1.12);toast(b.name,b.tip,'pebble');},ECO.peb>=b.price]]);}}
+  if(S.buffs&&S.buffs.length){h('Buffs (last a few minutes)');for(const id of S.buffs){const b=BUFFS[id];row(ICONS['b_'+id]||ICONS.pebble,`${b.name} · ${b.price} pebbles`,`${b.tip} (${b.mins} min)`,[['Buy',()=>{ECO.peb-=b.price;addBuff(id);mfx('coin',1,1.12);toast(b.name,b.tip,'b_'+id);},ECO.peb>=b.price]]);}}
   if(S.perks&&S.perks.length){h('Perks (yours for good)');for(const id of S.perks){const k=PERKS[id],own=!!ECO.perks[id],can=ECO.peb>=k.price&&(!k.pins||invCount('tefpin')>=k.pins);
-    row(ICONS.pebble,`${k.name} · ${k.price} pebbles${k.pins?' + '+k.pins+' TEF pin':''}`,own?'You have it!':k.tip,own?[]:[['Buy',()=>{ECO.peb-=k.price;if(k.pins)invTake('tefpin',k.pins);ECO.perks[id]=true;applyPerks();toast('New perk: '+k.name,k.tip,'pebble');chirp(10);},can]]);}}
+    row(ICONS['p_'+id]||ICONS.pebble,`${k.name} · ${k.price} pebbles${k.pins?' + '+k.pins+' TEF pin':''}`,own?'You have it!':k.tip,own?[]:[['Buy',()=>{ECO.peb-=k.price;if(k.pins)invTake('tefpin',k.pins);ECO.perks[id]=true;applyPerks();toast('New perk: '+k.name,k.tip,'p_'+id);chirp(10);},can]]);}}
   const p=document.createElement('p');p.className='mkEmpty';p.textContent=STOCKHINT;$('mkList').appendChild(p);}
 
 // ---------- night: the colony goes to sleep ----------
@@ -5114,9 +5115,10 @@ function followP(a,dt){a.fol-=dt;if(a.fol<=0){a.fol=0;a.stk=0;a.lastD=null;retur
   const tx=p.x-back.x*dist+back.z*side,tz=p.z-back.z*dist-back.x*side;if(Math.hypot(tx-a.x,tz-a.z)>0.5)walkTo(a,tx,tz,a.chick?3.8:4.2,dt);else a.yaw=lerpA(a.yaw,Math.atan2(p.x-a.x,p.z-a.z),Math.min(1,dt*4));return true;}
 // the ice sculpture: put it down on the snow and the penguins nearby come over all hearts
 const SCULPTS=[];
+function sculptAt(x,y,z){const g=grp(scene,x,y,z),IC=0xbfe6fb;box(g,0.7,0.12,0.7,0xe6f6ff,0,0.06,0);box(g,0.5,0.62,0.42,IC,0,0.43,0);box(g,0.36,0.08,0.06,0xe6f6ff,0,0.45,0.22);box(g,0.38,0.32,0.36,IC,0,0.9,0.02);box(g,0.1,0.07,0.18,0x7fc4ec,0,0.9,0.26);
+  for(const s of[-1,1])box(g,0.06,0.4,0.24,IC,s*0.28,0.5,0);g.traverse(o=>{if(o.material)o.material=new THREE.MeshPhongMaterial({color:o.material.color,shininess:90,specular:0xcfe8ff,emissive:0x163a5c,emissiveIntensity:0.35,transparent:true,opacity:0.9});});return g;}
 function placeSculpt(){const p=player.position,d=fwdOf(player.rotation.y),x=p.x+d.x*1.6,z=p.z+d.z*1.6,y=standY(x,z);if(SCULPTS.length>=3){const o=SCULPTS.shift();scene.remove(o);}
-  const g=grp(scene,x,y,z),IC=0xbfe6fb;box(g,0.7,0.12,0.7,0xe6f6ff,0,0.06,0);box(g,0.5,0.62,0.42,IC,0,0.43,0);box(g,0.36,0.08,0.06,0xe6f6ff,0,0.45,0.22);box(g,0.38,0.32,0.36,IC,0,0.9,0.02);box(g,0.1,0.07,0.18,0x7fc4ec,0,0.9,0.26);
-  for(const s of[-1,1])box(g,0.06,0.4,0.24,IC,s*0.28,0.5,0);g.rotation.y=player.rotation.y+Math.PI;g.traverse(o=>{if(o.material)o.material=new THREE.MeshPhongMaterial({color:o.material.color,shininess:90,specular:0xcfe8ff,emissive:0x163a5c,emissiveIntensity:0.35,transparent:true,opacity:0.9});});SCULPTS.push(g);
+  const g=sculptAt(x,y,z);g.rotation.y=player.rotation.y+Math.PI;SCULPTS.push(g);
   invTake('icesculpt',1);puff(x,y+0.5,z,6,0.5);let n=0;for(const a of PG){if(a.hide||a.slp||n>=8)continue;if(Math.hypot(a.x-x,a.z-z)<10){n++;a.yaw=Math.atan2(x-a.x,z-a.z);heart(pPos(a),5);if(n<4)pEmote(a,'love');}}
   actionbar(n?'The penguins love your ice sculpture!':'Your ice sculpture sparkles on the snow.');}
 // what each new thing does (added to the item uses in p72_market)
@@ -5193,6 +5195,8 @@ function hidesActor(a,c){const lx=camCut.look.x-c.x,lz=camCut.look.z-c.z,L=Math.
 // how much of this penguin is drawn (1 = all of it). It only comes back when nobody is looking, or when the scene is over
 function extraSeen(a,c,view){if(EXS.on){const z=EXS.zone;if(z&&!a.spec&&(a.x-z.x)*(a.x-z.x)+(a.z-z.z)*(a.z-z.z)<z.r*z.r){a.xs=0;a.xh=true;return 0;}
     const d2=(a.x-c.x)*(a.x-c.x)+(a.z-c.z)*(a.z-c.z)+(a.y+1-c.y)*(a.y+1-c.y);if(d2<6.8||hidesActor(a,c)){if(a.xs===undefined||cut.t<0.12)a.xs=0;a.xh=true;}else if(a.xh&&!view)a.xh=false;}
+  // while you play: a penguin right in front of the lens steps out of the picture, so the crowd at the market never fills the screen
+  else if(stage==='play'&&!cut&&camMode==='chase'&&!curRoom){const dx=a.x-c.x,dz=a.z-c.z,d2=dx*dx+dz*dz+(a.y+1-c.y)*(a.y+1-c.y);if(d2<(a.xh?12:9)){const px=player.position.x-c.x,pz=player.position.z-c.z,L=Math.hypot(px,pz)||1,u=(dx*px+dz*pz)/L;a.xh=u>-1.2&&Math.abs(dx*pz-dz*px)/L<(a.xh?1.9:1.6)&&u<L-1;}else a.xh=false;}
   else if(a.xh&&(!view||!cut))a.xh=false;
   if(a.xs===undefined)a.xs=1;a.xs=clamp(a.xs+(a.xh?-1:1)*(view?EXS.dt*5:1),0,1);return a.xs;}
 // ======================================================================
@@ -5262,8 +5266,9 @@ function backCamPos(p,f,th){const D=6.13;th=Math.max(0.1,th);return new THREE.Ve
 function backLook(p,f,th){const c=backCamPos(p,f,th),ph=th-0.088-(th<0.1?(0.1-th)*0.8:0),cp=Math.cos(ph);return c.set(c.x+f.x*cp*7.6,c.y-Math.sin(ph)*7.6,c.z+f.z*cp*7.6);}
 // the camera sits low, so a slope behind you can be in its way. Then it rises just enough to look over it, and sinks back when the way is clear.
 // true: a higher seat helps. false: it does not (a cliff, a mountain), so the camera has to come closer (p7_loop)
-function viewClear(p,f,th){const w=backCamPos(p,f,th);for(let k=2;k<=10;k++){const u=k/10,x=p.x+(w.x-p.x)*u,z=p.z+(w.z-p.z)*u,y=p.y+1.4+(w.y-p.y-1.4)*u;if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y)))return false;}return true;}
-function viewLift(p,f,dt){let want=0,ok=false;for(const q of VIEW.pitch<0.45?[0,0.08,0.16,0.26,0.36,0.48,0.64,0.82,1.0]:[0])if(viewClear(p,f,VIEW.pitch+q)){want=q;ok=true;break;}
+function viewClear(p,f,th){const w=backCamPos(p,f,th);for(let k=2;k<=10;k++){const u=k/10,x=p.x+(w.x-p.x)*u,z=p.z+(w.z-p.z)*u,y=p.y+1.4+(w.y-p.y-1.4)*u;if(k>5){for(const l of LMPS)if(Math.abs(l[1]-y)<0.72&&Math.hypot(l[0]-x,l[2]-z)<0.85)return false;if(y<GY+3.3)for(const s of STLS){const c=Math.cos(s.rot),n=Math.sin(s.rot),dx=x-s.x,dz=z-s.z,a=dx*c-dz*n,b=dx*n+dz*c;if(Math.abs(a)<1.95&&b>-1.3&&b<1.55)return false;}}if(groundY(x,z)+0.9>y||(!curRoom&&inShell(x,z,y)))return false;}return true;}
+let LMPS=[],STLS=[],LMPT=0;   // the lantern posts and stalls near you: the camera looks over them, not into them
+function viewLift(p,f,dt){LMPT-=dt;if(LMPT<=0){LMPT=0.25;LMPS=curRoom?[]:LAMPS.filter(l=>Math.hypot(l[0]-p.x,l[2]-p.z)<8);STLS=curRoom?[]:STALLS.filter(s=>Math.hypot(s.x-p.x,s.z-p.z)<9);}let want=0,ok=false;for(const q of VIEW.pitch<0.45?[0,0.08,0.16,0.26,0.36,0.48,0.64,0.82,1.0]:[0])if(viewClear(p,f,VIEW.pitch+q)){want=q;ok=true;break;}
   VIEW.lift+=((ok?want:0)-VIEW.lift)*Math.min(1,dt*(want>VIEW.lift?6:1.6));if(VIEW.lift<0.002&&!want)VIEW.lift=0;return ok;}
 const firstOn=()=>VIEW.mode==='first'&&camMode==='chase'&&stage==='play'&&!curRoom&&!cut&&!FISH.o;
 
@@ -5597,7 +5602,7 @@ function clearDist(h,f,D){for(let d=1.2;d<=D+0.8;d+=0.4){const x=h.x+f.x*d,z=h.z
 const FOUND={silverfish:'The most common fish in the cold water near the coast, and an emperor’s favourite dinner.',squid:'Emperor penguins can dive deeper than 500 metres to catch one.',krill:'Tiny, but there are hundreds of trillions of them. Whales, seals and penguins all depend on krill.',antenna:'Part 1 of 3. A bit bent, but it still points at the sky.',battery:'Part 2 of 3. The cold has not hurt it.',wire:'Part 3 of 3. Now fit everything to the radio in the TEF Station.'};
 // ---------- the hanging sign when a quest is finished ----------
 const QBAN=(()=>{const d=document.createElement('div');d.id='qBan';d.setAttribute('role','status');document.body.appendChild(d);return d;})();
-function questBanner(q,got){QBAN.innerHTML=`<div class="tBoard qb"><i class="chn l"></i><i class="chn r"></i>${q.sign?`<b class="sg">${esc(q.sign)}</b><span>${esc(q.title)}</span>`:`<span>QUEST COMPLETE</span><b>${esc(q.title)}</b>`}<div class="st" aria-hidden="true">${'<i>★</i>'.repeat(3)}</div><p>${got.map(([i,t])=>`<img src="${ICONS[i]}" alt="">${esc(t)}`).join(' ')}</p></div>`;QBAN.classList.add('on');chainSnd();setTimeout(thudSnd,reduce?0:380);setTimeout(()=>{if(!mfx("done"))foundSnd();},reduce?0:420);
+function questBanner(q,got,next){QBAN.innerHTML=`<div class="tBoard qb"><i class="chn l"></i><i class="chn r"></i>${q.sign?`<b class="sg">${esc(q.sign)}</b><span>${esc(q.title)}</span>`:`<span>QUEST COMPLETE</span><b>${esc(q.title)}</b>`}<div class="st" aria-hidden="true">${'<i>★</i>'.repeat(3)}</div><p>${got.map(([i,t])=>`<img src="${ICONS[i]}" alt="">${esc(t)}`).join(' ')}</p>${next?`<em class="nx">NEXT · ${esc(next)}</em>`:''}</div>`;QBAN.classList.add('on');chainSnd();setTimeout(thudSnd,reduce?0:380);setTimeout(()=>{if(!mfx("done"))foundSnd();},reduce?0:420);
   const B=QBAN.firstChild;uiAnim(B,[{transform:'translateY(-150%)',easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateY(5%)',offset:0.30,easing:'ease-out'},{transform:'translateY(-6%) rotate(1.8deg)',offset:0.44},{transform:'rotate(-1.4deg)',offset:0.62},{transform:'rotate(.7deg)',offset:0.8},{transform:'none'}],1300,'linear');
   clearTimeout(QBAN._t);QBAN._t=setTimeout(()=>{if(reduce)QBAN.classList.remove('on');else uiAnim(B,[{transform:'none'},{transform:'translateY(4%)',offset:0.3},{transform:'translateY(-160%)'}],480,'ease-in',()=>QBAN.classList.remove('on'));},4600);}
 // ---------- working on something: the camera swings to your side and leans in as the ring fills ----------
@@ -6860,7 +6865,7 @@ function tvTick(dt){TV.t+=dt;if((TV.next-=dt)>0)return;const c=camera.position,d
 // Flags: wait (seconds since the last quest), arm (2: Teffy lives in the watch on your arm), gate (the gate out of the valley is open).
 // The pictures of nineScene, tadaScene and byeScene follow the beats of their tunes (tuneT). Without music they follow the clock.
 // ======================================================================
-const WAITQ=120;   // seconds of quiet after the last quest
+const WAITQ=60;   // seconds of quiet after the last quest
 const v3n=(x,y,z)=>new THREE.Vector3(x,y,z);
 const watchAct=()=>qAct('watch'),watchDone=()=>QST.done.includes('watch');
 const watchFree=()=>chapter==='free'&&questsOpen()&&awake()&&!watchDone()&&!watchAct()&&!QST.act.length&&QUESTS.every(q=>q.self||QST.done.includes(q.id));
@@ -7094,7 +7099,7 @@ function byeScene(next){const K={},b=60/74,PX=PLAZA.x,PZ=PLAZA.z,X=PX+2,Z=PZ+27,
 const W5="It's a pity that you are leaving, since you helped all of the penguins here. Well, anyways, Emperor, I think you should grant his request, since he helped all of us, and even led a full feast for the colony.";
 {const S=(id,who,t,c,o)=>{D[id]={who,t,c:c.map(x=>[x[0],x[1]||null,x[2]||'neutral',x[3]]),...(o||{})};},go=n=>[['Go on',n]];
 // every job is done: wait for Headquarters, or go straight on
-S('w_ask','station',"All the jobs are done, Voyager! Headquarters hasn't called back yet. Do you want to wait, or just continue?",[['Just continue',null,'determined',()=>qQueue(()=>nineScene())],["I'll wait",null,'neutral',()=>{QST.flags.wait=0;setTimeout(()=>toast('Waiting for Headquarters','Do what you like! If you want to go on sooner, ask Teffy in the TEF Station.'),900);}]],{face:1});
+S('w_ask','station',"All the jobs are done, Voyager! Headquarters hasn't called back yet. Do you want to wait, or just continue?",[['Just continue',null,'determined',()=>qQueue(()=>nineScene())],["I'll wait",null,'neutral',()=>{QST.flags.asked=2;QST.flags.wait=0;setTimeout(()=>toast('Free time!','Slide, fish, skate or visit Pip. In about a minute the story goes on.'),900);}]],{face:1});
 S('w_hq_1','hq','Hello again, Voyager! Hope you are doing well.',go('w_hq_2'));
 S('w_hq_2','hq','To cut short, we found other voyagers in this same area. They are nearby.',go('w_hq_3'));
 S('w_hq_3','hq','You will all need to meet up at a spot, so that you all remain safe.',go('w_hq_4'));
@@ -7131,8 +7136,8 @@ QUESTS.push({id:'watch',kind:'main',title:"The Keeper's Watch",self:true,quiet:t
 questNodes(qById('watch'));
 // ---------- every frame ----------
 function watchTick(dt){iceWayTick(dt);if(stage!=='play')return;if(!QST.flags.gate&&!cut&&QST.done.includes('watch'))setFlag('gate',1);gateWalk();if(roomDim<1&&!cut)roomDim=1;if(armOnly&&!cut)onlyArm(false);WS.t+=dt;CRT.solo&&!cut&&(CRT.solo=null);
-  if(watchFree()&&!cut&&!dOpen&&!MENU.paused&&!document.hidden){const F=QST.flags;if(F.asked!==2){WS.ask=qFree()&&!QS.q.length&&!QBAN.classList.contains('on')&&!DISCO.on&&!slideP?(WS.ask||0)+dt:0;if(WS.ask>1.6){WS.ask=0;F.asked=2;talk('w_ask');}return;}
-    F.wait=(F.wait||0)+dt;if(F.wait>=WAITQ&&qFree()&&!QS.q.length&&!DISCO.on&&!slideP&&!CL.on)nineScene();}
+  if(watchFree()&&!cut&&!dOpen&&!MENU.paused&&!document.hidden){const F=QST.flags;if(F.asked!==2){WS.ask=qFree()&&!TCALL.on&&!CALLQ.length&&!QS.q.length&&!QBAN.classList.contains('on')&&!DISCO.on&&!slideP?(WS.ask||0)+dt:0;if(WS.ask>1.6){WS.ask=0;askStay();}return;}
+    F.wait=(F.wait||0)+dt;if(F.wait>=WAITQ&&qFree()&&!TCALL.on&&!QS.q.length&&!DISCO.on&&!slideP&&!CL.on)nineScene();}
   if(!armWatch||!WATCH.cv)return;WS.tk-=dt;if(WS.tk>0)return;const near=WS.now;WS.now=0;if(!near&&(WS.m!=='idle'||camera.position.distanceTo(player.position)>9)){WS.tk=0.3;return;}WS.tk=near?(LITE?0.06:0.033):LITE?0.4:0.16;watchPaint();}
 // ---------- dev tools: start at each of these moments ----------
 function lateBase(step,at){ch2Base(5);for(const k of['clean','gen','boot','buoy','fed','feast','radio'])setFlag(k);QST.done=['wake','feast','fixes','radio'];QST.act=[];QST.flags.wait=WAITQ;QST.flags.asked=2;armWatch=0;buildPlayer();
@@ -7145,6 +7150,273 @@ Object.assign(CH2,{
   keeper(){lateBase(1,[IG.x+IGR+9,IG.z,-Math.PI/2]);},
   tada(){lateBase(4,door());DAY.t=60;},
   bye(){lateBase(5,[PLAZA.x+4,PLAZA.z+33,Math.PI]);setFlag('arm',2);if(!CFG.acc.includes('bag')){CFG.acc.push('bag');buildPlayer();}DAY.t=120;}});}
+// ======================================================================
+// CATCH PIP!  The main quest between the clean-up jobs and the falling icicle (EPI.k = 2.5).
+// Pip has sneaked off to the market and grabs everything he sees. You follow him round the six stalls. At each one a sign
+// drops down with everything that stall sells and what it is for, you try one of the things yourself, Pip gets into trouble
+// with it, and off he runs to the next stall. The whole round takes about two minutes.
+// How far you are is kept in QST.flags.mk (0 to 6 stalls done).
+// ======================================================================
+// ---------- pictures for the buffs and perks (16x16, like the rest) ----------
+function drawIcon4(id){const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');const r=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+  if(id==='b_soup'){r('#3b3f58',2,8,12,5);r('#565c7c',2,8,12,1);r('#3b3f58',4,13,8,1);r('#e4572e',3,7,10,2);r('#ff9a5c',5,7,3,1);r('#ffffff',5,2,1,3);r('#ffffff',8,1,1,3);r('#ffffff',11,2,1,3);}
+  else if(id==='b_lure'){r('#8a95a3',7,1,1,4);r('#2f8f53',5,5,5,5);r('#7ee08f',6,6,2,2);r('#f2c14e',5,10,5,1);r('#8a95a3',8,11,1,3);r('#8a95a3',6,14,2,1);r('#8a95a3',5,12,1,2);r('#15161c',8,7,1,1);}
+  else if(id==='b_grip'){r('#26324d',3,5,9,6);r('#3a86ff',4,4,6,3);r('#3a86ff',3,9,11,2);for(let i=0;i<5;i++)r('#c9d2dc',3+i*2+(i>3?1:0),12,1,2);r('#8fbcff',5,5,3,1);}
+  else if(id==='b_perfume'){r('#f2c14e',6,1,4,2);r('#ffe08a',6,1,2,1);r('#f2c14e',7,3,2,2);r('#f28cb1',3,5,10,9);r('#ffc4d8',4,6,3,5);r('#c25a85',3,13,10,1);r('#9fd3ff',7,8,4,2);r('#9fd3ff',11,7,1,4);}
+  else if(id==='p_pockets'){r('#8a5a36',1,5,6,9);r('#8a5a36',9,5,6,9);r('#6d4429',1,5,6,3);r('#6d4429',9,5,6,3);r('#f2c14e',3,7,2,2);r('#f2c14e',11,7,2,2);r('#b5bfcb',2,3,3,2);r('#8a95a3',10,2,3,3);r('#d6dde6',3,3,1,1);}
+  else if(id==='p_jacket'){r('#e4572e',4,3,8,11);r('#e4572e',1,4,3,7);r('#e4572e',12,4,3,7);r('#ff8a65',5,4,2,9);r('#fff3e0',4,2,8,2);r('#8f2f16',8,4,1,10);r('#fff3e0',1,10,3,1);r('#fff3e0',12,10,3,1);}
+  else if(id==='p_lamp'){r('#26324d',1,6,14,3);r('#8a95a3',5,4,6,7);r('#ffe680',6,5,4,5);r('#ffffff',7,6,2,2);r('#ffe680',2,12,2,1);r('#ffe680',7,13,2,2);r('#ffe680',12,12,2,1);}
+  else if(id==='p_reel'){r('#5d6673',3,3,9,9);r('#c9d2dc',4,4,7,7);r('#5d6673',6,6,3,3);r('#e4572e',7,7,1,1);r('#8a5a36',12,6,3,2);r('#6d4429',13,5,2,4);r('#5d6673',5,12,5,2);}
+  return cv.toDataURL();}
+for(const k of['b_soup','b_lure','b_grip','b_perfume','p_pockets','p_jacket','p_lamp','p_reel'])ICONS[k]=drawIcon4(k);
+// ---------- the six stalls, in the order Pip visits them ----------
+// goods: [picture, name, what it is for]. The first one is the thing you try yourself. spot: where Pip waits (in the stall's own measure: right, forward, height)
+const MDS=[
+  {g:'fish',who:'Fish seller',at:'the fish stall',btn:'Throw a fish',say:["Psst! Nothing stops a penguin like a fish. Throw him one!",['worried','happy']],spot:[-2.5,1.1,0.8],
+    goods:[['fish','Fish','Feeds a hungry penguin'],['silverfish','Silverfish',"A penguin's favourite dinner"],['squid','Squid','A big snack, it warms you up'],['b_lure','Lucky lure','Makes reeling in much easier'],['p_reel','Pro reel','Better fishing, for good']]},
+  {g:'soup',who:'Soup cook',at:'the krill soup',btn:'Drink the soup',say:["Hands off my pot, Pip! Here, voyager, a cup for you. It keeps you warm.",['angry','happy']],spot:[-2.5,0.75,0.8],
+    goods:[['b_soup','Hot krill soup','Keeps you warm in icy water'],['krill','Krill','A tiny snack for penguins']]},
+  {g:'pebble',who:'Pebble trader',at:'the pebble stall',btn:'Try the big pockets',say:["Big pockets! They hold so much more. And look, somebody is trying them too...",['proud','surprised']],spot:[1.8,2.7,0],
+    goods:[['p_pockets','Big pockets','9 more places in your bag'],['p_jacket','Thermal jacket','Warmer in the water, for good']]},
+  {g:'crate',who:'Finder',at:'the wreck finds',btn:'Dig',say:["My whistle is gone! And since when does a heap of snow breathe? Take my shovel.",['worried','question']],spot:[2.9,2.0,0],
+    goods:[['shovel','Snow shovel','Digs up buried treasure'],['whistle','Whistle','Penguins follow you'],['binoculars','Binoculars','Look far across the valley'],['skates','Ice skates','Glide fast on ice and paths'],['axes','Ice axes','Cut a fishing hole'],['rope','Rope','2 ropes + 4 planks = a sled'],['plank','Plank','Builds the sled'],['battery','Battery','Lights a lantern'],['wire','Wire','A stronger fishing line'],['p_lamp','Headlamp','Lights your way at night']]},
+  {g:'ice',who:'Ice artist',at:'the ice art',btn:'Put it down',say:["Nobody walks past my ice penguins. Put one down, and wait for him!",['proud','laugh']],spot:[3.9,3.1,0],
+    goods:[['icesculpt','Ice sculpture','Penguins come to admire it'],['b_grip','Snow grippers','You walk 30% faster']]},
+  {g:'shell',who:'Shell lady',at:'the shells',btn:'Spray the perfume',say:["He is on my roof! Quick, one spray of this. Penguins just can't resist it.",['surprised','happy']],spot:[0.5,0.3,2.84],
+    goods:[['b_perfume','Fishy perfume','Every penguin loves you'],['shell','Shell','A gift that earns you pebbles']]}];
+const MDN=MDS.reduce((n,s)=>n+s.goods.length,0);   // 23 things
+const mdSt=k=>STALLS.find(s=>s.goods===MDS[k].g);
+// a place at stall k, in the stall's own measure
+function mdAt(k,x,z,y){const s=mdSt(k),[a,b]=rot2(s.x,s.z,s.rot)(x,z);return new THREE.Vector3(a,y==null?groundY(a,b):GY+y,b);}
+const mdSpot=k=>{const [x,z,y]=MDS[k].spot;return mdAt(k,x,z,y||null);};
+const MD={on:false,k:0,ph:'',t:0,busy:false,said:-1,sign:-1,signT:0,path:null,s:0,L:0,drive:null,flop:0,peb:[],combo:0,ct:0,act:null};
+const mdOn=()=>EPI.k===2.5;
+const mdDone=()=>Math.max(0,Math.min(6,QST.flags.mk|0));
+function mdObj(){if(QST.flags.mk==null)return 'Talk to the Elder';const k=mdDone();return k===0?'Catch Pip! He is at the fish stall (0/6)':k<6?`Catch Pip! He ran to ${MDS[k].at} (${k}/6)`:'Pip is caught! (6/6)';}
+const mdMark=()=>{const k=Math.min(5,mdDone()),p=MD.on&&MD.ph!=='run'?pip.g.position:mdAt(k,0,2);return {n:'Pip',p:[p.x,p.z],c:'#f28cb1',g:'!',hi:true};};
+// ---------- what Pip picks up on his way ----------
+const MDP=(()=>{const bowl=grp(pip.h,0,0.34,0.02);box(bowl,1.06,0.34,0.92,0x3b3f58,0,0,0);box(bowl,1.14,0.09,1.0,0x565c7c,0,-0.16,0);box(bowl,0.7,0.12,0.6,0x3b3f58,0,0.22,0);box(bowl,0.2,0.05,0.05,0xe4572e,0.2,-0.02,0.48);box(bowl,0.12,0.16,0.05,0xe4572e,-0.25,-0.02,0.48);
+  const pk=grp(pip.b,0,0.34,0);for(const s of[-1,1]){const q=grp(pk,s*0.52,0,0.06);box(q,0.3,0.44,0.5,0x8a5a36,0,0,0);box(q,0.34,0.12,0.54,0x6d4429,0,0.2,0);box(q,0.06,0.1,0.1,0xf2c14e,s*0.17,0.1,0.1);box(q,0.18,0.14,0.18,0x8a95a3,0,0.32,0.1);box(q,0.14,0.12,0.14,0xb5bfcb,0.02,0.33,-0.12);}
+  const cap=grp(pip.h,0.1,0.95,0);box(cap,0.62,0.2,0.54,0xffffff,0,0,0);box(cap,0.38,0.18,0.34,0xe9f4ff,0.04,0.17,0);
+  const wh=grp(pip.h,0,-0.2,0.58);box(wh,0.2,0.14,0.2,0xf2c14e,0,0,0);box(wh,0.08,0.07,0.14,0xffe08a,0,0.02,0.15);
+  const heap=new THREE.Group();scene.add(heap);for(const [w,h,d,x,y,z] of[[1.9,0.5,1.7,0,0.25,0],[1.4,0.45,1.25,0.05,0.66,0],[0.8,0.34,0.72,0,1.0,0.03]])box(heap,w,h,d,0xffffff,x,y,z);
+  const all={bowl,pk,cap,wh,heap};for(const k in all){all[k].visible=false;all[k].userData.noDev=true;}return all;})();
+const MDX=(()=>{const mk=(k,x,z,f)=>{const a=mdAt(k,x,z),g=grp(scene,a.x,a.y,a.z);g.rotation.y=mdSt(k).rot;f(g);g.visible=false;g.userData.noDev=true;return {g,c:{x0:a.x-0.5,x1:a.x+0.5,z0:a.z-0.5,z1:a.z+0.5}};};
+  const crate=g=>{box(g,1.0,0.8,1.0,0x8a5a36,0,0.4,0);box(g,1.06,0.12,1.06,0x6d4429,0,0.74,0);box(g,1.06,0.12,1.06,0x6d4429,0,0.08,0);};
+  return [mk(0,-2.5,1.1,crate),mk(1,-2.5,0.75,crate),mk(1,-2.45,2.05,g=>{box(g,1.2,0.72,1.2,0x3b3f58,0,0.42,0);box(g,1.32,0.12,1.32,0x565c7c,0,0.78,0);box(g,1.06,0.04,1.06,0xe4572e,0,0.85,0);box(g,0.3,0.03,0.24,0xff9a5c,-0.2,0.88,0.15);box(g,0.9,0.1,0.9,0x22263a,0,0.05,0);})];})();
+function mdProps(on){for(const o of MDX){o.g.visible=on;const i=colliders.indexOf(o.c);if(on&&i<0)colliders.push(o.c);if(!on&&i>=0)colliders.splice(i,1);}}
+const mdWear=(...w)=>{for(const k of['bowl','pk','cap','wh'])MDP[k].visible=w.includes(k);};
+// a word that pops up in the picture, like in a comic
+const MDW=(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,fog:false}));s.renderOrder=14;s.visible=false;s.userData.noDev=true;scene.add(s);return {s,t:0,tx:{}};})();
+function mdWord(w,at,col){let t=MDW.tx[w];if(!t){const cv=document.createElement('canvas');cv.width=512;cv.height=160;const x=cv.getContext('2d');x.font='700 96px "Pixelify Sans",monospace';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=24;x.strokeStyle='#15182c';x.strokeText(w,256,84);x.lineWidth=9;x.strokeStyle='#ffffff';x.strokeText(w,256,84);x.fillStyle=col||'#ffb52e';x.fillText(w,256,84);t=MDW.tx[w]=new THREE.CanvasTexture(cv);}
+  const m=MDW.s.material;m.map=t;m.needsUpdate=true;if(Array.isArray(at))MDW.n=at;else{MDW.n=null;MDW.s.position.copy(at);}MDW.t=1.3;MDW.s.visible=true;MDW.r=(rnd()-.5)*0.24;mdWordTick(0);}
+// at: a place in the world, or [x, y] in the picture (-1 to 1)
+function mdWordTick(dt){const S=MDW.s;if(!S.visible)return;MDW.t-=dt;if(MDW.t<=0){S.visible=false;return;}const a=1.3-MDW.t,k=Math.min(1,a/0.16),z=reduce?1:k<1?0.3+0.95*k:1+0.25*Math.max(0,1-(a-0.16)/0.14);
+  if(MDW.n){const v=new THREE.Vector3(MDW.n[0],MDW.n[1]+a*0.03,0.5).unproject(camera).sub(camera.position).normalize();S.position.copy(camera.position).addScaledVector(v,4);}else S.position.y+=dt*0.25;
+  const h=2*camera.position.distanceTo(S.position)*Math.tan(camera.fov*Math.PI/360)*(MDW.n?0.19:0.1)*z;S.scale.set(h*3.2,h,1);S.material.rotation=MDW.r;S.material.opacity=Math.min(1,MDW.t/0.25);}
+// ---------- the stall keeper talks to you while you walk: a small box, nothing stops ----------
+const MDB=(()=>{const d=document.createElement('div');d.id='penSay';d.setAttribute('aria-live','polite');d.innerHTML='<div class="capPort"><canvas class="capPx" width="64" height="64"></canvas></div><div class="capMain"><div class="tag"></div><div class="box"><p></p></div></div>';document.body.appendChild(d);return {el:d,cv:d.querySelector('canvas'),tag:d.querySelector('.tag'),p:d.querySelector('p'),t:0,tw:null,f:0};})();
+function penFace(m){drawPenguinPortrait('vendor',m);const x=MDB.cv.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);x.drawImage($('portE'),0,0);}
+function penSay(who,text,mood,id){if(id)voice(id);   // voice/mk_say_<goods>.mp3, if somebody has recorded it
+  hideYou();MDB.tag.textContent=who;MDB.el.classList.add('on');MDB.el.classList.remove('pop');void MDB.el.offsetWidth;MDB.el.classList.add('pop');penFace(mood[0]);if(MDB.tw)MDB.tw.stop();clearTimeout(MDB.f);MDB.tw=typeIn(MDB.p,text,{who:'vendor'});MDB.f=setTimeout(()=>penFace(mood[1]),MDB.tw.ms*0.55);MDB.t=MDB.tw.ms/1000+2.6;}
+function penHide(){if(MDB.tw)MDB.tw.stop();clearTimeout(MDB.f);if(MDB.t>0&&VOICE.a&&/mk_say_/.test(VOICE.a.src))stopVoice();MDB.t=0;MDB.el.classList.remove('on');}
+// ---------- the sign with everything a stall sells ----------
+const MDG=(()=>{const d=document.createElement('div');d.id='goods';d.className='tBoard';d.setAttribute('role','status');HUD2.mid.insertBefore(d,HUD2.board.nextSibling);return d;})();
+function mdCount(k){let n=0;for(let i=0;i<=k&&i<6;i++)n+=MDS[i].goods.length;return n;}
+const mdPrice=(g,id)=>{const S=STOCK[g],q=id.slice(2),r=(S.things||[]).find(t=>t[0]===id);return r?r[1]:BUFFS[q]&&BUFFS[q].price||PERKS[q]&&PERKS[q].price||0;};
+function goodsSign(k){const S=MDS[k],n0=mdCount(k-1);MD.sign=k;MDG.innerHTML=`<i class="chn l"></i><i class="chn r"></i><div class="gdH"><b>${esc(mdSt(k).name)}</b><span><u>${n0}</u> / ${MDN} things discovered</span></div><div class="gdL${S.goods.length>5?' many':''}">${S.goods.map(([i,n,u],j)=>`<div class="gd${j?'':' me'}" style="--i:${j}"><img src="${ICONS[i]}" alt=""><b>${esc(n)}</b><span>${esc(u)}</span><em>${mdPrice(S.g,i)}<img src="${ICONS.pebble}" alt="pebbles"></em></div>`).join('')}</div>`;
+  MDG.classList.add('on');boardUp();chainSnd();const u=MDG.querySelector('u');S.goods.forEach((g,j)=>setTimeout(()=>{if(MD.sign!==k)return;u.textContent=n0+j+1;if(!cut)tickSnd(j);},reduce?0:330+j*130));}
+function goodsHide(){if(MD.sign<0)return;MD.sign=-1;MDG.classList.remove('on');}
+// a small bright tick, a little higher every time
+function tickSnd(n){if(!ac||SET.sfx<=0)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=660*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n)]/12);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.12,t+0.008);g.gain.exponentialRampToValueAtTime(0.0006,t+0.16);o.connect(g).connect(acOut());o.start(t);o.stop(t+0.18);}catch(e){}}
+// a low, rude little noise
+function burpSnd(){if(!ac||SET.sfx<=0)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(150,t);o.frequency.linearRampToValueAtTime(95,t+0.45);l.frequency.value=27;lg.gain.value=26;l.connect(lg).connect(o.frequency);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(420,t+0.45);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.2,t+0.03);g.gain.setValueAtTime(0.2,t+0.34);g.gain.exponentialRampToValueAtTime(0.0006,t+0.5);o.connect(f).connect(g).connect(acOut());o.start(t);l.start(t);o.stop(t+0.52);l.stop(t+0.52);}catch(e){}}
+// ---------- Pip himself (called from the chicks' loop). Gives how high he hops ----------
+const MDH=new THREE.Vector3(-118.6,0,41.2);
+function mdPip(c,dt,hopMove,look){const g=c.g.position;MD.t+=dt;c.ownY=true;MD.flop=0;c.g.visible=true;
+  if(MD.drive)return MD.drive(c,dt);
+  if(MD.ph==='wait'){const s=mdSpot(MD.k);g.x+=(s.x-g.x)*Math.min(1,dt*9);g.z+=(s.z-g.z)*Math.min(1,dt*9);g.y+=(s.y-g.y)*Math.min(1,dt*9);
+    if(MD.k===3){c.g.visible=false;const H=MDP.heap;H.visible=true;H.position.set(s.x,groundY(s.x,s.z),s.z);const b=Math.sin(time*2.6);H.scale.set(1+b*0.03,1-b*0.05,1+b*0.03);H.rotation.z=(time%2.3<0.35&&!reduce)?Math.sin(time*60)*0.05:0;return 0;}
+    c.g.rotation.y=lerpA(c.g.rotation.y,look,Math.min(1,dt*6));const f=Math.abs(Math.sin(c.t*13));c.l.rotation.set(0,0,-0.5-f*1.1);c.r.rotation.set(0,0,0.5+f*1.1);c.happy=Math.max(c.happy,0.2);
+    if(MD.k===2)c.b.rotation.z=Math.sin(c.t*7)*0.08;return Math.abs(Math.sin(c.t*6.5))*0.22;}
+  // (the closer you are to the next stall, the faster he runs: he is always there just before you)
+  if(MD.ph==='run'){const to=MD.path[MD.path.length-1],sp=(MD.k===3?8:MD.k===5?12:10)*(Math.hypot(to.x-player.position.x,to.z-player.position.z)<MD.L-MD.s+2.5?1.5:1);MD.s+=sp*dt;const q=onRoute(MD.path,Math.min(MD.s,MD.L)),side=MD.k===2?Math.sin(MD.s*1.5)*0.9*Math.min(1,(MD.L-MD.s)/2):0;
+    const px=g.x,pz=g.z;g.x=q.x+Math.cos(q.yaw)*side;g.z=q.z-Math.sin(q.yaw)*side;const gy=groundY(g.x,g.z);g.y+=(gy-g.y)*Math.min(1,dt*(g.y>gy+0.4?6:14));const yw=Math.hypot(g.x-px,g.z-pz)>0.001?Math.atan2(g.x-px,g.z-pz):c.g.rotation.y;c.g.rotation.y=lerpA(c.g.rotation.y,yw,Math.min(1,dt*12));
+    if(MD.k===3){MD.dp=(MD.dp||0)+sp*dt;if(MD.dp>1.15&&MD.peb.length<8){MD.dp=0;mdDrop(g.x,g.z);}}   // the overfull pockets lose a pebble every few steps: a trail for you
+    let h;if(MD.k===5){MD.flop=1;c.b.rotation.x=1.35;c.l.rotation.set(0,0,-1.5);c.r.rotation.set(0,0,1.5);if(!reduce&&(MD.pf=(MD.pf||0)-dt)<0){MD.pf=0.09;puff(g.x,g.y+0.1,g.z,1,0.4);}h=0.25;}
+    else{const ph=Math.sin(c.t*18);h=Math.abs(ph)*0.2;if(Math.sign(ph)!==Math.sign(c.prev))stamp(g.x,g.z,c.g.rotation.y,0.16,0.18);c.prev=ph;c.l.rotation.set(0,0,-1.9);c.r.rotation.set(0,0,1.9);}
+    if(MD.s>=MD.L){const q2=mdSpot(MD.k);MD.ph='hop';MD.t=0;MD.a=g.clone();MD.b=q2;if(MD.k===2&&MDP.bowl.visible){mdWear('pk');mdWord('CLONK!',g.clone().setY(g.y+2.6));sndAt('wood',g.x,g.y,g.z,1,30);}}return h;}
+  if(MD.ph==='hop'){const k=Math.min(1,MD.t/0.5);g.lerpVectors(MD.a,MD.b,k);g.y=MD.a.y+(MD.b.y-MD.a.y)*k+Math.sin(k*Math.PI)*(0.5+Math.max(0,MD.b.y-MD.a.y)*0.5);if(k>=1){MD.ph='wait';MD.t=0;chirp(9);if(MD.k===3){puff(g.x,g.y+0.4,g.z,10,1.3);}}c.l.rotation.set(0,0,-2);c.r.rotation.set(0,0,2);return 0;}
+  // caught: off to his friends on the ice, and once he is out of sight he is back with Nora
+  if(MD.ph==='leave'){MD.s+=9*dt;const q=onRoute(MD.path,Math.min(MD.s,MD.L));g.x=q.x;g.z=q.z;g.y+=(groundY(g.x,g.z)-g.y)*Math.min(1,dt*12);c.g.rotation.y=lerpA(c.g.rotation.y,q.yaw,Math.min(1,dt*10));const f=Math.abs(Math.sin(c.t*17));c.l.rotation.set(0,0,-1.2-f*0.6);c.r.rotation.set(0,0,1.2+f*0.6);
+    const d=Math.hypot(g.x-player.position.x,g.z-player.position.z);if((MD.s>=MD.L||d>34)&&MD.t>3)mdHome();return f*0.2;}
+  return null;}
+function mdHome(){MD.on=false;mdProps(false);pip.markY=null;MD.ph='';MD.drive=null;mdWear();MDP.heap.visible=false;const g=pip.g.position;g.set(MDH.x,groundY(MDH.x,MDH.z),MDH.z);pip.spot=null;pip.ownY=false;pip.g.rotation.y=-2;pip.b.rotation.set(0,0,0);pip.b.scale.set(1,1,1);if(pip.mark)swapMark(pip,null);for(const o of MD.peb)scene.remove(o);MD.peb=[];}
+// how he gets from one stall to the next: round the counter and along the front of the stalls
+function mdRun(k){MD.k=k;MD.ph='run';MD.s=0;MD.t=0;MD.dp=0;const a=pip.g.position,[x,z]=MDS[k].spot,b=mdAt(k,Math.max(-2.4,Math.min(2.6,x)),Math.max(2.3,z)),m=mdAt(k-1,MDS[k-1].spot[0],3.0),r=route({x:m.x,z:m.z},{x:b.x,z:b.z},0.45)||[{x:m.x,z:m.z},{x:b.x,z:b.z}];MD.path=[{x:a.x,z:a.z},...r];MD.L=routeLen(MD.path);if(pip.mark)swapMark(pip,null);}
+function mdDrop(x,z){const g=grp(scene,x,groundY(x,z),z);box(g,0.34,0.24,0.34,0x8a95a3,0,0.14,0);box(g,0.2,0.1,0.2,0xd6dde6,-0.04,0.28,0.03);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glyph('\u2726','#fff3a0',false),transparent:true}));s.scale.set(0.5,0.5,1);s.position.y=0.8;g.add(s);g.userData.noDev=true;MD.peb.push(g);}
+// ---------- start, and putting it back after loading ----------
+function mdSet(k){MD.on=true;mdProps(true);pip.markY=2.6;MD.k=Math.min(5,k);MD.ph='wait';MD.t=0;MD.said=-1;MD.drive=null;pip.g.position.copy(mdSpot(MD.k));pip.happy=0;pip.spin=0;mdWear(...(MD.k===2?['pk']:[]));swapMark(pip,'!','#f2c14e');MDP.heap.visible=false;}
+function mdStart(){eMark.visible=false;QST.flags.mk=0;mdSet(0);refreshObj();if($('tasks').classList.contains('open'))drawTasks();if(!mfx('accept'))chirp(5);const p=mdSpot(0),s=mdSt(0);
+  qQueue(()=>lookShot({c:[p.x,p.y,p.z],a:[s.rot-0.5,s.rot+0.25],d:[9,4.6],h:[3.4,1.4],t:2.4,name:'Pip',sub:'He grabs everything he sees. Catch him!'},['Catch Pip!','Main quest']));}
+// ---------- standing at the stall where Pip is ----------
+function mdNear(){if(!MD.on||MD.busy||MD.ph!=='wait'||cut||curRoom||HLD.cur)return false;const p=player.position,a=mdAt(MD.k,0,2.4),b=pip.g.position;return Math.hypot(p.x-a.x,p.z-a.z)<3.3||Math.hypot(p.x-b.x,p.z-b.z)<2.6;}
+function mdUse(){if(!mdNear())return;if(SKATE.on)skateToggle();if(SLED.on)sledToggle();penHide();const k=MD.k;
+  if(k===3){const p=player.position,h=MDP.heap.position;MD.busy=true;inputLock=true;player.rotation.y=Math.atan2(h.x-p.x,h.z-p.z);let n=0;ownPose=()=>{const H=HLD.cur,on=H&&(H.down||H.kdown),a=on?Math.sin(time*13):0;P.armR.rotation.set(-1.2+a*0.8,0,-0.2);P.armL.rotation.set(-1.0+a*0.7,0,0.3);pb.rotation.x=0.25+a*0.12;if(on&&(n-=1/40)<0){n=0.22;puff(h.x,h.y+0.8,h.z,5,1.3);if(!sndAt('snow',h.x,h.y,h.z,1,20))popSnd();}return null;};
+    let won=false;const stop=()=>{clearInterval(iv);ownPose=null;inputLock=false;MD.busy=false;},t0=performance.now(),H=holdPrompt({low:true,label:'HOLD TO DIG',dur:1.3,onDone:()=>{won=true;stop();mdGag(k);}});let seen=t0;
+    const iv=setInterval(()=>{if(won)return;if(HLD.cur!==H){stop();return;}if(H.down||H.kdown)seen=performance.now();if(performance.now()-seen>3500){H.cancel();stop();}},150);return;}
+  mdGag(k);}
+// ---------- what happens at each stall: you use the thing, then Pip gets into trouble with it ----------
+const mdV=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mdHold(id,at,z){HELD.s.material.map=heldTex(id);HELD.s.material.needsUpdate=true;HELD.g.visible=true;HELD.r.material.opacity=0;HELD.g.position.copy(at);HELD.s.scale.setScalar(z||0.9);}
+const mdHand=()=>{const p=player.position,f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y);return mdV(p.x+f.x*0.75-r.x*0.42,p.y+1.5,p.z+f.z*0.75-r.z*0.42);};
+const mdFace=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+// a camera at stall k: from one place to another, looking at a point
+function mdCam(k,a,b,look,u,f0,f1){const A=mdAt(k,a[0],a[1],a[2]),B=mdAt(k,b[0],b[1],b[2]),e=ease(Math.min(1,u));camCut.pos.lerpVectors(A,B,e);camCut.pos.y=Math.max(camCut.pos.y,groundY(camCut.pos.x,camCut.pos.z)+0.5);camCut.look.copy(look);camCut.fov=mixN(f0,f1,e);}
+function mdGag(k){MD.busy=true;goodsHide();const S=MDS[k],V=player.position,you=(x,z)=>{V.copy(mdAt(k,x,z));},c=pip,g=c.g.position,F=(x,z,y)=>mdAt(k,x,z,y),yaw0=mdSt(k).rot,card=S.goods[0];c.happy=0;if(c.mark)swapMark(c,null);
+  const first=o=>({...o,start(){const z=F([-1.2,-1.0,0.8,2.3,2.3][k]||0,3.9);stageZone(z.x,z.z,4);itemCard(card[1],card[2],ICONS[card[0]]);o.start.call(this);}}),flap=(c,a,b,s)=>{const f=Math.abs(Math.sin(c.t*(s||15)));c.l.rotation.set(0,0,-a-f*b);c.r.rotation.set(0,0,a+f*b);},face=(q,dt)=>{c.g.rotation.y=lerpA(c.g.rotation.y,q,Math.min(1,dt*9));},once=(o,n,f)=>{o.n=o.n||{};if(!o.n[n]){o.n[n]=1;f();}};
+  for(const e of EP){e.life=0;e.s.visible=false;}let steps;
+  // 1. a fish flies through the air, and is gone in one gulp. Then the burp
+  if(k===0){you(0.4,2.9);const P1=mdSpot(0);V&&(player.rotation.y=mdFace(V,P1));const m=()=>mdV(g.x,g.y+1.35,g.z);
+    steps=[first({dur:1.35,start(){mdHold('fish',mdHand());},update(t,dt){const w=ease(k01(t,0.45)),u=k01(t-0.55,0.6);const arm=t<0.55?-0.5-2.3*w:-2.8+2.2*outExpo(k01(t-0.55,0.25));ownPose=()=>{P.armR.rotation.set(arm,0,-0.1);P.armL.rotation.set(-0.5,0,0.2);return null;};const h=mdHand();h.y+=w*0.9*(t<0.55?1:0);if(u<=0)HELD.g.position.copy(h);else{this.a=this.a||h.clone();const M=m();HELD.g.position.lerpVectors(this.a,M,u);HELD.g.position.y+=Math.sin(u*Math.PI)*1.5;HELD.s.material.rotation=u*7;once(this,'z',()=>zipSnd());}
+        mdCam(0,[-1.9,8.3,2.1],[-1.7,7.6,2.0],F(-1.15,2.0,1.5),t/1.35,46,44);}}),
+      {dur:2.35,start(){HELD.g.visible=false;HELD.s.material.rotation=0;c.sqv=-9;heart(g,4);if(!sndAt('joy',g.x,g.y,g.z,1,30))chirp(10);popSnd();},update(t,dt){c.happy=t>0.5&&t<1.1?0.2:0;const b=ease(k01(t-0.25,0.7));c.b.scale.x=1;c.fat=1+0.28*b*(t<1.55?1:1-k01(t-1.55,0.3));if(t>1.3)once(this,'b',()=>{burpSnd();mdWord('BURP!',[-0.5,0.3],'#8fe08f');c.sqv=8;});crashMd(0,t,P1,1.25);}}];}
+  // 2. you drink the soup; Pip falls head first into the pot
+  else if(k===1){you(0.4,2.75);player.rotation.y=yaw0-0.1;steps=[first({dur:1.7,start(){mdHold('b_soup',mdHand());pHappy=2;},update(t){const u=ease(k01(t-0.15,0.5));ownPose=()=>{P.armR.rotation.set(-1.0-0.75*u,0,-0.28);P.armL.rotation.set(-1.0-0.75*u,0,0.28);P.head.rotation.x=-0.22*u;return null;};const f=fwdOf(player.rotation.y),h=headPos();HELD.g.position.set(h.x+f.x*0.72,V.y+1.15+(h.y-V.y-1.2)*u,h.z+f.z*0.72);if(!reduce&&(this.q=(this.q||0)-0.03)<0){this.q=0.22;puff(HELD.g.position.x,HELD.g.position.y+0.4,HELD.g.position.z,1,0.3);}if(t>1.0)once(this,'a',()=>{mdWord('AHHH!',[0.5,0.3],'#ff8a5c');addBuff('soup');});
+        mdCam(1,[-0.1,6.9,1.9],[-0.2,6.2,1.9],F(0.0,2.6,1.75),t/1.7,46,42);}}),
+      {dur:2.6,start(){HELD.g.visible=false;this.p=mdSpot(1);},update(t,dt){},}];
+    const B=steps[1];B.update=function(t,dt){MD.drive=(c,dt)=>{const P0=this.p;if(t<0.75){g.copy(P0);face(yaw0,dt);MD.flop=1;c.b.rotation.x=0.9*ease(t/0.6);flap(c,0.3,0.5,20);return 0;}   // he leans over the pot...
+          once(this,'c',()=>{mdWear('bowl');mdWord('CLONK!',[-0.5,0.3]);if(!sndAt('wood',g.x,g.y,g.z,1.2,30))popSnd();c.sqv=-10;puff(P0.x,P0.y+1.1,P0.z,5,0.7);});MD.flop=0;c.b.rotation.x=0;
+          const u=k01(t-1.35,0.5),E=F(-2.1,3.6);g.lerpVectors(P0,E,u);g.y+=Math.sin(u*Math.PI)*0.6;c.g.rotation.y+=dt*(t<1.35?0:5);if(t<1.35)face(yaw0,dt);c.l.rotation.set(-1.4,0,-0.5);c.r.rotation.set(-1.4,0,0.5);c.h.rotation.z=Math.sin(t*22)*0.12;return t>1.9?Math.abs(Math.sin(c.t*14))*0.14:0;};
+        mdCam(1,[-1.5,7.5,2.1],[-1.3,8.3,1.9],F(-2.2,1.9,1.5),t/2.6,44,42);};}
+  // 3. you get big pockets, and so does Pip: a shower of pebbles
+  else if(k===2){you(-1.1,2.9);player.rotation.y=yaw0+0.3;const R=[];steps=[first({dur:1.5,start(){pHappy=2;},update(t){const q=Math.sin(t*14);ownPose=()=>{P.armR.rotation.set(-0.35,0,0.05+Math.max(0,q)*0.25);P.armL.rotation.set(-0.35,0,-0.05-Math.max(0,-q)*0.25);return null;};const h=headPos();mdHold('p_pockets',mdV(h.x,h.y+1.35+0.06*Math.sin(t*6),h.z),1.15*Math.min(1,t*5));if(Math.floor(t*4.4)!==this.b){this.b=Math.floor(t*4.4);sndAt('stone',V.x,V.y,V.z,0.7,30,1.3);}
+        mdCam(2,[0.5,8.6,1.9],[0.4,7.9,1.9],F(0.3,2.7,1.75),t/1.5,46,44);}}),
+      {dur:2.5,start(){HELD.g.visible=false;mdWear('pk');for(let i=0;i<9;i++){const b=box(scene,0.24,0.18,0.24,[0x8a95a3,0xb5bfcb,0x6d7783][i%3],g.x+(i%2?0.55:-0.55)+(rnd()-.5)*0.25,g.y+4+i*0.55,g.z+(rnd()-.5)*0.3);R.push(b);}},update(t,dt){R.forEach((b,i)=>{const tt=t-i*0.1,y=groundY(g.x,g.z)+0.95;b.position.y=Math.max(y-0.3,y+4.2-9*tt*tt);if(b.position.y<y&&b.visible){b.visible=false;tickSnd(i);c.sqv=-3;}});
+          MD.drive=(c,dt)=>{face(yaw0-0.35,dt);const w=ease(k01(t,1.2));c.b.rotation.z=Math.sin(t*(6+10*w))*0.1*w;flap(c,0.3,0.4,10);c.happy=t>1.3?0.2:0;return t>1.35?Math.abs(Math.sin(t*16))*0.13:0;};if(t>1.35)once(this,'r',()=>{mdWord('RATTLE!',[-0.48,0.32],'#cfe0f5');sndAt('stone',g.x,g.y,g.z,1.1,30);});
+          mdCam(2,[0.9,7.4,1.6],[1.1,6.7,1.5],mdV(g.x,g.y+1.2,g.z),t/2.5,46,42);}}];steps[1].end=()=>{};MD.rain=R;}
+  // 4. the heap of snow sneezes. He has the whistle
+  else if(k===3){const s=mdSpot(3);V.copy(mdAt(3,0.6,2.8));player.rotation.y=mdFace(V,s);steps=[first({dur:1.5,start(){c.g.visible=true;MDP.heap.visible=false;puff(s.x,s.y+0.7,s.z,16,2);mdWear('cap');g.copy(s);c.sqv=12;sndAt('snow',s.x,s.y,s.z,1.3,30);popSnd();},update(t,dt){MD.drive=(c,dt)=>{face(mdFace(s,F(0.9,6.5)),dt*3);g.copy(s);g.y=groundY(s.x,s.z);const q=k01(t-0.5,0.35);c.h.rotation.x=-0.5*q;if(t>0.95){once(this,'a',()=>{mdWord('ACHOO!',[0.62,0.22],'#9fd8ff');puff(g.x,g.y+1.6,g.z,12,1.9);chirp(2);c.sqv=-12;});c.h.rotation.x=0.45*(1-k01(t-0.95,0.4));}flap(c,0.2,0.1,8);return t<0.4?Math.sin(t/0.4*Math.PI)*0.9:0;};
+        mdCam(3,[2.8,8.4,1.9],[2.9,7.8,1.8],F(2.05,2.2,1.45),t/1.5,46,43);}}),
+      {dur:1.8,start(){mdWear('cap','wh');this.L=crowdL(s);},update(t,dt){MD.drive=(c,dt)=>{face(mdFace(s,F(0.9,6.5)),dt);c.h.rotation.x=t>0.35&&t<1.2?-0.3:0;if(t>0.4)once(this,'w',()=>{whistleSnd();mdWord('TWEEET!',[0.48,0.3],'#ffe27a');for(const a of this.L){pEmote(a,'note');a.yaw=mdFace(a,g);}});c.l.rotation.set(0,0,-0.4);c.r.rotation.set(-2.2,0,0.3);return 0;};
+        mdCam(3,[3.2,6.8,1.7],[3.1,6.1,1.6],mdV(s.x,groundY(s.x,s.z)+1.2,s.z),t/1.8,44,42);}}];}
+  // 5. a quiet friend made of ice. Never kiss one
+  else if(k===4){you(0.95,2.5);const I=F(2.35,3.7),IG2=mdIce(I,yaw0+Math.PI/2);player.rotation.y=mdFace(V,I);IG2.visible=false;g.copy(mdSpot(4));const E=F(3.0,2.85);steps=[first({dur:1.25,start(){},update(t){ownPose=()=>{const u=k01(t,0.5);P.armR.rotation.set(-1.3+0.5*u,0,0);P.armL.rotation.set(-1.3+0.5*u,0,0);pb.rotation.x=0.3*Math.sin(Math.min(1,t/0.8)*Math.PI);return null;};if(t>0.4)once(this,'i',()=>{IG2.visible=true;puff(I.x,I.y+0.3,I.z,8,0.8);sndAt('ice',I.x,I.y,I.z,1,30);});if(IG2.visible)IG2.scale.setScalar(Math.min(1,0.3+(t-0.4)*4));
+        mdCam(4,[1.3,8.4,2.0],[1.5,8.0,1.8],F(2.0,2.9,1.2),t/1.25,46,44);}}),
+      {dur:4.0,start(){this.p=g.clone();},update(t,dt){MD.drive=(c,dt)=>{const u=ease(k01(t,0.8));g.lerpVectors(this.p,E,u);g.y=groundY(g.x,g.z);face(mdFace(E,I),dt);if(t<0.8){flap(c,0.4,0.6);return Math.abs(Math.sin(c.t*16))*0.15;}
+          if(t<1.5){c.h.rotation.z=Math.sin((t-0.8)*9)*0.35;flap(c,0.2,0.1,6);return 0;}c.h.rotation.z=0;
+          if(t<1.85){const q=k01(t-1.5,0.3);g.addScaledVector(I.clone().sub(E).setY(0).normalize(),0.2*q);MD.flop=1;c.b.rotation.x=0.22*q;c.happy=0.2;return 0;}
+          // stuck! he pulls, and pulls...
+          once(this,'m',()=>{mdWord('MMMF!',[0.5,0.36],'#ff9ec0');chirp(1);});const pull=Math.sin((t-1.85)*17);c.happy=0;if(t<3.05){MD.flop=1;g.addScaledVector(I.clone().sub(E).setY(0).normalize(),0.2-0.1*Math.max(0,pull));c.b.rotation.x=0.22-0.3*Math.max(0,pull);IG2.rotation.z=-0.05*pull;flap(c,0.9,0.9,26);return 0;}
+          once(this,'p',()=>{IG2.rotation.z=0;mdWord('POP!',[0.52,0.36]);popSnd();puff(g.x,g.y+0.8,g.z,10,1.4);c.sqv=10;});const q=k01(t-3.05,0.45);g.addScaledVector(I.clone().sub(E).setY(0).normalize(),-1.3*q);MD.flop=1;c.b.rotation.x=-1.2*q;flap(c,1.2,0.5,20);return Math.sin(q*Math.PI)*0.8;};
+        const cl=mdV((I.x+E.x)/2,I.y+1.3,(I.z+E.z)/2);if(t<3.05)mdCam(4,[1.5,8.0,1.8],[1.9,7.5,1.7],cl,t/3.05,42,36);else mdCam(4,[1.9,7.5,1.7],[2.0,8.3,2.0],cl.clone().setY(cl.y-0.1),(t-3.05)/0.9,36,48);}}];MD.ice=IG2;}
+  // 6. one spray, and every penguin in the market wants a hug. Pip most of all
+  else{you(-0.9,5.3);const top=mdSpot(5);g.copy(top);player.rotation.y=mdFace(V,top);crowdCall([[-3.2,6.2],[-2.2,7.7],[-0.7,7.9],[1.7,5.7],[-3.7,4.3]].map(([x,z])=>{const q=F(x,z);return [q.x,q.z];}),{look:()=>player.position,mood:'cheer',spread:0.4,run:3.6});
+    steps=[{dur:1.5,start(){itemCard(card[1],card[2],ICONS[card[0]]);mdHold('b_perfume',mdHand());},update(t,dt){ownPose=()=>{P.armR.rotation.set(-2.3+Math.sin(t*12)*0.12,0,0.1);P.armL.rotation.set(-0.2,0,-0.15);return null;};const h=mdHand();h.y+=0.75;HELD.g.position.copy(h);if(Math.floor(t*5)!==this.b&&t>0.2){this.b=Math.floor(t*5);heart(mdV(h.x,h.y-0.8,h.z),9);puff(h.x,h.y+0.3,h.z,3,0.9);sndAt('path',h.x,h.y,h.z,0.5,20,2);}MD.drive=(c,dt)=>{g.copy(top);face(mdFace(g,V),dt);c.h.rotation.z=Math.sin(t*8)*0.2;flap(c,0.5,1.1);c.happy=t>0.8?0.3:0;return Math.abs(Math.sin(t*9))*0.18;};
+        mdCam(5,[1.7,9.7,1.9],[1.6,9.3,1.8],F(-0.2,3.0,2.35),t/1.5,46,44);}},
+      {dur:3.6,start(){HELD.g.visible=false;chirp(12);this.a=top.clone();},update(t,dt){const u=k01(t-0.1,0.75),f=fwdOf(player.rotation.y),r=rightOf(player.rotation.y),H=mdV(V.x+f.x*0.32+r.x*0.82,V.y+0.95,V.z+f.z*0.32+r.z*0.82),got=u>=1;ownPose=()=>{P.armR.rotation.set(got?-1.5:-1.5,0,got?0.55:0.5);P.armL.rotation.set(got?-1.3:-1.5,0,got?0.25:-0.5);if(got)pb.rotation.z=Math.sin(t*5)*0.06;return null;};
+        MD.drive=(c,dt)=>{g.lerpVectors(this.a,H,u);g.y+=Math.sin(u*Math.PI)*1.3;c.g.rotation.y=player.rotation.y+(got?0.25:0);if(!got){flap(c,1.9,0.3,24);return 0;}once(this,'g',()=>{mdWord('GOTCHA!',[-0.5,0.4],'#ffe27a');heart(H,12);heart(H,12);chirp(14);sndAt('joy',g.x,g.y,g.z,1.1,30);pHappy=4;c.sqv=9;});c.h.rotation.z=Math.sin(t*5)*0.08;c.happy=0.3;flap(c,0.7,0.6,10);if(Math.floor(t*2.5)!==this.h){this.h=Math.floor(t*2.5);heart(H,7);}return 0;};
+        if(!got)mdCam(5,[1.6,9.3,1.8],[1.5,9.0,1.8],F(-0.3,4.0,2.0),u,44,42);else{const q=ease(k01(t-0.85,2.7)),C=mdV(V.x+r.x*0.35,V.y+1.75,V.z+r.z*0.35);orbitAt(C,yaw0+Math.PI+0.42-0.5*q,4.0-0.5*q,0.15,0);camCut.fov=46;}}}];}
+  const end=()=>{HELD.g.visible=false;HELD.s.material.rotation=0;MD.drive=null;MDP.heap.visible=false;pip.fat=1;pip.h.rotation.set(0,0,0);pip.b.rotation.set(0,0,0);if(MD.rain){MD.rain.forEach(b=>scene.remove(b));MD.rain=null;}if(MD.ice){const o=MD.ice;MD.ice=null;o.visible=true;o.scale.setScalar(1);o.rotation.z=0;SCULPTS.push(o);if(SCULPTS.length>3)scene.remove(SCULPTS.shift());}
+    EXS.zone=null;MD.busy=false;mdAfter(k);};
+  steps.forEach(o=>{const f=o.start;o.start=function(){MDW.s.visible=false;f&&f.call(this);};});qPlay(steps,end);}
+// the quick zoom onto Pip on the counter
+function crashMd(k,t,at,z){mdCam(k,[-1.9,6.3,1.9],[-2.1,5.9,1.9],mdV(at.x,at.y+1.0,at.z),t/2.3,46,46);crashZoom(46,36,t,z);}
+const crowdL=s=>PG.filter(a=>!a.hide&&Math.hypot(a.x-s.x,a.z-s.z)<16).slice(0,8);
+function zipSnd(){if(!mfx('zip',.6))popSnd();}
+// the ice penguin he falls in love with (the same one the stall sells)
+function mdIce(p,ry){const g=sculptAt(p.x,p.y,p.z);g.rotation.y=ry;return g;}
+// ---------- one stall done ----------
+function mdAfter(k){const n=k+1;QST.flags.mk=n;if(!mfx('coin',1,1+0.06*k))chirp(8+k);mdWear(...(k===1?['bowl']:k===2?['pk']:k===3?['wh']:k===4?['wh']:[]));
+  if(k===4)addBuff('grip');
+  if(n<6){mdRun(n);{const a=mdAt(n,0,2.2),p=player.position;player.rotation.y=camYaw=mdFace(p,a);camPos.copy(p);}refreshObj();drawTasksIf();return;}
+  // all six: the prize is the whistle he took (its keeper lets you have it), and Pip has one more thing to show you
+  crowdGo();const peb=15;addPeb(peb,'quest reward');invAdd('whistle',1);drawHotbar();refreshObj();drawTasksIf();const V=player.position,f=fwdOf(player.rotation.y);pip.g.position.set(V.x+f.x*1.3,groundY(V.x+f.x*1.3,V.z+f.z*1.3),V.z+f.z*1.3);
+  {const a=mdAt(5,0,0),b=mdAt(5,-0.85,0.55);player.rotation.y=camYaw=mdFace(a,b);camPos.copy(V);}MD.ph='stay';MD.drive=(c,dt)=>{const g=c.g.position,p=player.position;c.g.rotation.y=lerpA(c.g.rotation.y,mdFace(g,p),Math.min(1,dt*8));const q=Math.abs(Math.sin(c.t*14));c.l.rotation.set(0,0,-0.5-q);c.r.rotation.set(0,0,0.5+q);c.happy=0.3;g.y=groundY(g.x,g.z);return q*0.25;};
+  questBanner({title:'Catch Pip!'},[['pebble','+'+peb+' pebbles'],['whistle','Whistle']],'The chicks on the ice');
+  setTimeout(()=>{if(MD.ph!=='stay')return;mdLeave();youSay('mk_end');EPI.k=3;setupLake();refreshObj();drawTasksIf();saveGame();},reduce?2500:5200);}
+function drawTasksIf(){if($('tasks').classList.contains('open'))drawTasks();}
+function mdLeave(){const g=pip.g.position,to={x:-118,z:20};MD.drive=null;MD.ph='leave';MD.t=0;MD.s=0;MD.path=route({x:g.x,z:g.z},to,0.45)||[{x:g.x,z:g.z},to];MD.L=routeLen(MD.path);chirp(11);}
+// ---------- every frame ----------
+function mdTick(dt){mdWordTick(dt);if(MD.busy&&cut&&MD.k!==3)for(const e of EP)if(e.life>0){e.life=0;e.s.visible=false;}if(MDB.t>0){MDB.t-=dt;if(MDB.t<=0)penHide();}
+  if(mdOn()&&!MD.on&&stage==='play'&&!cut&&!dOpen){if(mdDone()>=6){EPI.k=3;setupLake();refreshObj();}else if(QST.flags.mk!=null)mdSet(mdDone());}   // (after loading a save)
+  if(mdOn()&&QST.flags.mk==null&&!cut&&!eMark.visible){eMarkSet('!','#ffcf3a');eMark.visible=true;}   // (loaded before the Elder could ask you)
+  if(!MD.on){goodsHide();return;}
+  if(MD.ct>0)MD.ct-=dt;const p=player.position;
+  for(let i=MD.peb.length-1;i>=0;i--){const o=MD.peb[i];o.rotation.y+=dt*2;o.children[o.children.length-1].material.opacity=0.55+0.45*Math.sin(time*7+i);if(Math.hypot(o.position.x-p.x,o.position.z-p.z)<1.5){scene.remove(o);MD.peb.splice(i,1);MD.combo=MD.ct>0?MD.combo+1:0;MD.ct=3;tickSnd(MD.combo);puff(o.position.x,o.position.y+0.4,o.position.z,2,0.5);addPeb(1,MD.combo>1?'x'+(MD.combo+1):'');}}
+  if(!mdOn()||cut||dOpen||stage!=='play')return;
+  const at=mdAt(MD.k,0,2.2),d=Math.hypot(p.x-at.x,p.z-at.z);
+  if(MD.ph==='wait'&&!MD.busy&&!curRoom){if(d<5.2&&MD.sign!==MD.k)goodsSign(MD.k);if(d<4.6&&MD.said!==MD.k){MD.said=MD.k;penSay(MDS[MD.k].who,MDS[MD.k].say[0],MDS[MD.k].say[1],'mk_say_'+MDS[MD.k].g);}}
+  if(MD.sign>=0&&(d>8.5||curRoom)){goodsHide();penHide();}}
+// ---------- what the Elder says ----------
+D.mk_go={who:'elder',e:'worried',t:"Good morning, voyager! Oh dear, little Pip has sneaked off to the market again. He grabs everything he sees! Will you catch him for us?",c:[["Leave Pip to me!",null,'determined',()=>mdStart()]]};
+D.mk_wait={who:'elder',e:'happy',t:"Just follow the noise, voyager. Pip never goes anywhere quietly!",c:[["On my way!",null,'determined']]};
+Object.assign(FEEL,{mk_go:['worried','laugh'],mk_wait:['happy','laugh'],girl_mk_go_1:['surprised','determined'],girl_mk_wait_1:['happy','determined'],girl_mk_end:['laugh','happy']});
+SAYS.mk_end=["Ha, he wants to show me something! His friends are playing on the ice. Let's go and see!",'happy'];
+// the card on the task board
+function mdCard(L){const k=mdDone(),on=mdOn();if(!on&&k<6)return;const d=document.createElement('div');d.className='task'+(on?'':' done');d.innerHTML=`<img src="${ICONS.whistle}" alt=""><div><b>Catch Pip!${on?'':' \u2714'}</b><span>${on?esc(mdObj()):'Finished. You know everything the market sells.'}</span><span class="w">Main quest \u00b7 The market</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${k}"><i style="width:${k/6*100}%"></i></div><span class="n">${k} / 6 stalls</span></div>`;L.appendChild(d);}
+Object.assign(CH2,{pip(){ch2Base(2);EPI.k=2.5;QST.flags.mk=0;const p=player.position,o=REST.out;p.set(o[0],groundY(o[0],o[1]),o[1]);REST.inside=false;elderHome=elder.position.clone();DAY.t=60;setTimeout(()=>mdStart(),300);}});
+// ======================================================================
+// TEFFY CALLS, AND THE SMALL THINGS THAT KEEP A JOB MOVING
+//   teffyCall()  a card with Teffy's face: she talks while you keep walking, and the last page has the buttons
+//   jobDone()    a job for Teffy is finished where you stand: the sign and the prize at once, her thanks, and the next job
+//   the end      every job is done: "continue", or "stay for a while" (about a minute, with a little clock)
+//   tracker      how far it still is (on the TASKS tab), one dot for every piece of the job, and a nudge when you seem lost
+// Nothing here punishes you for stopping: no streaks to lose, no lucky boxes, no "only today".
+// ======================================================================
+const TCALL=(()=>{const d=document.createElement('div');d.id='tCall';d.setAttribute('role','dialog');d.setAttribute('aria-label','Teffy calls');d.innerHTML='<canvas width="176" height="150" aria-hidden="true"></canvas><div class="tcM"><b>TEFFY</b><p aria-live="polite"></p><div class="tcB"></div></div>';document.body.appendChild(d);
+  return {el:d,cv:d.querySelector('canvas'),p:d.querySelector('p'),b:d.querySelector('.tcB'),on:false,o:null,i:0,t:0,tw:null,mood:['happy','happy'],ft:0,idle:0,tok:0};})();
+// o: {pages:[[voice file, text, [feeling, feeling]], ...], btns:[[label, run, small text], ...], big, idle: seconds until it goes away by itself, late: what happens then}
+function teffyCall(o){if(TCALL.on)teffyBye();TCALL.o=o;TCALL.i=-1;TCALL.on=true;TCALL.idle=0;TCALL.el.classList.toggle('big',!!o.big);TCALL.el.classList.add('on');if(!mfx('transfer',.35))popSnd();
+  uiAnim(TCALL.el.firstChild.parentNode,o.big?[{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.05)',offset:.65},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}]:[{opacity:0,transform:'translate(-50%,-130%)'},{opacity:1,transform:'translate(-50%,6%)',offset:.6},{opacity:1,transform:'translate(-50%,0)'}],420,'ease-out');
+  callPage(0);}
+function callPage(i){const o=TCALL.o,pg=o.pages[i],last=i===o.pages.length-1,tok=++TCALL.tok;TCALL.i=i;TCALL.mood=pg[2]||['happy','happy'];TCALL.t=0;TCALL.len=Math.max(1.6,pg[1].length*0.062);if(TCALL.tw)TCALL.tw.stop();TCALL.tw=typeIn(TCALL.p,pg[1],{who:'station'});
+  TCALL.b.innerHTML='';const add=(t,sub,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');b.addEventListener('click',e=>{e.stopPropagation();audioOn();clickSnd();fn();});TCALL.b.appendChild(b);};
+  if(last)o.btns.forEach(([t,f,sub],j)=>add(t,sub,j?'':'go',()=>{teffyBye();f&&f();}));else add('Next',null,'nx',()=>callPage(i+1));
+  const len=TCALL.len;voice(pg[0],()=>{if(tok!==TCALL.tok||!TCALL.on)return;TCALL.said=true;if(!last)setTimeout(()=>{if(tok===TCALL.tok&&TCALL.on)callPage(i+1);},450);},len*1000);TCALL.a=VOICE.a;TCALL.said=false;}
+function teffyBye(){if(!TCALL.on)return;TCALL.on=false;TCALL.tok++;if(TCALL.tw)TCALL.tw.stop();if(TCALL.a&&VOICE.a===TCALL.a)stopVoice();TCALL.a=null;TCALL.el.classList.remove('on','big');}
+// her face on the card, in the colour you gave her screen
+function callFace(dt){TCALL.ft-=dt;if(TCALL.ft>0)return;TCALL.ft=LITE?0.08:0.045;const x=TCALL.cv.getContext('2d'),W=176,H=150,t=time,late=TCALL.t>TCALL.len*0.55,talk=voiceOn()&&VOICE.a===TCALL.a?0.9:!TCALL.said&&TCALL.t<TCALL.len&&SET.voice<=0?0.6:0;
+  x.fillStyle='#04231c';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H/2,10,W/2,H/2,110);g.addColorStop(0,'rgba(60,255,170,.20)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  teffyFace(x,W/2,H/2-8,56,TCALL.mood[late?1:0],t,talk,'#5dffb0');x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<H;y+=4)x.fillRect(0,y,W,1.5);crtTint(x,W,H);}
+// ---------- the next job, right where you are ----------
+const QMOOD={q_feast_intro_1:['proud','happy'],q_feast_intro_2:['happy','question'],q_feast_intro_3:['determined','happy'],q_feast_outro_1:['laugh','proud'],q_feast_outro_2:['question','happy'],q_fixes_intro_1:['surprised','worried'],q_fixes_intro_2:['question','happy'],q_fixes_outro_1:['happy','proud'],q_radio_intro_1:['worried','sad'],q_radio_intro_2:['determined','question']};
+const qPage=id=>[id,D[id].t,FEEL[id]||QMOOD[id]||['happy','happy']];
+function jobOffer(first){const n=nextQuest();if(!n||!n.intro.length||!questsOpen())return false;
+  const at=()=>nextQuest()===n&&!qAct(n.id),P=[...(first||[]),...n.intro.map((t,i)=>qPage(`q_${n.id}_intro_${i+1}`))];
+  teffyCall({pages:P,idle:40,btns:[[n.yes||"I'll do it!",()=>{if(at())acceptQuest(n);},n.title],['Later',()=>toast('Teffy','Come to the TEF Station whenever you feel like it. The job can wait.'),null]]});return true;}
+// the last step is done: the sign comes down here and now. Nobody walks back just to hear "thank you"
+function jobDone(q){const a=qAct(q.id);if(!a||!aDone(a))return;const again=a.again;finishQuest(q);const th=(q.outro||[]).map((t,i)=>qPage(`q_${q.id}_outro_${i+1}`));
+  CALLQ.push(()=>{if(again||!jobOffer(th))if(th.length)teffyCall({pages:th,btns:[['Thanks, Teffy!',null]],idle:12});});}
+const CALLQ=[];   // calls that wait until the sign has gone up again and nothing else is going on
+const callFree=()=>qFree()&&!QS.q.length&&!QBAN.classList.contains('on')&&!DISCO.on&&!slideP&&!MENU.paused&&!document.hidden&&!SAY.k&&!TCALL.on&&!nearTalkBusy();
+const nearTalkBusy=()=>CRT.on||BINO.on||$('tasks').classList.contains('open');
+// ---------- every job is done ----------
+const STAY={el:null,s:-1};
+function stayChip(){const F=QST.flags,left=Math.ceil(WAITQ-(F.wait||0)),on=watchFree()&&F.asked===2&&left>0&&!cut;if(!STAY.el){if(!on)return;const b=document.createElement('button');b.type='button';b.id='stay';b.addEventListener('click',e=>{e.stopPropagation();audioOn();clickSnd();if(watchFree())QST.flags.wait=WAITQ;});HUD2.mid.appendChild(b);STAY.el=b;}
+  STAY.el.hidden=!on;if(on&&left!==STAY.s){STAY.s=left;STAY.el.innerHTML=`<img src="${ICONS.p_lamp}" alt=""><span>Free time <b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></span><small>Tap to go on now</small>`;}}
+function askStay(){teffyCall({big:true,pages:[['w_ask',D.w_ask.t,FEEL.w_ask]],btns:[['Continue',()=>{QST.flags.asked=2;QST.flags.wait=0;qQueue(()=>nineScene());},'On to the next part'],['Stay for a while',()=>{QST.flags.asked=2;QST.flags.wait=0;toast('Free time!','Slide, fish, skate or visit Pip. In about a minute the story goes on.');},'About 1 minute']]});}
+// ---------- the tracker ----------
+const TRK={t:0,d:0,best:1e9,still:0,key:'',el:null};
+function trackTick(dt){TRK.t-=dt;if(TRK.t>0)return;const q=0.3-TRK.t;TRK.t=0.3;if(stage!=='play'||chapter!=='free')return;
+  const p=player.position,own=curRoom?null:QST.act.length||EPI.k&&EPI.k<5?questMarks().filter(m=>m.hi):mapMarks().filter(m=>m.hi);let b=null,bd=1e9;for(const m of own||[]){const d=Math.hypot(m.p[0]-p.x,m.p[1]-p.z);if(d<bd){bd=d;b=m;}}
+  const tab=HUD2.tab.firstChild,tx=b&&bd>6?`TASKS \u00b7 ${Math.round(bd)} m`:'TASKS';if(tab.textContent!==tx)tab.textContent=tx;
+  // a dot for every piece of the job
+  const t=$('obj').textContent,m=/\((\d+)\/(\d+)\)/.exec(t);let k=0,n=0;if(m){k=+m[1];n=+m[2];}else{const a=QST.act.find(x=>!aDone(x)&&qById(x.id).kind==='main')||QST.act.find(x=>!aDone(x));if(a&&!(EPI.k&&EPI.k<5)){k=a.step;n=qById(a.id).steps.length;}}
+  const key=t+'|'+k+'/'+n;if(!TRK.el){TRK.el=document.createElement('span');TRK.el.id='objP';TRK.el.setAttribute('aria-hidden','true');$('obj').after(TRK.el);}
+  if(key!==TRK.key){TRK.key=key;TRK.best=1e9;TRK.still=0;TRK.el.innerHTML=n>1&&n<=10?Array.from({length:n},(_,i)=>`<i class="${i<k?'y':i===k?'c':''}"></i>`).join(''):'';}
+  // lost? After a while without getting any closer, the board comes down again by itself and the chime plays. Never while you are busy with something else
+  if(!b||bd<9||cut||dOpen||FISH.o||HLD.cur||TCALL.on||anyPanel()||curRoom||BINO.on){TRK.still=0;return;}
+  if(bd<TRK.best-4){TRK.best=bd;TRK.still=0;}else TRK.still+=q;if(TRK.still>38){TRK.still=0;TRK.best=bd;boardDrop();tickSnd(4);setTimeout(()=>tickSnd(7),130);}}
+// ---------- pieces of rubbish in a row: every one sounds a little higher ----------
+const PJ={n:0,t:0};
+function pickJuice(o){PJ.n=PJ.t>0?PJ.n+1:0;PJ.t=14;tickSnd(PJ.n);if(PJ.n>0)puff(o.x,o.y+0.5,o.z,2+Math.min(6,PJ.n),0.8);if(PJ.n>=2&&!reduce)mdWord('x'+(PJ.n+1)+'!',new THREE.Vector3(o.x,o.y+1.9,o.z),['#8fe08f','#ffe27a','#ffb52e','#ff8a5c','#ff9ec0'][Math.min(4,PJ.n-2)]);}
+// ---------- every frame ----------
+function callTick(dt){if(PJ.t>0)PJ.t-=dt;trackTick(dt);stayChip();
+  if(TCALL.on){TCALL.t+=dt;callFace(dt);if(CRT.on||dOpen&&!TCALL.o.big){teffyBye();return;}if(TCALL.o.idle&&TCALL.i===TCALL.o.pages.length-1&&TCALL.said){TCALL.idle+=dt;if(TCALL.idle>TCALL.o.idle)teffyBye();}return;}
+  // (a save from before, where the job was done but the walk back was not)
+  if((CALLQ.z=(CALLQ.z||0)-dt)<0){CALLQ.z=1.5;if(callFree()&&questsOpen()&&awake()){const a=QST.act.find(a=>aDone(a)&&!qById(a.id).quiet&&!qById(a.id).autoFinish);if(a)jobDone(qById(a.id));}}
+  if(CALLQ.length&&callFree()){CALLQ.w=(CALLQ.w||0)+dt;if(CALLQ.w>0.5){CALLQ.w=0;CALLQ.shift()();}}else CALLQ.w=0;}
 // ====================================================================
 // PLAYING TOGETHER, part 1: the rules. The server and the game both run THIS file, so they always agree on what a move does.
 //   step()   one 1/30 s step of one player. Only + - * / and square roots, so every device gets the same answer.
@@ -7702,7 +7974,8 @@ const lastP=new THREE.Vector3(),FOGC=new THREE.Color(0xc6d8e8),WHITEC=new THREE.
 // ----- houses: a warm light that follows you indoors, and the room you are in -----
 const roomLight=povFill;   // the wake-up fill light doubles as the warm indoor light (one light less to draw)
 let curRoom=null,roomSnap=false,roomAng=0;const roomDir=new THREE.Vector2(0,-1);
-const inShell=(x,z,y)=>{for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.abs(z-R.z)>R.bound||y>R.roofY)continue;const [lx,lz]=toLocal(R,x,z);
+const inShell=(x,z,y)=>{if(y<GY+5.1&&Math.abs(x-PLAZA.x)<1.45&&Math.abs(z-PLAZA.z)<1.45)return true;   // the ice statue in the middle of the market
+  for(const R of ROOMS){if(Math.abs(x-R.x)>R.bound||Math.abs(z-R.z)>R.bound||y>R.roofY)continue;const [lx,lz]=toLocal(R,x,z);
   if(R.shape==='circle'?Math.hypot(lx,lz)<R.ring+0.4:(Math.abs(lx)<R.hw+0.7&&Math.abs(lz)<R.hd+0.7))return true;}return false;};
 // ======================================================================
 // THE LENS: the whole picture goes through one camera and one film, in play and in story scenes.
@@ -8049,6 +8322,7 @@ function frame(now){
       if(d<0.5&&c.wp<LEADP.length-1)c.wp++;const end=c.wp>=LEADP.length-1&&d<0.5,sp=end||chapter!=='valley'?0:dP<11?5.2:0;
       if(sp>0)hopMove(tx,tz,sp,0.6);else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*5);c.l.rotation.set(0,0,-0.2);c.r.rotation.set(0,0,0.2);if(dP>11&&!c.mark&&!end&&chapter==='valley')swapMark(c,'!','#3a86ff');}
       if(dP<9&&c.mark&&!c.heartS)swapMark(c,null);}
+    else if(c.isPip&&MD.on){const h=mdPip(c,dt,hopMove,look);if(h!=null)hopY=h;}   // Catch Pip! (p81d_pip)
     else if(c.settled||c.isPip){if(!c.spot)c.spot=g.clone();g.x+=(c.spot.x-g.x)*Math.min(1,dt*3);g.z+=(c.spot.z-g.z)*Math.min(1,dt*3);
       c.g.rotation.y=lerpA(c.g.rotation.y,dP<9?look:c.g.rotation.y,dt*3);
       c.h.rotation.z*=0.9;hopY=c.happy>0?Math.abs(Math.sin(c.t*10))*0.12:0;c.l.rotation.x=c.r.rotation.x=0;
@@ -8059,8 +8333,8 @@ function frame(now){
     if(c.dspin!=null){c.dspin+=dt;const k=Math.min(1,c.dspin/1.8);c.dang+=dt*(5+34*k*k);c.b.rotation.y=c.dang;hopY+=k*1.1;c.l.rotation.z=-1.5*k;c.r.rotation.z=1.5*k;if(c.dspin>1.8){c.dspin=null;c.b.rotation.y=0;puff(g.x,g.y+0.5,g.z,14,1.8);startDisco(c);}}
     else if(DISCO.k>0.4&&(c.settled||c.isPip)){const ph=time*Math.PI*2+(c.idx||0);hopY+=Math.abs(Math.sin(ph))*0.25;c.l.rotation.z=-0.4-Math.abs(Math.sin(ph))*1.2;c.r.rotation.z=0.4+Math.abs(Math.cos(ph))*1.2;c.b.rotation.y=Math.sin(time*Math.PI)*0.6;}
     else if(c.spin>0){c.spin-=dt*1.4;c.b.rotation.y=(1-Math.max(0,c.spin))*Math.PI*2;hopY+=Math.sin(Math.max(0,c.spin)*Math.PI)*0.6;}else c.b.rotation.y=0;
-    if(!c.slide)c.b.rotation.x=0;c.b.position.y=hopY;if(!scared)c.b.position.x=0;
-    c.b.scale.set(1-c.sq*0.7,1+c.sq,1-c.sq*0.7);
+    if(!c.slide&&!(c.isPip&&MD.flop))c.b.rotation.x=0;c.b.position.y=hopY;if(!scared)c.b.position.x=0;
+    c.b.scale.set((1-c.sq*0.7)*(c.fat||1),1+c.sq,(1-c.sq*0.7)*(c.fat||1));
     const happy=c.happy>0;
     c.eyes.forEach(e=>{e.scale.y=happy?0.28:c.blink<0?0.12:(c.seq&&c.seq!=='curious')||c.panic>0||scared?1.3:1;e.position.y=happy?0.0:-0.03;});
     c.cheeks.forEach(k=>k.scale.set(happy?1.4:1,happy?1.5:1,1));}
@@ -8074,7 +8348,7 @@ function frame(now){
   // the crowd takes about 60 steps a second at most, also when the picture runs at 120
   crowdT+=dt;crowdNow=!MID||!!cut||crowdT>=.0125;if(crowdNow){updateColony(ADM.freeze?0:crowdT);updateBirds(crowdT);updateSeals(crowdT);crowdT=0;}
   if(stage==='play'){updatePhysics(dt,p,moving?pvx:0,moving?pvz:0);updatePicks(dt);tickFish(dt);}
-  tickMini(dt);tickQuests(dt);rescueTick(dt);shatTick(dt);ecoTick(dt);hudTick(rdt);questFxTick(rdt);lifeTick(dt);viewTick(dt);
+  tickMini(dt);tickQuests(dt);rescueTick(dt);shatTick(dt);ecoTick(dt);hudTick(rdt);questFxTick(rdt);lifeTick(dt);mdTick(dt);callTick(rdt);viewTick(dt);
   // ----- who can you talk to? -----
   nearTalk=null;
   if(stage==='play'&&chapter==='free'&&!inputLock&&!ownP&&!CL.on){let bd=3.4;   // nobody to talk to while you're climbing
@@ -8088,6 +8362,7 @@ function frame(now){
     if(questFixNear(p))nearTalk='qfix';else if(questGiveNear(p))nearTalk='qgive';
     if(!nearTalk&&invCount('rod')&&!FISH.o&&fishSpotNear(p))nearTalk='fishspot';
     if(!nearTalk&&chapter==='free'&&!curRoom&&marketNear(p))nearTalk='market';
+    if(mdNear())nearTalk='mkq';
     if(!nearTalk&&chestNear(p))nearTalk='chest';}
   // ----- pet hand -----
   if(!petHand)petHand=makePetHand();
@@ -8096,7 +8371,7 @@ function frame(now){
      petHand.position.set(gp.x+(act?Math.sin(time*16)*0.14:0),gp.y+(act?2.12-patDip*0.4+Math.abs(Math.sin(time*16))*0.05:2.95+Math.sin(time*3)*0.08),gp.z+0.35);
      petHand.material.rotation=act?-1.35+Math.sin(time*16)*0.18:-1.45;}else petHand.visible=false;}
   // ----- hud -----
-  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?(awake()?useBtn():wakeBtn()):nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?((o=>o&&o.q.steps[o.a.step].btn)(questFixNear(player.position))||'Fix'):nearTalk==='qgive'?(questGiveNear(player.position)||{s:{}}).s.btn||'Give':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
+  if(stage==='play'){const tb=$('talk');tb.style.display=nearTalk&&!dOpen&&!inputLock?'block':'none';tb.textContent=nearTalk==='store'?'Take fish':nearTalk==='board'?'Read':nearTalk==='quest'?(awake()?useBtn():wakeBtn()):nearTalk==='sleep'||nearTalk==='bedsleep'?'Sleep':nearTalk==='qfix'?((o=>o&&o.q.steps[o.a.step].btn)(questFixNear(player.position))||'Fix'):nearTalk==='qgive'?(questGiveNear(player.position)||{s:{}}).s.btn||'Give':nearTalk==='fishspot'?'Fish':nearTalk==='market'?'Trade':nearTalk==='mkq'?MDS[MD.k].btn:nearTalk==='chest'?'Open':'Talk';$('pet').style.display=nearCub&&!dOpen&&!inputLock?'block':'none';$('fish').style.display=nearFish&&!nearTalk&&!dOpen&&!inputLock&&!FISH.o?'block':'none';}
   comboT-=dt;if(comboT<0)$('combo').style.opacity=0;
   // ----- weather: the blizzard whitens the air; the valley is clear -----
   const atT=chapter==='dock'?storm:(chapter==='wake'||chapter==='flee')?0.2:chapter==='arch'&&cut&&cut.i<2?0.16:0.03;

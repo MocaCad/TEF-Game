@@ -61,9 +61,12 @@ Every time the game loads something (the page, a new voyage, carrying on from a 
 |---|---|
 | Top left | A square minimap that turns with you. Tap it and it flies up and grows into the full map, with your tasks beside it |
 | Top middle | The task board. It drops down on its chains when your task changes and goes back up after five seconds. Pop-ups show here too |
+| On the TASKS tab | How many metres it still is to the place you have to go. The board also shows one little square for every piece of the job |
 | Top right | One board with the time, the sun or moon, sunrise and sunset, and a black gear. The gear opens a drawer with View and Menu |
 | Beside the clock | The full screen button. It hides the browser's own bars, and pressing it again brings them back. It is in the corner of the main menu too. A browser that cannot do full screen, such as Safari on an iPhone, does not show it |
 | Bottom right | The item wheel. Tap it and it grows into the whole bag |
+
+If you have not come any closer to your goal for a good while, the board drops down once more by itself. Pieces of rubbish picked up one after another sound higher and higher.
 
 A gold **!** over someone means a new quest, and a gold **?** means you have what they asked for. The yellow badge on the map is where to go next.
 
@@ -136,7 +139,7 @@ Buffs (soup, grippers, lure, perfume) last a few minutes; perks (jacket, headlam
 
 ## After the Elder's story
 
-When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning, wave to the Elder and go to see the chicks playing on the ice at the end of the big blue bay. The glacier is melting: meltwater pours off it, there are pools on the sea ice, and a sheet of sea ice has already cracked off and floats in the water. While the chicks' parents tell you about it, the sheet drifts away: an icequake. Everyone jumps back as the shaking breaks a giant icicle off the glacier; it drops, hits the ice tip first and topples across it like a wall, cutting the chicks off behind it, with a strip of open water in front. Two seconds later the parents turn to you for help. Grab the ice axes, jump the water and climb the wall. Lumps of ice break off the top of the icicle and slide down at you (the last one falls while you're still about 5 blocks from the top): time slows down and a round button pops up for about ten seconds on the side you should dodge to. Hold Q to dodge left or E to dodge right (on a tablet, hold the button). Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens by the junk from the shipwreck, outside the ice arch, where something with red eyes has company.
+When the Elder is done thanking you, he points you to a cabin: press **Sleep** at the bed. Something visits in the night. Next morning you wave to the Elder, and he has a job for you: **Catch Pip!** (below). When Pip is caught, he runs off to his friends, and you go to see the chicks playing on the ice at the end of the big blue bay. The glacier is melting: meltwater pours off it, there are pools on the sea ice, and a sheet of sea ice has already cracked off and floats in the water. While the chicks' parents tell you about it, the sheet drifts away: an icequake. Everyone jumps back as the shaking breaks a giant icicle off the glacier; it drops, hits the ice tip first and topples across it like a wall, cutting the chicks off behind it, with a strip of open water in front. Two seconds later the parents turn to you for help. Grab the ice axes, jump the water and climb the wall. Lumps of ice break off the top of the icicle and slide down at you (the last one falls while you're still about 5 blocks from the top): time slows down and a round button pops up for about ten seconds on the side you should dodge to. Hold Q to dodge left or E to dodge right (on a tablet, hold the button). Rest on top, climb down the far side, tie the chicks with rope and haul them up, then loosen the rope: they slide into the water and swim to their parents. Then watch what happens by the junk from the shipwreck, outside the ice arch, where something with red eyes has company.
 
 The valley also has a cave inside a rocky, snow-capped mountain (on the map). Three treasure chests in its chamber hold pebbles, rope, planks, squid and a TEF pin; walk up to one and press **Open**. The path where you chase the chicks runs through a canyon of icicles.
 
@@ -144,30 +147,46 @@ At the west end of the valley, past the small igloo, a road climbs through the h
 
 The colony is busy, but nobody walks through anybody: penguins step round each other, the stalls, houses and the ice pillar in the market, and you can't walk through them either. South of Fin's fishing grounds, the bay's long arm runs past the glacier and out to the open sea between gentle snowy slopes. The hill from the ice arch down into the valley has swells, gullies and boulders now, the hills beside the top of the slide come down to it instead of standing over it as sheer walls, and the old shipwrecks are full size: one is jammed against the icicle canyon by the arch, one lies on the open ice near the dock, and one ran aground by the crèche.
 
+### Catch Pip!
+
+A short main quest between the clean-up jobs and the falling icicle. It takes about two minutes. Pip, the smallest chick, has sneaked off to the market and grabs everything he sees. You follow him round the six stalls. At each one a sign drops down with everything that stall sells, what it costs and what it is for (23 things in all), and you try one of them yourself:
+
+| Stall | You | Pip |
+|---|---|---|
+| Fresh Fish | throw him a fish | swallows it whole, and then there is the burp |
+| Krill Soup | drink a cup of hot soup (you really stay warm for 3 minutes) | falls head first into the pot and runs off with a bowl on his head |
+| Pebbles | try on the big pockets | fills his own pair until they rattle, and loses pebbles all the way to the next stall. They are yours |
+| Wreck Finds | dig in a heap of snow that breathes | is inside it, sneezes, and has the whistle |
+| Ice Art | put down an ice penguin | falls in love with it and freezes to it by the beak |
+| Shells | spray the fishy perfume | jumps off the roof into your arms |
+
+The prize is 15 pebbles and the whistle. Where you are in the quest is saved. The code is in `p81d_pip` in `game.js` (search for `CATCH PIP`).
+
 ## The TEF Station and its quests
 
 The TEF Station is the orange hut on stilts with the big screen on its roof, at the foot of the hill on the north side of the colony. When you first see it, it is dark: its last keeper left long ago, and only the screen blinks now and then. After the ice rescue the first main quest, **The Sleeping Computer**, starts by itself. You find the keeper's note, wipe the dust off the old computer, pull the generator back to life and switch it on. It checks itself, sets itself up with a loading bar, asks you two questions (one is the colour of your screen), and then the bar gets stuck, because somebody already lives in there.
 
-That is **Teffy**: T, E, F, and a Y, because she always asks why. She is an AI, her face is two eyes on the screen, and they follow your finger. From then on she gives out the quests, and the big screen on the roof wakes up over the whole colony. A gold **!** floats over the station when she has a new quest, and a **?** when you can hand one in. Walk up to the computer and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+That is **Teffy**: T, E, F, and a Y, because she always asks why. She is an AI, her face is two eyes on the screen, and they follow your finger. From then on she gives out the quests, and the big screen on the roof wakes up over the whole colony. A gold **!** floats over the station when she has a new quest. Walk up to the computer and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
+
+You never have to walk back to the station just to hear "thank you". When the last step is done, the sign with your prize drops down right where you are, and Teffy calls you on a small green card: she says thanks and offers the next job. You can keep walking while she talks. **Later** is always an answer: the job waits at the station.
 
 The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
 | Quest | Kind | What you do |
 |---|---|---|
 | The Sleeping Computer | Main | Look inside the orange hut, read the note, wipe the glass with your finger, start the generator on the left side of the hut, and switch the computer on |
-| A feast for the colony | Main | Catch silverfish, squid and krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the long table by the market and ring the bell. The whole colony comes running, and so does somebody who never leaves his igloo |
+| A feast for the colony | Main | Catch 2 silverfish, a squid and 2 krill at the bubbling fishing spots by Fin's fishing grounds, on a shelf under the hills on the far west shore of the bay (take the path marked FISHING GROUNDS off the road out of the valley), then lay them out on the long table by the market and ring the bell. The whole colony comes running, and so does somebody who never leaves his igloo |
 | The penguins' problems | Side | Pump up the buoy at the end of the chicks' slide, press snow blocks into the holes of three igloos, feed two hungry fishers, and find five lost chicks. Walk up to a chick and it follows you: lead them home to the crèche in a line |
 | Fix the station radio | Main | Find an antenna at the old wreck, a battery in the ice cave and wire by the builders' ice pile, fit them to the radio inside the station, then turn Teffy's dial until the two waves match. You may hear a few others on the way to TEF Headquarters |
-
 | The Keeper's Watch | Main | Starts when everything else is done. See below |
 
 A quest only counts what you do yourself: the fish you catch and the parts you pick up while the quest is running, not what is already in your bag. You hand things over with the button (**Lay the table**, **Give the fish**). You can also ask Teffy to do a finished quest again, for a few pebbles.
 
-More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you come back. The step types are listed in a comment above `const QUESTS`.
+More quests are on the way. Each one is written into `QUESTS` in `game.js` (search for `QUESTS.push`): a title, what the station says, the steps and what it says when you are done. The step types are listed in a comment above `const QUESTS`.
 
 ## The Keeper's Watch: the end of Antarctica
 
-When every quest is done, the station goes quiet, and Teffy asks if you want to wait or just continue. If you wait, you have two more minutes in the valley (ask her again at the computer to go on sooner). Then nine days fly by without any news, one bar of the music for each day. Then you stand beside the chicks in new clothes: a leather jacket in the colour you picked, rugged boots, a scarf and ear muffs instead of a cap. Your glasses and chains stay, and the jacket and the boots are in the wardrobe too. A siren goes off, and Teffy calls you.
+When every quest is done, Teffy's card pops up wherever you are: **Continue**, or **Stay for a while**. If you stay, a small clock at the top counts down one minute of free time (tap it to go on sooner). Then nine days fly by without any news, one bar of the music for each day. Then you stand beside the chicks in new clothes: a leather jacket in the colour you picked, rugged boots, a scarf and ear muffs instead of a cap. Your glasses and chains stay, and the jacket and the boots are in the wardrobe too. A siren goes off, and Teffy calls you.
 
 1. Answer the call from Headquarters: other voyagers are close, and you will all meet at the Beginning of Everything. On the way, find the watch the last researcher left behind.
 2. Ask the Great Emperor for it.
@@ -299,6 +318,19 @@ Story scenes also get their own lights and sounds, in the block called THE FILM 
 - `FCUES` says which sound plays when (`audio/film/`), and where the music holds its breath (`hush`).
 
 Options > Film look turns the picture part off. Sound effects sets how loud the sounds are. Low graphics keeps the colours and the haze but leaves out the beams and the glow, and a slow device drops them by itself.
+
+## Why it stays fun (and what is left out on purpose)
+
+| What keeps people playing | Where it is in this game |
+|---|---|
+| A clear goal that is close, and you can see how close | Metres on the TASKS tab, a square for every piece of the job |
+| A prize the moment you finish, not after a walk back | The sign and the pebbles come down where you are |
+| One job leads to the next | "NEXT" on the sign, and Teffy's card with the next job |
+| Talking is short, and you can keep walking | The stall keepers and Teffy's card never stop you |
+| Something new every few seconds, and a joke | Six stalls, six different things to do, six accidents |
+| A trail to follow | Pip's pebbles, the bubbling water on the map |
+
+Left out on purpose, because many players are children: streaks you lose when you miss a day, lucky boxes, "only today" offers, and anything that makes you feel bad for stopping. You can always say **Later**.
 
 ## Words that are typed
 
