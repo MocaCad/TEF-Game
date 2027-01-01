@@ -569,13 +569,15 @@ const HOUSES=[[-74,-40,'igloo',2.2],[-86,-54,'igloo',0.4],[-101,-50,'igloo',1.4]
 const STALLS=[['FRESH FISH',0xe4572e,0xfff3e0,'fish'],['KRILL SOUP',0x3a86ff,0xffffff,'soup'],['PEBBLES',0x5a8f3a,0xf3f0e0,'pebble'],['WRECK FINDS',0x8a5a36,0xf2b134,'crate'],['ICE ART',0x2f8f83,0xe0f7ff,'ice'],['SHELLS',0xf28cb1,0xffffff,'shell']]
   .map((d,k)=>{const a=k/6*Math.PI*2+0.5,x=PLAZA.x+Math.cos(a)*10.5,z=PLAZA.z+Math.sin(a)*10.5;return {name:d[0],c1:d[1],c2:d[2],goods:d[3],x,z,rot:Math.atan2(PLAZA.x-x,PLAZA.z-z)};});
 const CHOIR={x:-112,z:-8},BALL={x:-138,z:24},BUILD={x:-120,z:-48},ICEPILE={x:-128,z:-55};
-const NODES={T:[-50,13],P:[-92,8],R:[-79,-15],G:[IG.x+IGR+3.2,IG.z],Pd:[-82,30],C:[-116,38],Hd:[-130,-12],F:[-160,22],B:[-172,52],W:[-114,-64],I1:[-88,-44],L:[-194,-34],
-  Wk:[-150,64],Cs:[-118,-42],H8:[-186,-16],H9:[-168,-3],H10:[-158,38],H12:[-128,66],H13:[-86,46],H14:[-100,24],H4:[-64,-26],H6:[-166,-38],H7:[-178,-50],S:[-136,20],Ch:[-110,-4]};
+const NODES={T:[-50,13],P:[-92,8],R:[-79,-15],G:[IG.x+IGR+4.6,IG.z],Pd:[-82,30],K:[-178,-36],C:[-115,35],Hd:[-130,-12],F:[-157,22],B:[-172,52],W:[-114,-64],I1:[-88,-44],L:[-194,-34],
+  Wk:[-142.3,56],Cs:[-118,-42],H8:[-182.3,-20],H9:[-163.4,-10],H10:[-161,37],H12:[-127,64.3],H13:[-80.4,48],H14:[-98.3,22.6],H4:[-58.4,-21.6],H6:[-162.6,-36],H7:[-175.6,-51],S:[-136,20],Ch:[-110,-4]};
 const EDGES=[['T','P'],['T','R'],['R','G'],['P','R'],['P','Pd'],['Pd','H13'],['P','H14'],['P','C'],['C','H12'],['C','S'],['S','F'],['F','H10'],['F','B'],['P','Ch'],['Ch','Hd'],['Hd','F'],
-  ['Hd','H6'],['H6','H7'],['H6','L'],['L','H8'],['H8','H9'],['H9','F'],['Hd','Cs'],['Cs','W'],['Cs','I1'],['I1','G'],['R','H4'],['Wk','H12'],['C','Wk']];
+  ['Hd','H6'],['K','H7'],['H6','K'],['K','H8'],['H8','H9'],['H9','F'],['Hd','Cs'],['Cs','W'],['Cs','I1'],['I1','G'],['R','H4'],['Wk','H12'],['C','Wk'],['K','L']];
+// where a path has to go round something: the point in its middle
+const MIDS={'P-C':[-101,21],'C-H12':[-111.5,48],'C-Wk':[-129,40],'I1-G':[-82,-37],'P-Ch':[-98,-2.4],'Cs-I1':[-102,-40.9],'F-B':[-165.6,36],'K-H7':[-179.5,-44],'K-H8':[-181,-28],'F-H10':[-159,30],'H9-F':[-161,7]};
 // every road bends a little, like a path that was walked into being
 const ROADS=EDGES.map(([a,b],i)=>{const A=NODES[a],B=NODES[b],mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,L=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=-(B[1]-A[1])/L,nz=(B[0]-A[0])/L,o=(hsh(i,7)-0.5)*Math.min(8,L*0.18);
-  return {a,b,pts:[A,[mx+nx*o,mz+nz*o],B],L};});
+  return {a,b,pts:[A,MIDS[a+'-'+b]||[mx+nx*o,mz+nz*o],B],L};});
 // Fin's fishing grounds: a flat shelf cut into the hills on the far (west) shore of the bay's long arm, well away from the glacier
 // and the fallen icicle. The hills slope down to it gently and its east edge runs along the water.
 // OLDFLAT: the lump of hill that used to stick out into the bay's west side stays a wide, flat shore.
@@ -1007,10 +1009,10 @@ STALLS.forEach(st=>{const P=rot2(st.x,st.z,st.rot),r=st.rot;
     z0:Math.min(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[1])),z1:Math.max(...[[-1.6,-1],[1.6,-1],[-1.6,1.1],[1.6,1.1]].map(([a,b])=>P(a,b)[1]))});});
 // lantern posts along the roads, and wooden signposts at the crossings (LAMPS: their lamp heads, which glow at night)
 const LAMPS=[];
-{let k=0;for(const rd of ROADS)for(let s=0;s<2;s++){const [ax,az]=rd.pts[s],[bx,bz]=rd.pts[s+1],L=Math.hypot(bx-ax,bz-az);for(let d=6;d<L-3;d+=13){const t=d/L,nx=-(bz-az)/L,nz=(bx-ax)/L,sd=(k++%2)?1:-1,x=ax+(bx-ax)*t+nx*2.0*sd,z=az+(bz-az)*t+nz*2.0*sd;
+{let k=0;for(const rd of ROADS)for(let s=0;s<2;s++){const [ax,az]=rd.pts[s],[bx,bz]=rd.pts[s+1],L=Math.hypot(bx-ax,bz-az);for(let d=6;d<L-3;d+=13){const t=d/L,nx=-(bz-az)/L,nz=(bx-ax)/L,sd=(k++%2)?1:-1,x=ax+(bx-ax)*t+nx*2.7*sd,z=az+(bz-az)*t+nz*2.7*sd;if(LAMPS.some(l=>Math.hypot(l[0]-x,l[2]-z)<4)||ROADS.some(r=>[0,1].some(q=>{const [cx,cz]=r.pts[q],[ex,ez]=r.pts[q+1],u=Math.max(0,Math.min(1,((x-cx)*(ex-cx)+(z-cz)*(ez-cz))/((ex-cx)**2+(ez-cz)**2)));return Math.hypot(x-cx-(ex-cx)*u,z-cz-(ez-cz)*u)<2.3;})))continue;
     if(groundY(x,z)>GY+0.6||groundY(x,z)<GY-0.6)continue;sb(0.14,2.3,0.14,0x3e2715,x,GY+1.15,z);sb(0.42,0.46,0.42,0xffd36b,x,GY+2.45,z,false);LAMPS.push([x,GY+2.45,z]);sb(0.52,0.1,0.52,0x3e2715,x,GY+2.73,z);}}}
 // SIGNAT: boards placed by hand (x, height above the floor, z, turn); the post always stands under its board
-const SIGNAT={T:[-47.86,2.5,10.77,-1.178],P:[-90.5,2.0,-6.38,1.485],Hd:[-127.95,2.25,-13.97,2.8]};
+const SIGNAT={T:[-47.86,2.5,10.77,-1.178],P:[-90.5,2.0,-6.38,1.485],Hd:[-126,2.25,-14.4,2.8],C:[-109.6,2.0,37.6,1.4],F:[-161.3,2.0,18.2,2.1]};
 [['T','To the Valley ↑'],['P','Market'],['C','Crèche'],['F','Fish Store'],['Hd','The Huddle']].forEach(([n,t],i)=>{const [x,z]=NODES[n],[px,hy,pz,ry]=SIGNAT[n]||[x+2.2,2.0,z-2.2,i*0.7],ph=hy-0.22;   // the post stops under the board, so it never covers a letter
  
   sb(0.18,ph,0.18,0x5d3b22,px,GY+ph/2,pz);
@@ -2972,7 +2974,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(stage!=='play')ret
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 // What you play with: the last thing you used decides. Fingers: a big joystick and a RUN button. Keyboard or mouse: both go away. It changes the moment you do
-const ACHQ=[],ACHP={el:null,on:0,duck:0};
+const ACHQ=[],ACHP={el:null,on:0,duck:0},CALMT={t:0,need:0};
 const INP={touch:true,at:-1e9},SPR={on:false,k:0};
 function setInp(touch){if(touch===INP.touch)return;INP.touch=touch;document.body.classList.toggle('desk',!touch);if(!touch){jid=null;jv={x:0,y:0};$('knob').style.transform='translate(-50%,-50%)';sprintSet(false);}}
 function sprintSet(on){SPR.on=on;$('run').setAttribute('aria-pressed',on);}
@@ -3711,8 +3713,7 @@ function advanceQuest(q){const a=qAct(q.id);if(!a)return;const s=q.steps[a.step]
   if(s&&s.scene)(s.now?f=>f():qQueue)(()=>s.scene(()=>setTimeout(next,60)));else next();}
 function finishQuest(q){const a=qAct(q.id);if(!a)return;const peb=a.again?5:q.pebbles||10;for(const s of q.steps)if(s.do==='collect'&&s.take)invTake(s.item,s.n);
   const got=[['pebble','+'+peb+' pebbles']];if(!a.again&&q.reward&&ITEMS[q.reward.item]){invAdd(q.reward.item,q.reward.n||1);drawHotbar();got.push([q.reward.item,ITEMS[q.reward.item].name+((q.reward.n||1)>1?' x'+q.reward.n:'')]);}
-  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);if(!q.signNow)chirp(8);addPeb(peb,'quest reward');const nx=()=>{const n=!a.again&&!q.signNow&&nextQuest();return n?n.title:null;};if(q.signNow)questBanner(q,got);else qQueue(()=>questBanner(q,got,nx()));if(q.onDone)q.onDone();refreshQ();
-  if(!q.signNow&&nextQuest()&&q.autoFinish)CALLQ.push(()=>jobOffer());}   // the next job comes to you (p81e_calls)
+  QST.act=QST.act.filter(x=>x!==a);if(!QST.done.includes(q.id))QST.done.push(q.id);if(!q.signNow)chirp(8);addPeb(peb,'quest reward');const nx=()=>{const n=!a.again&&!q.signNow&&nextQuest();return n?n.title:null;};if(q.signNow)questBanner(q,got);else qQueue(()=>questBanner(q,got,nx()));if(q.onDone)q.onDone();refreshQ();}   // (the next job waits at the station, under the gold !)
 function questTalk(k){for(const a of QST.act){const q=qById(a.id),s=q.steps[a.step];if(s&&s.do==='talk'&&s.who===k)return `q_${q.id}_talk_${a.step+1}`;}return null;}
 // ---------- world bits a step needs: things to pick up, spots to fix, scattered chicks ----------
 const QOBJ=[];   // {q,a,kind,i,g,p} or {q,a,kind:'herd',i,c}
@@ -7373,7 +7374,7 @@ Object.assign(CH2,{pip(){ch2Base(2);EPI.k=2.5;QST.flags.mk=0;const p=player.posi
 // ======================================================================
 // TEFFY CALLS, AND THE SMALL THINGS THAT KEEP A JOB MOVING
 //   teffyCall()  a card with Teffy's face: she talks while you keep walking, and the last page has the buttons
-//   jobDone()    a job for Teffy is finished where you stand: the sign and the prize at once, her thanks, and the next job
+//   jobDone()    a job for Teffy is finished where you stand: the sign and the prize at once. Teffy does NOT call then: her card is only for the wait after the very last job
 //   the end      every job is done: "continue", or "stay for a while" (about a minute, with a little clock)
 //   tracker      how far it still is (on the TASKS tab), one dot for every piece of the job, and a nudge when you seem lost
 // Nothing here punishes you for stopping: no streaks to lose, no lucky boxes, no "only today".
@@ -7393,15 +7394,8 @@ function teffyBye(){if(!TCALL.on)return;TCALL.on=false;TCALL.tok++;if(TCALL.tw)T
 function callFace(dt){TCALL.ft-=dt;if(TCALL.ft>0)return;TCALL.ft=LITE?0.08:0.045;const x=TCALL.cv.getContext('2d'),W=176,H=150,t=time,late=TCALL.t>TCALL.len*0.55,talk=voiceOn()&&VOICE.a===TCALL.a?0.9:!TCALL.said&&TCALL.t<TCALL.len&&SET.voice<=0?0.6:0;
   x.fillStyle='#04231c';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H/2,10,W/2,H/2,110);g.addColorStop(0,'rgba(60,255,170,.20)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,W,H);
   teffyFace(x,W/2,H/2-8,56,TCALL.mood[late?1:0],t,talk,'#5dffb0');x.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<H;y+=4)x.fillRect(0,y,W,1.5);crtTint(x,W,H);}
-// ---------- the next job, right where you are ----------
-const QMOOD={q_feast_intro_1:['proud','happy'],q_feast_intro_2:['happy','question'],q_feast_intro_3:['determined','happy'],q_feast_outro_1:['laugh','proud'],q_feast_outro_2:['question','happy'],q_fixes_intro_1:['surprised','worried'],q_fixes_intro_2:['question','happy'],q_fixes_outro_1:['happy','proud'],q_radio_intro_1:['worried','sad'],q_radio_intro_2:['determined','question']};
-const qPage=id=>[id,D[id].t,FEEL[id]||QMOOD[id]||['happy','happy']];
-function jobOffer(first){const n=nextQuest();if(!n||!n.intro.length||!questsOpen())return false;
-  const at=()=>nextQuest()===n&&!qAct(n.id),P=[...(first||[]),...n.intro.map((t,i)=>qPage(`q_${n.id}_intro_${i+1}`))];
-  teffyCall({pages:P,idle:40,btns:[[n.yes||"I'll do it!",()=>{if(at())acceptQuest(n);},n.title],['Later',()=>toast('Teffy','Come to the TEF Station whenever you feel like it. The job can wait.'),null]]});return true;}
 // the last step is done: the sign comes down here and now. Nobody walks back just to hear "thank you"
-function jobDone(q){const a=qAct(q.id);if(!a||!aDone(a))return;const again=a.again;finishQuest(q);const th=(q.outro||[]).map((t,i)=>qPage(`q_${q.id}_outro_${i+1}`));
-  CALLQ.push(()=>{if(again||!jobOffer(th))if(th.length)teffyCall({pages:th,btns:[['Thanks, Teffy!',null]],idle:12});});}
+function jobDone(q){const a=qAct(q.id);if(a&&aDone(a))finishQuest(q);}
 const CALLQ=[];   // calls that wait until the sign has gone up again and nothing else is going on
 const callFree=()=>qFree()&&!QS.q.length&&!QBAN.classList.contains('on')&&!DISCO.on&&!slideP&&!MENU.paused&&!document.hidden&&!SAY.k&&!TCALL.on&&!nearTalkBusy();
 const nearTalkBusy=()=>CRT.on||BINO.on||$('tasks').classList.contains('open');
@@ -8454,7 +8448,7 @@ function frame(now){
 // ======================================================================
 const META=(()=>{let o={};try{o=JSON.parse(store.get('ev_ach')||'{}')||{};}catch(e){}return {got:o.got||{},book:o.book||{},days:o.days|0,last:o.last||'',ev:o.ev||null,init:!!o.init};})();
 const metaSave=()=>store.set('ev_ach',JSON.stringify(META));
-const CO={days:0,tide:0,taken:[],jobs:-1,near:null,ev:null,said:0,calm:0,t:0,dayT:-1,warm:0,slept:false};
+const CO={due:[],days:0,tide:0,taken:[],jobs:-1,near:null,ev:null,said:0,calm:0,t:0,dayT:-1,warm:0,slept:false};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();},dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);};
 const seedR=s=>()=>{s=s*1664525+1013904223>>>0;return s/4294967296;};
 // ---------- the achievements: [number, class, name, line, what it was for (only shown once you have it), is it done?] ----------
@@ -8484,7 +8478,7 @@ const ACH=[
   [26,DIAMOND,'A Pocketful of Pebbles','Mind your back, they are heavy.','Earned 500 pebbles',()=>freeNow()&&ECO.earned>=500],
   [27,DIAMOND,'Keeper of Stories','The last page is yours.','Filled the whole collection book',()=>bookN()>=FINDS.length],
   [28,DIAMOND,'Part of the Family','This is starting to feel like home.','Finished ten days in the colony',()=>META.days>=10],
-  [29,DIAMOND,'Built to Last','Look how far we have come.','Built everything in the colony',()=>freeNow()&&CO.jobs>=BUILDS[BUILDS.length-1].need],
+  [29,DIAMOND,'Built to Last','Look how far we have come.','Built everything in the colony',()=>freeNow()&&CO.jobs>=BUILDS[BUILDS.length-1].need&&!CO.due.length],
   [30,DIAMOND,'Legend of the Ice','They will tell stories about you.','Earned every other achievement',()=>ACH.every(a=>a[0]===30||META.got[a[0]])]];
 // pixel medals: one shape for each class
 const medalSvg=(c,on=true)=>{const M=[['...####...','.########.','.##....##.','##..##..##','##.####.##','##.####.##','##..##..##','.##....##.','.########.','...####...'],['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.##....##.','..........'],['..######..','.##.##.##.','##..##..##','##########','.##.##.##.','.##.##.##.','..######..','...####...','....##....','..........']][c];
@@ -8495,11 +8489,12 @@ function achSnd(c){if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=
     hit(170,t0,.16,.5,'sine',70);                                                                                     // the medal lands
     const N=[[784,1175],[587,880,1175],[523,659,784,1047,1319,1568]][c],s=c===2?.08:.11;N.forEach((f,i)=>{const t=t0+.42+i*s,last=i===N.length-1,d=last?(c===2?1.9:1.1):.4;hit(f,t,d,.3,'triangle');hit(f*2,t,d*.7,.1,'sine');hit(f*3,t,d*.35,.04,'sine');});   // the card opens
     if(c===2)for(const f of[523,784,1319])hit(f,t0+.42+6*s,2.2,.14,'triangle');}catch(e){}}
-function achPop(a){let d=ACHP.el;if(!d){d=ACHP.el=document.createElement('div');d.id='ach';d.setAttribute('role','status');document.body.appendChild(d);}
+function achPop(a){CALMT.t=0;CALMT.need=10+Math.random()*25;let d=ACHP.el;   // (the next one waits a while, so they never come in a row)
+  if(!d){d=ACHP.el=document.createElement('div');d.id='ach';d.setAttribute('role','status');document.body.appendChild(d);}
   const c=a.c;ACHP.on=1;d.className='c'+c;d.innerHTML=`<div class="acB">${medalSvg(c)}</div><div class="acT"><small>${a.small||ACLS[c]+' achievement'}</small><b>${esc(a.n)}</b><span>${esc(a.l)}</span></div>`;void d.offsetWidth;d.classList.add('on');achSnd(c);
   setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.className='';ACHP.on=0;},700);},c===2?6200:5000);}
 // an achievement never talks over a story scene: it waits for a quiet moment
-const achQuiet=()=>!ACHP.on&&!cut&&!$('capSay').classList.contains('on')&&!['wake','arch','slide','valley','iglooCine'].includes(chapter)&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
+const achQuiet=()=>!ACHP.on&&(stage!=='play'||CALMT.t>CALMT.need)&&!cut&&!$('capSay').classList.contains('on')&&!['wake','arch','slide','valley','iglooCine'].includes(chapter)&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
 function achCheck(){const N=[];if(MENU.started||ACTS.team)for(const a of ACH)if(!META.got[a[0]]&&a[5]()){META.got[a[0]]=Date.now();N.push(a);}
   if(!MENU.started&&!N.length)return;
   if(N.length){if(!META.init&&N.length>3)ACHQ.push({c:COMMON,n:N.length+' achievements',l:'For everything you did before today.',small:'Your journey so far'});else for(const a of N)ACHQ.push({c:a[1],n:a[2],l:a[3]});}
@@ -8535,9 +8530,9 @@ const WD=0x8a5a36,WL=0xa8744a,WK=0x5e3b22,SN=0xeaf3fb,IC=0x9ccfee,IB=0x6fb0e0,YL
 const ringOf=(n,r,f)=>[...Array(n)].map((_,i)=>{const a=i/n*Math.PI*2;return f(Math.cos(a)*r,Math.sin(a)*r,-a,i);});
 // parts: [w,h,d,colour,x,y,z,turn], in the order they go up. lit: the parts that glow once it is finished
 const BUILDS=[
-  {id:'arch',n:'The Welcome Arch',l:'The first thing you see when you come into the valley.',need:2,x:-57,z:11.9,r:1.409,size:[7,5.4,1.4],solid:[[-3,0],[3,0]],
+  {id:'arch',n:'The Welcome Arch',l:'The first thing you see when you come into the valley.',need:2,x:-65,z:4.2,r:Math.PI/2,size:[7,5.4,1.4],solid:[[-3,0],[3,0]],
    p:[[1.3,.5,1.3,IB,-3,.25,0],[1.3,.5,1.3,IB,3,.25,0],[.8,3.6,.8,IC,-3,2.2,0],[.8,3.6,.8,IC,3,2.2,0],[1.1,.3,1.1,SN,-3,4.05,0],[1.1,.3,1.1,SN,3,4.05,0],[6.6,.5,.6,WD,0,4.4,0],[7.2,.25,.8,SN,0,4.78,0],[3.2,1,.22,TQ,0,3.85,.3],[2.6,.16,.06,SN,0,4.05,.44],[1.8,.16,.06,SN,0,3.7,.44],[.5,.7,.06,RD,-2,3.8,.3],[.5,.7,.06,YL,2,3.8,.3]],lit:[[.5,.6,.5,YL,-3,5.2,0],[.5,.6,.5,YL,3,5.2,0]]},
-  {id:'fire',n:'The Fire Circle',l:'A warm place to sit, and room for everybody.',need:4,x:-139,z:3,r:0,size:[7,1.6,7],solid:[[0,0]],
+  {id:'fire',n:'The Fire Circle',l:'A warm place to sit, and room for everybody.',need:4,x:-152.5,z:1,r:0,size:[7,1.6,7],solid:[[0,0]],
    p:[...ringOf(10,1.15,(x,z,a)=>[.6,.4,.5,ST,x,.2,z,a]),[1.6,.25,.3,WK,0,.25,0,.6],[1.6,.25,.3,WD,0,.35,0,-.6],[1.5,.25,.3,WL,0,.45,0,1.6],...ringOf(6,3.1,(x,z,a)=>[.6,.5,1.9,WD,x,.3,z,a]),...ringOf(6,3.1,(x,z,a)=>[.64,.12,1.94,SN,x,.58,z,a])],lit:[[.6,.8,.6,0xff8a2f,0,.85,0],[.35,.7,.35,YL,0,1.25,0],[.4,.5,.4,0xffb03a,.3,.7,.2]]},
   {id:'play',n:"The Chicks' Playground",l:'A tunnel, a seesaw and a very small hill.',need:6,x:-138,z:37,r:.3,size:[8,2.6,5],solid:[],
    p:[[2.4,.5,3,SN,-2.6,.25,0],[1.8,.5,2.2,SN,-2.6,.75,0],[1.2,.45,1.4,SN,-2.6,1.2,0],[.06,1.2,.06,WK,-2.6,2,0],[.7,.45,.05,RD,-2.25,2.35,0],[.5,1.4,2.2,IC,.3,.7,0],[.5,1.4,2.2,IC,2.1,.7,0],[2.3,.4,2.3,SN,1.2,1.55,0],[.5,.6,.5,WK,3.9,.3,0],[.5,.14,3.4,BL,3.9,.66,0],[.5,.3,.1,YL,3.9,.85,-1.3],[.5,.3,.1,YL,3.9,.85,1.3]],lit:[]},
@@ -8554,10 +8549,15 @@ function buildMake(B){if(B.g)return;const g=B.g=grp(scene,B.x,GY,B.z);g.rotation
   if(B.lit.length){B.lm=mergeBoxes(B.lit);B.lm.userData.noDev=true;B.lm.material=new THREE.MeshBasicMaterial({vertexColors:true});B.lm.castShadow=false;g.add(B.lm);}
   const [w,h,d]=B.size,P=[];for(const x of[-w/2,w/2])for(const z of[-d/2,d/2])P.push([.14,h*.8,.14,WL,x,h*.4,z]);for(const y of[.35,.72]){for(const z of[-d/2,d/2])P.push([w,.1,.1,WD,0,h*y,z]);for(const x of[-w/2,w/2])P.push([.1,.1,d,WD,x,h*y,0]);}
   P.push([1.3,.18,.3,WL,w/2+.9,.1,0,.3],[1.3,.18,.3,WD,w/2+.9,.28,.1,-.2],[1.2,.18,.3,WL,w/2+.9,.1,.5,.1]);B.sc=mergeBoxes(P);B.sc.userData.noDev=true;g.add(B.sc);}
-function buildShow(j){BUILDS.forEach((B,i)=>{const k=buildK(i,j);if(!k&&!B.g)return;buildMake(B);B.g.visible=k>0;B.m.geometry.setDrawRange(0,36*Math.max(2,Math.round(B.p.length*k)));if(B.lm)B.lm.visible=k>=1;B.sc.visible=k<1;for(const c of B.solid)c.soft=k<.5;B.k=k;});}
-function buildTick(){const j=jobsNow();if(j===CO.jobs)return;const was=CO.jobs;CO.jobs=j;buildShow(j);if(was<0||j<was||QUIET)return;
-  BUILDS.forEach((B,i)=>{const a=buildK(i,was),b=buildK(i,j);if(b<=a)return;if(b<1){if(a)CO.calm=Math.min(CO.calm,-1);return;}
-    qQueue(()=>{puff(B.x,GY+1,B.z,14,2.2);chirp(8);lookShot({c:[B.x,GY+B.size[1]*.45,B.z],a:[B.r+.7,B.r-.3],d:[B.size[1]+12,B.size[1]+7],h:[5,2.6],t:3.6,name:B.n,sub:B.l});});});}
+// Nothing is finished right after a scene. The colony works on while you do other things, and at some moment, a different one every time, you see what it has built
+const SOON=(a,b)=>a+Math.random()*(b-a);
+function calmTick(dt){const busy=stage!=='play'||cut||dOpen||inputLock||CLIP.on||LOADS.on||TCALL.on||QBAN.classList.contains('on')||QS.q.length>0||MDB.t>0||CL.on;if(busy){CALMT.t=0;CALMT.need=SOON(10,28);}else CALMT.t+=dt;}
+function buildShow(j){BUILDS.forEach((B,i)=>{const k=CO.due.some(d=>d.B===B)?B.k||0:buildK(i,j);if(!k&&!B.g)return;buildMake(B);B.g.visible=k>0;B.m.geometry.setDrawRange(0,36*Math.max(2,Math.round(B.p.length*k)));if(B.lm)B.lm.visible=k>=1;B.sc.visible=k<1;for(const c of B.solid)c.soft=k<.5;B.k=k;});}
+function buildTick(dt){const j=jobsNow();if(j!==CO.jobs){const was=CO.jobs;CO.jobs=j;if(was<0||j<was||QUIET)CO.due=[];else BUILDS.forEach((B,i)=>{if(buildK(i,j)>buildK(i,was)&&!CO.due.some(d=>d.B===B))CO.due.push({B,t:SOON(50,190)});});buildShow(j);}
+  const d=CO.due[0];if(!d)return;d.t-=dt;if(d.t>0||CALMT.t<40||!qFree()||curRoom||EPI.k>0&&EPI.k<5)return;
+  CO.due.shift();const B=d.B;if(Math.hypot(player.position.x-B.x,player.position.z-B.z)<(buildK(BUILDS.indexOf(B),j)<1?24:5)){CO.due.push({B,t:12});return;}   // (not while you stand in it, and a new building site never pops up before your eyes)
+  buildShow(j);if(CO.due.length)CO.due[0].t=Math.max(CO.due[0].t,SOON(40,110));if(B.k<1)return;
+  puff(B.x,GY+1,B.z,14,2.2);chirp(8);lookShot({c:[B.x,GY+B.size[1]*.45,B.z],a:[B.r+.7,B.r-.3],d:[B.size[1]+12,B.size[1]+7],h:[5,2.6],t:3.6,name:B.n,sub:B.l});}
 // ---------- today in the colony: one small thing a day ----------
 const openAt=(x,z,R,r=7)=>{for(let i=0;i<60;i++){const a=R()*7,d=R()*r+i*.12,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(strayFree(X,Z)&&!isWater(X,Z)&&!BUILDS.some(B=>Math.hypot(B.x-X,B.z-Z)<5))return [X,Z];}return [x,z];};
 const DAYS=[
@@ -8594,7 +8594,7 @@ ICONS.day=(()=>{const c=document.createElement('canvas');c.width=c.height=16;con
   const E=CO.ev;if(E&&META.last!==E.k)card(ICONS.day,E.D.n,E.D.t,'Today in the colony',E.o.length-dayLeft().length,E.o.length);f(L);
   const i=BUILDS.findIndex(B=>CO.jobs<B.need);if(freeNow()&&i>=0&&CO.jobs>0){const B=BUILDS[i],a=i?BUILDS[i-1].need:0;card(ICONS.plank,B.n,'The colony is building this. Every job you finish brings it closer.','The growing colony',CO.jobs-a,B.need-a);}};}
 // ---------- every frame ----------
-function colonyTick(dt){CO.near=null;{const on=chapter==='free';if(on!==CO.seen){CO.seen=on;if(on)CO.jobs=-1;else for(const B of BUILDS)if(B.g){B.g.visible=false;for(const c of B.solid)c.soft=true;}}}if(!freeNow())return;const p=player.position;buildTick();
+function colonyTick(dt){CO.near=null;calmTick(dt);{const on=chapter==='free';if(on!==CO.seen){CO.seen=on;if(on)CO.jobs=-1;else for(const B of BUILDS)if(B.g){B.g.visible=false;for(const c of B.solid)c.soft=true;}}}if(!freeNow())return;const p=player.position;buildTick(dt);
   // the close call: out of the water with almost no warmth left
   if(swimming)CO.warm=coldness;else if(CO.warm){if(CO.warm>=.9&&!freezing&&coldness>.8)ACTS.close=1;if(!freezing)CO.warm=0;}
   // a new tide every morning

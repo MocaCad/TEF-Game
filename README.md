@@ -169,7 +169,7 @@ The TEF Station is the orange hut on stilts with the big screen on its roof, at 
 
 That is **Teffy**: T, E, F, and a Y, because she always asks why. She is an AI, her face is two eyes on the screen, and they follow your finger. From then on she gives out the quests, and the big screen on the roof wakes up over the whole colony. A gold **!** floats over the station when she has a new quest. Walk up to the computer and press **Use**. Quests show up in Tasks, at the top of the screen and on the map, and you can have more than one going at once.
 
-You never have to walk back to the station just to hear "thank you". When the last step is done, the sign with your prize drops down right where you are, and Teffy calls you on a small green card: she says thanks and offers the next job. You can keep walking while she talks. **Later** is always an answer: the job waits at the station.
+You never have to walk back to the station just to hear "thank you". When the last step is done, the sign with your prize drops down right where you are and tells you what comes next. Teffy does not call after every job: the next one waits for you at the station, under the gold **!**. Her card only comes up when every job is done and you have to wait.
 
 The camera tells the story of every quest: it pulls back and shows you where to go, leans in at your side while you work, swings round when you find something, and each part ends with its own little scene. Any of them can be skipped.
 
