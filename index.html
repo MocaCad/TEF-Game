@@ -61,7 +61,7 @@ body.cine #ward,body.pov #ward{display:none}
 #joy{position:fixed;left:24px;bottom:24px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.5);border:3px solid rgba(38,50,77,.35);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;border-radius:50%;background:#fff;border:3px solid var(--navy);transform:translate(-50%,-50%);box-shadow:0 3px 0 var(--navy)}
 #hint{position:fixed;left:190px;bottom:28px;font-size:14px;font-weight:700;color:var(--navy);background:rgba(255,255,255,.8);padding:6px 12px;border-radius:10px}
-@media (pointer:coarse){#hint{display:none!important}}
+body:not(.desk) #hint{display:none!important}
 #acts{position:fixed;right:24px;bottom:36px;flex-direction:column;gap:14px;align-items:flex-end}
 #acts button{min-width:120px;min-height:70px;font-size:22px;font-weight:900;border:3px solid var(--navy);border-radius:22px;box-shadow:0 5px 0 var(--navy);display:none}
 #talk{background:var(--sun)}#pet{background:#ffb3c8}
@@ -109,7 +109,8 @@ body.cine #dlg{bottom:calc(11vh + 12px)}
   <button class="pill" id="menuBtn" type="button" aria-label="Open the main menu (pauses the game)">Menu</button>
 </div>
 <div id="joy" class="play" aria-label="Movement joystick"><div id="knob"></div></div>
-<div id="hint" class="play">Move: WASD · Talk: E · Pet: Space · Fish: E · Bag: I · Tasks: J · Map: M</div>
+<button id="run" class="play" type="button" aria-pressed="false" aria-label="Run"></button>
+<div id="hint" class="play">Move: WASD · Run: Shift · Talk: E · Pet: Space · Fish: E · Bag: I · Tasks: J · Map: M</div>
 <div id="acts" class="play"><button id="pet" type="button">Pet</button><button id="talk" type="button">Talk</button><button id="fish" type="button">Fish</button><button id="use" type="button" title="Use the item in your hand (Q)">Use</button></div>
 <div id="buffs" class="play" aria-live="polite"></div>
 <div id="post"></div>
@@ -232,7 +233,7 @@ body.introExt #intro::after{display:none}
 #youSay.on{display:flex}#youSay .box p{margin:4px 0;font-size:18px}#youSay .capPort{width:clamp(72px,12vw,120px)}body.cine #youSay,body.talking #youSay{display:none}
 @media (max-width:760px){.capPort{width:clamp(72px,22vw,110px)}}
 /* the joystick and the big action buttons are for touch screens; on a laptop or PC you use the keyboard */
-body.desk #joy{display:none!important}
+body.desk :is(#joy,#run){display:none!important}
 #mini{position:fixed;left:12px;top:62px;width:clamp(120px,24vmin,190px);z-index:6;display:none;cursor:pointer}
 #mini.on{display:block}body.pov #mini,body.cine #mini,body.talking #mini{display:none}
 #miniCv{display:block;width:100%;height:auto;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
@@ -841,10 +842,14 @@ body:has(#tCall.on:not(.big)) :is(#boardTab,#board){visibility:hidden}body:has(#
 @media (max-height:460px){#goods{margin-top:8px;padding:5px 10px 8px}.gdH{margin-bottom:3px}.gdL.many .gd span{display:none}.gd>img{width:20px;height:20px}#tCall:not(.big){top:6px}#tCall:not(.big) canvas{width:84px;height:72px}#tCall p{font-size:14px}#tCall.big canvas{width:120px;height:102px}body:has(#tCall.on:not(.big)) #topMid{margin-top:130px}}
 body.nohud #tCall,body.nohud #penSay{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gd,#goods.on,#objP i.c,#penSay.pop .capMain{animation:none}}
+/* playing with your fingers: a bigger joystick, and RUN right beside it */
+:root{--js:clamp(150px,27vmin,220px)}#joy{width:var(--js);height:var(--js)}#joy::before{content:"";position:absolute;inset:-22px;border-radius:50%}#knob{width:42%;height:42%}
+#run{position:fixed;left:calc(24px + var(--js)*.93);bottom:calc(24px + var(--js)*.72);z-index:24;width:clamp(62px,10vmin,82px);aspect-ratio:1;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;font:inherit;font-size:14px;line-height:1;color:#fff;text-shadow:var(--ol1);background:rgba(26,33,86,.72);border:3px solid rgba(141,155,232,.9);box-shadow:0 0 0 2px var(--td);cursor:pointer;touch-action:manipulation}
+#run svg{width:46%;height:46%}#run[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;color:#fff}#run:active{transform:scale(.94)}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=54"></script>
+<script src="game.js?v=54.1"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

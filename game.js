@@ -251,6 +251,7 @@ const UIPIX={play:['..##........','..####......','..######....','..########..','
   team:['..##....##..','.####..####.','.####..####.','..##....##..','............','.####..####.','############','############','####.##.####','####.##.####','..##....##..'],   // two friends side by side
   heart:['.###....###.','#####..#####','############','############','############','.##########.','..########..','...######...','....####....','.....##.....'],
   wrench:['.......###..','......##....','.....##...#.','.....##..##.','.....######.','....######..','...####.....','..####......','.####.......','###.........','##..........'],
+  run:['.......##...','.......##...','...####.....','..#.###.#...','.#..##.#....','....###.....','...##.##....','..##...##...','###.....#...','........##..'],
   book:['............','.####..####.','######.#####','#####..#####','#####..#####','#####..#####','#####..#####','#####..#####','######.#####','.####..####.','.....##.....'],
   eye:['....####....','..########..','.###....###.','###..##..###','##..####..##','###..##..###','.###....###.','..########..','....####....'],
   full:['#####..#####','#####..#####','##........##','##........##','##........##','............','............','##........##','##........##','##........##','#####..#####','#####..#####'],
@@ -2833,7 +2834,7 @@ function startFree(){chapter='free';glanceOn=true;
     if(Math.hypot(g.x-IG.x,g.z-IG.z)<IGR+1.8){c.runIn=new THREE.Vector3(IG.x+IGR-1.6,GY,IG.z+s*0.5);c.runPath=[new THREE.Vector3(IG.x+IGR+1.9,GY,IG.z+s*0.5),c.spot.clone()];c.runOut=true;}c.heartS=emote('\u2665','#ff4f87');c.heartS.scale.set(0.6,0.6,1);c.g.add(c.heartS);});
   taskStart('pond');setTimeout(()=>taskStart('shore'),600);
   for(const k in NPC){NPC[k].markY=2.7;swapMark(NPC[k],'!','#ffcf3a');}
-  $('hud2').classList.add('on');$('hint').style.display='none';tip('I: bag · J: tasks · M: map · E: talk');refreshObj();drawHotbar();
+  $('hud2').classList.add('on');$('hint').style.display='none';tip(INP.touch?'Tap RUN to go faster':'I: bag · J: tasks · M: map · E: talk · Shift: run');refreshObj();drawHotbar();
   setTimeout(()=>{if(chapter==='free'&&!store.get('ev_looktip')){store.set('ev_looktip','1');tip('Tap things around you to hear what you think of them');}},9000);
   mapUnlocked=true;setTimeout(()=>toast('Map unlocked','Tap the minimap (or press M) to open the big map','rod'),1500);}
 
@@ -2970,10 +2971,17 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(stage!=='play')ret
   if(k.startsWith('arrow'))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-// touch screens get the joystick; a laptop or PC (mouse and keyboard) does not, until the screen is touched
-{const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('desk',!touch);
-  addEventListener('touchstart',()=>document.body.classList.remove('desk'),{once:true,passive:true});}
+// What you play with: the last thing you used decides. Fingers: a big joystick and a RUN button. Keyboard or mouse: both go away. It changes the moment you do
+const ACHQ=[],ACHP={el:null,on:0,duck:0};
+const INP={touch:true,at:-1e9},SPR={on:false,k:0};
+function setInp(touch){if(touch===INP.touch)return;INP.touch=touch;document.body.classList.toggle('desk',!touch);if(!touch){jid=null;jv={x:0,y:0};$('knob').style.transform='translate(-50%,-50%)';sprintSet(false);}}
+function sprintSet(on){SPR.on=on;$('run').setAttribute('aria-pressed',on);}
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(performance.now()-INP.at>1200)setInp(false);}else{INP.at=performance.now();setInp(true);}},{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(INP.touch&&e.pointerType==='mouse'&&performance.now()-INP.at>1200&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)setInp(false);},{capture:true,passive:true});
+addEventListener('keydown',e=>{if(INP.touch&&!e.target.closest?.('input,textarea')&&/^(w|a|s|d|e|q|shift|arrow\w+)$/i.test(e.key||''))setInp(false);},{capture:true,passive:true});
 const joy=$('joy'),knob=$('knob');let jv={x:0,y:0},jid=null;
+setInp(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);   // a first guess, until you touch something
+$('run').innerHTML=uiIcon('run')+'<span>RUN</span>';$('run').addEventListener('click',()=>{audioOn();sprintSet(!SPR.on);});
 function moveJ(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-22,l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;}jv={x:dx/R,y:dy/R};knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;}
 joy.addEventListener('pointerdown',e=>{audioOn();jid=e.pointerId;joy.setPointerCapture(jid);moveJ(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)moveJ(e);});
@@ -3730,7 +3738,7 @@ function tickQuests(dt){tickHold(dt);computerTick(dt);trailMark();
   for(const o of QOBJ)if(o.g){const m=o.g.children[o.g.children.length-1];if(m&&(m.isSprite||m.isMark))m.position.y=(o.p.my||(o.kind==='pick'?1.6:2.2))+Math.sin(time*3+o.i)*0.1;}
   for(let i=STRAYS.length-1;i>=0;i--){const c=STRAYS[i];if(c.gone){scene.remove(c.g);STRAYS.splice(i,1);continue;}c.t+=dt;const g=c.g.position;
     if(c.going){const dx=c.home.x-g.x,dz=c.home.z-g.z,d=Math.hypot(dx,dz);if(d>0.2){const st=Math.min(d,4.2*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=Math.atan2(dx,dz);c.b.position.y=Math.abs(Math.sin(c.t*16))*0.18;}else{c.going=false;c.done=true;c.b.position.y=0;heart(g,3);if(c.temp)c.leave=6;}}
-    else if(c.fol){const [tx,tz]=trailBack(1.3+c.fol*1.15),dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz);if(d>0.25){const st=Math.min(d,Math.min(11,1.5+d*2.9)*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*10));c.b.position.y=Math.abs(Math.sin(c.t*15))*0.2;c.l.rotation.z=-0.6-Math.abs(Math.sin(c.t*15))*0.5;c.r.rotation.z=0.6+Math.abs(Math.sin(c.t*15))*0.5;}else c.b.position.y*=0.8;}
+    else if(c.fol){const [tx,tz]=trailBack(1.3+c.fol*1.15),dx=tx-g.x,dz=tz-g.z,d=Math.hypot(dx,dz);if(d>0.25){const st=Math.min(d,Math.min(11+5*SPR.k,1.5+d*2.9)*dt);g.x+=dx/d*st;g.z+=dz/d*st;c.g.rotation.y=lerpA(c.g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*10));c.b.position.y=Math.abs(Math.sin(c.t*15))*0.2;c.l.rotation.z=-0.6-Math.abs(Math.sin(c.t*15))*0.5;c.r.rotation.z=0.6+Math.abs(Math.sin(c.t*15))*0.5;}else c.b.position.y*=0.8;}
     else if(!c.done){c.b.position.y=Math.abs(Math.sin(c.t*5))*0.05;c.l.rotation.z=-0.3-Math.abs(Math.sin(c.t*9))*0.5;c.r.rotation.z=0.3+Math.abs(Math.sin(c.t*9))*0.5;c.g.rotation.y+=dt*0.6;}
     if(!cut||!c.temp)g.y=groundY(g.x,g.z);if(c.leave>0&&!cut){c.leave-=dt;if(c.leave<=0)c.gone=true;}}
   if(stage!=='play'||chapter!=='free')return;const p=player.position;
@@ -3848,7 +3856,7 @@ function robotSay(text){robotStop();if(SET.voice<=0)return;const len=text.length
   robotSynth(text);}
 const VOWEL={a:[850,1610],e:[610,2330],i:[370,2790],o:[590,920],u:[430,1170],y:[400,2500]},HISS={s:6800,z:6000,f:4800,t:5200,k:3000,c:3400,x:5600,h:2000,p:1800,j:4000,q:2800};
 function robotSynth(text){if(!ac)return;try{const t0=ac.currentTime+0.05,o=ac.createOscillator(),o2=ac.createOscillator(),sm=ac.createBiquadFilter(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),f3=ac.createBiquadFilter(),g=ac.createGain(),vib=ac.createOscillator(),vg=ac.createGain(),out=ac.createGain(),dl=ac.createDelay(0.1),dg=ac.createGain(),ns=ac.createBufferSource(),nf=ac.createBiquadFilter(),ng=ac.createGain();
-    o.type='sawtooth';o2.type='triangle';sm.type='lowpass';sm.frequency.value=3600;f1.type=f2.type=f3.type='bandpass';f1.Q.value=4;f2.Q.value=7;f3.Q.value=8;f3.frequency.value=3000;g.gain.value=0.0001;vib.frequency.value=5.1;vg.gain.value=3.2;vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);out.gain.value=0.42*SET.voice;dl.delayTime.value=0.026;dg.gain.value=0.22;
+    o.type='sawtooth';o2.type='triangle';sm.type='lowpass';sm.frequency.value=3600;f1.type=f2.type=f3.type='bandpass';f1.Q.value=4;f2.Q.value=7;f3.Q.value=8;f3.frequency.value=3000;g.gain.value=0.0001;vib.frequency.value=5.1;vg.gain.value=3.2;vib.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);out.gain.value=0.42*SET.voice;dl.delayTime.value=0.026;dg.gain.value=0.07;
     const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ns.buffer=buf;ns.loop=true;nf.type='bandpass';nf.Q.value=1.2;ng.gain.value=0.0001;
     o.connect(sm);o2.connect(sm);for(const f of[f1,f2,f3]){sm.connect(f);f.connect(g);}g.connect(out);ns.connect(nf).connect(ng).connect(out);out.connect(ac.destination);out.connect(dl);dl.connect(dg).connect(ac.destination);
     let t=t0;const s=text.toLowerCase();for(let i=0;i<s.length;i++){const c=s[i],near=s.slice(i).search(/[.?!]/),p=222+(near>=0&&near<9?(s[i+near]==='?'?46:-26):0)+Math.sin(i*0.42)*20;
@@ -4691,7 +4699,7 @@ function startClimb(){const sides=['L','L','L','L','L','R','R','R','R','R','R','
   Object.assign(CL,{on:true,top:false,phi:p0+0.2,z:ZC,i:0,ev:null,ts:1,dashT:0,slipT:0,first:true,ok:0,hits:0});
   PARENTS.forEach((o,i)=>{const z=ZC+(i?5.2:-4.6);o.g.position.set(CRACKW.east(z)+1.6,GY,z);o.g.rotation.y=-Math.PI/2+(i?0.5:-0.5);});
   inputLock=false;ownP=true;ownPose=climbPose;camMode='cut';player.rotation.order='YXZ';
-  tip(matchMedia('(pointer:coarse)').matches?'Push the joystick up to climb. When ice breaks off the top, hold the round button to dodge':'W and S to climb, A and D to move along the wall. When ice breaks off the top, hold Q to dodge left or E to dodge right');refreshObj();}
+  tip(INP.touch?'Push the joystick up to climb. When ice breaks off the top, hold the round button to dodge':'W and S to climb, A and D to move along the wall. When ice breaks off the top, hold Q to dodge left or E to dodge right');refreshObj();}
 function climbPose(){const s=Math.sin(CL.climbT);P.armL.rotation.set(-2.75+s*0.35,0,-0.12);P.armR.rotation.set(-2.75-s*0.35,0,0.12);P.legL.rotation.set(0.3+s*0.4,0,0);P.legR.rotation.set(0.3-s*0.4,0,0);pb.rotation.set(0,0,0);P.head.rotation.set(-0.35,0,0);return 0;}
 function startDebris(ev){const toS=ev.side==='L'?1:-1;   // L: falls on your left (south side); you dodge right (north)
   const zf=CL.z+toS*0.55;let src=null,bd=1e9;for(const o of CROWN)if(!o.used&&Math.abs(o.z-zf)<bd){bd=Math.abs(o.z-zf);src=o;}
@@ -6305,8 +6313,8 @@ function mathsSound(kind,name,SR){
     const bar=T.bar||4,ch=T.ch||[],c=b=>ch[floor(b/bar)%ch.length],tri=(d,q=3)=>Array.from({length:q},(_,i)=>d+2*i);
     T.play({D,G,bar,c,ch,tri,s,z});
     // the room: an echo three quarters of a beat behind, and four loops of different length that fill the gaps. Run twice, so the end flows into the start
-    const out=[L,R],snd=[SL,SRv],sc=SR/44100;for(let k=0;k<2;k++){const x=snd[k],o=out[k],e=new Float32Array(max(1,round(B*0.75*SR))),C=[1116,1188,1277,1356,1491].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0,l:0})),A=[556,225].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0}));let ei=0,el=0;const fb=T.room?.[0]??0.8,wet=T.room?.[1]??0.35,ec=T.echo??0.25;
-      for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.42;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}
+    const out=[L,R],snd=[SL,SRv],sc=SR/44100;for(let k=0;k<2;k++){const x=snd[k],o=out[k],e=new Float32Array(max(1,round(B*0.75*SR))),C=[1116,1188,1277,1356,1491].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0,l:0})),A=[556,225].map(v=>({b:new Float32Array(round((v+k*23)*sc)),i:0}));let ei=0,el=0;const fb=T.room?.[0]??0.8,wet=(T.room?.[1]??0.35)*.45,ec=(T.echo??0.25)*.35;   // (more than this and the notes blur into an echo)
+      for(let p=0;p<2;p++)for(let i=0;i<N;i++){const d=e[ei];el+=(d-el)*0.45;const inn=x[i]+el*0.2;e[ei]=inn;if(++ei>=e.length)ei=0;let v=0;const q=x[i]*0.7+d*ec;for(const h of C){const y=h.b[h.i];h.l+=(y-h.l)*0.62;h.b[h.i]=q+h.l*fb;if(++h.i>=h.b.length)h.i=0;v+=y;}v*=0.2;for(const h of A){const y=h.b[h.i],w=v+y*0.5;h.b[h.i]=w;v=y-w*0.5;if(++h.i>=h.b.length)h.i=0;}if(p)o[i]+=d*ec+v*wet;}}
     let e=0,q=0;const qa=PI2*220/SR;for(let i=0;i<N;i++){const v=(L[i]+R[i])/2;q+=(v-q)*qa;e+=(v-q)*(v-q);}const g=(T.vol||1)*0.078/sqrt(e/N+1e-12);   // as loud as a small speaker plays it: the deep bass does not count
     for(let i=0;i<N;i++){L[i]=tanh(L[i]*g*1.1)/1.1;R[i]=tanh(R[i]*g*1.1)/1.1;}
     return {L,R,beats:T.beats,bpm:T.bpm,bar,notes:TR};}
@@ -6424,6 +6432,11 @@ function mathsSound(kind,name,SR){
     lone:{bpm:60,beats:32,root:50,sc:'min',ch:[0,5,3,4,0,5,3,0],room:[.92,.8],echo:.25,vol:.85,play({D,G,c,tri}){
       line('2 . . 4 7 . . . | 7 . 6 5 5 . . . | 5 . . 7 10 . 9 . | 8 . . . . . - - | 9 . . 7 4 . . . | 5 . 6 7 7 . . . | 5 . . 4 3 . 2 . | 2 . . . . . - -',2,(b,l,d)=>{struck(FELT,b+.02,l+1.2,D(d,1),.42,.1,.8,2.2,.010);if(b>=8)str(b,l,D(d,0),.050,-.3,.7,{at:.3,rel:.6,n:5});G(1,b,l,D(d,1));});
       for(let b=0;b<32;b+=4){const r=c(b);tri(r).forEach((d,i)=>str(b,4,D(d,0)-(D(d,0)>60?12:0),.045,-.5+.5*i,.7,{at:.9,rel:1.1,n:5}));const m=D(r,-1);struck(FELT,b,3.6,m<41?m+12:m,.26,-.2,.5,2,.012);G(2,b,3.6,m<41?m+12:m);G(0,b,3.8,D(r+2,0)-(D(r+2,0)>60?12:0));}for(let b=0;b<32;b+=16)wind(b,16,.11);}},
+    // before you meet the Emperor: almost nothing. A low note that breathes, a slow heart far away, one glass note that doesn't quite fit. It never grows
+    hush:{bpm:50,beats:32,root:38,sc:'min',ch:[0,0,5,0],room:[.7,.25],echo:0,vol:.5,play({D,G,c}){
+      for(let b=0;b<32;b+=8){const m=D(c(b/2),0);str(b,8,m,.16,-.2,.4,{at:2.2,rel:2.4,n:4});str(b+.5,7.5,m+7,.07,.3,.4,{at:2.6,rel:2.4,n:3});G(0,b,8,m);tom(b,33,.20);tom(b+.45,33,.12);tom(b+4,33,.13);}
+      [[2,7],[11,8],[18,5],[27,6]].forEach(([b,d],i)=>{struck(GLASS,b,2,D(d,1),.045,i%2?.5:-.5,.5,2.2,.02);G(1,b,2,D(d,1));});
+      [[4,4,7],[20,5,8]].forEach(([b,l,d])=>{str(b,l,D(d,1),.022,.1,.5,{at:1.8,rel:2,tr:6,n:3});G(2,b,l,D(d,1));});wind(0,16,.10);wind(16,16,.10);}},
     // something is coming. Every bar one more thing starts to move
     thrill:{bpm:104,beats:32,root:38,sc:'phr',room:[.82,.35],echo:.12,vol:1.05,play({D,G}){const O=[0,0,1,0,0,3,1,0],R=[0,0,1,1,0,0,3,1];
       for(let k=0;k<64;k++){const b=k/2,u=b/32,r=R[floor(b/4)],d=r+O[k%8],a=k%8===0||k%8===5;str(b,.30,D(d,1),(a?.20:.12)*(.6+.4*u),-.3,.3,{at:.012,rel:.09,n:9});if(b>=8)str(b,.30,D(d,2),(a?.10:.055)*(.5+.7*u),.35,.35,{at:.012,rel:.09,n:7});G(0,b,.3,D(d,1));tick(b,.035+.05*u);if(b>=16)tick(b+.25,.05*u,96);}                          // y = r + [0, 0, 1, 0, 0, 3, 1, 0]
@@ -6580,26 +6593,24 @@ function musOut(){if(!MUS.g||MUS.g.context!==ac){MUS.g=ac.createGain();MUS.g.gai
 // one short maths sound. True if it played (so the old sound can stand in while the first ones are being worked out)
 function mfx(n,v=1,rate=1){if(!ac||SET.sfx<=0)return SET.sfx<=0;const f=MUS.fx[n];if(!f)return false;try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=f.b;s.playbackRate.value=rate;g.gain.value=v*.8;s.connect(g).connect(acOut());s.start();MUS.on.fx=n;return true;}catch(e){return false;}}
 // ---------- from one tune to the next, the way a film does it ----------
-// A tune is never cut. It plays on to the end of its phrase while it sinks away: softer, duller (a filter closes) and further off (an echo stays behind).
+// A tune is never cut. It plays on to the end of its phrase while it sinks away: softer and duller (a filter closes).
 // Then the next one swells up from far away and opens. How long that takes depends on the feeling: MSEG [from][to] = seconds out, seconds of quiet between them (less than 0: they overlap), seconds in, the longest wait for the end of a phrase
 const MTENSE={thrill:1,storm:1,run:1,climb:1,villain:1,quake:1,dance:1,rush:1},mKind=n=>MTENSE[n]?1:0;
 const MSEG=[[[4.6,-1.0,5.0,11],[2.6,-1.5,2.4,2.6]],[[4.2,.5,5.5,5],[2.8,-1.3,2.4,3.2]]],MIN1=[4.5,2.2];
-const mCurve=(up,p)=>{const a=new Float32Array(48);for(let i=0;i<48;i++){const u=i/47;a[i]=Math.pow(Math.sin((up?u:1-u)*Math.PI/2),p);}return a;},MUP=mCurve(1,1.7),MDOWN=mCurve(0,1.35),MSEND=new Float32Array(24).map((_,i)=>.5*Math.sin(Math.PI*Math.min(1,i/23))**2);
-// what stays in the air after a tune: one echo for all of them
-function musEcho(){if(MUS.eg&&MUS.eg.context===ac)return MUS.eg;const i=ac.createGain(),d=ac.createDelay(1.5),f=ac.createBiquadFilter(),k=ac.createGain(),o=ac.createGain();d.delayTime.value=.46;f.type='lowpass';f.frequency.value=1500;k.gain.value=.55;o.gain.value=.8;i.connect(d);d.connect(f);f.connect(k).connect(d);f.connect(o).connect(musOut());return MUS.eg=i;}
+const mCurve=(up,p)=>{const a=new Float32Array(48);for(let i=0;i<48;i++){const u=i/47;a[i]=Math.pow(Math.sin((up?u:1-u)*Math.PI/2),p);}return a;},MUP=mCurve(1,1.7),MDOWN=mCurve(0,1.35);
 // the next end of a phrase: four bars, or two, or one, if that is no more than max seconds away and leaves at least min seconds to sink
 function musPhrase(c,min,max){const x=ac.currentTime-c.t0;if(x<0)return ac.currentTime+min;for(const n of[4,2,1]){const b=c.bar*n,e=Math.ceil((x+min)/b)*b-x;if(e<=max)return ac.currentTime+e;}return ac.currentTime+min;}
 // the tune that plays now sinks away and is silent at the end of its phrase. Returns that moment
 function musStop(out=2.4,max=0){const c=MUS.cur;if(!c)return ac.currentTime;MUS.cur=null;const ct=ac.currentTime,x=Math.max(0,ct-c.t0);MUS.pos[c.n]=[Math.floor((x%c.len)/(c.bar*4))*c.bar*4,performance.now()];
   if(ct<c.at){try{c.s.stop();}catch(e){}return MUS.tail=ct;}
-  const end=max?musPhrase(c,out*.75,max):ct+out,t=Math.max(ct+.02,end-out),d=end-t;try{c.go.gain.setValueCurveAtTime(MDOWN,t,d);c.fo.frequency.setValueAtTime(11000,t);c.fo.frequency.exponentialRampToValueAtTime(520,t+d);if(d>1.2)c.sd.gain.setValueCurveAtTime(MSEND,t,d);c.s.stop(end+.1);}catch(e){try{c.s.stop(end);}catch(q){}}
+  const end=max?musPhrase(c,out*.75,max):ct+out,t=Math.max(ct+.02,end-out),d=end-t;try{c.go.gain.setValueCurveAtTime(MDOWN,t,d);c.fo.frequency.setValueAtTime(11000,t);c.fo.frequency.exponentialRampToValueAtTime(520,t+d);c.s.stop(end+.1);}catch(e){try{c.s.stop(end);}catch(q){}}
   return MUS.tail=end;}
 // o: {seg: [out, gap, in, longest wait], from: where in the tune it starts (seconds)}
 function musPlay(n,level,o={}){const B=MUS.buf[n];if(!B)return;const ct=ac.currentTime,was=MUS.cur,S=o.seg||(was?MSEG[mKind(was.n)][mKind(n)]:[0,0,MIN1[mKind(n)],0]);
   const end=was?musStop(S[0],S[3]):Math.max(ct,Math.min(MUS.tail||0,ct+6)),at=Math.max(ct+.05,end+(was||end>ct+.1?S[1]:0)),old=MUS.pos[n],off=o.from!=null?o.from%B.b.duration:old&&!MUS.force&&performance.now()-old[1]<150000&&n!=='menu'?old[0]:0;   // back within a couple of minutes: carry on from the phrase it was in
-  const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain(),sd=ac.createGain();s.buffer=B.b;s.loop=true;
-  fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;sd.gain.value=0;
-  s.connect(fi).connect(fo).connect(gi).connect(go).connect(g).connect(musOut());gi.connect(sd).connect(musEcho());s.start(at,off);MUS.cur={n,s,g,go,fo,sd,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
+  const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),fo=ac.createBiquadFilter(),gi=ac.createGain(),go=ac.createGain(),g=ac.createGain();s.buffer=B.b;s.loop=true;
+  fi.type=fo.type='lowpass';fi.Q.value=fo.Q.value=.3;fo.frequency.value=11000;fi.frequency.setValueAtTime(700,at);fi.frequency.exponentialRampToValueAtTime(11000,at+S[2]);gi.gain.value=0;gi.gain.setValueAtTime(0,ct);gi.gain.setValueCurveAtTime(MUP,at,S[2]);g.gain.value=level;
+  s.connect(fi).connect(fo).connect(gi).connect(go).connect(g).connect(musOut());s.start(at,off);MUS.cur={n,s,g,go,fo,level,at,t0:at-off,len:B.b.duration,bar:B.bar};MUS.t0=performance.now();}
 // the tune for this moment: [name, how loud, does it take rests]
 // how loud the music is, compared with the slider: soft under speech in scenes, almost silent while people talk in the valley, quiet while you are busy, loud when you stand still
 const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE=10000,BANG=['dance','rush','run','climb'];
@@ -6607,7 +6618,7 @@ const MIX={bg:.42,climb:.62,menu:.55,loud:1.6,scene:.72,talk:.36,under:.07},IDLE
 // The number is the step of the scene (the pictures in p6, p70, p73, p74) where a tune begins. A tune never changes while somebody speaks ----------
 const SCORE={
   dock:[[0,'sea',.62],[1,'sea',.34],[3,'thrill',.95],[9,'thrill',.4]],     // goodbye · it sinks when the ship is gone · from the moment the blizzard comes · the white cloud swallows the music too
-  arch:[[0,'reveal',1]],slide:[[0,'slide',.75]],igloo:[[0,'emperor',.95]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
+  arch:[[0,'reveal',1]],slide:[[0,'slide',.75],[3,'',0]],igloo:[[0,'emperor',.95]],night:[[0,'night',.8]],wave:[[0,'valley',.7]],
   crack:[[0,'melt',.9],[8,'melt',.42],[10,'thrill',.95]],   // the talk about the melting ice · the first tremor: everything holds its breath · from the moment the ice breaks
   top:[[0,'home',.85]],bear:[[0,'villain',1.1]],bed:[[0,'night',.7]],feast:[[0,'feast',.8]],buoy:[[0,'slide',.6]],radio:[[0,'station',.6]],gen:[[0,'curious',.7]],wake:[[0,'mystery',.8]],
   // the last part (p81c_watch). An empty name is silence: only the wind. The fourth thing is how fast the tune begins, where the pictures follow its beats
@@ -6617,10 +6628,10 @@ const talking=()=>dOpen||performance.now()<TW.until||voiceOn()||!!SAY.k||!!ROBO.
 // the tune for the scene that is on now: [step, name, how loud], or undefined if the scene has no tune of its own. While somebody speaks, it stays what it was
 function sceneCue(){const s=cut&&cut.score&&SCORE[cut.score];if(!s)return undefined;let q=s[0];for(const c of s)if(cut.i>=c[0])q=c;if(cut.cue&&cut.cue!==q&&talking())q=cut.cue;return cut.cue=q;}
 // what will be needed soon, so it is worked out before its moment comes (that takes a few seconds on a slow device)
-function soonTunes(){if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]);return [...own,...({dock:['curious','run'],arch:['slide','emperor'],slide:['valley','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[]),MUS.turn%2?'valley':'steps'];}
+function soonTunes(){if(cut&&cut.score){const own=(SCORE[cut.score]||[]).filter((c,i,a)=>(a[i+1]?a[i+1][0]:1e9)>cut.i).map(c=>c[1]);return [...own,...({dock:['curious','run'],arch:['slide','emperor'],slide:['hush','emperor'],top:['villain'],crack:['climb','home']}[cut.score]||[]),MUS.turn%2?'valley':'steps'];}
   if(stage==='intro')return ['sea','thrill'];if(stage!=='play')return [];
   {const w=watchTunes();if(w)return w;}
-  if(chapter==='wake')return ['curious','run','reveal'];if(chapter==='flee')return ['reveal','slide'];if(chapter==='valley')return ['valley','emperor'];
+  if(chapter==='wake')return ['curious','run','reveal'];if(chapter==='flee')return ['reveal','slide'];if(chapter==='valley')return ['hush','emperor'];
   if(chapter==='free'){if(EPI.k===1)return ['night'];if(EPI.k===3)return ['melt','thrill'];if(EPI.k===4&&CL.on)return ['climb','home'];if(questsOpen()&&!awake())return ['lone','curious','mystery','station'];}return [];}
 function musTalking(){return dOpen||!!ROBO.u||ROBO.nodes.length>0||CRT.say>0||$('capSay').classList.contains('on')||!!cut&&(voiceOn()||!!SAY.k||$('caption').style.opacity==='1'&&!!$('caption').textContent);}
 // anything you do counts as being busy
@@ -6629,8 +6640,9 @@ for(const e of['keydown','pointerdown','pointerup','touchmove','wheel'])addEvent
 addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement)musBusy();},{capture:true,passive:true});
 addEventListener('pointerdown',()=>{MUS.hold=true;},{capture:true,passive:true});for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>{MUS.hold=false;},{capture:true,passive:true});
 function musIdle(){const p=player.position,v=Math.hypot(p.x-(MUS.px||0),p.y-(MUS.py||0),p.z-(MUS.pz||0));MUS.px=p.x;MUS.py=p.y;MUS.pz=p.z;
-  if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
-function musMix(){MUS.hush=false;if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?(MUS.hush=true,.04):talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
+  if(v>.05||MUS.hold||stage!=='play'||cut||dOpen||inputLock||chapter==='wake'||chapter==='valley'||CL.on||slideP||FISH.o||CRT.on||TUNE.on||DISCO.on||chapter==='none'||NIGHT.force!=null||Object.values(keys).some(Boolean)||document.querySelector('#inv.open,#map.open,#tasks.open,#market.open,#reel.open'))musBusy();return performance.now()-(MUS.act||0);}
+function musMix(){const m=musMix0();return ACHP.duck>performance.now()?m*.35:m;}   // (the music makes room for an achievement)
+function musMix0(){MUS.hush=false;if(MUS.force)return 1;if(stage==='menu'||stage==='creator')return MIX.menu;if(cut&&stage==='play')return performance.now()<FILM.hush&&!talking()?(MUS.hush=true,.04):talking()?MIX.talk:MIX.scene;   // in a scene the music plays on, softer while somebody speaks
   if(stage==='play'&&musTalking()){MUS.said=performance.now();return MIX.under;}if(performance.now()-(MUS.said||-1e9)<1800)return MIX.under;   // it stays down between two lines
   return (MUS.bang?MIX.loud:CL.on?MIX.climb:MIX.bg)*(voiceOn()?.4:1);}   // a remark while you walk only turns it down
 function musPick(){if(MUS.force)return [MUS.force,1.15,0];if(LOADS.on)return null;   // quiet while the next place is loading
@@ -6640,7 +6652,7 @@ function musPick(){if(MUS.force)return [MUS.force,1.15,0];if(LOADS.on)return nul
   if(stage==='menu')return ['menu',.85,0];if(stage==='creator')return ['menu',.6,0];
   if(stage==='net')return ['steps',.5,0];if(stage==='intro')return ['sea',INT.ph==='ext'?1:.62,0];if(stage!=='play')return null;
   if(chapter==='dock')return ['storm',.62,0];if(chapter==='wake')return ['curious',.8,0];if(chapter==='arch')return ['reveal',.9,0];if(chapter==='slide')return ['slide',.75,0];if(chapter==='iglooCine')return ['emperor',.8,0];if(chapter==='flee')return ['run',.7,0];
-  if(chapter!=='free')return ['valley',.6,0];
+  if(chapter!=='free')return ['hush',.85,0];   // after the slide: a strange valley, and somebody big is waiting in the igloo
   if(EPI.k===4)return CL.on?['climb',.72,0]:CL.top?['home',.85,0]:['storm',.68,0];
   if(NIGHT.force!=null)return ['night',.8,0];
   if(FRING.length)return ['feast',.72,0];
@@ -6693,7 +6705,7 @@ for(const e of['pointerup','click','keydown','touchend'])addEventListener(e,musW
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{});});
 
 // ---------- Options > Hear the maths: every tune and sound, its graph and its formula ----------
-const TUNEINFO={dance:['Ice Breaker','When you stand still','chords · (1 − e^(−6mod(x, 1)))','A dance beat. The chords duck away on every beat and jump back, so everything bounces.'],rush:['Little Blue Rush','When you stand still','the main theme at 174 beats a minute','Two basses play almost the same note, s(ft) + s(1.01ft), and that makes them growl.'],run:['Wait for Me!','Running after the chicks','a push where mod(3k, 8) < 3','Eight steps, split into 3 + 3 + 2. The uneven beat keeps pulling you forward.'],prime:['One More Wave','Under the southern lights','y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...','It starts as one plain wave and gets one more at a time. The bells ring only on prime numbers.'],steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
+const TUNEINFO={hush:['Before the Emperor','After the ice slide','two notes and a slow heart','Almost nothing happens, and that is what makes you listen.'],dance:['Ice Breaker','When you stand still','chords · (1 − e^(−6mod(x, 1)))','A dance beat. The chords duck away on every beat and jump back, so everything bounces.'],rush:['Little Blue Rush','When you stand still','the main theme at 174 beats a minute','Two basses play almost the same note, s(ft) + s(1.01ft), and that makes them growl.'],run:['Wait for Me!','Running after the chicks','a push where mod(3k, 8) < 3','Eight steps, split into 3 + 3 + 2. The uneven beat keeps pulling you forward.'],prime:['One More Wave','Under the southern lights','y = sin(x) + sin(2x)/2 + sin(3x)/3 + ...','It starts as one plain wave and gets one more at a time. The bells ring only on prime numbers.'],steps:['Small Footprints','Walking in the valley','y = c(x) + q(mod(2x, 8)) · t = x + 0.02(1 + sin(7x))','A slow piano. Every note lands a tiny bit late, like a real player.'],stars:['Count the Stars','Night','y₁ = c(mod(4x, 5)) · y₂ = c(mod(2x, 3))','One line counts to five and the other counts to three, so the pattern keeps changing.'],menu:['Little Blue World','Main menu','y = c(x) + p(|mod(2x, 8) − 4|)','c is the chord. The rolling notes walk up it and back down, for ever.'],sea:["The Captain's Waltz",'On the ship','mod(x, 3) = 0 : bass · else : chord','Three beats in a bar, like a boat rocking.'],
   valley:['Valley Morning','Walking in the valley','y = P(round(3sin(πx/8) + 2sin(3πx/8) + 1.6cos(πx/32)))','Three waves added up, then rounded to the nearest note. It only plays where mod(20x, 16) < 5.'],night:['Southern Lights','Night','y = a + (b − a)(1 + tanh(1.6(x − 6.4)))/2','The high voice slides like the lights in the sky. Bells ring where mod(6x, 8) < 3.'],
   market:['Market Day','The market','y = chord(mod(⌊24x⌋, 3))','One line that jumps between three notes 24 times a beat. Your ear hears a chord.'],storm:['Icequake','Storms and the cracking ice','y = 62 + 5tanh(tan((0.38x)³ / 20))','The siren. The drums are a pitch that drops: 46 + 170e^(−32t).'],
   climb:['The Climb','The rescue','y = c(x) + 2|mod(4x, 6) − 3|','The main theme again, in a minor key and nearly twice as fast.'],slide:['The Big Slide','Sliding down to the valley','y = c(x) + 2⌊4mod(5x/4, 1)⌋','A saw wave: up four steps, then back to the start.'],
@@ -7949,7 +7961,7 @@ function echoTick(){if(!ac||ac.state!=='running')return;const k=curRoom?curRoom.
   ECHO.g.gain.setTargetAtTime(v,ac.currentTime,.4);}
 
 // ---------- speed you can feel: on skates, a sled or the slide the view opens up a little ----------
-const SPD={f:0};function spdTick(dt){const on=stage==='play'&&!devCalm&&!curRoom&&!BINO.on&&(SKATE.on||SLED.on||slideP),t=on?Math.max(0,Math.min(7,(SND.sp-5)*.75)):0;SPD.f+=(t-SPD.f)*Math.min(1,dt*(t>SPD.f?1.8:3));if(SPD.f<.02&&!t)SPD.f=0;}
+const SPD={f:0};function spdTick(dt){const on=stage==='play'&&!devCalm&&!curRoom&&!BINO.on&&(SKATE.on||SLED.on||slideP||SPR.k>.3),t=on?SPR.k>.3?5*SPR.k:Math.max(0,Math.min(7,(SND.sp-5)*.75)):0;SPD.f+=(t-SPD.f)*Math.min(1,dt*(t>SPD.f?1.8:3));if(SPD.f<.02&&!t)SPD.f=0;}
 
 let betT=0;function betterTick(dt){spdTick(dt);feetTick();chipTick(dt);breathTick(dt);if((betT-=dt)<0){betT=.25;echoTick();}}
 
@@ -8162,7 +8174,8 @@ function frame(now){
   // you get up to speed in a few steps and take one more when you let go, instead of starting and stopping dead
   const foot=camMode==='chase'&&stage==='play'&&!cut&&!dOpen&&!inputLock&&!ownP&&!SKATE.on&&!DEV.fly&&!DEV.noclip&&!swimming;
   if(moving){GAIT.k=Math.min(1,Math.max(GAIT.k,0.35)+dt*4.5);GAIT.mx=mx;GAIT.mz=mz;}else{GAIT.k=foot?Math.max(0,GAIT.k-dt*7):0;if(GAIT.k>0.02){mx=GAIT.mx;mz=GAIT.mz;}}
-  if(moving||GAIT.k>0.02){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(swimming||DEV.fly||DEV.noclip?1:SLED.on||SKATE.on?1.3:1.6)*(foot?GAIT.k:1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed();if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
+  {const go=foot&&moving&&!curRoom&&!SLED.on&&(SPR.on||!!keys.shift);SPR.k+=((go?1:0)-SPR.k)*Math.min(1,dt*5);if(SPR.k<.01&&!go)SPR.k=0;}   // running: one and a half times as fast
+  if(moving||GAIT.k>0.02){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(swimming||DEV.fly||DEV.noclip?1:SLED.on||SKATE.on?1.3:1.6)*(foot?GAIT.k:1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed()*(1+.5*SPR.k);if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
     if(swimming)spd*=0.52;
     let vx=mx*spd,vz=mz*spd;if(SKATE.on&&!DEV.fly&&!DEV.noclip&&skateSurf(p))[vx,vz]=skateMove(vx,vz,dt);const nx=p.x+vx*dt,nz=p.z+vz*dt,ok=(x,z)=>canStep(p,x,z);
     if(DEV.fly||DEV.noclip){p.x=Math.max(GX0+3,Math.min(GX0+NX-3,nx));p.z=Math.max(GZ0+3,Math.min(GZ0+NZ-3,nz));}   // dev tools: fly over everything, or walk through walls
@@ -8183,14 +8196,14 @@ function frame(now){
   const walking=moving||!!autoWalk,want=stage==='creator'?1:walking?1:0;
   amp+=(want-amp)*Math.min(1,dt*9);
   // the steps follow how fast the ground really goes by: longer and quicker steps the faster you go, and never feet that slide or run on the spot
-  {const d=Math.hypot(p.x-GAIT.x,p.z-GAIT.z)/Math.max(dt,1e-3);GAIT.x=p.x;GAIT.z=p.z;const v=stage==='creator'||autoWalk&&d<0.3?3.2:Math.min(12,d);if(d<40)GAIT.v+=(v-GAIT.v)*Math.min(1,dt*10);}
-  const gv=GAIT.v,run=clamp((gv-3)/5.5,0,1);walkT+=dt*Math.PI*gv/(0.72+0.125*gv)*Math.min(1,amp*1.5);
-  const s=Math.sin(walkT),co=Math.cos(walkT),ss=s*s,sz=amp*mixN(0.62,1.12,run),arm=Math.sin(walkT-0.28);   // ss: smooth, and highest when the feet are furthest apart
+  {const d=Math.hypot(p.x-GAIT.x,p.z-GAIT.z)/Math.max(dt,1e-3);GAIT.x=p.x;GAIT.z=p.z;const v=stage==='creator'||autoWalk&&d<0.3?3.2:Math.min(16,d);if(d<40)GAIT.v+=(v-GAIT.v)*Math.min(1,dt*10);}
+  const gv=GAIT.v,run=clamp((gv-3)/5.5,0,1);walkT+=dt*Math.PI*gv/(0.72+0.125*gv+0.07*Math.max(0,gv-9))*Math.min(1,amp*1.5);
+  const s=Math.sin(walkT),co=Math.cos(walkT),ss=s*s,sz=amp*mixN(0.62,1.12,run),arm=Math.sin(walkT-0.28)*(1+.3*SPR.k);   // ss: smooth, and highest when the feet are furthest apart
   const graceful=W.sway>0,lift=(swimming||curRoom&&run<0.1?0.5:1)*amp*mixN(0.05,0.15,run);
   P.legL.rotation.set(s*W.leg*sz,0,0);P.legR.rotation.set(-s*W.leg*sz,0,0);
   P.legL.position.y=0.62+Math.max(0,-co)*lift;P.legR.position.y=0.62+Math.max(0,co)*lift;   // the foot that swings forward comes off the ground
   P.armL.rotation.set(-arm*W.arm*0.85*sz,0,-(W.out*0.6+0.06*run)*amp);P.armR.rotation.set(arm*W.arm*0.85*sz,0,(W.out*0.6+0.06*run)*amp);
-  const lean=amp*mixN(0.02,graceful?0.09:0.14,run),twist=(W.sway*0.8+0.1)*s*amp;
+  const lean=amp*(mixN(0.02,graceful?0.09:0.14,run)+.1*SPR.k),twist=(W.sway*0.8+0.1)*s*amp;
   let by=ss*W.bob*amp*mixN(0.35,0.8,run);pb.rotation.set(lean,twist,-co*W.tilt*0.55*amp);pb.position.x=0;
   P.head.rotation.set(-lean*0.8,-twist*0.75,co*W.tilt*0.3*amp);   // the head stays level and looks where you go
   P.head.position.y=P.headY+Math.sin(time*2.6)*0.045*(1-0.6*amp)+ss*0.03*amp;
@@ -8243,7 +8256,7 @@ function frame(now){
     P.armL.rotation.set(-0.3*hold,0,2.8*hold);P.armR.rotation.set(-0.3*hold,0,-2.8*hold);
     P.head.rotation.y=Math.sin(time*15)*0.55*k;P.head.rotation.z=Math.sin(time*7)*0.18*k;pb.rotation.z=Math.sin(time*5)*0.09*k;
     const hp=headPos();STARS.forEach((st,i)=>{st.visible=k>0.25;const a=time*5+i*2.09;st.position.set(hp.x+Math.cos(a)*0.55,hp.y+0.7+Math.sin(time*9+i)*0.05,hp.z+Math.sin(a)*0.55);});
-    if(dizzyT<=0){P.head.rotation.set(0,0,0);STARS.forEach(st=>st.visible=false);if(chapter==='wake'){chapter='flee';camYaw=-Math.PI/2;setObj('Follow the frightened chicks');tip('They are scared of you! Follow them, gently');}}}
+    if(dizzyT<=0){P.head.rotation.set(0,0,0);STARS.forEach(st=>st.visible=false);if(chapter==='wake'){chapter='flee';camYaw=-Math.PI/2;setObj('Follow the frightened chicks');tip('They are scared of you! Follow them, gently. '+(INP.touch?'Tap RUN':'Hold Shift')+' to go faster');}}}
   // ----- player face -----
   pBlink-=dt;if(pBlink<-0.12)pBlink=2+Math.random()*3;pHappy-=dt;
   pMoodT-=dt;const pm=pMoodT>0?pMood:null;
@@ -8312,7 +8325,7 @@ function frame(now){
       else{c.arrived=true;c.g.rotation.y=lerpA(c.g.rotation.y,-Math.PI/2,dt*6);c.l.rotation.set(0,0,-0.3);c.r.rotation.set(0,0,0.3);}}
     else if(c.flee){c.panic=Math.max(0,c.panic-dt);const wi=Math.min(c.wp,FLEE.length-1),side=c.idx?1:-1,tx=FLEE[wi][0]+side*0.4,tz=FLEE[wi][1]+side*0.8,d=Math.hypot(tx-g.x,tz-g.z);
       if(d<0.6&&c.wp<FLEE.length-1)c.wp++;const atEnd=c.wp>=FLEE.length-1&&d<0.6;
-      const sp=atEnd?0:(dP<9||c.panic>0)?(c.panic>0?8.8:8.3):dP<15?2.2:0;scared=true;
+      const sp=atEnd?0:(dP<9||c.panic>0)?(c.panic>0?8.8:8.3)*(1+.5*SPR.k):dP<15?2.2:0;scared=true;
       if(sp>0)hopMove(tx,tz,sp,sp>4?2.4+Math.abs(Math.sin(c.t*24))*0.4:0.5);
       else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*5);c.b.position.x=Math.sin(c.t*40)*0.02;c.l.rotation.set(-1.0,0,0.5);c.r.rotation.set(-1.0,0,-0.5);if(dP>15&&!c.mark&&!atEnd)swapMark(c,'!','#3a86ff');}
       if(dP<13&&c.mark)swapMark(c,null);}
@@ -8321,7 +8334,7 @@ function frame(now){
       const q=trailPt(c.ts),side=c.idx?0.55:-0.55;if(sp>0)hopMove(q.x+Math.cos(q.a)*side,q.z-Math.sin(q.a)*side,sp*1.3,0.5);else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*4);c.l.rotation.set(0,0,-0.2);c.r.rotation.set(0,0,0.2);}
       if(c.ts>TLEN-0.5){c.trail=false;c.lead=true;c.wp=0;}}
     else if(c.lead){const wi=Math.min(c.wp,LEADP.length-1),side=c.idx?1:-1,last2=wi===LEADP.length-1,tx=LEADP[wi][0]+(last2?0:side*0.5),tz=LEADP[wi][1]+side*(last2?1.6:0.8),d=Math.hypot(tx-g.x,tz-g.z);
-      if(d<0.5&&c.wp<LEADP.length-1)c.wp++;const end=c.wp>=LEADP.length-1&&d<0.5,sp=end||chapter!=='valley'?0:dP<11?5.2:0;
+      if(d<0.5&&c.wp<LEADP.length-1)c.wp++;const end=c.wp>=LEADP.length-1&&d<0.5,sp=end||chapter!=='valley'?0:dP<11?5.2*(1+.9*SPR.k):0;
       if(sp>0)hopMove(tx,tz,sp,0.6);else{c.g.rotation.y=lerpA(c.g.rotation.y,look,dt*5);c.l.rotation.set(0,0,-0.2);c.r.rotation.set(0,0,0.2);if(dP>11&&!c.mark&&!end&&chapter==='valley')swapMark(c,'!','#3a86ff');}
       if(dP<9&&c.mark&&!c.heartS)swapMark(c,null);}
     else if(c.isPip&&MD.on){const h=mdPip(c,dt,hopMove,look);if(h!=null)hopY=h;}   // Catch Pip! (p81d_pip)
@@ -8476,14 +8489,17 @@ const ACH=[
 // pixel medals: one shape for each class
 const medalSvg=(c,on=true)=>{const M=[['...####...','.########.','.##....##.','##..##..##','##.####.##','##.####.##','##..##..##','.##....##.','.########.','...####...'],['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.##....##.','..........'],['..######..','.##.##.##.','##..##..##','##########','.##.##.##.','.##.##.##.','..######..','...####...','....##....','..........']][c];
   let p='';M.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')p+=`M${i} ${j}h1v1h-1z`;});return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="${on?p:'M3 1h4v1h1v3h1v4H1V5h1V2h1zM4 2v3h2V2z'}" fill="currentColor" fill-rule="evenodd"/></svg>`;};
-const ACHQ=[],ACHP={el:null,on:0};
-function achSnd(c){if(!ac||ac.state!=='running')return;try{const N=[[659,988],[523,784,1047],[523,659,784,1047,1319,1568]][c],t0=ac.currentTime+.12;
-    N.forEach((f,i)=>{for(const [k,v,ty] of[[1,.085,'triangle'],[2,.03,'sine'],[c===2?3:4,.012,'sine']]){const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*(c===2?.085:.11),d=i===N.length-1?(c===2?1.5:.8):.35;o.type=ty;o.frequency.value=f*k;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(acOut());o.start(t);o.stop(t+d+.05);}});}catch(e){}}
+
+function achSnd(c){if(!ac)return;if(ac.state==='suspended')ac.resume().catch(()=>{});try{const t0=ac.currentTime+.05,out=ac.createGain();out.gain.value=.65;out.connect(acOut());ACHP.duck=performance.now()+(c===2?2600:1700);
+    const hit=(f,t,d,v,ty,fe)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05);};
+    hit(170,t0,.16,.5,'sine',70);                                                                                     // the medal lands
+    const N=[[784,1175],[587,880,1175],[523,659,784,1047,1319,1568]][c],s=c===2?.08:.11;N.forEach((f,i)=>{const t=t0+.42+i*s,last=i===N.length-1,d=last?(c===2?1.9:1.1):.4;hit(f,t,d,.3,'triangle');hit(f*2,t,d*.7,.1,'sine');hit(f*3,t,d*.35,.04,'sine');});   // the card opens
+    if(c===2)for(const f of[523,784,1319])hit(f,t0+.42+6*s,2.2,.14,'triangle');}catch(e){}}
 function achPop(a){let d=ACHP.el;if(!d){d=ACHP.el=document.createElement('div');d.id='ach';d.setAttribute('role','status');document.body.appendChild(d);}
   const c=a.c;ACHP.on=1;d.className='c'+c;d.innerHTML=`<div class="acB">${medalSvg(c)}</div><div class="acT"><small>${a.small||ACLS[c]+' achievement'}</small><b>${esc(a.n)}</b><span>${esc(a.l)}</span></div>`;void d.offsetWidth;d.classList.add('on');achSnd(c);
   setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.className='';ACHP.on=0;},700);},c===2?6200:5000);}
 // an achievement never talks over a story scene: it waits for a quiet moment
-const achQuiet=()=>!ACHP.on&&!cut&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
+const achQuiet=()=>!ACHP.on&&!cut&&!$('capSay').classList.contains('on')&&!['wake','arch','slide','valley','iglooCine'].includes(chapter)&&!dOpen&&!LOADS.on&&!MENU.diving&&!CLIP.on&&!document.hidden&&!QBAN.classList.contains('on')&&!FISH.o&&!TCALL.on&&!(MDB.t>0)&&(stage!=='play'||!inputLock);
 function achCheck(){const N=[];if(MENU.started||ACTS.team)for(const a of ACH)if(!META.got[a[0]]&&a[5]()){META.got[a[0]]=Date.now();N.push(a);}
   if(!MENU.started&&!N.length)return;
   if(N.length){if(!META.init&&N.length>3)ACHQ.push({c:COMMON,n:N.length+' achievements',l:'For everything you did before today.',small:'Your journey so far'});else for(const a of N)ACHQ.push({c:a[1],n:a[2],l:a[3]});}
@@ -8578,7 +8594,7 @@ ICONS.day=(()=>{const c=document.createElement('canvas');c.width=c.height=16;con
   const E=CO.ev;if(E&&META.last!==E.k)card(ICONS.day,E.D.n,E.D.t,'Today in the colony',E.o.length-dayLeft().length,E.o.length);f(L);
   const i=BUILDS.findIndex(B=>CO.jobs<B.need);if(freeNow()&&i>=0&&CO.jobs>0){const B=BUILDS[i],a=i?BUILDS[i-1].need:0;card(ICONS.plank,B.n,'The colony is building this. Every job you finish brings it closer.','The growing colony',CO.jobs-a,B.need-a);}};}
 // ---------- every frame ----------
-function colonyTick(dt){CO.near=null;if(!freeNow())return;const p=player.position;buildTick();
+function colonyTick(dt){CO.near=null;{const on=chapter==='free';if(on!==CO.seen){CO.seen=on;if(on)CO.jobs=-1;else for(const B of BUILDS)if(B.g){B.g.visible=false;for(const c of B.solid)c.soft=true;}}}if(!freeNow())return;const p=player.position;buildTick();
   // the close call: out of the water with almost no warmth left
   if(swimming)CO.warm=coldness;else if(CO.warm){if(CO.warm>=.9&&!freezing&&coldness>.8)ACTS.close=1;if(!freezing)CO.warm=0;}
   // a new tide every morning
