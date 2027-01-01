@@ -433,7 +433,7 @@ body.pov #hud2,body.talking #hud2{visibility:hidden}
   </nav>
   <div id="mBrand"><img class="g" src="img/globe-turquoise.png" alt=""><img src="img/earth-foundation-cream.png" alt="The Earth Foundation"></div>
   <div id="mHint">&uarr; &darr; to choose &middot; Enter to select</div>
-  <div id="mVer">Version 54.2 &middot; Catch Pip!</div>
+  <div id="mVer">Version 54.3 &middot; Catch Pip!</div>
   <div id="regions" hidden role="dialog" aria-label="Choose a region" tabindex="-1">
     <div id="rgStage"><div id="rgTrack"></div></div>
     <canvas id="rgFur" aria-hidden="true"></canvas>
@@ -842,14 +842,14 @@ body:has(#tCall.on:not(.big)) :is(#boardTab,#board){visibility:hidden}body:has(#
 @media (max-height:460px){#goods{margin-top:8px;padding:5px 10px 8px}.gdH{margin-bottom:3px}.gdL.many .gd span{display:none}.gd>img{width:20px;height:20px}#tCall:not(.big){top:6px}#tCall:not(.big) canvas{width:84px;height:72px}#tCall p{font-size:14px}#tCall.big canvas{width:120px;height:102px}body:has(#tCall.on:not(.big)) #topMid{margin-top:130px}}
 body.nohud #tCall,body.nohud #penSay{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.gd,#goods.on,#objP i.c,#penSay.pop .capMain{animation:none}}
-/* playing with your fingers: a bigger joystick, and RUN right beside it */
+/* playing with your fingers: a bigger joystick, and RUN right above it: push the stick up to it to keep running */
 :root{--js:clamp(150px,27vmin,220px)}#joy{width:var(--js);height:var(--js)}#joy::before{content:"";position:absolute;inset:-22px;border-radius:50%}#knob{width:42%;height:42%}
-#run{position:fixed;left:calc(24px + var(--js)*.93);bottom:calc(24px + var(--js)*.72);z-index:24;width:clamp(62px,10vmin,82px);aspect-ratio:1;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;font:inherit;font-size:14px;line-height:1;color:#fff;text-shadow:var(--ol1);background:rgba(26,33,86,.72);border:3px solid rgba(141,155,232,.9);box-shadow:0 0 0 2px var(--td);cursor:pointer;touch-action:manipulation}
-#run svg{width:46%;height:46%}#run[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;color:#fff}#run:active{transform:scale(.94)}
+#run{position:fixed;left:calc(24px + var(--js)/2 - clamp(62px,10vmin,82px)/2);bottom:calc(24px + var(--js) + 12px);z-index:24;width:clamp(62px,10vmin,82px);aspect-ratio:1;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;font:inherit;font-size:14px;line-height:1;color:#fff;text-shadow:var(--ol1);background:rgba(26,33,86,.72);border:3px solid rgba(141,155,232,.9);box-shadow:0 0 0 2px var(--td);cursor:pointer;touch-action:manipulation}
+#run svg{width:46%;height:46%}#run[aria-pressed=true]{background:linear-gradient(180deg,#ffe27a,var(--tg2));border-color:#fff1b8;color:#fff}#run:active{transform:scale(.94)}#run{transition:transform .15s}#run.lk{transform:scale(1.14);box-shadow:0 0 0 2px var(--td),0 0 16px 4px rgba(255,210,90,.75)}
 </style>
 <script src="lib/three.min.js?v=128c"></script>
 <script src="lib/GLTFLoader.js"></script>
-<script src="game.js?v=54.2"></script>
+<script src="game.js?v=54.3"></script>
 <!-- World blocks and props: KayKit by Kay Lousberg, Quaternius (CC0) -->
 </body>
 </html>

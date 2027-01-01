@@ -27,7 +27,7 @@ Your progress is saved on your device. The story saves at checkpoints (the start
 | | Keyboard | Touch |
 |---|---|---|
 | Move | W A S D or arrow keys | Joystick, bottom left. It shows while you play with your fingers and goes away as soon as you use a keyboard or mouse |
-| Run | Hold Shift | Tap **RUN** beside the joystick, tap again to walk |
+| Run | Hold Shift | Push the joystick all the way up for a moment. Push on up to **RUN** and let go to keep running by yourself; touch the joystick or tap **RUN** to stop. A tap on **RUN** also switches running on and off |
 | Look around | Click the game to grab the mouse, then move it (Esc gives the cursor back). Dragging with the mouse works too. Leave it for a few seconds and the camera goes back behind you | Drag on the screen |
 | Change the camera: behind you or first person | V, or the View button | The black gear on the clock board, top right, then View |
 | Talk | E or Enter | Talk button |

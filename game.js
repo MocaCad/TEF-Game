@@ -1606,7 +1606,11 @@ for(let k=0;k<4;k++)addP('icebuild',ICEPILE.x+rnd()*2,ICEPILE.z+rnd()*2,{leg:k%2
 for(let k=0;k<Math.round(24*NS);k++)addP('hatch',HUD.x,HUD.z,{chick:true,s:0.42,gone:true,fa:-1,temper:'curious'});
 const SNOWBALL={x:BALL.x,z:BALL.z,vx:0,vz:0,m:null};
 const NP=PG.length,IM={};
-PARTS.forEach(([k])=>{const ol=k.startsWith('ol');const m=new THREE.InstancedMesh(chunkGeo(BOX,new THREE.Vector3(),1),ol?OL:new THREE.MeshLambertMaterial({color:0xffffff}),NP);m.castShadow=!LITE&&(k==='body'||k==='head');m.receiveShadow=!ol;m.frustumCulled=false;scene.add(m);IM[k]=m;});
+// every penguin has its own evSee (1 solid, 0 gone): fine dots are left out, so it melts away at its full size. Its shadow stays
+function seeThru(m){m.onBeforeCompile=function(s){THREE.Material.prototype.onBeforeCompile.call(this,s);
+  s.vertexShader='attribute float evSee;varying float vSee;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSee=evSee;');
+  s.fragmentShader='varying float vSee;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vSee<.995){vec2 q=mod(floor(gl_FragCoord.xy),4.),h=floor(q*.5),l=mod(q,2.);if((4.*(2.*mod(l.x+l.y,2.)+l.y)+2.*mod(h.x+h.y,2.)+h.y+.5)/16.>=vSee)discard;}');};return m;}
+PARTS.forEach(([k])=>{const ol=k.startsWith('ol'),G=chunkGeo(BOX,new THREE.Vector3(),1),M=seeThru(ol?new THREE.MeshBasicMaterial({color:OL.color,side:THREE.BackSide}):new THREE.MeshLambertMaterial({color:0xffffff}));G.attributes=Object.assign({},G.attributes,{evSee:new THREE.InstancedBufferAttribute(new Float32Array(NP).fill(1),1).setUsage(THREE.DynamicDrawUsage)});const m=new THREE.InstancedMesh(G,M,NP);m.castShadow=!LITE&&(k==='body'||k==='head');m.receiveShadow=!ol;m.frustumCulled=false;scene.add(m);IM[k]=m;});
 // Only penguins you can see are sent to the graphics chip, packed at the front of each list. Close ones get every part and an ink
 // outline, further ones lose the small parts, and far ones become a flat picture of a penguin (PIMP) that turns to face you.
 const PKIND=PG.map(a=>a.chick?1:a.iceB?2:0),PCT={},PSLOT={},PN={};
@@ -1718,7 +1722,7 @@ function updateColony(dt0){let dt=dt0;const cp=camera.position,half=MID&&!cut&&d
   // chimney smoke and soup steam
   smokeT-=dt;if(smokeT<0){smokeT=0.35;for(const [x,y,z] of SMOKERS.concat(STEAM)){if(camera.position.distanceToSquared(_v.set(x,y,z))>140*140||rnd()<0.4)continue;const f=SMK[smi++%SMK.length];f.s.position.set(x,y,z);f.life=1;f.s.visible=true;}}
   for(const f of SMK)if(f.life>0){f.life-=dt*0.45;f.s.position.y+=dt*0.9;f.s.position.x+=dt*0.35;const z=0.5+(1-f.life)*1.6;f.s.scale.set(z,z,1);f.s.material.opacity=Math.max(0,f.life)*0.55;if(f.life<=0)f.s.visible=false;}
-  for(const e of EP)if(e.life>0){e.life-=dt;const a=e.a;e.s.position.set(a.x,a.y+(a.chick?1.6:2.6)+Math.sin(e.life*6)*0.06,a.z);const k=a.xh?0.001:Math.min(1,e.life*3,(2.4-e.life)*6);e.s.scale.set(0.8*k,0.8*k,1);if(e.life<=0)e.s.visible=false;}
+  for(const e of EP)if(e.life>0){e.life-=dt;const a=e.a;e.s.position.set(a.x,a.y+(a.chick?1.6:2.6)+Math.sin(e.life*6)*0.06,a.z);const k=a.xh||e.s.position.distanceToSquared(camera.position)<10?0.001:Math.min(1,e.life*3,(2.4-e.life)*6);e.s.scale.set(0.8*k,0.8*k,1);if(e.life<=0)e.s.visible=false;}
 }
 
 // ---------- drawing the colony: runs once a frame, after the camera has moved ----------
@@ -1739,19 +1743,19 @@ uniform sampler2D map;uniform vec3 lit;varying vec2 vu;void main(){gl_FragColor=
  #include <fog_fragment>
 }`});const im=new THREE.InstancedMesh(g,m,NP);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;im.count=0;scene.add(im);return {im,lit,rt};})();
 const PDRAW={full:0,mid:0,far:0};
-function putPart(k,m,ty){const n=PN[k]++;m.toArray(IM[k].instanceMatrix.array,n*16);const sl=PSLOT[k];if(sl&&sl[n]!==ty){sl[n]=ty;PCT[k][ty].toArray(IM[k].instanceColor.array,n*3);IM[k].instanceColor.needsUpdate=true;}}
+function putPart(k,m,ty,see){const n=PN[k]++,fa=IM[k].geometry.attributes.evSee;if(fa.array[n]!==see){fa.array[n]=see;fa.needsUpdate=true;}m.toArray(IM[k].instanceMatrix.array,n*16);const sl=PSLOT[k];if(sl&&sl[n]!==ty){sl[n]=ty;PCT[k][ty].toArray(IM[k].instanceColor.array,n*3);IM[k].instanceColor.needsUpdate=true;}}
 function drawColony(){for(const k in PN)PN[k]=0;PDRAW.full=PDRAW.mid=PDRAW.far=0;let nf=0;
   camera.updateMatrixWorld();PFR.setFromProjectionMatrix(PVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/0.51,lim=Math.min(scene.fog.far+6,420),arr=PIMP.im.instanceMatrix.array;
   if(!(curRoom&&stage==='play'))for(let i=0;i<NP;i++){const a=PG[i];if(a.hide)continue;const dx=a.x-c.x,dy=a.y+1-c.y,dz=a.z-c.z,d0=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d0>lim)continue;
-    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;const vis=PFR.intersectsSphere(PSP);let xs=1;if(EXS.on||a.xh||a.xs<1||d0<3.4)xs=extraSeen(a,c,vis);if(!vis||xs<=0.02)continue;   // (close by, leave room for shadows falling into view)
+    PSP.center.set(a.x,a.y+1,a.z);PSP.radius=LITE||d0>30?1.7:4.5;const vis=PFR.intersectsSphere(PSP);let xs=1;if(EXS.on||a.xh||a.xs<1||d0<7)xs=extraSeen(a,c,vis);if(!vis||xs<=0.02)continue;   // (close by, leave room for shadows falling into view)
     const d=d0*zoom,ty=PKIND[i];
-    if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s*xs;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
-    const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s*xs;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
+    if(d>LODB&&a.pitch<0.4&&a.pitch>-0.4){const o=nf++*16;arr[o]=a.s;arr[o+1]=a.yaw;arr[o+2]=ty===1?1:0;arr[o+3]=0;arr[o+5]=arr[o+10]=arr[o+15]=1;arr[o+12]=a.x;arr[o+13]=a.y+a.bob;arr[o+14]=a.z;continue;}
+    const near=d<LODA;near?PDRAW.full++:PDRAW.mid++;const sc=a.s;_e.set(a.pitch,a.yaw,a.roll,'YXZ');_q.setFromEuler(_e);_M.compose(_v.set(a.x,a.y+a.bob,a.z),_q,_s.set(sc,sc,sc));
     _H.copy(_M).multiply(_T.makeTranslation(0,1.32,0)).multiply(_R.makeRotationY(a.hy)).multiply(_R.makeRotationX(a.hpv||0)).multiply(_T.makeTranslation(0,-1.32,0));
     _FL.copy(_M).multiply(_T.makeTranslation(-0.49,1.55,0)).multiply(_R.makeRotationZ(-a.fz)).multiply(_T.makeTranslation(0.49,-1.55,0));
     _FR.copy(_M).multiply(_T.makeTranslation(0.49,1.55,0)).multiply(_R.makeRotationZ(a.fz)).multiply(_T.makeTranslation(-0.49,-1.55,0));
     for(const [k] of PARTS){if((k==='egg'&&!a.egg)||(k==='fish'&&!a.fish)||(k==='plank'&&!a.plank))continue;if(!near&&(k==='olBody'||k==='olHead'||k==='footL'||k==='footR'||k==='patchL'||k==='patchR'||k==='beak'))continue;
-      putPart(k,_P.multiplyMatrices(HEADP[k]?_H:k==='flipL'?_FL:k==='flipR'?_FR:_M,PL[k]),ty);}}
+      putPart(k,_P.multiplyMatrices(HEADP[k]?_H:k==='flipL'?_FL:k==='flipR'?_FR:_M,PL[k]),ty,xs>.995?1:xs);}}
   for(const [k] of PARTS){const m=IM[k],n=PN[k];m.count=n;m.visible=n>0;if(n){m.instanceMatrix.updateRange.offset=0;m.instanceMatrix.updateRange.count=n*16;m.instanceMatrix.needsUpdate=true;}}
   PDRAW.far=nf;PIMP.im.count=nf;PIMP.im.visible=nf>0;if(nf){PIMP.im.instanceMatrix.updateRange.offset=0;PIMP.im.instanceMatrix.updateRange.count=nf*16;PIMP.im.instanceMatrix.needsUpdate=true;}}
 
@@ -2975,19 +2979,29 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 // What you play with: the last thing you used decides. Fingers: a big joystick and a RUN button. Keyboard or mouse: both go away. It changes the moment you do
 const ACHQ=[],ACHP={el:null,on:0,duck:0},CALMT={t:0,need:0};
-const INP={touch:true,at:-1e9},SPR={on:false,k:0};
-function setInp(touch){if(touch===INP.touch)return;INP.touch=touch;document.body.classList.toggle('desk',!touch);if(!touch){jid=null;jv={x:0,y:0};$('knob').style.transform='translate(-50%,-50%)';sprintSet(false);}}
-function sprintSet(on){SPR.on=on;$('run').setAttribute('aria-pressed',on);}
+const INP={touch:true,at:-1e9},SPR={on:false,k:0,hold:0,auto:false,lock:false,arm:false,no:false,far:0};
+function setInp(touch){if(touch===INP.touch)return;INP.touch=touch;document.body.classList.toggle('desk',!touch);if(!touch){jid=null;stopLock();jv={x:0,y:0};$('knob').style.transform='translate(-50%,-50%)';sprintSet(false);}}
+function sprintSet(on){SPR.on=on;runPaint();}
+function runPaint(){const on=SPR.on||SPR.auto||SPR.lock||SPR.arm,lk=SPR.lock||SPR.arm,k=on+'|'+lk;if(SPR.p===k)return;SPR.p=k;const b=$('run');b.setAttribute('aria-pressed',on);b.classList.toggle('lk',lk);b.setAttribute('aria-label',SPR.lock?'Running by itself. Tap to stop':'Run');const s=b.querySelector('span');if(s)s.textContent=lk?'LOCK':'RUN';}
+function stopLock(){SPR.arm=false;if(!SPR.lock)return;SPR.lock=false;if(jid==null){jv={x:0,y:0};$('knob').style.transform='translate(-50%,-50%)';}runPaint();}
+// Push the stick all the way up for half a second, or well past its edge, and you run until you ease off.
+// Push on up to the RUN button and let go there: you keep running by yourself until you touch the stick, tap the button, or something happens
+function sprTick(dt){const ok=stage==='play'&&camMode==='chase'&&VIEW.mode!=='free'&&!cut&&!dOpen&&!inputLock&&!curRoom&&!swimming&&!SKATE.on&&!SLED.on&&!CL.on&&!BINO.on&&!MENU.paused&&!anyPanel();
+  if(!ok){stopLock();SPR.hold=0;SPR.auto=false;}
+  else if(jid==null){SPR.hold=0;SPR.auto=SPR.no=false;}
+  else{if(jv.y<-.78&&Math.abs(jv.x)<.62)SPR.hold+=dt;else if(jv.y>-.4){SPR.hold=0;SPR.auto=SPR.no=false;}
+    if(!SPR.no&&!SPR.auto&&(SPR.hold>.5||SPR.hold>0&&SPR.far>1.45)){SPR.auto=true;if(!store.get('ev_runtip')){store.set('ev_runtip','1');actionbar('Running! Push up to the RUN button and let go to keep running by yourself.');}}}
+  runPaint();}
 addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(performance.now()-INP.at>1200)setInp(false);}else{INP.at=performance.now();setInp(true);}},{capture:true,passive:true});
 addEventListener('pointermove',e=>{if(INP.touch&&e.pointerType==='mouse'&&performance.now()-INP.at>1200&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)setInp(false);},{capture:true,passive:true});
 addEventListener('keydown',e=>{if(INP.touch&&!e.target.closest?.('input,textarea')&&/^(w|a|s|d|e|q|shift|arrow\w+)$/i.test(e.key||''))setInp(false);},{capture:true,passive:true});
 const joy=$('joy'),knob=$('knob');let jv={x:0,y:0},jid=null;
 setInp(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&!matchMedia('(any-pointer:fine)').matches);   // a first guess, until you touch something
-$('run').innerHTML=uiIcon('run')+'<span>RUN</span>';$('run').addEventListener('click',()=>{audioOn();sprintSet(!SPR.on);});
-function moveJ(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-22,l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;}jv={x:dx/R,y:dy/R};knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;}
-joy.addEventListener('pointerdown',e=>{audioOn();jid=e.pointerId;joy.setPointerCapture(jid);moveJ(e);});
+$('run').innerHTML=uiIcon('run')+'<span>RUN</span>';$('run').addEventListener('click',()=>{audioOn();if(SPR.lock){stopLock();sprintSet(false);}else if(SPR.auto){SPR.auto=false;SPR.no=true;sprintSet(false);}else sprintSet(!SPR.on);});
+function moveJ(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-22,l=Math.hypot(dx,dy);SPR.far=-dy/R;{const b=$('run').getBoundingClientRect();SPR.arm=b.width>0&&e.clientY<b.bottom-b.height*.25&&Math.abs(dx)<r.width*.5&&stage==='play'&&!cut&&!curRoom&&!CL.on&&!swimming&&VIEW.mode!=='free';}if(l>R){dx*=R/l;dy*=R/l;}jv={x:dx/R,y:dy/R};knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;}
+joy.addEventListener('pointerdown',e=>{audioOn();stopLock();jid=e.pointerId;joy.setPointerCapture(jid);moveJ(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)moveJ(e);});
-const endJ=e=>{if(e.pointerId===jid){jid=null;jv={x:0,y:0};knob.style.transform='translate(-50%,-50%)';}};
+const endJ=e=>{if(e.pointerId===jid){jid=null;SPR.far=0;if(SPR.arm&&e.type==='pointerup'){SPR.arm=false;SPR.lock=true;jv={x:0,y:-1};knob.style.transform=`translate(-50%,calc(-50% - ${joy.offsetWidth/2-22}px))`;tickSnd(5);runPaint();return;}SPR.arm=false;jv={x:0,y:0};knob.style.transform='translate(-50%,-50%)';}};
 joy.addEventListener('pointerup',endJ);joy.addEventListener('pointercancel',endJ);
 // ======================================================================
 // MAIN MENU: a little blocky Earth turning in space, a cruise ship sailing round it, a satellite, stars
@@ -4058,7 +4072,7 @@ function makeBird(){const g=grp(scene,0,-200,0),b=grp(g,0,0,0);box(b,0.5,0.5,0.8
   box(b,0.26,0.08,0.3,0x241c18,0,0.48,-0.5);box(b,0.06,0.3,0.06,0x1b1b1f,-0.12,0.15,0);box(b,0.06,0.3,0.06,0x1b1b1f,0.12,0.15,0);
   outline(b,0.035);return {g,b,h,wl,wr};}
 const BIRD=makeBird();BIRD.g.visible=false;
-function foldWings(on){BIRD.wl.rotation.set(0,0,on?1.45:0);BIRD.wr.rotation.set(0,0,on?-1.45:0);BIRD.wl.scale.x=BIRD.wr.scale.x=on?0.55:1;}   // folded: hanging flat against its sides
+function foldWings(on){BIRD.b.rotation.z=0;BIRD.wl.rotation.set(0,0,on?1.45:0);BIRD.wr.rotation.set(0,0,on?-1.45:0);BIRD.wl.scale.x=BIRD.wr.scale.x=on?0.55:1;}   // folded: hanging flat against its sides
 // one wing beat: a quick, strong downstroke and a slower upstroke; the body lifts a little on each downstroke
 function birdFlap(ph,amp){const S=Math.sin(ph+0.45*Math.sin(ph)),a=0.1-(amp||0.85)*S;BIRD.wl.rotation.set(0,0,a);BIRD.wr.rotation.set(0,0,-a);BIRD.wl.scale.x=BIRD.wr.scale.x=1;BIRD.b.position.y=-0.07*S;}
 const PERCH=(()=>{const x=-45.5,z=15.5,y=groundY(x,z),g=grp(scene,x,y,z);   // by the foot of the ice slide from the cliff: the way into the village
@@ -4146,12 +4160,15 @@ function nightScene(){if(cut||dOpen)return;const B=REST.bed,R=REST.R;inputLock=t
     {dur:0.9,start(){BIRD.h.rotation.z=0;this.y0=BIRD.g.rotation.y;this.y1=Math.atan2(BEARAT.p.x-PERCH.x,BEARAT.p.z-PERCH.z);this.c0=BIRD.g.position.clone();},
       update(t){const k=Math.min(1,t/0.8);BIRD.g.rotation.y=lerpA(this.y0,this.y1,ease(k));BIRD.g.position.y=PERCH.y+Math.abs(Math.sin(k*Math.PI*2))*0.16;
         const d=fwdOf(this.y1),side=new THREE.Vector3(d.z,0,-d.x),c=this.c0.clone().addScaledVector(side,3.8).addScaledVector(d,-1.4);camCut.pos.set(c.x,PERCH.y+1.6,c.z);camCut.look.set(this.c0.x,PERCH.y+0.8,this.c0.z);camCut.fov=46;}},
-    // it crouches with its wings raised, then takes off head first and climbs away into the night
-    {dur:2.6,start(){foldWings(false);chirp(1);this.p0=BIRD.g.position.clone();this.p0.y=PERCH.y;this.d=fwdOf(BIRD.g.rotation.y);this.ph=-Math.PI/2;},
-      update(t,dt){const g=BIRD.g.position,side=new THREE.Vector3(this.d.z,0,-this.d.x);
+    // it crouches with its wings raised, takes off head first, circles once to get up high, and flies away OVER the edge of the cliff
+    {dur:5,start(){foldWings(false);chirp(1);const p=this.p0=BIRD.g.position.clone();p.y=PERCH.y;const d=this.d=fwdOf(BIRD.g.rotation.y),sd=this.sd=new THREE.Vector3(d.z,0,-d.x),P=(a,s,h)=>p.clone().addScaledVector(d,a).addScaledVector(sd,s).setY(p.y+h);
+        const way=new THREE.CatmullRomCurve3([p.clone(),P(2.2,-.5,1),P(5,-3.6,3.4),P(4.4,-8.4,6.6),P(-.4,-11,9.8),P(-5,-8.6,13),P(-4.6,-3.4,16),P(0,-.6,19),P(8,-.4,22.6),P(18,-.2,27),P(30,0,32.5),P(40,0,37)],false,'centripetal');
+        this.w=way.getSpacedPoints(160);for(const q of this.w.slice(20))q.y=Math.max(q.y,gH(q.x,q.z)+3);this.L=way.getLength();this.s=0;this.v=1.5;this.ph=-Math.PI/2;this.bk=0;this.y=BIRD.g.rotation.y;this.pt=0;},
+      update(t,dt){const g=BIRD.g.position,at=s=>{const u=Math.max(0,Math.min(159.99,s/this.L*160)),n=u|0;return this.w[n].clone().lerp(this.w[n+1],u-n);};
         if(t<0.3){const k=t/0.3;BIRD.b.position.y=-0.12*Math.sin(k*Math.PI/2);BIRD.wl.rotation.set(0,0,-0.95*k);BIRD.wr.rotation.set(0,0,0.95*k);BIRD.b.rotation.x=-0.15*k;}
-        else{const u=t-0.3,s=1.4*u+2.6*u*u,h=0.5*u+1.1*u*u;this.ph+=dt*19;g.copy(this.p0).addScaledVector(this.d,s);g.y+=h;birdFlap(this.ph,0.95);BIRD.b.rotation.x=-0.3+0.12*Math.min(1,u/1.5);}
-        const c=this.p0.clone().addScaledVector(side,3.8).addScaledVector(this.d,-1.4);camCut.pos.set(c.x,this.p0.y+1.6,c.z);camCut.look.lerp(g.clone().addScaledVector(this.d,1.2),Math.min(1,dt*6));camCut.fov=50;}},
+        else{this.v=Math.min(19,this.v+dt*9);this.s+=this.v*dt;g.copy(at(this.s));const a=at(this.s+.9).sub(g),y=Math.atan2(a.x,a.z),k=Math.min(1,dt*9);let tn=Math.atan2(Math.sin(y-this.y),Math.cos(y-this.y));this.y+=tn*k;BIRD.g.rotation.y=this.y;
+          this.bk+=(clamp(-tn*2.2,-.6,.6)-this.bk)*Math.min(1,dt*6);this.pt+=(-Math.atan2(a.y,Math.hypot(a.x,a.z))*.75-this.pt)*k;BIRD.b.rotation.z=this.bk;BIRD.b.rotation.x=this.pt;this.ph+=dt*(t<3?19:15);birdFlap(this.ph,.95);}
+        const q=ease(Math.min(1,t/3.2)),c=this.p0.clone().addScaledVector(this.sd,3.8+7*q).addScaledVector(this.d,-1.4-8*q);camCut.pos.set(c.x,this.p0.y+1.6-.6*q,c.z);camCut.look.lerp(g.clone().add(new THREE.Vector3(0,.5,0)),Math.min(1,dt*7));camCut.fov=50-27*ease(k01(t-.9,2.9));}},
     {dur:1.4,start(){BIRD.g.visible=false;foldWings(true);BIRD.b.position.y=0;BIRD.b.rotation.x=0;fade(1,200);setTimeout(()=>fade(0,400),220);},update(){camCut.pos.copy(camIn);camCut.look.copy(bedPos);camCut.fov=46;}},
     {dur:0.9,start(){fade(1,800);}},
     {dur:0.3,start(){BIRD.g.visible=false;NIGHT.force=null;DAY.t=40;NIGHT.k=cycleK();EPI.k=2;cutRoom=R;caption('Next morning...',2600);fade(0,1000);pBlink=1;pHappy=1.5;}},
@@ -5202,14 +5219,21 @@ const stageZone=(x,z,r)=>{EXS.zone={x,z,r};};   // a scene that brings its own a
 function extrasFrame(dt){EXS.dt=dt||0.03;const on=!!cut&&camMode==='cut'&&stage==='play';if(cut!==EXS.cut){EXS.cut=cut;EXS.i=-1;if(!cut)EXS.zone=null;}EXS.on=on;if(on){EXS.i=cut.i;EXS.L=camCut.pos.distanceTo(camCut.look);}else EXS.L=99;}
 // does a stroller stand still now, because a scene is played close by?
 function extrasHold(a){return EXS.on&&EXS.L<15&&SPCROLE[a.role]&&Math.hypot(a.x-camCut.look.x,a.z-camCut.look.z)<24;}
-function hidesActor(a,c){const lx=camCut.look.x-c.x,lz=camCut.look.z-c.z,L=Math.hypot(lx,lz);if(EXS.L>=15||L<0.8)return false;const dx=a.x-c.x,dz=a.z-c.z,u=(dx*lx+dz*lz)/L;if(u<-1.8||u>L*0.85)return false;return Math.abs(dx*lz-dz*lx)/L<(u<5?2.9:2.0);}
-// how much of this penguin is drawn (1 = all of it). It only comes back when nobody is looking, or when the scene is over
-function extraSeen(a,c,view){if(EXS.on){const z=EXS.zone;if(z&&!a.spec&&(a.x-z.x)*(a.x-z.x)+(a.z-z.z)*(a.z-z.z)<z.r*z.r){a.xs=0;a.xh=true;return 0;}
-    const d2=(a.x-c.x)*(a.x-c.x)+(a.z-c.z)*(a.z-c.z)+(a.y+1-c.y)*(a.y+1-c.y);if(d2<6.8||hidesActor(a,c)){if(a.xs===undefined||cut.t<0.12)a.xs=0;a.xh=true;}else if(a.xh&&!view)a.xh=false;}
-  // while you play: a penguin right in front of the lens steps out of the picture, so the crowd at the market never fills the screen
-  else if(stage==='play'&&!cut&&camMode==='chase'&&!curRoom){const dx=a.x-c.x,dz=a.z-c.z,d2=dx*dx+dz*dz+(a.y+1-c.y)*(a.y+1-c.y);if(d2<(a.xh?12:9)){const px=player.position.x-c.x,pz=player.position.z-c.z,L=Math.hypot(px,pz)||1,u=(dx*px+dz*pz)/L;a.xh=u>-1.2&&Math.abs(dx*pz-dz*px)/L<(a.xh?1.9:1.6)&&u<L-1;}else a.xh=false;}
-  else if(a.xh&&(!view||!cut))a.xh=false;
-  if(a.xs===undefined)a.xs=1;a.xs=clamp(a.xs+(a.xh?-1:1)*(view?EXS.dt*5:1),0,1);return a.xs;}
+// is this penguin really in the way of what you look at (x,y,z)? w: how close to the line of sight counts. Looking down over its head is fine
+function inWay(a,c,x,y,z,w,end){const lx=x-c.x,lz=z-c.z,L=Math.hypot(lx,lz);if(L<0.5)return false;const dx=a.x-c.x,dz=a.z-c.z,u=(dx*lx+dz*lz)/L;if(u<-0.3||u>L-end)return false;
+  return Math.abs(dx*lz-dz*lx)/L<w&&c.y+(y-c.y)*Math.max(0,u)/L<a.y+2.25*a.s+.15;}
+// the lens is about to go into this penguin
+const atLens=(a,c,r)=>Math.hypot(a.x-c.x,a.z-c.z)<r&&c.y<a.y+2.25*a.s+.45&&c.y>a.y-.4;
+// how solid this penguin is drawn (1 = solid). It always keeps its size. In a scene it only comes back when nobody is looking, or when the scene is over
+function extraSeen(a,c,view){let to=1;if(a.xs===undefined)a.xs=1;
+  if(EXS.on){const z=EXS.zone,q=camCut.look,near=EXS.L<15;if(z&&!a.spec&&(a.x-z.x)*(a.x-z.x)+(a.z-z.z)*(a.z-z.z)<z.r*z.r){a.xs=0;a.xh=true;return 0;}
+    if(cut.t<0.12){if(atLens(a,c,2.4)||near&&inWay(a,c,q.x,q.y,q.z,2,EXS.L*.15)){a.xs=0;a.xh=true;}}   // a new picture: whoever would stand in the way isn't there from the start
+    else if(atLens(a,c,1.5)||near&&inWay(a,c,q.x,q.y,q.z,.8,EXS.L*.15))a.xh=true;else if(a.xh&&!view)a.xh=false;
+    if(a.xh)to=0;}
+  // while you play: only a penguin that really covers you turns see-through, and it is gone only when the lens goes right through it
+  else if(stage==='play'&&!cut&&camMode==='chase'&&!curRoom){const p=player.position;if(atLens(a,c,a.xh?1.25:1.05)){a.xh=true;to=0;}else if(inWay(a,c,p.x,p.y+1.3,p.z,a.xh?.75:.55,1.3)){a.xh=true;to=.5;}else a.xh=false;}
+  else{if(a.xh&&(!view||!cut))a.xh=false;if(a.xh)to=0;}
+  const k=view?EXS.dt*4.5:1;a.xs=a.xs<to?Math.min(to,a.xs+k):Math.max(to,a.xs-k);return a.xs;}
 // ======================================================================
 // THE CAMERA: look anywhere with the mouse (click to grab it, like Minecraft; Esc lets go) or by dragging on the
 // screen. Two views, changed with the View button or V: behind you and first person (plus a free camera that flies, with
@@ -7420,7 +7444,7 @@ function trackTick(dt){TRK.t-=dt;if(TRK.t>0)return;const q=0.3-TRK.t;TRK.t=0.3;i
 const PJ={n:0,t:0};
 function pickJuice(o){PJ.n=PJ.t>0?PJ.n+1:0;PJ.t=14;tickSnd(PJ.n);if(PJ.n>0)puff(o.x,o.y+0.5,o.z,2+Math.min(6,PJ.n),0.8);if(PJ.n>=2&&!reduce)mdWord('x'+(PJ.n+1)+'!',new THREE.Vector3(o.x,o.y+1.9,o.z),['#8fe08f','#ffe27a','#ffb52e','#ff8a5c','#ff9ec0'][Math.min(4,PJ.n-2)]);}
 // ---------- every frame ----------
-function callTick(dt){if(PJ.t>0)PJ.t-=dt;trackTick(dt);stayChip();
+function callTick(dt){sprTick(dt);if(PJ.t>0)PJ.t-=dt;trackTick(dt);stayChip();
   if(TCALL.on){TCALL.t+=dt;callFace(dt);if(CRT.on||dOpen&&!TCALL.o.big){teffyBye();return;}if(TCALL.o.idle&&TCALL.i===TCALL.o.pages.length-1&&TCALL.said){TCALL.idle+=dt;if(TCALL.idle>TCALL.o.idle)teffyBye();}return;}
   // (a save from before, where the job was done but the walk back was not)
   if((CALLQ.z=(CALLQ.z||0)-dt)<0){CALLQ.z=1.5;if(callFree()&&questsOpen()&&awake()){const a=QST.act.find(a=>aDone(a)&&!qById(a.id).quiet&&!qById(a.id).autoFinish);if(a)jobDone(qById(a.id));}}
@@ -8168,7 +8192,7 @@ function frame(now){
   // you get up to speed in a few steps and take one more when you let go, instead of starting and stopping dead
   const foot=camMode==='chase'&&stage==='play'&&!cut&&!dOpen&&!inputLock&&!ownP&&!SKATE.on&&!DEV.fly&&!DEV.noclip&&!swimming;
   if(moving){GAIT.k=Math.min(1,Math.max(GAIT.k,0.35)+dt*4.5);GAIT.mx=mx;GAIT.mz=mz;}else{GAIT.k=foot?Math.max(0,GAIT.k-dt*7):0;if(GAIT.k>0.02){mx=GAIT.mx;mz=GAIT.mz;}}
-  {const go=foot&&moving&&!curRoom&&!SLED.on&&(SPR.on||!!keys.shift);SPR.k+=((go?1:0)-SPR.k)*Math.min(1,dt*5);if(SPR.k<.01&&!go)SPR.k=0;}   // running: one and a half times as fast
+  {const go=foot&&moving&&!curRoom&&!SLED.on&&(SPR.on||SPR.auto||SPR.lock||!!keys.shift);SPR.k+=((go?1:0)-SPR.k)*Math.min(1,dt*5);if(SPR.k<.01&&!go)SPR.k=0;}   // running: one and a half times as fast
   if(moving||GAIT.k>0.02){let spd=(CFG.walk==='playful'?5.5:CFG.walk==='graceful'?4.8:5.1)*(swimming||DEV.fly||DEV.noclip?1:SLED.on||SKATE.on?1.3:1.6)*(foot?GAIT.k:1)*(DEV.fast?3:1)*(DEV.fly?1.5:1)*ecoSpeed()*(1+.5*SPR.k);if(chapter==='trail'&&MAT[Math.floor(p.z-GZ0)*NX+Math.floor(p.x-GX0)]===2)spd*=0.68;
     if(swimming)spd*=0.52;
     let vx=mx*spd,vz=mz*spd;if(SKATE.on&&!DEV.fly&&!DEV.noclip&&skateSurf(p))[vx,vz]=skateMove(vx,vz,dt);const nx=p.x+vx*dt,nz=p.z+vz*dt,ok=(x,z)=>canStep(p,x,z);
