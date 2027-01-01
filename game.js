@@ -8559,7 +8559,9 @@ function coldLook(on){for(const m of COLDL.g)if(m.parent)m.parent.remove(m);COLD
   // (the face lies at z .375: eyes at 0, mouth at -.23)
   A(H,.15,.12,.07,0xff4f42,0,-.10,.405,false);A(H,.84,.25,.07,c,0,-.29,.385,false);A(H,.86,.05,.08,d,0,-.22,.388,false);A(H,.86,.05,.08,d,0,-.36,.388,false);for(const q of[-1,1])A(H,.08,.25,.78,c,q*.43,-.29,.0,false);
   A(B,1.0,.22,.72,c,0,1.47,0);A(B,.24,.6,.09,d,.24,1.16,.39).rotation.z=.07;
-  for(const [x,w,q] of[[-.37,.3,.5],[.37,.28,.46],[-.3,.16,.3],[.42,.15,.3]])A(B,w,.1,q,0xffffff,x,1.47+(w<.2?.07:0),-.02);A(H,.5,.06,.46,0xffffff,.04,CFG.hat==='chullo'||CFG.hat==='beanie'?.72:CFG.hat==='flap'?.67:.55,0);}
+  // the snow lies on top of both arms, a bit untidy, and a little has slid down the sleeve
+  for(const [a,q] of[[P.armL,-1],[P.armR,1]])if(a){A(a,.37,.11,.42,0xffffff,q*.03,.075,0);A(a,.25,.09,.28,0xffffff,q*.07,.165,q*.03);A(a,.13,.13,.05,0xffffff,q*-.02,-.02,.185,false);A(a,.1,.2,.06,0xffffff,q*.1,-.05,.18,false);A(a,.05,.17,.14,0xffffff,q*.155,-.03,-.03,false);}
+  A(B,.13,.06,.05,0xffffff,-.3,1.3,.335,false);A(B,.09,.1,.05,0xffffff,.42,1.27,.335,false);A(H,.5,.06,.46,0xffffff,.04,CFG.hat==='chullo'||CFG.hat==='beanie'?.72:CFG.hat==='flap'?.67:.55,0);}
 // ======================================================================
 // THE ARRIVAL. He walks in from the sea, looks up, and there it is
 // ======================================================================
